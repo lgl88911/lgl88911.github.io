@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Offloading on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/offloading/</link>
+    <description>Recent content in Offloading on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sat, 20 Mar 2021 21:20:18 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/offloading/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr网络传输Offloading--net offloading</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BC%A0%E8%BE%93offloading-net-offloading/</link>
+      <pubDate>Sat, 20 Mar 2021 21:20:18 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BC%A0%E8%BE%93offloading-net-offloading/</guid>
+      <description>&lt;p&gt;本文分析说明Zephyr网络层offload的使用和运行调用机制。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr网络传输Offloading--概览</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BC%A0%E8%BE%93offloading-%E6%A6%82%E8%A7%88/</link>
+      <pubDate>Sat, 13 Mar 2021 19:13:34 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BC%A0%E8%BE%93offloading-%E6%A6%82%E8%A7%88/</guid>
+      <description>&lt;p&gt;本文简单介绍Zephyr网络传输offloading的架构。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

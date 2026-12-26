@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr内核之CPU使用率 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文分析说明Zephyr中Thread的CPU使用率统计实现方式。">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr内核之CPU使用率">
+  <meta name="twitter:description" content="本文分析说明Zephyr中Thread的CPU使用率统计实现方式。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E4%B9%8Bcpu%E4%BD%BF%E7%94%A8%E7%8E%87/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr内核之CPU使用率">
+  <meta property="og:description" content="本文分析说明Zephyr中Thread的CPU使用率统计实现方式。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2023-07-20T15:21:48+08:00">
+    <meta property="article:modified_time" content="2023-07-20T15:21:48+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="V3.4.0">
+    <meta property="article:tag" content="Usage">
+    <meta property="article:tag" content="Thread">
+    <meta property="article:tag" content="Cpu">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E4%B9%8Bcpu%E4%BD%BF%E7%94%A8%E7%8E%87/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2023-07-20T07:21:48" data-pagefind-meta="date:2023-07-20"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E4%B9%8Bcpu%E4%BD%BF%E7%94%A8%E7%8E%87/">
+              Zephyr内核之CPU使用率
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2023-07-20T15:21:48&#43;08:00">
+                  2023-07-20
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：12 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/v3.4.0/">V3.4.0</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/usage/">Usage</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/thread/">Thread</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/cpu/">Cpu</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文分析说明Zephyr中Thread的CPU使用率统计实现方式。</p>
+<p>Zephyr LTS2 release后，大约在2021年11月引入了thread usage功能https://github.com/zephyrproject-rtos/zephyr/pull/38876这对调试分析多线程系统性能很有必要。本文分析thread usage的实现方式，同时说明如何使用shell和thread 分析模块来显示thread cpu loading，并分析说明目前显示thread cpu loading的问题和改进办法。</p>
+<h2 id="使用率数据收集">
+  使用率数据收集
+  <a class="heading-link" href="#%e4%bd%bf%e7%94%a8%e7%8e%87%e6%95%b0%e6%8d%ae%e6%94%b6%e9%9b%86">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="线程调度时间的计算">
+  线程调度时间的计算
+  <a class="heading-link" href="#%e7%ba%bf%e7%a8%8b%e8%b0%83%e5%ba%a6%e6%97%b6%e9%97%b4%e7%9a%84%e8%ae%a1%e7%ae%97">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Zephyr内核在切换上下文时记录CPU执行的cycle变化量，该变化量就是被切出线程最近一次的调度时间。
+Zephyr通过<code>do_swap</code>切换上下文，向下的调用顺序为：<code>zephyr/kernel/include/kswap.h do_swap-&gt;z_sched_usage_switch</code></p>
+<pre tabindex="0"><code>static inline void z_sched_usage_switch(struct k_thread *thread)
+{
+	ARG_UNUSED(thread);
+#ifdef CONFIG_SCHED_THREAD_USAGE
+	z_sched_usage_stop();
+	z_sched_usage_start(thread);
+#endif
+}
+</code></pre><p><code>z_sched_usage_stop</code>计算当前要被切出的线程被调度了多长时间</p>
+<pre tabindex="0"><code>void z_sched_usage_stop(void)
+{
+	k_spinlock_key_t k   = k_spin_lock(&amp;usage_lock);
+
+	struct _cpu     *cpu = _current_cpu;
+
+    //usage0在上一次上下文切换时调用z_sched_usage_start中被赋值
+	uint32_t u0 = cpu-&gt;usage0;
+
+	if (u0 != 0) {
+        //此时计算距离上一次上下文切换过去了多少cycles，这个cycles也就是当前要被切出线程被调度的时间
+		uint32_t cycles = usage_now() - u0;
+
+        //将线程被调度的时间更新到当前线程中
+		if (cpu-&gt;current-&gt;base.usage.track_usage) {
+			sched_thread_update_usage(cpu-&gt;current, cycles);
+		}
+
+        //将线程被调度的时间更新到当前cpu中
+		sched_cpu_update_usage(cpu, cycles);
+	}
+
+    //清空usage0记录
+	cpu-&gt;usage0 = 0;
+	k_spin_unlock(&amp;usage_lock, k);
+}
+</code></pre><p><code>z_sched_usage_switch</code>的<code>thread</code>参数为即将被调度的线程，<code>z_sched_usage_start</code>记录被调度线程的起始cycle数</p>
+<pre tabindex="0"><code>void z_sched_usage_start(struct k_thread *thread)
+{
+#ifdef CONFIG_SCHED_THREAD_USAGE_ANALYSIS
+	k_spinlock_key_t  key;
+
+	key = k_spin_lock(&amp;usage_lock);
+
+    //记录当前cycle数，也就是thread调度一开始的数量
+	_current_cpu-&gt;usage0 = usage_now();   /* Always update */
+
+    //num_windows记录thread被调度的次数
+    //current记录thread最近一次被调度的时间长度，这里才开始调度因此被清0
+	if (thread-&gt;base.usage.track_usage) {
+		thread-&gt;base.usage.num_windows++;
+		thread-&gt;base.usage.current = 0;
+	}
+
+	k_spin_unlock(&amp;usage_lock, key);
+#else
+	/* One write through a volatile pointer doesn&#39;t require
+	 * synchronization as long as _usage() treats it as volatile
+	 * (we can&#39;t race with _stop() by design).
+	 */
+
+	_current_cpu-&gt;usage0 = usage_now();
+#endif
+}
+</code></pre><h3 id="调度时间的更新">
+  调度时间的更新
+  <a class="heading-link" href="#%e8%b0%83%e5%ba%a6%e6%97%b6%e9%97%b4%e7%9a%84%e6%9b%b4%e6%96%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>无论是cpu还是线程都使用zephyr/include/zephyr/kernel/stats.h内的<code>struct k_cycle_stats</code>记录执行</p>
+<pre tabindex="0"><code>struct k_cycle_stats {
+	uint64_t  total;        /* total usage in cycles */
+#ifdef CONFIG_SCHED_THREAD_USAGE_ANALYSIS
+	uint64_t  current;      /* # of cycles in current usage window */
+	uint64_t  longest;      /* # of cycles in longest usage window */
+	uint32_t  num_windows;  /* # of usage windows */
+#endif
+	bool      track_usage;  /* true if gathering usage stats */
+};
+</code></pre><h4 id="线程调度时间">
+  线程调度时间
+  <a class="heading-link" href="#%e7%ba%bf%e7%a8%8b%e8%b0%83%e5%ba%a6%e6%97%b6%e9%97%b4">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>线程被调度的时间以cycle为单位记录在下面的结构体关系中</p>
+<pre tabindex="0"><code>struct k_thread-&gt;struct _thread_base base-&gt;struct k_cycle_stats  usage;
+</code></pre><p>针对线程的usage通过<code>void sched_thread_update_usage(struct k_thread *thread, uint32_t cycles)</code>将线程被调度的cycle数更新到线程的<code>struct k_cycle_stats  usage</code>中，对于线程来说，该结构体各个字段的含义如下</p>
+<ul>
+<li>total 该线程总计执行了多少个cycle</li>
+<li>current 该线程最近一次调度执行了多少个cycle</li>
+<li>longest 该线程多次调度中最长执行了的cycle数</li>
+<li>num_windows 线程被调度的次数
+包括idle线程在内的所有线程都会记录以上数据</li>
+</ul>
+<h4 id="cpu时间">
+  CPU时间
+  <a class="heading-link" href="#cpu%e6%97%b6%e9%97%b4">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>CPU执行的时间以cycle为单位记录在下面的结构体中</p>
+<pre tabindex="0"><code>struct _cpu -&gt; struct k_cycle_stats usage;
+</code></pre><p>针对CPU的usage通过<code>void sched_cpu_update_usage(struct _cpu *cpu, uint32_t cycles)</code>将线程被调度的cycle数更新到cpu的<code>struct k_cycle_stats  usage</code>中，对于cpu来说，该结构体各个字段的含义如下</p>
+<ul>
+<li>total 示该cpu总计执行了多少个cycle，不包含idle线程的</li>
+<li>current 距离上一次idle该cpu执行了多少个cycle</li>
+<li>longest 两次idle之间该cpu最长执行了的cycle数</li>
+<li>num_windows 该cpu上Idle多少次调度</li>
+</ul>
+<h2 id="运行时获取使用率数据">
+  运行时获取使用率数据
+  <a class="heading-link" href="#%e8%bf%90%e8%a1%8c%e6%97%b6%e8%8e%b7%e5%8f%96%e4%bd%bf%e7%94%a8%e7%8e%87%e6%95%b0%e6%8d%ae">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>无论是cpu还是线程都使用zephyr/include/zephyr/kernel/thread.h内的<code>struct k_thread_runtime_stats</code>来存储返回运行时数据</p>
+<pre tabindex="0"><code>typedef struct k_thread_runtime_stats {
+#ifdef CONFIG_SCHED_THREAD_USAGE
+	uint64_t execution_cycles;
+	uint64_t total_cycles;        /* total # of non-idle cycles */
+	/*
+	 * In the context of thread statistics, [execution_cycles] is the same
+	 * as the total # of non-idle cycles. In the context of CPU statistics,
+	 * it refers to the sum of non-idle + idle cycles.
+	 */
+#endif
+
+#ifdef CONFIG_SCHED_THREAD_USAGE_ANALYSIS
+	/*
+	 * For threads, the following fields refer to the time spent executing
+	 * as bounded by when the thread was scheduled in and scheduled out.
+	 * For CPUs, the same fields refer to the time spent executing
+	 * non-idle threads as bounded by the idle thread(s).
+	 */
+
+	uint64_t current_cycles;      /* current # of non-idle cycles */
+	uint64_t peak_cycles;         /* peak # of non-idle cycles */
+	uint64_t average_cycles;      /* average # of non-idle cycles */
+#endif
+
+#ifdef CONFIG_SCHED_THREAD_USAGE_ALL
+	/*
+	 * This field is always zero for individual threads. It only comes
+	 * into play when gathering statistics for the CPU. In that case it
+	 * represents the total number of cycles spent idling.
+	 */
+
+	uint64_t idle_cycles;
+#endif
+
+#if defined(__cplusplus) &amp;&amp; !defined(CONFIG_SCHED_THREAD_USAGE) &amp;&amp;                                 \
+	!defined(CONFIG_SCHED_THREAD_USAGE_ANALYSIS) &amp;&amp; !defined(CONFIG_SCHED_THREAD_USAGE_ALL)
+	/* If none of the above Kconfig values are defined, this struct will have a size 0 in C
+	 * which is not allowed in C++ (it&#39;ll have a size 1). To prevent this, we add a 1 byte dummy
+	 * variable when the struct would otherwise be empty.
+	 */
+	uint8_t dummy;
+#endif
+}  k_thread_runtime_stats_t;
+</code></pre><h3 id="运行时线程数据获取">
+  运行时线程数据获取
+  <a class="heading-link" href="#%e8%bf%90%e8%a1%8c%e6%97%b6%e7%ba%bf%e7%a8%8b%e6%95%b0%e6%8d%ae%e8%8e%b7%e5%8f%96">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p><code>z_sched_thread_usage</code>用于获取线程的usage，如果是线程自己调用该API，会计算到调用这一刻</p>
+<pre tabindex="0"><code>void z_sched_thread_usage(struct k_thread *thread,
+			  struct k_thread_runtime_stats *stats)
+{
+	struct _cpu *cpu;
+	k_spinlock_key_t  key;
+
+	key = k_spin_lock(&amp;usage_lock);
+	cpu = _current_cpu;
+
+	//如果是当前线程，计算从开始调度到这一刻的cycles并进行更新
+	if (thread == cpu-&gt;current) {
+		uint32_t now = usage_now();
+		uint32_t cycles = now - cpu-&gt;usage0;
+
+		/*
+		 * Getting stats for the current thread. Update both the
+		 * current thread stats and its CPU stats as the CPU&#39;s
+		 * [usage0] field will also get updated. This keeps all
+		 * that information up-to-date.
+		 */
+
+		if (thread-&gt;base.usage.track_usage) {
+			sched_thread_update_usage(thread, cycles);
+		}
+
+		sched_cpu_update_usage(cpu, cycles);
+
+		cpu-&gt;usage0 = now;
+	}
+
+    //转换为运行时统计数据
+	stats-&gt;execution_cycles = thread-&gt;base.usage.total;
+	stats-&gt;total_cycles     = thread-&gt;base.usage.total;
+
+	/* Copy-out the thread&#39;s usage stats */
+
+#ifdef CONFIG_SCHED_THREAD_USAGE_ANALYSIS
+	stats-&gt;current_cycles = thread-&gt;base.usage.current;
+	stats-&gt;peak_cycles    = thread-&gt;base.usage.longest;
+
+    //计算平局调度时间
+	if (thread-&gt;base.usage.num_windows == 0) {
+		stats-&gt;average_cycles = 0;
+	} else {
+		stats-&gt;average_cycles = stats-&gt;total_cycles /
+					thread-&gt;base.usage.num_windows;
+	}
+#endif
+
+#ifdef CONFIG_SCHED_THREAD_USAGE_ALL
+	stats-&gt;idle_cycles = 0;
+#endif
+	stats-&gt;execution_cycles = thread-&gt;base.usage.total;
+
+	k_spin_unlock(&amp;usage_lock, key);
+}
+</code></pre><p>对于单个线程来说 <code>k_thread_runtime_stats_t</code>各字段的含义如下</p>
+<ul>
+<li>execution_cycles 该线程总计调度的cycle数</li>
+<li>total_cycles 该线程总计调度的cycle数</li>
+<li>current_cycles 该线程最近一次调度的cycle数</li>
+<li>peak_cycles 线程最长一次调度的cycle数</li>
+<li>average_cycles 线程调度平均的cycle数</li>
+<li>idle_cycles 为0，无效</li>
+</ul>
+<h3 id="运行时cpu数据获取">
+  运行时CPU数据获取
+  <a class="heading-link" href="#%e8%bf%90%e8%a1%8c%e6%97%b6cpu%e6%95%b0%e6%8d%ae%e8%8e%b7%e5%8f%96">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p><code>z_sched_cpu_usage</code>用于获取CPU的usage，会计算到调用API这一刻</p>
+<pre tabindex="0"><code>void z_sched_cpu_usage(uint8_t cpu_id, struct k_thread_runtime_stats *stats)
+{
+	k_spinlock_key_t  key;
+	struct _cpu *cpu;
+
+	key = k_spin_lock(&amp;usage_lock);
+	cpu = _current_cpu;
+
+	//计算从开始调度到这一刻的cycles并进行更新
+	if (&amp;_kernel.cpus[cpu_id] == cpu) {
+		uint32_t  now = usage_now();
+		uint32_t cycles = now - cpu-&gt;usage0;
+
+		/*
+		 * Getting stats for the current CPU. Update both its
+		 * current thread stats and the CPU stats as the CPU&#39;s
+		 * [usage0] field will also get updated. This keeps all
+		 * that information up-to-date.
+		 */
+
+		if (cpu-&gt;current-&gt;base.usage.track_usage) {
+			sched_thread_update_usage(cpu-&gt;current, cycles);
+		}
+
+		sched_cpu_update_usage(cpu, cycles);
+
+		cpu-&gt;usage0 = now;
+	}
+
+	stats-&gt;total_cycles     = cpu-&gt;usage.total;
+#ifdef CONFIG_SCHED_THREAD_USAGE_ANALYSIS
+	stats-&gt;current_cycles   = cpu-&gt;usage.current;
+	stats-&gt;peak_cycles      = cpu-&gt;usage.longest;
+
+    //计算该CPU上调度的平均执行时间
+	if (cpu-&gt;usage.num_windows == 0) {
+		stats-&gt;average_cycles = 0;
+	} else {
+		stats-&gt;average_cycles = stats-&gt;total_cycles /
+					cpu-&gt;usage.num_windows;
+	}
+#endif
+
+	stats-&gt;idle_cycles =
+		_kernel.cpus[cpu_id].idle_thread-&gt;base.usage.total;
+
+	stats-&gt;execution_cycles = stats-&gt;total_cycles + stats-&gt;idle_cycles;
+
+	k_spin_unlock(&amp;usage_lock, key);
+}
+</code></pre><p>对于CPU来说 <code>k_thread_runtime_stats_t</code>各字段的含义如下</p>
+<ul>
+<li>total_cycles cpu总计调度的cycle，不包含idle</li>
+<li>idle_cycles cpu上的idle线程执总计执行了多少tick</li>
+<li>execution_cycles cpu总计执行了多少cycles，包含idle和非idle</li>
+<li>current_cycles 距离上一次idle该cpu执行了多少个cycle</li>
+<li>peak_cycles 表示cpu上两次idle之间该cpu最长多少个cycle</li>
+<li>average_cycles 该cpu上平均调度时间</li>
+</ul>
+<h2 id="usage的使用">
+  usage的使用
+  <a class="heading-link" href="#usage%e7%9a%84%e4%bd%bf%e7%94%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>在zephyr中进行如下配置可以启动usage的统计</p>
+<pre tabindex="0"><code>CONFIG_SCHED_THREAD_USAGE_ANALYSIS=y
+CONFIG_SCHED_THREAD_USAGE_ALL=y
+</code></pre><h3 id="shell中usage的使用">
+  shell中usage的使用
+  <a class="heading-link" href="#shell%e4%b8%adusage%e7%9a%84%e4%bd%bf%e7%94%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>开启如下配置项会有cpu Loading和usage出现</p>
+<pre tabindex="0"><code>CONFIG_SHELL=y
+CONFIG_KERNEL_SHELL=y
+CONFIG_THREAD_RUNTIME_STATS=y
+</code></pre><p>执行<code>kernel threads</code>可以看到</p>
+<pre tabindex="0"><code>uart:~$ kernel threads
+Scheduler: 38 since last call
+Threads:
+ 0x3fc90ac0 temp_task_id
+        options: 0x0, priority: 3 timeout: 0
+        state: pending, entry: 0x4201277c
+        Total execution cycles: 217 (0 %)
+        Current execution cycles: 217
+        Peak execution cycles: 217
+        Average execution cycles: 217
+        stack size 2048, unused 1864, usage 184 / 2048 (8 %)
+
+ 0x3fc90568 sys_stress
+        options: 0x0, priority: 14 timeout: 52
+        state: suspended, entry: 0x4201121c
+        Total execution cycles: 2920152707 (92 %)
+        Current execution cycles: 800216
+        Peak execution cycles: 802088
+        Average execution cycles: 255291
+        stack size 2048, unused 1740, usage 308 / 2048 (15 %)
+
+ 0x3fc90480 sys_ps
+        options: 0x0, priority: 0 timeout: 499
+        state: suspended, entry: 0x4201115e
+        Total execution cycles: 491107 (0 %)
+        Current execution cycles: 835
+        Peak execution cycles: 4225
+        Average execution cycles: 626
+        stack size 2048, unused 1688, usage 360 / 2048 (17 %)
+
+ 0x3fc938d0 input
+        options: 0x0, priority: 14 timeout: 0
+        state: pending, entry: 0x4201f8ec
+        Total execution cycles: 216 (0 %)
+        Current execution cycles: 216
+        Peak execution cycles: 216
+        Average execution cycles: 216
+        stack size 512, unused 344, usage 168 / 512 (32 %)
+</code></pre><h3 id="线程分析功能">
+  线程分析功能
+  <a class="heading-link" href="#%e7%ba%bf%e7%a8%8b%e5%88%86%e6%9e%90%e5%8a%9f%e8%83%bd">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>zephyr的debug子系统中有一个线程分析功能<code>zephyr/subsys/debug/thread_analyzer.c</code>，提供的功能和shell命令类似，主要是用于没有开启shell的情况下。
+当配置<code>CONFIG_THREAD_ANALYZER=y</code>后就可以调用<code>thread_analyzer_print()</code>显示线程信息，其中报告cpu的usage。当多配置<code>CONFIG_THREAD_ANALYZER_AUTO=y</code>后线程分析会多开一个thread，每隔<code>CONFIG_THREAD_ANALYZER_AUTO_INTERVAL</code>调用一次<code>thread_analyzer_print()</code>来自动显示线程信息，如下</p>
+<pre tabindex="0"><code>Thread analyze:
+ temp_task_id        : STACK: unused 1864 usage 184 / 2048 (8 %); CPU: 0 %
+      : Total CPU cycles used: 204
+         - Current Frame: 204; Longest Frame: 204; Average Frame: 204
+ sys_stress          : STACK: unused 1868 usage 180 / 2048 (8 %); CPU: 0 %
+      : Total CPU cycles used: 13642
+         - Current Frame: 124; Longest Frame: 322; Average Frame: 128
+ input               : STACK: unused 344 usage 168 / 512 (32 %); CPU: 0 %
+      : Total CPU cycles used: 204
+         - Current Frame: 204; Longest Frame: 204; Average Frame: 204
+ display_task_id     : STACK: unused 1880 usage 168 / 2048 (8 %); CPU: 0 %
+      : Total CPU cycles used: 160
+         - Current Frame: 160; Longest Frame: 160; Average Frame: 160
+ check_task_id       : STACK: unused 1880 usage 168 / 2048 (8 %); CPU: 0 %
+      : Total CPU cycles used: 513
+         - Current Frame: 513; Longest Frame: 513; Average Frame: 513
+ sysworkq            : STACK: unused 840 usage 184 / 1024 (17 %); CPU: 0 %
+      : Total CPU cycles used: 60
+         - Current Frame: 60; Longest Frame: 60; Average Frame: 60
+ shell_uart          : STACK: unused 968 usage 1080 / 2048 (52 %); CPU: 0 %
+      : Total CPU cycles used: 227831
+         - Current Frame: 21963; Longest Frame: 21963; Average Frame: 240
+ logging             : STACK: unused 456 usage 312 / 768 (40 %); CPU: 0 %
+      : Total CPU cycles used: 28826
+         - Current Frame: 143; Longest Frame: 3228; Average Frame: 134
+ idle                : STACK: unused 300 usage 212 / 512 (41 %); CPU: 99 %
+      : Total CPU cycles used: 169747177
+         - Current Frame: 40345; Longest Frame: 815888; Average Frame: 218184
+ ISR0                : STACK: unused 0 usage 2048 / 2048 (100 %)
+</code></pre><h2 id="usage功能的问题和处理">
+  usage功能的问题和处理
+  <a class="heading-link" href="#usage%e5%8a%9f%e8%83%bd%e7%9a%84%e9%97%ae%e9%a2%98%e5%92%8c%e5%a4%84%e7%90%86">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>shell命令中线程的cpu loading百分比计算方式如下：</p>
+<pre tabindex="0"><code>pcnt = (rt_stats_thread.execution_cycles * 100U) /
+		       rt_stats_all.execution_cycles;
+</code></pre><p>在线程分析中线程的cpu loading百分比计算方式如下：</p>
+<pre tabindex="0"><code>info.utilization = (info.usage.execution_cycles * 100U) /
+			rt_stats_all.execution_cycles;
+</code></pre><p>二者都是以线程的总计被调度cycle去除于cpu的总计执行cycle，也就是说线程的cpu loading是从开机到当前的总计平均情况。如果某个线程在开机后loading一直很低，后来突然增高，shell和线程分析显示该线程的cpu loading只会慢慢增加，在增高一瞬间是看不出来的，此时可以通过观察<code>Current execution cycles</code>，如果该值较平时大说明该线程的瞬时loading上涨，但这样并不直观，我们还是希望能像ps一样得到一个百分比。shell和线程分析的百分比不能反映瞬时的线程loading是因为统计时间太长，因此我们另外写一个cpu loading的计算方法就是缩短统计时间, 以下是伪代码表示方法，1s计算一次loading：</p>
+<pre tabindex="0"><code>while(1){
+    //获取当前执行的cycles数量
+    k_thread_runtime_stats_all_get(&amp;cpu_stats);
+    k_thread_runtime_stats_get(thread, &amp;thread_stats);
+    //通过两次的差值计算线程的loading百分比
+    usage = (thread_stats.execution_cycles - last_thread_stats.execution_cycles)/
+            (cpu_stats.execution_cycles - last_cpu_stats.execution_cycles);
+    //保存本次的采样
+    last_cpu_stats = cpu_stats;
+    last_thread_stats = thread_stats;
+    k_msleep(1000);
+}
+</code></pre><p>此时就比较贴近当前的CPU Loading了</p>
+<pre tabindex="0"><code>temp_task_id         CPU 0 %
+sys_stress           CPU 99 %
+sys_ps               CPU 0 %
+input                CPU 0 %
+display_task_id      CPU 0 %
+check_task_id        CPU 0 %
+sysworkq             CPU 0 %
+shell_uart           CPU 0 %
+logging              CPU 0 %
+idle                 CPU 1 %
+</code></pre><h2 id="增补">
+  增补
+  <a class="heading-link" href="#%e5%a2%9e%e8%a1%a5">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>如果你对上面的解释还不太能理解，下面的付费内容从一副图片举例说明上面各字段的含义：</p>
+<p><img src="/zephyr/zephyr%E5%86%85%E6%A0%B8%E4%B9%8Bcpu%E4%BD%BF%E7%94%A8%E7%8E%87/usage_hu_18d762e7655fbb58.webp"
+       srcset="/zephyr/zephyr%E5%86%85%E6%A0%B8%E4%B9%8Bcpu%E4%BD%BF%E7%94%A8%E7%8E%87/usage_hu_71995d30c89c745b.webp 480w, /zephyr/zephyr%E5%86%85%E6%A0%B8%E4%B9%8Bcpu%E4%BD%BF%E7%94%A8%E7%8E%87/usage_hu_93e56ef98f327ce3.webp 768w, /zephyr/zephyr%E5%86%85%E6%A0%B8%E4%B9%8Bcpu%E4%BD%BF%E7%94%A8%E7%8E%87/usage_hu_18d762e7655fbb58.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="546"
+       alt="CPU 使用率统计各字段含义的举例"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<h3 id="调度流程说明">
+  调度流程说明
+  <a class="heading-link" href="#%e8%b0%83%e5%ba%a6%e6%b5%81%e7%a8%8b%e8%af%b4%e6%98%8e">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>在每次上下文切换时通过zephyr/kernel/usage.c的<code>usage_now</code>获取当前cpu已经执行了多少个cycle数量，也就是图中cycle0~7。
+在每次上下文切换时会调用<code>z_sched_usage_stop</code>计算该线程这一次调度占用的cycle数，也就是cycle[n]-cycle[n-1]：</p>
+<ul>
+<li>B0 = cycle1-cycle0</li>
+<li>A0 = cycle2-cycle1</li>
+<li>I0 = cycle3-cycle2</li>
+<li>B1 = cycle4-cycle3</li>
+<li>A1 = cycle5-cycle4</li>
+<li>I1 = cycle6-cycle5</li>
+<li>B2 = cycle7-cycle6</li>
+</ul>
+<p>每次上下文切换时，都会将计算出的被调度时间记录到对应的线程状态和cpu状态中，都以<code>struct k_cycle_stats</code>格式存储，在cycle7这一时间点上
+A线程：</p>
+<ul>
+<li>total=A0+A1 ,该线程总计执行了多少个cycle</li>
+<li>current=A1 ,该线程最近一次调度执行了多少个cycle</li>
+<li>longest=A1, 该线程多次调度中最长执行了的cycle数</li>
+<li>num_windows=2 线程被调度的次数</li>
+</ul>
+<p>B线程:</p>
+<ul>
+<li>total=B0+B1+B2 ,该线程总计执行了多少个cycle</li>
+<li>current=B2 ,该线程最近一次调度执行了多少个cycle</li>
+<li>longest=B0, 该线程多次调度中最长执行了的cycle数</li>
+<li>num_windows=3 线程被调度的次数</li>
+</ul>
+<p>Idle线程:</p>
+<ul>
+<li>total=I0+I1 ,该线程总计执行了多少个cycle</li>
+<li>current=I1 ,该线程最近一次调度执行了多少个cycle</li>
+<li>longest=I1, 该线程多次调度中最长执行了的cycle数</li>
+<li>num_windows=2 线程被调度的次数</li>
+</ul>
+<p>CPU：</p>
+<ul>
+<li>total=A0+A1+B0+B1+B2  示该cpu总计执行了多少个cycle，不包含idle线程的</li>
+<li>current=B2 ,距离上一次idle该cpu执行了多少个cycle，如果当前是从cycle5看的话，就是current=A1+B1</li>
+<li>longest=A0+B0 ,两次idle之间该cpu最长执行了的cycle数</li>
+<li>num_windows=7 ,该cpu上发生了多少次调度</li>
+</ul>
+<h3 id="运行时获取流程说明">
+  运行时获取流程说明
+  <a class="heading-link" href="#%e8%bf%90%e8%a1%8c%e6%97%b6%e8%8e%b7%e5%8f%96%e6%b5%81%e7%a8%8b%e8%af%b4%e6%98%8e">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>在cycle8这个位置，并没有发生调度，此时只是想通过<code>k_thread_runtime_stats_get/k_thread_runtime_stats_all_get</code>获取当前对线程和CPU的统计,这两个函数会分别调用到<code>z_sched_thread_usage/z_sched_cpu_usage</code>，也就是对应上图中cycle8的时刻，虽然没有发生上下文切换，为了准确还是会将已经调度的时间A2=cycle8-cycle7计入到线程和CPU状态内，此时B线程和Idle线程的统计信息不变，
+A线程：</p>
+<ul>
+<li>total=A0+A1+A2 ,该线程总计执行了多少个cycle</li>
+<li>current=A2 ,该线程最近一次调度执行了多少个cycle</li>
+<li>longest=A1, 该线程多次调度中最长执行了的cycle数</li>
+<li>num_windows=3 线程被调度的次数</li>
+</ul>
+<p>CPU：</p>
+<ul>
+<li>total=A0+A1+B0+B1+B2+A2  示该cpu总计执行了多少个cycle，不包含idle线程的</li>
+<li>current=A2 ,距离上一次idle该cpu执行了多少个cycle</li>
+<li>longest=A0+B0 ,两次idle之间该cpu最长执行了的cycle数</li>
+<li>num_windows=8 ,该cpu上发生了多少次调度</li>
+</ul>
+<p><code>k_thread_runtime_stats_get/k_thread_runtime_stats_all_get</code>得到的数据都由usage统计数据转换而来，存放在<code>k_thread_runtime_stats_t</code>中，在cycle8这一时刻执行时：
+A线程</p>
+<ul>
+<li>execution_cycles=A0+A1+A2 该线程总计调度的cycle数</li>
+<li>total_cycles=A0+A1+A2 该线程总计调度的cycle数</li>
+<li>current_cycles=A2 该线程最近一次调度的cycle数</li>
+<li>peak_cycles=A1 线程最长一次调度的cycle数</li>
+<li>average_cycles=(A0+A1+A2)/3 线程调度平均的cycle数</li>
+<li>idle_cycles=0 无效</li>
+</ul>
+<p>B线程</p>
+<ul>
+<li>execution_cycles=B0+B1+B2 该线程总计调度的cycle数</li>
+<li>total_cycles=B0+B1+B2 该线程总计调度的cycle数</li>
+<li>current_cycles=B2 该线程最近一次调度的cycle数</li>
+<li>peak_cycles=B0 线程最长一次调度的cycle数</li>
+<li>average_cycles=(B0+B1+B2)/3 线程调度平均的cycle数</li>
+<li>idle_cycles=0 无效</li>
+</ul>
+<p>Idle线程</p>
+<ul>
+<li>execution_cycles=I0+I1 该线程总计调度的cycle数</li>
+<li>total_cycles=I0+I1 该线程总计调度的cycle数</li>
+<li>current_cycles=I1 该线程最近一次调度的cycle数</li>
+<li>peak_cycles=I1 线程最长一次调度的cycle数</li>
+<li>average_cycles=(I0+I1)/2 线程调度平均的cycle数</li>
+<li>idle_cycles=0 无效</li>
+</ul>
+<p>CPU线程</p>
+<ul>
+<li>execution_cycles=A0+A1+A2+B0+B1+B2+I0+I1 cpu总计执行了多少cycles，包含idle和非idle</li>
+<li>total_cycles=A0+A1+A2+B0+B1+B2 cpu总计调度的cycle，不包含idle</li>
+<li>current_cycles=A2+B2 距离上一次idle该cpu执行了多少个cycle</li>
+<li>peak_cycles=B0+A0 表示cpu上两次idle之间该cpu最长多少个cycle</li>
+<li>average_cycles=(A0+A1+A2+B0+B1+B2)/2 该cpu上平均调度时间</li>
+<li>idle_cycles=I0+I1 cpu上的idle线程执总计执行了多少tick</li>
+</ul>
+<p>average_cycles的时间是用total_cycles/num_windows得到，num_windows是idle的次数，对于cpu来说只有调度和idle两个状态，因此idle多少次就对应有多少次调度。</p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-使用率数据收集" aria-label="展开「使用率数据收集」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e4%bd%bf%e7%94%a8%e7%8e%87%e6%95%b0%e6%8d%ae%e6%94%b6%e9%9b%86">使用率数据收集</a>
+    </div>
+    <ul id="toc-使用率数据收集">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%ba%bf%e7%a8%8b%e8%b0%83%e5%ba%a6%e6%97%b6%e9%97%b4%e7%9a%84%e8%ae%a1%e7%ae%97">线程调度时间的计算</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-调度时间的更新" aria-label="展开「调度时间的更新」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e8%b0%83%e5%ba%a6%e6%97%b6%e9%97%b4%e7%9a%84%e6%9b%b4%e6%96%b0">调度时间的更新</a>
+    </div>
+    <ul id="toc-调度时间的更新">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%ba%bf%e7%a8%8b%e8%b0%83%e5%ba%a6%e6%97%b6%e9%97%b4">线程调度时间</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#cpu%e6%97%b6%e9%97%b4">CPU时间</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-运行时获取使用率数据" aria-label="展开「运行时获取使用率数据」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e8%bf%90%e8%a1%8c%e6%97%b6%e8%8e%b7%e5%8f%96%e4%bd%bf%e7%94%a8%e7%8e%87%e6%95%b0%e6%8d%ae">运行时获取使用率数据</a>
+    </div>
+    <ul id="toc-运行时获取使用率数据">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%bf%90%e8%a1%8c%e6%97%b6%e7%ba%bf%e7%a8%8b%e6%95%b0%e6%8d%ae%e8%8e%b7%e5%8f%96">运行时线程数据获取</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%bf%90%e8%a1%8c%e6%97%b6cpu%e6%95%b0%e6%8d%ae%e8%8e%b7%e5%8f%96">运行时CPU数据获取</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-usage的使用" aria-label="展开「usage的使用」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#usage%e7%9a%84%e4%bd%bf%e7%94%a8">usage的使用</a>
+    </div>
+    <ul id="toc-usage的使用">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#shell%e4%b8%adusage%e7%9a%84%e4%bd%bf%e7%94%a8">shell中usage的使用</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%ba%bf%e7%a8%8b%e5%88%86%e6%9e%90%e5%8a%9f%e8%83%bd">线程分析功能</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#usage%e5%8a%9f%e8%83%bd%e7%9a%84%e9%97%ae%e9%a2%98%e5%92%8c%e5%a4%84%e7%90%86">usage功能的问题和处理</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-增补" aria-label="展开「增补」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%a2%9e%e8%a1%a5">增补</a>
+    </div>
+    <ul id="toc-增补">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%b0%83%e5%ba%a6%e6%b5%81%e7%a8%8b%e8%af%b4%e6%98%8e">调度流程说明</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%bf%90%e8%a1%8c%e6%97%b6%e8%8e%b7%e5%8f%96%e6%b5%81%e7%a8%8b%e8%af%b4%e6%98%8e">运行时获取流程说明</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2023-07-13</span>
+      <a href="/zephyr/zephyr%E8%BE%93%E5%85%A5%E5%AD%90%E7%B3%BB%E7%BB%9F-2%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86/">Zephyr输入子系统-2实现原理</a>
+    </li>
+    <li>
+      <span class="date">2023-07-12</span>
+      <a href="/zephyr/zephyr%E8%BE%93%E5%85%A5%E5%AD%90%E7%B3%BB%E7%BB%9F/">Zephyr输入子系统-1接口和使用</a>
+    </li>
+    <li>
+      <span class="date">2023-06-20</span>
+      <a href="/zephyr/zephyr-v3-4-0-release/">Zephyr v3.4.0 release</a>
+    </li>
+    <li>
+      <span class="date">2023-03-05</span>
+      <a href="/zephyr/%E5%85%B3%E4%BA%8Ezephyr-v3-4-0%E5%8F%AF%E8%83%BD%E7%9A%84%E5%8F%98%E5%8C%96/">Zephyr v3.4.0可能的变化</a>
+    </li>
+    <li>
+      <span class="date">2022-09-10</span>
+      <a href="/zephyr/zephyr%E7%B3%BB%E7%BB%9F%E7%BA%BF%E7%A8%8B/">Zephyr系统线程</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Qemu on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/qemu/</link>
+    <description>Recent content in Qemu on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Wed, 05 Dec 2018 11:32:26 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/qemu/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>利用zephyr搭建ipv6实验环境</title>
+      <link>https://lgl88911.github.io/zephyr/%E5%88%A9%E7%94%A8zephyr%E6%90%AD%E5%BB%BAipv6%E5%AE%9E%E9%AA%8C%E7%8E%AF%E5%A2%83/</link>
+      <pubDate>Wed, 05 Dec 2018 11:32:26 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/%E5%88%A9%E7%94%A8zephyr%E6%90%AD%E5%BB%BAipv6%E5%AE%9E%E9%AA%8C%E7%8E%AF%E5%A2%83/</guid>
+      <description>&lt;p&gt;本文介绍如何基于zephyr提供的模拟net环境建立ipv6实验环境。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

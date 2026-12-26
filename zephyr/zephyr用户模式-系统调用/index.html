@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr用户模式-系统调用 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文说明zephyr系统调用的原理">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr用户模式-系统调用">
+  <meta name="twitter:description" content="本文说明zephyr系统调用的原理">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E7%94%A8%E6%88%B7%E6%A8%A1%E5%BC%8F-%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr用户模式-系统调用">
+  <meta property="og:description" content="本文说明zephyr系统调用的原理">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2019-10-04T12:51:16+08:00">
+    <meta property="article:modified_time" content="2019-10-04T12:51:16+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="System Calls">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E7%94%A8%E6%88%B7%E6%A8%A1%E5%BC%8F-%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2019-10-04T04:51:16" data-pagefind-meta="date:2019-10-04"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E7%94%A8%E6%88%B7%E6%A8%A1%E5%BC%8F-%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8/">
+              Zephyr用户模式-系统调用
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2019-10-04T12:51:16&#43;08:00">
+                  2019-10-04
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：10 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/system-calls/">System Calls</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文说明zephyr系统调用的原理</p>
+<p>本文主要说明<a href="/zephyr/zephyr%E7%94%A8%E6%88%B7%E6%A8%A1%E5%BC%8F-%E7%AE%80%E4%BB%8B/" >Zephyr用户模式-简介</a>中简介的<strong>系统调用访问</strong>和<strong>系统调用堆栈</strong>，和ARM相关的技术基础请参考<a href="/zephyr/zephyr%E7%94%A8%E6%88%B7%E6%A8%A1%E5%BC%8F-%E6%8A%80%E6%9C%AF%E5%9F%BA%E7%A1%80/" >Zephyr用户模式-技术基础</a></p>
+<p>用户模式下，代码被限制使用特权指令和访问内存。由于系统调用工作在特权模式下，并且系统调用在zephyr下是可信代码，因此用户模式线程可以通过系统调用安全使用特权指令和访问受限内存。下图摘自Day1-PM-2-1 Zephyr Memory Protection - Wentong Wu》2019 IoT-Open-Source-Forum说明了系统调用</p>
+<p><img src="/zephyr/zephyr%E7%94%A8%E6%88%B7%E6%A8%A1%E5%BC%8F-%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8/syscall_hu_f10a383ae3291717.webp"
+       srcset="/zephyr/zephyr%E7%94%A8%E6%88%B7%E6%A8%A1%E5%BC%8F-%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8/syscall_hu_f10a383ae3291717.webp 375w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="375" height="308"
+       alt="syscall"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<h2 id="系统调用定义">
+  系统调用定义
+  <a class="heading-link" href="#%e7%b3%bb%e7%bb%9f%e8%b0%83%e7%94%a8%e5%ae%9a%e4%b9%89">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="原则">
+  原则
+  <a class="heading-link" href="#%e5%8e%9f%e5%88%99">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>为确保安全性定义系统调用API有两个原则：</p>
+<ol>
+<li>内核私有数据必须通过系统调用提供，不能直接提供给用户模式线程</li>
+<li>系统调用不能将用户模式的回调函数注册进入内核执行</li>
+</ol>
+<h3 id="方法">
+  方法
+  <a class="heading-link" href="#%e6%96%b9%e6%b3%95">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>对于不同的系统调用有很多工作都是一样的，为了节省代码工作量，zephyr的系统调用是显示声明系统调用API和定义系统调用实现API，隐式转换为实际系统调用。这里以device_get_binding为例，说明如何定义系统调用：</p>
+<h4 id="step1-声明系统调用api">
+  Step1-声明系统调用API
+  <a class="heading-link" href="#step1-%e5%a3%b0%e6%98%8e%e7%b3%bb%e7%bb%9f%e8%b0%83%e7%94%a8api">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>在header文件中用**__syscall**声明API为系统调用API，例如
+device.h</p>
+<pre tabindex="0"><code>__syscall struct device *device_get_binding(const char *name);
+</code></pre><h4 id="step2-定义系统调用实现api">
+  Step2-定义系统调用实现API
+  <a class="heading-link" href="#step2-%e5%ae%9a%e4%b9%89%e7%b3%bb%e7%bb%9f%e8%b0%83%e7%94%a8%e5%ae%9e%e7%8e%b0api">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>在对应的C文件添加系统调用的实现API，这部分代码会在内核下被执行，实现API名一定是固定模式名<strong>z_impl_<em>&lt;syscall API name&gt;</em></strong>,例如device_get_binding系统调用的API对应的实现API:
+device.c</p>
+<pre tabindex="0"><code>struct device *z_impl_device_get_binding(const char *name)
+{
+    ...
+}
+</code></pre><h4 id="step3-定义系统调用验证api">
+  Step3-定义系统调用验证API
+  <a class="heading-link" href="#step3-%e5%ae%9a%e4%b9%89%e7%b3%bb%e7%bb%9f%e8%b0%83%e7%94%a8%e9%aa%8c%e8%af%81api">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>在对应的C文件中添加系统调用的验证API,验证API一定是固定模式名<strong>z_vrfy_<em>&lt;syscall API name&gt;</em></strong>,  验证API包装实现API，与实现API具有相同的返回类型和参数类型。验证API主要是附加完成对系统调用API的参数检查和在用户模式与内核模式之间转换参数。在验证包装函数的下面include一个生成文件<strong>syscalls/<em>&lt;syscall API name&gt;</em>_mrsh.c</strong>例如：
+device.c</p>
+<pre tabindex="0"><code>static inline struct device *z_vrfy_device_get_binding(const char *name)
+{
+	char name_copy[Z_DEVICE_MAX_NAME_LEN];
+
+	if (z_user_string_copy(name_copy, (char *)name, sizeof(name_copy))
+	    != 0) {
+		return 0;
+	}
+
+	return z_impl_device_get_binding(name_copy);
+}
+
+#include &lt;syscalls/device_get_binding_mrsh.c&gt;
+</code></pre><h2 id="系统调用生成">
+  系统调用生成
+  <a class="heading-link" href="#%e7%b3%bb%e7%bb%9f%e8%b0%83%e7%94%a8%e7%94%9f%e6%88%90">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="生成文件">
+  生成文件
+  <a class="heading-link" href="#%e7%94%9f%e6%88%90%e6%96%87%e4%bb%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>上一小节说明了代码中如何定义一个系统调用，这一节来看这些是如何串接生成的系统调用，系统调用主要是由<em><strong>script/gen_syscall.py</strong></em>扫描头文件和c文件，将去发现__syscall, z_impl_，z_vrfy_，然后按规则在编译文件夹的
+build/zephyr/include/generated/下生成下面的文件：</p>
+<h4 id="公共文件">
+  公共文件
+  <a class="heading-link" href="#%e5%85%ac%e5%85%b1%e6%96%87%e4%bb%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<pre tabindex="0"><code>syscall_list.h
+syscall_dispatch.c
+driver-validation.h
+</code></pre><p>syscall_list.h 中生成的是各系统调用号，例如</p>
+<pre tabindex="0"><code>...
+#define K_SYSCALL_DEVICE_GET_BINDING 23             //device_get_binding的系统调用号
+....
+#define K_SYSCALL_SENSOR_ATTR_SET 163
+#define K_SYSCALL_SENSOR_CHANNEL_GET 164
+#define K_SYSCALL_SENSOR_SAMPLE_FETCH 165
+#define K_SYSCALL_SENSOR_SAMPLE_FETCH_CHAN 166
+...
+#define K_SYSCALL_BAD 213
+#define K_SYSCALL_LIMIT 214
+</code></pre><p>syscall_dispatch.c中生成的是系统调用表和每个系统调用的弱符号，当用户代码进行了某个系统调用时如果配置未启动对应的内核代码，则调用弱符号程序handler_no_syscall。 表中对应了系统调用内核调用函数。</p>
+<pre tabindex="0"><code>__weak ALIAS_OF(handler_no_syscall)
+u32_t z_mrsh_device_get_binding(u32_t arg1, u32_t arg2, u32_t arg3,
+         u32_t arg4, u32_t arg5, u32_t arg6, void *ssf);
+
+__weak ALIAS_OF(handler_no_syscall)
+u32_t z_mrsh_sensor_attr_set(u32_t arg1, u32_t arg2, u32_t arg3,
+         u32_t arg4, u32_t arg5, u32_t arg6, void *ssf);
+
+__weak ALIAS_OF(handler_no_syscall)
+u32_t z_mrsh_sensor_sample_fetch(u32_t arg1, u32_t arg2, u32_t arg3,
+         u32_t arg4, u32_t arg5, u32_t arg6, void *ssf);
+
+__weak ALIAS_OF(handler_no_syscall)
+u32_t z_mrsh_sensor_sample_fetch_chan(u32_t arg1, u32_t arg2, u32_t arg3,
+         u32_t arg4, u32_t arg5, u32_t arg6, void *ssf);
+
+__weak ALIAS_OF(handler_no_syscall)
+u32_t z_mrsh_sensor_channel_get(u32_t arg1, u32_t arg2, u32_t arg3,
+         u32_t arg4, u32_t arg5, u32_t arg6, void *ssf);
+
+const _k_syscall_handler_t _k_syscall_table[K_SYSCALL_LIMIT] = {
+	[K_SYSCALL_DEVICE_GET_BINDING] = z_mrsh_device_get_binding,
+    ...
+    [K_SYSCALL_SENSOR_ATTR_SET] = z_mrsh_sensor_attr_set,
+	[K_SYSCALL_SENSOR_SAMPLE_FETCH] = z_mrsh_sensor_sample_fetch,
+	[K_SYSCALL_SENSOR_SAMPLE_FETCH_CHAN] = z_mrsh_sensor_sample_fetch_chan,
+	[K_SYSCALL_SENSOR_CHANNEL_GET] = z_mrsh_sensor_channel_get,
+    ...
+    [K_SYSCALL_BAD] = handler_bad_syscall
+};
+</code></pre><p>driver-validation.h 内生成的是各个驱动系统调用的检查宏，本文不做详细介绍。</p>
+<h4 id="各系统调用的文件">
+  各系统调用的文件
+  <a class="heading-link" href="#%e5%90%84%e7%b3%bb%e7%bb%9f%e8%b0%83%e7%94%a8%e7%9a%84%e6%96%87%e4%bb%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<pre tabindex="0"><code>syscalls/&lt;file&gt;.h                                               
+syscalls/&lt;syscall API name&gt;_mrsh.c      //系统调用代码
+</code></pre><p>&lt;file&gt;.h 这个文件内列出并实现了所有系统调用的用户模式代码。&lt;file&gt;.h中有多少个系统调用，就对应多少个&lt;syscall API name&gt;_mrsh.c 文件，这些文件内实现了系统调用内核模式的代码
+以device为例生成的就是</p>
+<pre tabindex="0"><code>syscalls/device.h
+syscalls/device_get_binding_mrsh.c
+</code></pre><p>以sensor为例生成的就是</p>
+<pre tabindex="0"><code>syscalls/sensor.h
+syscalls/sensor_sample_fetch_mrsh.c
+syscalls/sensor_sample_fetch_chan_mrsh.c
+syscalls/sensor_channel_get_mrsh.c
+syscalls/sensor_attr_set_mrsh.c
+</code></pre><h3 id="各系统调用文件说明">
+  各系统调用文件说明
+  <a class="heading-link" href="#%e5%90%84%e7%b3%bb%e7%bb%9f%e8%b0%83%e7%94%a8%e6%96%87%e4%bb%b6%e8%af%b4%e6%98%8e">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>这里还是以device为例展开说明
+syscalls/device.h是device_get_binding用户模式下的实现：</p>
+<pre tabindex="0"><code>extern struct device * z_impl_device_get_binding(const char * name);
+static inline struct device * device_get_binding(const char * name)
+{
+#ifdef CONFIG_USERSPACE     //如果不支援用户模式，就直接执行系统调用实现z_impl_device_get_binding
+	if (z_syscall_trap()) {//当前是用户模式才执行系统调用, kerner mode还是直接执行z_impl_device_get_binding
+		return (struct device *) z_arch_syscall_invoke1(*(u32_t *)&amp;name, K_SYSCALL_DEVICE_GET_BINDING);
+	}
+#endif
+	compiler_barrier();
+	return z_impl_device_get_binding(name);
+}
+</code></pre><p>生成的syscalls/device.h将被include/device.h包含(见前文代码)，因此呼叫device_get_binding的时候就是呼叫这个API。</p>
+<p>syscalls/device_get_binding_mrsh.c是device_get_binding在内核中系统调用的实现，可以看到最后调用到的是device.c中的z_vrfy_device_get_binding</p>
+<pre tabindex="0"><code>extern struct device * z_vrfy_device_get_binding(const char * name);
+u32_t z_mrsh_device_get_binding(u32_t arg0, u32_t arg1, u32_t arg2,
+		u32_t arg3, u32_t arg4, u32_t arg5, void *ssf)
+{
+	_current_cpu-&gt;syscall_frame = ssf;
+	(void) arg1;	/* unused */
+	(void) arg2;	/* unused */
+	(void) arg3;	/* unused */
+	(void) arg4;	/* unused */
+	(void) arg5;	/* unused */
+	struct device * ret = z_vrfy_device_get_binding(*(const char **)&amp;arg0)
+;
+	return (u32_t) ret;
+}
+</code></pre><h2 id="系统调用过程">
+  系统调用过程
+  <a class="heading-link" href="#%e7%b3%bb%e7%bb%9f%e8%b0%83%e7%94%a8%e8%bf%87%e7%a8%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>下图摘自《Day1-PM-2-1 Zephyr Memory Protection - Wentong Wu》2019 IoT-Open-Source-Forum，说明了系统调用的代码过程：</p>
+<p><img src="/zephyr/zephyr%E7%94%A8%E6%88%B7%E6%A8%A1%E5%BC%8F-%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8/syscallflow_hu_be4784e264021172.webp"
+       srcset="/zephyr/zephyr%E7%94%A8%E6%88%B7%E6%A8%A1%E5%BC%8F-%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8/syscallflow_hu_8b51f68e364c2f.webp 480w, /zephyr/zephyr%E7%94%A8%E6%88%B7%E6%A8%A1%E5%BC%8F-%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8/syscallflow_hu_be4784e264021172.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="326"
+       alt="syscallflow"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>这一节以device_get_binding为例，将前面的零散的分析对应上图串起来，看一下用户模式代码如何通过系统调用进入内核模式执行内核代码的,</p>
+<h3 id="用户空间">
+  用户空间
+  <a class="heading-link" href="#%e7%94%a8%e6%88%b7%e7%a9%ba%e9%97%b4">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<pre tabindex="0"><code>static inline struct device * device_get_binding(const char * name)
+{
+	if (z_syscall_trap()) {
+		return (struct device *) z_arch_syscall_invoke1(*(u32_t *)&amp;name, K_SYSCALL_DEVICE_GET_BINDING);
+	}
+	compiler_barrier();
+	return z_impl_device_get_binding(name);
+}
+</code></pre><p>先展开看z_syscall_trap
+zephyr/include/syscall.h</p>
+<pre tabindex="0"><code>static ALWAYS_INLINE bool z_syscall_trap(void)
+{
+	bool ret = false;
+	ret = z_arch_is_user_context();
+	return ret;
+}
+</code></pre><p>通过z_arch_is_user_context判断是否在用户空间
+zephyr/include/arch/arm/syscall.h</p>
+<pre tabindex="0"><code>static inline bool z_arch_is_user_context(void)
+{
+	u32_t value;
+
+	//通过寄存器IPSR判断目前是否在exception处理中，如果是exception处理，就已经在内核模式，无需再进行系统调用
+	__asm__ volatile(&#34;mrs %0, IPSR\n\t&#34; : &#34;=r&#34;(value));
+	if (value) {
+		return false;
+	}
+
+	//通过寄存器CONTROL的bit0判断目前是否在特权模式下，如果是特权模式说明是内核模式线程，无需再进行系统调用
+	__asm__ volatile(&#34;mrs %0, CONTROL\n\t&#34; : &#34;=r&#34;(value));
+	return (value &amp; 0x1) ? true : false;
+}
+</code></pre><p>确认是在用户模式后，开始系统调用zephyr/include/arch/arm/syscall.h 的系统调用函数发起系统调用</p>
+<pre tabindex="0"><code>z_arch_syscall_invoke1(*(u32_t *)&amp;name, K_SYSCALL_DEVICE_GET_BINDING);
+
+static inline u32_t z_arch_syscall_invoke1(u32_t arg1, u32_t call_id)
+{
+	register u32_t ret __asm__(&#34;r0&#34;) = arg1;        //r0 保存系统调用参数&amp;name
+	register u32_t r6 __asm__(&#34;r6&#34;) = call_id;      //r6 保存系统调用号K_SYSCALL_DEVICE_GET_BINDING
+
+	__asm__ volatile(&#34;svc %[svid]\n&#34;                    //通过svc _SVC_CALL_SYSTEM_CALL指令进入svc exception
+			 : &#34;=r&#34;(ret)
+			 : [svid] &#34;i&#34; (_SVC_CALL_SYSTEM_CALL),
+			   &#34;r&#34; (ret), &#34;r&#34; (r6)
+			 : &#34;r8&#34;, &#34;memory&#34;, &#34;r1&#34;, &#34;r2&#34;, &#34;r3&#34;);
+	return ret;
+}
+</code></pre><p>svc号定义在zephyr/include/arch/arm/syscall.h系统调用的为3</p>
+<pre tabindex="0"><code>#define _SVC_CALL_SYSTEM_CALL		3
+</code></pre><h3 id="svc过程">
+  svc过程
+  <a class="heading-link" href="#svc%e8%bf%87%e7%a8%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>zephyr/arch/arm/core/swap_helper.S中包含了SVC处理exception，系统调用摘要代码如下：</p>
+<pre tabindex="0"><code>SECTION_FUNC(TEXT, __svc)
+    tst lr, #0x4    /* did we come from thread mode ? */
+    ite eq  /* if zero (equal), came from handler mode */
+        mrseq r0, MSP   /* handler mode, stack frame is on MSP */
+        mrsne r0, PSP   /* thread mode, stack frame is on PSP */
+
+    //从堆栈中取出svc number放入r1
+    ldr r1, [r0, #24]   
+    ldrh r1, [r1, #-2]
+
+    ands r1, #0xff
+#if defined(CONFIG_USERSPACE)
+    mrs r2, CONTROL
+
+    //如果是3系统调用，开始执行系统调用
+    cmp r1, #3
+    beq _do_syscall
+
+    //不是正常的svc，跳到_oops处理
+    tst r2, #0x1
+    bne _oops
+
+
+_do_syscall:
+    //将系统调用z_arm_do_syscall函数放入堆栈中PC的位置
+    ldr r8, [r0, #24]   /* grab address of PC from stack frame */
+    ldr r1, =z_arm_do_syscall
+    str r1, [r0, #24]   /* overwrite the PC to point to z_arm_do_syscall */
+
+    //r6中保存了系统调用号，这里检查r6中系统调用号是否有效
+    ldr ip, =K_SYSCALL_LIMIT
+    cmp r6, ip
+    //系统调用有效，跳到valid_syscall_id处理
+    blt valid_syscall_id
+
+    //系统调用号无效，重写K_SYSCALL_BAD到r6
+    str r6, [r0, #0]
+    ldr r6, =K_SYSCALL_BAD
+
+    /* Bad syscalls treated as valid syscalls with ID K_SYSCALL_BAD. */
+
+valid_syscall_id:
+    push {r0, r1}
+    ldr r0, =_kernel
+    ldr r0, [r0, #_kernel_offset_to_current]
+    ldr r1, [r0, #_thread_offset_to_mode]
+    bic r1, #1
+    /* Store (privileged) mode in thread&#39;s mode state variable */
+    str r1, [r0, #_thread_offset_to_mode]
+    dsb
+    //从用户模式切换到内核模式（特权级）
+    bic r2, #1
+    msr CONTROL, r2
+
+    /* ISB is not strictly necessary here (stack pointer is not being
+     * touched), but it&#39;s recommended to avoid executing pre-fetched
+     * instructions with the previous privilege.
+     */
+    isb
+    pop {r0, r1}
+
+    //函数返回，由于之前修改了堆栈中PC位置的值为z_arm_do_syscall, 因此这里返回后将执行z_arm_do_syscall
+     bx lr
+#endif
+</code></pre><p>z_arm_do_syscall在zephyr/arch/arm/core/userspace.S中</p>
+<pre tabindex="0"><code>SECTION_FUNC(TEXT, z_arm_do_syscall)
+    //获取用户模式线程特权模式的专用堆栈
+    ldr ip, =_kernel
+    ldr ip, [ip, #_kernel_offset_to_current]
+    ldr ip, [ip, #_thread_offset_to_priv_stack_start]    /* priv stack ptr */
+    add ip, #CONFIG_PRIVILEGED_STACK_SIZE
+
+    //将堆栈指针切换到用户线程特权模式的专用堆栈上
+    subs ip, #8
+    str sp, [ip, #0]
+    str lr, [ip, #4]
+
+    msr PSP, ip
+
+    //检查是否是错误的系统调用
+    ldr ip, =K_SYSCALL_BAD
+    cmp r6, ip
+    //调到系统调用函数执行
+    bne valid_syscall
+
+    /* BAD SYSCALL path */
+    /* fixup stack frame on the privileged stack, adding ssf */
+    mov ip, sp
+    push {r4,r5,ip,lr}
+    //错误的系统调用处理
+    b dispatch_syscall
+
+valid_syscall:
+    /* push args to complete stack frame */
+    push {r4,r5}
+
+dispatch_syscall:
+    //在系统调用表_k_syscall_table查找r6中保存的系统调用号对应的系统调用函数，并放到ip中。
+    //我们分析的例子里这时r6=K_SYSCALL_DEVICE_GET_BINDING
+    //因此ip是syscall_dispatch.c的_k_syscall_table[K_SYSCALL_DEVICE_GET_BINDING] = z_mrsh_device_get_binding
+    ldr ip, =_k_syscall_table
+    lsl r6, #2
+    add ip, r6
+    ldr ip, [ip]	/* load table address */
+    /* execute function from dispatch table */
+    //跳到找到的系统调用函数执行，这里是z_mrsh_device_get_binding
+    blx ip
+
+    /* restore LR */
+    ldr lr, [sp,#12]
+
+    //切回用户线程堆栈
+    ldr ip, [sp,#8]
+    msr PSP, ip
+
+    push {r0, r1}
+    ldr r0, =_kernel
+    ldr r0, [r0, #_kernel_offset_to_current]
+    ldr r1, [r0, #_thread_offset_to_mode]
+    orrs r1, r1, #1
+    /* Store (unprivileged) mode in thread&#39;s mode state variable */
+    str r1, [r0, #_thread_offset_to_mode]
+    dsb
+    
+    //切回用户模式
+    mrs ip, CONTROL
+    orrs ip, ip, #1
+    msr CONTROL, ip
+
+    /* ISB is not strictly necessary here (stack pointer is not being
+     * touched), but it&#39;s recommended to avoid executing pre-fetched
+     * instructions with the previous privilege.
+     */
+    isb
+    pop {r0, r1}
+
+    /* Zero out volatile (caller-saved) registers so as to not leak state from
+     * kernel mode. The C calling convention for the syscall handler will
+     * restore the others to original values.
+     */
+    mov r1, #0
+    mov r2, #0
+    mov r3, #0
+
+   //从svc返回
+    mov ip, r8
+    orrs ip, ip, #1
+    bx ip
+</code></pre><h3 id="内核空间">
+  内核空间
+  <a class="heading-link" href="#%e5%86%85%e6%a0%b8%e7%a9%ba%e9%97%b4">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>内核空间的系统调用实际处理函数关系如下：
+在系统调用svc下找到
+zephyr/include/generated/syscall_dispatch.c  _k_syscall_table[K_SYSCALL_DEVICE_GET_BINDING] = z_mrsh_device_get_binding
+之后的调用关系
+syscalls/device_get_binding_mrsh.c z_mrsh_device_get_binding
+zephyr/kernel/device.c z_impl_device_get_binding
+其它的系统调用也是一样的套路</p>
+<h2 id="系统调用的其它说明">
+  系统调用的其它说明
+  <a class="heading-link" href="#%e7%b3%bb%e7%bb%9f%e8%b0%83%e7%94%a8%e7%9a%84%e5%85%b6%e5%ae%83%e8%af%b4%e6%98%8e">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="参数传递">
+  参数传递
+  <a class="heading-link" href="#%e5%8f%82%e6%95%b0%e4%bc%a0%e9%80%92">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>参考zephyr/include/arch/arm/syscall.h，以下几点</p>
+<ul>
+<li>输入参数小于等于6个时分别用r0~r5传递</li>
+<li>输入参数大于6个时r0~r4传递前5个，r5作为指针传递其它参数</li>
+<li>r6传递系统调用号</li>
+</ul>
+<h3 id="数据传递">
+  数据传递
+  <a class="heading-link" href="#%e6%95%b0%e6%8d%ae%e4%bc%a0%e9%80%92">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>用户模式和内核模式传递数据需要专用的API，数据传递都是在系统调用的内核模式内执行的
+int z_user_to_copy(void *dst, const void *src, size_t size)             从内核拷贝数据到用户 &ndash; 检查dst是否有写权限
+int z_user_from_copy(void *dst, const void *src, size_t size)       从用户拷贝数据到内核 &ndash; 检查src是否有读权限</p>
+<h2 id="系统调用的堆栈">
+  系统调用的堆栈
+  <a class="heading-link" href="#%e7%b3%bb%e7%bb%9f%e8%b0%83%e7%94%a8%e7%9a%84%e5%a0%86%e6%a0%88">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>在编译后期gen_priv_stacks.py脚本将扫描elf文件，分析找出其中的线程堆栈对象，生成priv_stacks_hash.c文件，在该文件中并为每个堆栈对象建立一个大小为CONFIG_PRIVILEGED_STACK_SIZE的privileged堆栈：</p>
+<pre tabindex="0"><code>static u8_t __used __aligned(Z_PRIVILEGE_STACK_ALIGN) priv_stack_20007800[CONFIG_PRIVILEGED_STACK_SIZE];
+static u8_t __used __aligned(Z_PRIVILEGE_STACK_ALIGN) priv_stack_20008000[CONFIG_PRIVILEGED_STACK_SIZE];
+...
+</code></pre><p>当某个线程进入用户模式时（或是创建成用户模式线程），会将priv_stack查找出来并放到priv_stack_start中，将其作为系统调用时特权模式下的堆栈
+zephyr/arch/arm/core/thread.c</p>
+<pre tabindex="0"><code>FUNC_NORETURN void z_arch_user_mode_enter(k_thread_entry_t user_entry,
+	void *p1, void *p2, void *p3)
+{
+
+	/* Set up privileged stack before entering user mode */
+	_current-&gt;arch.priv_stack_start =
+		(u32_t)z_priv_stack_find(_current-&gt;stack_obj);
+}
+</code></pre><p>查找函数z_priv_stack_find也是在priv_stacks_hash.c, 这里是gen_priv_stacks.py扫描elf文件，生成priv_stacks_hash.gperf文件，然后由gperf工具生成priv_stacks_hash.c，目标是建立一个hash查询函数，gperf细节可自行查找。
+前面系统调用的分析代码有对应汇编代码分析如何切换，这里不做详细分析，流程如下：
+在系统调用期间，用户模式线程对系统调用的访问权限以及传入的参数进行验证。然后将用户模式线程提升为特权模式，将堆栈切换为特权堆栈priv_stack_，然后调用内核API。从内核API返回时，线程将被设置回用户模式，堆栈将还原到用户堆栈。</p>
+<h2 id="总结">
+  总结
+  <a class="heading-link" href="#%e6%80%bb%e7%bb%93">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>系统调用和生成的整个流程可总结如下图：</p>
+<p><img src="/zephyr/zephyr%E7%94%A8%E6%88%B7%E6%A8%A1%E5%BC%8F-%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8/syscallcall_hu_db99511e7fec3511.webp"
+       srcset="/zephyr/zephyr%E7%94%A8%E6%88%B7%E6%A8%A1%E5%BC%8F-%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8/syscallcall_hu_5e9d235a6097320c.webp 480w, /zephyr/zephyr%E7%94%A8%E6%88%B7%E6%A8%A1%E5%BC%8F-%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8/syscallcall_hu_db99511e7fec3511.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="474"
+       alt="syscallcall"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://docs.zephyrproject.org/latest/reference/usermode/syscalls.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/reference/usermode/syscalls.html</a>
+Day1-PM-2-1 Zephyr Memory Protection - Wentong Wu &mdash; IoT-Open-Source-Forum-06-11-2019</p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-系统调用定义" aria-label="展开「系统调用定义」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e7%b3%bb%e7%bb%9f%e8%b0%83%e7%94%a8%e5%ae%9a%e4%b9%89">系统调用定义</a>
+    </div>
+    <ul id="toc-系统调用定义">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8e%9f%e5%88%99">原则</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-方法" aria-label="展开「方法」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e6%96%b9%e6%b3%95">方法</a>
+    </div>
+    <ul id="toc-方法">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#step1-%e5%a3%b0%e6%98%8e%e7%b3%bb%e7%bb%9f%e8%b0%83%e7%94%a8api">Step1-声明系统调用API</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#step2-%e5%ae%9a%e4%b9%89%e7%b3%bb%e7%bb%9f%e8%b0%83%e7%94%a8%e5%ae%9e%e7%8e%b0api">Step2-定义系统调用实现API</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#step3-%e5%ae%9a%e4%b9%89%e7%b3%bb%e7%bb%9f%e8%b0%83%e7%94%a8%e9%aa%8c%e8%af%81api">Step3-定义系统调用验证API</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-系统调用生成" aria-label="展开「系统调用生成」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e7%b3%bb%e7%bb%9f%e8%b0%83%e7%94%a8%e7%94%9f%e6%88%90">系统调用生成</a>
+    </div>
+    <ul id="toc-系统调用生成">
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-生成文件" aria-label="展开「生成文件」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e7%94%9f%e6%88%90%e6%96%87%e4%bb%b6">生成文件</a>
+    </div>
+    <ul id="toc-生成文件">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%85%ac%e5%85%b1%e6%96%87%e4%bb%b6">公共文件</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%90%84%e7%b3%bb%e7%bb%9f%e8%b0%83%e7%94%a8%e7%9a%84%e6%96%87%e4%bb%b6">各系统调用的文件</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%90%84%e7%b3%bb%e7%bb%9f%e8%b0%83%e7%94%a8%e6%96%87%e4%bb%b6%e8%af%b4%e6%98%8e">各系统调用文件说明</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-系统调用过程" aria-label="展开「系统调用过程」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e7%b3%bb%e7%bb%9f%e8%b0%83%e7%94%a8%e8%bf%87%e7%a8%8b">系统调用过程</a>
+    </div>
+    <ul id="toc-系统调用过程">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%94%a8%e6%88%b7%e7%a9%ba%e9%97%b4">用户空间</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#svc%e8%bf%87%e7%a8%8b">svc过程</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%86%85%e6%a0%b8%e7%a9%ba%e9%97%b4">内核空间</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-系统调用的其它说明" aria-label="展开「系统调用的其它说明」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e7%b3%bb%e7%bb%9f%e8%b0%83%e7%94%a8%e7%9a%84%e5%85%b6%e5%ae%83%e8%af%b4%e6%98%8e">系统调用的其它说明</a>
+    </div>
+    <ul id="toc-系统调用的其它说明">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e6%95%b0%e4%bc%a0%e9%80%92">参数传递</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%95%b0%e6%8d%ae%e4%bc%a0%e9%80%92">数据传递</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%b3%bb%e7%bb%9f%e8%b0%83%e7%94%a8%e7%9a%84%e5%a0%86%e6%a0%88">系统调用的堆栈</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%80%bb%e7%bb%93">总结</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2019-10-02</span>
+      <a href="/zephyr/zephyr%E7%94%A8%E6%88%B7%E6%A8%A1%E5%BC%8F-%E6%8A%80%E6%9C%AF%E5%9F%BA%E7%A1%80/">Zephyr用户模式-技术基础</a>
+    </li>
+    <li>
+      <span class="date">2019-10-02</span>
+      <a href="/zephyr/zephyr%E7%94%A8%E6%88%B7%E6%A8%A1%E5%BC%8F-%E7%AE%80%E4%BB%8B/">Zephyr用户模式-简介</a>
+    </li>
+    <li>
+      <span class="date">2019-09-07</span>
+      <a href="/zephyr/zephyr%E4%B8%8Assd1306%E5%8D%8F%E5%90%8Clvgl%E5%B7%A5%E4%BD%9C/">Zephyr上ssd1306协同lvgl工作</a>
+    </li>
+    <li>
+      <span class="date">2019-09-01</span>
+      <a href="/zephyr/ssd1306%E9%A9%B1%E5%8A%A8%E8%A6%81%E7%82%B9/">ssd1306驱动要点</a>
+    </li>
+    <li>
+      <span class="date">2019-08-31</span>
+      <a href="/zephyr/zephyr%E4%BD%BF%E7%94%A8tf%E5%8D%A1/">Zephyr使用TF卡</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

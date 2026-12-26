@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>V3.6.0 on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/v3.6.0/</link>
+    <description>Recent content in V3.6.0 on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Fri, 08 Mar 2024 11:11:54 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/v3.6.0/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr Settings 子系统 使用说明</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-settings%E5%AD%90%E7%B3%BB%E7%BB%9F-%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E/</link>
+      <pubDate>Fri, 08 Mar 2024 11:11:54 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-settings%E5%AD%90%E7%B3%BB%E7%BB%9F-%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E/</guid>
+      <description>&lt;p&gt;Settings 子系统提供持久性存储配置和运行时状态的方法。开发人员能够根据实际状况灵活地选择后端将配置和状态存储在指定的永久性存储器上。简单的说就是 Setting 子系统可以用来存储诸音量,时间长度等数据，并在重开机后也有效。具体的存储位置可以由开发者指定 Setting 的后端。Settings 支持 FCB、NVS 和文件后端，开发人员也可以注册自己实现的 Setting 后端。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr V3.6.0 发布</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-v3.6.0-%E5%8F%91%E5%B8%83/</link>
+      <pubDate>Sun, 25 Feb 2024 09:34:01 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-v3.6.0-%E5%8F%91%E5%B8%83/</guid>
+      <description>&lt;p&gt;Zephyr v3.6.0 在 2024.2.23 按计划正式发布。&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Release 文件&#xA;&lt;a href=&#34;https://github.com/zephyrproject-rtos/zephyr/releases/tag/v3.6.0&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;https://github.com/zephyrproject-rtos/zephyr/releases/tag/v3.6.0&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;Relase Notes&#xA;&lt;a href=&#34;https://docs.zephyrproject.org/3.6.0/releases/release-notes-3.6.html&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;https://docs.zephyrproject.org/3.6.0/releases/release-notes-3.6.html&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;Release Blog&#xA;&lt;a href=&#34;https://www.zephyrproject.org/welcome-zephyr-3-6/&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;https://www.zephyrproject.org/welcome-zephyr-3-6/&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;迁移指南&#xA;&lt;a href=&#34;https://docs.zephyrproject.org/3.6.0/releases/migration-guide-3.6.html&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;https://docs.zephyrproject.org/3.6.0/releases/migration-guide-3.6.html&lt;/a&gt;&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;本次发布增加了发布视频，说明该 v3.6.0 版本的重大变化内容，并相信说明增加内容的使用方法，让使用者可以快速学习到 v3.6.0 中新导入的技术。&#xA;&lt;a href=&#34;https://www.youtube.com/watch?v=PeZp3ZcI5rg&amp;amp;t=1843s&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;https://www.youtube.com/watch?v=PeZp3ZcI5rg&amp;t=1843s&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

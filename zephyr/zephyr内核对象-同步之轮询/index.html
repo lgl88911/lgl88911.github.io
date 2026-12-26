@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr内核对象--同步之轮询 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文简要说明Zephyr polling API的使用和实现。">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr内核对象--同步之轮询">
+  <meta name="twitter:description" content="本文简要说明Zephyr polling API的使用和实现。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E5%90%8C%E6%AD%A5%E4%B9%8B%E8%BD%AE%E8%AF%A2/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr内核对象--同步之轮询">
+  <meta property="og:description" content="本文简要说明Zephyr polling API的使用和实现。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2020-03-28T16:12:26+08:00">
+    <meta property="article:modified_time" content="2020-03-28T16:12:26+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="Poll">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E5%90%8C%E6%AD%A5%E4%B9%8B%E8%BD%AE%E8%AF%A2/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2020-03-28T08:12:26" data-pagefind-meta="date:2020-03-28"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E5%90%8C%E6%AD%A5%E4%B9%8B%E8%BD%AE%E8%AF%A2/">
+              Zephyr内核对象--同步之轮询
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2020-03-28T16:12:26&#43;08:00">
+                  2020-03-28
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：13 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/poll/">Poll</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文简要说明Zephyr polling API的使用和实现。</p>
+<p>在<a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E5%90%8C%E6%AD%A5%E5%AF%B9%E8%B1%A1%E7%AE%80%E4%BB%8B/" >Zephyr内核对象-同步对象简介</a>一文中已经大概介绍了polling API的特性，本文将继续说明polling API的使用和实现。</p>
+<p>轮询API用于同时等待多个条件中的任意一个满足条件。</p>
+<h2 id="使用">
+  使用
+  <a class="heading-link" href="#%e4%bd%bf%e7%94%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="api">
+  API
+  <a class="heading-link" href="#api">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>**void k_poll_event_init(struct k_poll_event <em>event, u32_t type, int mode, void <em>obj)</em></em>
+作用：初始化一个k_poll_event实例，这个实例将被k_poll轮询
+event:要初始化的event
+type：event轮询条件的类型，目前支援三种类型，当使用K_POLL_TYPE_IGNORE 表示该event将被禁用</p>
+<ul>
+<li>K_POLL_TYPE_SIGNAL：poll event 信号</li>
+<li>K_POLL_TYPE_SEM_AVAILABLE: 信号量</li>
+<li>K_POLL_TYPE_FIFO_DATA_AVAILABLE：FIFO，实际上FIFO使用queue实现的，真正的等待条件是queue
+mode：触发模式，目前只支持K_POLL_MODE_NOTIFY_ONLY
+obj：轮询的条件，和type要对应，可以是内核对象或者event signal</li>
+</ul>
+<p>*<em>int k_poll(struct k_poll_event <em>events, int num_events, s32_t timeout)</em></em>
+作用：等待一个或者多个event条件有效。
+events: 等待事件的数组
+num_events: 等待事件的数量，也就是events的个数
+timeout: 等待超时，单位ms。K_NO_WAIT不等待, K_FOREVER一直等
+返回值：当返回0时表示一个或者多个条件有效
+注意事项：</p>
+<ul>
+<li>k_poll收到条件有效时，仅仅是通知到线程该内核对象有效，还需要线程使用代码主动获取内核对象。</li>
+<li>k_poll返回0时，有可能是多个条件有效，需要循环使用k_poll, 每次循环后检查那个event有效，需要将其状态设置为K_POLL_STATE_NOT_READY。</li>
+</ul>
+<p>*<em>void k_poll_signal_init(struct k_poll_signal <em>signal)</em></em>
+作用：初始化一个poll signal, 该信号可以作为poll event的条件
+signal：要初始化的poll signal</p>
+<p>*<em>int k_poll_signal_raise(struct k_poll_signal <em>signal, int result)</em></em>
+作用：发送poll signal
+signal: 要发送的signal
+result: 信号的一个标记值，poll收到信号后可以获得这个值</p>
+<p>*<em>void k_poll_signal_reset(struct k_poll_signal <em>signal)</em></em>
+作用：reset signal，如果一个signal被发送，但未被poll前，可以使用该API reset掉
+signal: 要reset的signal</p>
+<p>**void k_poll_signal_check(struct k_poll_signal *signal, unsigned int <em>signaled, int <em>result)</em></em>
+作用：获取被轮询信号的状态和值
+signal: 要获取的signal
+signaled: 是否已发送signal
+result: 如果已发送，这里是发送的值</p>
+<h3 id="使用说明">
+  使用说明
+  <a class="heading-link" href="#%e4%bd%bf%e7%94%a8%e8%af%b4%e6%98%8e">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>poll由于可以等待多个条件，因此可以将每个条件一个线程等的形式转化为一个线程等多个条件，减少线程节约线程堆栈。
+由于poll被通知并未获取到内核对象，因此实际使用中应劲量避免有将有竞争的内核对象做为poll条件。</p>
+<h4 id="内核对象作为poll条件">
+  内核对象作为poll条件
+  <a class="heading-link" href="#%e5%86%85%e6%a0%b8%e5%af%b9%e8%b1%a1%e4%bd%9c%e4%b8%bapoll%e6%9d%a1%e4%bb%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>初始化poll 条件</p>
+<pre tabindex="0"><code>struct k_poll_event events[2];
+
+void poll_init(void)
+{
+    //将my_sem做为poll条件，注意my_sem，需要单独初始化
+    k_poll_event_init(&amp;events[0],
+                      K_POLL_TYPE_SEM_AVAILABLE,
+                      K_POLL_MODE_NOTIFY_ONLY,
+                      &amp;my_sem);
+
+    //将my_fifo做为poll条件，注意my_fifo，需要单独初始化
+    k_poll_event_init(&amp;events[1],
+                      K_POLL_TYPE_FIFO_DATA_AVAILABLE,
+                      K_POLL_MODE_NOTIFY_ONLY,
+                      &amp;my_fifo);
+}
+</code></pre><p>以上初始化也可以用下面方式代替, 同样注意my_sem和my_fifo需要单独初始化</p>
+<pre tabindex="0"><code>struct k_poll_event events[2] = {
+    K_POLL_EVENT_STATIC_INITIALIZER(K_POLL_TYPE_SEM_AVAILABLE,
+                                    K_POLL_MODE_NOTIFY_ONLY,
+                                    &amp;my_sem, 0),
+    K_POLL_EVENT_STATIC_INITIALIZER(K_POLL_TYPE_FIFO_DATA_AVAILABLE,
+                                    K_POLL_MODE_NOTIFY_ONLY,
+                                    &amp;my_fifo, 0),
+};
+</code></pre><p>poll等待和处理</p>
+<pre tabindex="0"><code>void poll_thread(void)
+{
+    for(;;) {
+        rc = k_poll(events, 2, K_FOREVER);
+        if (events[0].state == K_POLL_STATE_SEM_AVAILABLE) {
+            k_sem_take(events[0].sem, 0);
+            //handle sem
+        } else if (events[1].state == K_POLL_STATE_FIFO_DATA_AVAILABLE) {
+            data = k_fifo_get(events[1].fifo, 0);
+            // handle data
+        }
+        events[0].state = K_POLL_STATE_NOT_READY;
+        events[1].state = K_POLL_STATE_NOT_READY;
+    }
+}
+</code></pre><h4 id="poll-信号处理">
+  poll 信号处理
+  <a class="heading-link" href="#poll-%e4%bf%a1%e5%8f%b7%e5%a4%84%e7%90%86">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>初始化信号，并将其作为poll条件</p>
+<pre tabindex="0"><code>struct k_poll_signal signal;
+void poll_init(void)
+{
+    k_poll_signal_init(&amp;signal);
+
+     struct k_poll_event events[1] = {
+        K_POLL_EVENT_INITIALIZER(K_POLL_TYPE_SIGNAL,
+                                 K_POLL_MODE_NOTIFY_ONLY,
+                                 &amp;signal),
+    };
+}
+</code></pre><p>线程A poll信号是否发生</p>
+<pre tabindex="0"><code>void thread_A(void){
+    while(1){
+            k_poll(events, 1, K_FOREVER);
+
+            if (events[0].signal-&gt;result == 0x1337) {
+                // A-OK!
+            } else {
+                // weird error
+            }
+
+            events[0].signal-&gt;signaled = 0;
+            events[0].state = K_POLL_STATE_NOT_READY;
+    }
+}
+</code></pre><p>发送信号</p>
+<pre tabindex="0"><code>k_poll_signal_raise(&amp;signal, 0x1337);
+</code></pre><h2 id="实现">
+  实现
+  <a class="heading-link" href="#%e5%ae%9e%e7%8e%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="通知机制">
+  通知机制
+  <a class="heading-link" href="#%e9%80%9a%e7%9f%a5%e6%9c%ba%e5%88%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>poll初始化时一个等待条件对应一个poll event
+poll将维护一个poll events链表，当一个thread进行k_poll等待某些条件时，这些条件对应的的poll event被加入到poll event链表中。同时会将等待的thread和一个poller 存储在poll event中。然后thread进入超时等待，处于pending状态。
+当等待条件发生时，等待条件会主动呼叫对应自己poll event内poller中的callback，callback内会将poll event的thread从pending状态变为ready状态。
+之后thread继续运行，将已经就绪的poll event从链表中取出，完成k_poll轮询。</p>
+<h3 id="数据结构及类型介绍">
+  数据结构及类型介绍
+  <a class="heading-link" href="#%e6%95%b0%e6%8d%ae%e7%bb%93%e6%9e%84%e5%8f%8a%e7%b1%bb%e5%9e%8b%e4%bb%8b%e7%bb%8d">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>一个poll event的结构体如下</p>
+<pre tabindex="0"><code>struct k_poll_event {
+	sys_dnode_t _node;          // poll event链表用
+
+	struct _poller *poller;     //poller，存储回调和polling状态
+
+	u32_t tag:8;                        //zephyr内核没有使用，可以被用户设置
+
+	u32_t type:_POLL_NUM_TYPES;     //poll 条件类型
+
+	u32_t state:_POLL_NUM_STATES;   //poll event的状态
+
+	u32_t mode:1;       //poll 模式，目前只有一种
+
+	u32_t unused:_POLL_EVENT_NUM_UNUSED_BITS;
+
+	union {             //保存poll条件的句柄
+		void *obj;
+		struct k_poll_signal *signal;
+		struct k_sem *sem;
+		struct k_fifo *fifo;
+		struct k_queue *queue;
+	};
+};
+</code></pre><p>poll条件类型定义如下：</p>
+<pre tabindex="0"><code>enum _poll_types_bits {
+	/* can be used to ignore an event */
+	_POLL_TYPE_IGNORE,
+
+	/* to be signaled by k_poll_signal_raise() */
+	_POLL_TYPE_SIGNAL,
+
+	/* semaphore availability */
+	_POLL_TYPE_SEM_AVAILABLE,
+
+	/* queue/fifo/lifo data availability */
+	_POLL_TYPE_DATA_AVAILABLE,
+
+	_POLL_NUM_TYPES
+};
+</code></pre><p>可以看出等待条件有3种poll signal, sem, queue(fifo/lifo是由queue实现)</p>
+<p>poll状态类型定义如下</p>
+<pre tabindex="0"><code>enum _poll_states_bits {
+	/* default state when creating event */
+	_POLL_STATE_NOT_READY,
+
+	/* signaled by k_poll_signal_raise() */
+	_POLL_STATE_SIGNALED,
+
+	/* semaphore is available */
+	_POLL_STATE_SEM_AVAILABLE,
+
+	/* data is available to read on queue/fifo/lifo */
+	_POLL_STATE_DATA_AVAILABLE,
+
+	/* queue/fifo/lifo wait was cancelled */
+	_POLL_STATE_CANCELLED,
+
+	_POLL_NUM_STATES
+};
+</code></pre><p>一个poller的结构体如下</p>
+<pre tabindex="0"><code>struct _poller {
+	volatile bool is_polling;       //是否需要polling
+	struct k_thread *thread;     //是那个thread在polling
+	_poller_cb_t cb;                    // 条件满足时使用这个cb通知条件已发生
+};
+</code></pre><h3 id="初始化">
+  初始化
+  <a class="heading-link" href="#%e5%88%9d%e5%a7%8b%e5%8c%96">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>k_poll_event_init其实就是将k_poll_event和等待条件建立联系，然后初始化类型和状态</p>
+<pre tabindex="0"><code>void k_poll_event_init(struct k_poll_event *event, u32_t type,
+		       int mode, void *obj)
+{
+	event-&gt;poller = NULL;
+	/* event-&gt;tag is left uninitialized: the user will set it if needed */
+	event-&gt;type = type;
+	event-&gt;state = K_POLL_STATE_NOT_READY;
+	event-&gt;mode = mode;
+	event-&gt;unused = 0U;
+	event-&gt;obj = obj;       //将等待条件和poll event建立联系
+}
+</code></pre><h3 id="等待及通知">
+  等待及通知
+  <a class="heading-link" href="#%e7%ad%89%e5%be%85%e5%8f%8a%e9%80%9a%e7%9f%a5">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="k_poll等待">
+  k_poll等待
+  <a class="heading-link" href="#k_poll%e7%ad%89%e5%be%85">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>k_poll首先给要poll 的event注册poller，然后等待条件发生，细节代码比较多，这里只列出主要的分析
+k_poll-&gt;z_impl_k_poll</p>
+<pre tabindex="0"><code>int z_impl_k_poll(struct k_poll_event *events, int num_events, s32_t timeout)
+{
+	int events_registered;
+	k_spinlock_key_t key;
+    //为poll event准备poller
+	struct _poller poller = { .is_polling = true,
+				  .thread     = _current,                       //将当前thread提供给poller，将来callback时让该thread退出pending
+				  .cb         = k_poll_poller_cb };
+
+	__ASSERT(!arch_is_in_isr(), &#34;&#34;);        // isr中不允许使用k_poll
+	__ASSERT(events != NULL, &#34;NULL events\n&#34;);
+	__ASSERT(num_events &gt;= 0, &#34;&lt;0 events\n&#34;);
+
+    //注册poller给poll event，并检查是否已经有就绪的条件
+	events_registered = register_events(events, num_events, &amp;poller,
+					    (timeout == K_NO_WAIT));
+
+	key = k_spin_lock(&amp;lock);
+
+    //如果已经有就绪的条件，清除注册的poll event，并返回表示已经有条件满足
+	if (!poller.is_polling) {
+		clear_event_registrations(events, events_registered, key);
+		k_spin_unlock(&amp;lock, key);
+		return 0;
+	}
+
+	poller.is_polling = false;
+    //如果不等待条件满足，直接退出
+	if (timeout == K_NO_WAIT) {
+		k_spin_unlock(&amp;lock, key);
+		return -EAGAIN;
+	}
+
+    //等待条件满足，条件满足时会通过poller的callback通知该thread退出等待状态
+    //等待超时会发生调度
+	_wait_q_t wait_q = Z_WAIT_Q_INIT(&amp;wait_q);
+	int swap_rc = z_pend_curr(&amp;lock, key, &amp;wait_q, timeout);
+
+    //等待结束后将清楚掉已经注册的event
+	key = k_spin_lock(&amp;lock);
+	clear_event_registrations(events, events_registered, key);
+	k_spin_unlock(&amp;lock, key);
+
+	return swap_rc;
+}
+</code></pre><p>这里也可以看到条件满足后只是k_poll不再阻塞直接退出，也就是前面提到的k_poll等到内核对象条件满足后并不会获取内核对象(sem/queue/poll signal)。</p>
+<h4 id="条件满足通知">
+  条件满足通知
+  <a class="heading-link" href="#%e6%9d%a1%e4%bb%b6%e6%bb%a1%e8%b6%b3%e9%80%9a%e7%9f%a5">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>前面说过3种内核对象条件都会通知，3个对内对象最后都是使用signal_poll_event进行通知
+在<a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E5%90%8C%E6%AD%A5%E4%B9%8B%E4%BF%A1%E5%8F%B7%E9%87%8F/" >Zephyr内核对象&ndash;同步之信号量</a>一文中曾经提到过k_sem_give中会通知poll，流程是z_impl_k_sem_give-&gt;handle_poll_events其实现如下</p>
+<pre tabindex="0"><code>static inline void handle_poll_events(struct k_sem *sem)
+{
+#ifdef CONFIG_POLL
+	z_handle_obj_poll_events(&amp;sem-&gt;poll_events, K_POLL_STATE_SEM_AVAILABLE);
+#else
+	ARG_UNUSED(sem);
+#endif
+}
+</code></pre><p>k_queue在k_queue_insert/k_queue_append-&gt;queue_insert-&gt;handle_poll_events其实现如下</p>
+<pre tabindex="0"><code>static inline void handle_poll_events(struct k_queue *queue, u32_t state)
+{
+	z_handle_obj_poll_events(&amp;queue-&gt;poll_events, state);
+}
+</code></pre><pre tabindex="0"><code>void z_handle_obj_poll_events(sys_dlist_t *events, u32_t state)
+{
+	struct k_poll_event *poll_event;
+
+	poll_event = (struct k_poll_event *)sys_dlist_get(events);
+	if (poll_event != NULL) {
+		(void) signal_poll_event(poll_event, state);	//通知条件满足
+	}
+}
+</code></pre><p>k_poll_signal在z_impl_k_poll_signal_raise-&gt;signal_poll_event
+因此无论那种条件最后都是通过signal_poll_event通知等待线程条件已经就绪，signal_poll_event中使用poller中callback对thread进行通知，前面分析可以看到callback是k_poll_poller_cb</p>
+<pre tabindex="0"><code>static int k_poll_poller_cb(struct k_poll_event *event, u32_t state)
+{
+	struct k_thread *thread = event-&gt;poller-&gt;thread;
+
+	if (!z_is_thread_pending(thread)) {
+		return 0;
+	}
+
+	if (z_is_thread_timeout_expired(thread)) {
+		return -EAGAIN;
+	}
+
+	z_unpend_thread(thread);
+	arch_thread_return_value_set(thread,
+		state == K_POLL_STATE_CANCELLED ? -EINTR : 0);
+
+	if (!z_is_thread_ready(thread)) {
+		return 0;
+	}
+	//在这里让等待k_poll的线程就绪，上一节的等待thread就在这里被通知退出等待
+	z_ready_thread(thread);
+
+	return 0;
+}
+</code></pre><h4 id="整体流程">
+  整体流程
+  <a class="heading-link" href="#%e6%95%b4%e4%bd%93%e6%b5%81%e7%a8%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>再向下分析就是poll event的管理，这些API比较繁杂，如果分析代码那面陷入细节，下面通过两张附图说明poll的event管理过程。
+当创建一个条件对象时(sem/queue/poll signal), 会有一个对应的poll event list, 每有一个thread对该条件对象进行poll就会加入对应的Poll event到该链表，加入链表的顺序是按优先级由高到底排列。也就是说一旦条件对象就绪，高优先级thread会先被通知。如下图</p>
+<p><img src="/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E5%90%8C%E6%AD%A5%E4%B9%8B%E8%BD%AE%E8%AF%A2/poll_list_hu_a7c7d86bcecbc82.webp"
+       srcset="/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E5%90%8C%E6%AD%A5%E4%B9%8B%E8%BD%AE%E8%AF%A2/poll_list_hu_a7c7d86bcecbc82.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="155"
+       alt="poll_list"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<p>下图为k_poll的整体流程图，说明了操作和poll event管理的对应</p>
+<p><img src="/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E5%90%8C%E6%AD%A5%E4%B9%8B%E8%BD%AE%E8%AF%A2/poll_hu_74e69d44e940bd2c.webp"
+       srcset="/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E5%90%8C%E6%AD%A5%E4%B9%8B%E8%BD%AE%E8%AF%A2/poll_hu_e37cc3ba890fefb5.webp 480w, /zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E5%90%8C%E6%AD%A5%E4%B9%8B%E8%BD%AE%E8%AF%A2/poll_hu_74e69d44e940bd2c.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="585"
+       alt="poll"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>说明以上流程：</p>
+<ol>
+<li>初始化条件对象(sem/Queue/poll signal)，初始化对象时，该对象的poll_events链表为空</li>
+<li>初始化poll_event，将poll_event和条件对象关联(相互指向)，并初始化poll_event相关字段</li>
+<li>k_poll注册要等待的poll_event，也就是将poll_event加入到条件对象的poll_events链表中，一个条件对象一条链表，每当多一个thread等待这个条件对象时，就会插入一个节点，插入节点
+ 3.a 为poller指定callback
+ 3.b 为poller指定callback会通知的thread
+ 3.c 将等待的poll_event按线程的优先级顺序插入到条件对象的poll_events链表中
+ 3.d 为poll_event指定poller</li>
+<li>k_poll的thread被z_pend_curr开始等待通知</li>
+<li>当条件对象发生时(sem/queue/poll signal),会先从这些条件对象的结构体中找到poll_events链表，然后移除第一个节点得到poll_event再通过poller中的callback通知pending的thread就绪，到此时k_poll等待的thread等到条件恢复执行</li>
+</ol>
+<h3 id="poll信号">
+  poll信号
+  <a class="heading-link" href="#poll%e4%bf%a1%e5%8f%b7">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>三个等待条件中sem和queue是对外的内核对象，会有其它文章进行分析，这里说一下专门给poll用的poll signal实现. 数据结构如下</p>
+<pre tabindex="0"><code>struct k_poll_signal {
+	/** PRIVATE - DO NOT TOUCH */
+	sys_dlist_t poll_events;	//前面介绍过用于串接等待该signal的poll_event为链表
+
+	unsigned int signaled;		//是否已经发送信号
+
+	int result;		//信号值，就是前面示例中的0x1337
+};
+</code></pre><h4 id="初始化-1">
+  初始化
+  <a class="heading-link" href="#%e5%88%9d%e5%a7%8b%e5%8c%96-1">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>k_poll_signal_init-&gt;z_impl_k_poll_signal_init</p>
+<pre tabindex="0"><code>void z_impl_k_poll_signal_init(struct k_poll_signal *signal)
+{
+	sys_dlist_init(&amp;signal-&gt;poll_events);	//初始化链表
+	signal-&gt;signaled = 0U;									//无信号发送
+	/* signal-&gt;result is left unitialized */
+	z_object_init(signal);
+}
+</code></pre><h4 id="发送信号">
+  发送信号
+  <a class="heading-link" href="#%e5%8f%91%e9%80%81%e4%bf%a1%e5%8f%b7">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>k_poll_signal_raise-&gt;z_impl_k_poll_signal_raise</p>
+<pre tabindex="0"><code>int z_impl_k_poll_signal_raise(struct k_poll_signal *signal, int result)
+{
+	k_spinlock_key_t key = k_spin_lock(&amp;lock);
+	struct k_poll_event *poll_event;
+
+	signal-&gt;result = result;	//设置信号值
+	signal-&gt;signaled = 1U;    //有信号发送
+
+	//从等待的poll event list中取出第一个poll event
+	poll_event = (struct k_poll_event *)sys_dlist_get(&amp;signal-&gt;poll_events);
+	if (poll_event == NULL) {
+		k_spin_unlock(&amp;lock, key);
+		return 0;
+	}
+
+	//通知等待该poll event的信号条件已满足，这里也就会通过poll event中poller-&gt;cb 回调k_poll_poller_cb
+	int rc = signal_poll_event(poll_event, K_POLL_STATE_SIGNALED);
+
+	z_reschedule(&amp;lock, key);
+	return rc;
+}
+</code></pre><h3 id="poll-event">
+  poll event
+  <a class="heading-link" href="#poll-event">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="register_events">
+  register_events
+  <a class="heading-link" href="#register_events">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>将等待的poll event加入到条件对象的链表中</p>
+<pre tabindex="0"><code>static inline int register_events(struct k_poll_event *events,
+				  int num_events,
+				  struct _poller *poller,
+				  bool just_check)
+{
+	int events_registered = 0;
+
+	for (int ii = 0; ii &lt; num_events; ii++) {
+		k_spinlock_key_t key;
+		u32_t state;
+
+		key = k_spin_lock(&amp;lock);
+		//使用is_condition_met查询是否条件对象已经满足
+		//一些情况下在k_poll前sem/queue/poll signal已经就绪
+		if (is_condition_met(&amp;events[ii], &amp;state)) {
+			//如果有条件对象就绪，就不再polling，将event状态设置为ready
+			set_event_ready(&amp;events[ii], state);
+			//将is_polling设置为false，表示无需再polling
+			poller-&gt;is_polling = false;
+		} else if (!just_check &amp;&amp; poller-&gt;is_polling) {		//对于K_NO_WAIT的k_poll，just_check会传false进来，也就是说只执行前面的检查，看是否有条件对象就绪，如果没有不会进行event注册
+			//注册poll event
+			int rc = register_event(&amp;events[ii], poller);
+			if (rc == 0) {
+				events_registered += 1;
+			} else {
+				__ASSERT(false, &#34;unexpected return code\n&#34;);
+			}
+		}
+		k_spin_unlock(&amp;lock, key);
+	}
+</code></pre><p>条件就绪检查</p>
+<pre tabindex="0"><code>static inline bool is_condition_met(struct k_poll_event *event, u32_t *state)
+{
+	switch (event-&gt;type) {
+	case K_POLL_TYPE_SEM_AVAILABLE:
+		//检查是否有信号
+		if (k_sem_count_get(event-&gt;sem) &gt; 0) {
+			*state = K_POLL_STATE_SEM_AVAILABLE;
+			return true;
+		}
+		break;
+	case K_POLL_TYPE_DATA_AVAILABLE:
+		//检查queue中是否有数据
+		if (!k_queue_is_empty(event-&gt;queue)) {
+			*state = K_POLL_STATE_FIFO_DATA_AVAILABLE;
+			return true;
+		}
+		break;
+	case K_POLL_TYPE_SIGNAL:
+		//检查是否已发出poll signal
+		if (event-&gt;signal-&gt;signaled != 0U) {
+			*state = K_POLL_STATE_SIGNALED;
+			return true;
+		}
+		break;
+	case K_POLL_TYPE_IGNORE:
+		break;
+	default:
+		__ASSERT(false, &#34;invalid event type (0x%x)\n&#34;, event-&gt;type);
+		break;
+	}
+
+	return false;
+}
+</code></pre><p>注册event
+register_event-&gt;add_event</p>
+<pre tabindex="0"><code>static inline int register_event(struct k_poll_event *event,
+				 struct _poller *poller)
+{
+	//根据不同的条件类型，使用add_event将event注册到条件对象的poll events链表中
+	switch (event-&gt;type) {
+	case K_POLL_TYPE_SEM_AVAILABLE:
+		__ASSERT(event-&gt;sem != NULL, &#34;invalid semaphore\n&#34;);
+		add_event(&amp;event-&gt;sem-&gt;poll_events, event, poller);
+		break;
+	case K_POLL_TYPE_DATA_AVAILABLE:
+		__ASSERT(event-&gt;queue != NULL, &#34;invalid queue\n&#34;);
+		add_event(&amp;event-&gt;queue-&gt;poll_events, event, poller);
+		break;
+	case K_POLL_TYPE_SIGNAL:
+		__ASSERT(event-&gt;signal != NULL, &#34;invalid poll signal\n&#34;);
+		add_event(&amp;event-&gt;signal-&gt;poll_events, event, poller);
+		break;
+	case K_POLL_TYPE_IGNORE:
+		/* nothing to do */
+		break;
+	default:
+		__ASSERT(false, &#34;invalid event type\n&#34;);
+		break;
+	}
+
+	//根系poller，之后这个event就会使用这个poller内的callback通知等待thread就绪
+	event-&gt;poller = poller;
+
+	return 0;
+}
+
+static inline void add_event(sys_dlist_t *events, struct k_poll_event *event,
+			     struct _poller *poller)
+{
+	struct k_poll_event *pending;
+	//events是一个双向循环链表，里面放的poll event是按等待它thread的优先级从高到底排序
+	//这里取最后一个节点，也就是优先级最低的节点
+	//如果链表中没有节点，或者是要注册的event所属thread优先级比最低的节点的线程优先级都低，就将注册的event插入到最后
+	pending = (struct k_poll_event *)sys_dlist_peek_tail(events);
+	if ((pending == NULL) ||
+		z_is_t1_higher_prio_than_t2(pending-&gt;poller-&gt;thread,
+					    poller-&gt;thread)) {
+		sys_dlist_append(events, &amp;event-&gt;_node);
+		return;
+	}
+
+	//遍历整个链表，将Poll event按thread优先级进行插入
+	SYS_DLIST_FOR_EACH_CONTAINER(events, pending, _node) {
+		if (z_is_t1_higher_prio_than_t2(poller-&gt;thread,
+						pending-&gt;poller-&gt;thread)) {
+			sys_dlist_insert(&amp;pending-&gt;_node, &amp;event-&gt;_node);
+			return;
+		}
+	}
+
+	sys_dlist_append(events, &amp;event-&gt;_node);
+}
+</code></pre><h4 id="clear_event_registrations">
+  clear_event_registrations
+  <a class="heading-link" href="#clear_event_registrations">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>清除event，当poll条件满足后, k_poll恢复执行，会使用clear_event_registrations将所有注册的event全部清除</p>
+<pre tabindex="0"><code>static inline void clear_event_registrations(struct k_poll_event *events,
+					      int num_events,
+					      k_spinlock_key_t key)
+{
+	//使用clear_event_registration清除event
+	while (num_events--) {
+		clear_event_registration(&amp;events[num_events]);
+		k_spin_unlock(&amp;lock, key);
+		key = k_spin_lock(&amp;lock);
+	}
+}
+static inline void clear_event_registration(struct k_poll_event *event)
+{
+	bool remove = false;
+
+	//移除poller
+	event-&gt;poller = NULL;
+
+	//将poll event从链表中移除
+	if (remove &amp;&amp; sys_dnode_is_linked(&amp;event-&gt;_node)) {
+		sys_dlist_remove(&amp;event-&gt;_node);
+	}
+}
+</code></pre><h3 id="再谈k_poll">
+  再谈k_poll
+  <a class="heading-link" href="#%e5%86%8d%e8%b0%88k_poll">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>有了poll event的管理，我们再结合之前的原理来再来分析一次k_poll
+k_poll-&gt;z_impl_k_poll</p>
+<pre tabindex="0"><code>int z_impl_k_poll(struct k_poll_event *events, int num_events, s32_t timeout)
+{
+	int events_registered;
+	k_spinlock_key_t key;
+
+	//为poll event初始化poller，里面包含通知的callback函数k_poll_poller_cb
+	struct _poller poller = { .is_polling = true,
+				  .thread     = _current,
+				  .cb         = k_poll_poller_cb };
+
+	//ISR中不允许k_poll
+	__ASSERT(!arch_is_in_isr(), &#34;&#34;);
+
+	//检查要poll event的参数
+	__ASSERT(events != NULL, &#34;NULL events\n&#34;);
+	__ASSERT(num_events &gt;= 0, &#34;&lt;0 events\n&#34;);
+
+	//注册poll event
+	//这里会根据timeout，通知register_events是否只是检查条件就绪，而不真正的注册poll event
+	events_registered = register_events(events, num_events, &amp;poller,
+					    (timeout == K_NO_WAIT));
+
+	key = k_spin_lock(&amp;lock);
+
+	//前面分析过在register_events时会检查条件对象, 如果条件对象满足会将is_polling设置为false
+	//因此检查is_polling为false时，表面已经有条件对象满足，这里就清楚已注册的event，然后直接返回表示已经等到条件对象
+	if (!poller.is_polling) {
+		clear_event_registrations(events, events_registered, key);
+		k_spin_unlock(&amp;lock, key);
+		return 0;
+	}
+
+	poller.is_polling = false;
+
+	//如果没有条件对象满足，而又不等待就直接退出
+	if (timeout == K_NO_WAIT) {
+		k_spin_unlock(&amp;lock, key);
+		return -EAGAIN;
+	}
+
+	_wait_q_t wait_q = Z_WAIT_Q_INIT(&amp;wait_q);
+	//将当前线程pending住等待条件满足
+	//条件对象满足后会通过poller中的callback让这个等待的thread ready继续执行
+	//在timeout 后都没有等待条件对象满足，thread也会继续执行
+	int swap_rc = z_pend_curr(&amp;lock, key, &amp;wait_q, timeout);
+
+	//等待到条件满足或者超时，线程退出pending继续执行
+	//清除本次注册的Poll event
+	key = k_spin_lock(&amp;lock);
+	clear_event_registrations(events, events_registered, key);
+	k_spin_unlock(&amp;lock, key);
+
+	return swap_rc;
+}
+</code></pre><h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://docs.zephyrproject.org/latest/reference/kernel/other/polling.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/reference/kernel/other/polling.html</a></p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-使用" aria-label="展开「使用」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e4%bd%bf%e7%94%a8">使用</a>
+    </div>
+    <ul id="toc-使用">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#api">API</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-使用说明" aria-label="展开「使用说明」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e4%bd%bf%e7%94%a8%e8%af%b4%e6%98%8e">使用说明</a>
+    </div>
+    <ul id="toc-使用说明">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%86%85%e6%a0%b8%e5%af%b9%e8%b1%a1%e4%bd%9c%e4%b8%bapoll%e6%9d%a1%e4%bb%b6">内核对象作为poll条件</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#poll-%e4%bf%a1%e5%8f%b7%e5%a4%84%e7%90%86">poll 信号处理</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-实现" aria-label="展开「实现」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%ae%9e%e7%8e%b0">实现</a>
+    </div>
+    <ul id="toc-实现">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%80%9a%e7%9f%a5%e6%9c%ba%e5%88%b6">通知机制</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%95%b0%e6%8d%ae%e7%bb%93%e6%9e%84%e5%8f%8a%e7%b1%bb%e5%9e%8b%e4%bb%8b%e7%bb%8d">数据结构及类型介绍</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%88%9d%e5%a7%8b%e5%8c%96">初始化</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-等待及通知" aria-label="展开「等待及通知」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e7%ad%89%e5%be%85%e5%8f%8a%e9%80%9a%e7%9f%a5">等待及通知</a>
+    </div>
+    <ul id="toc-等待及通知">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#k_poll%e7%ad%89%e5%be%85">k_poll等待</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%9d%a1%e4%bb%b6%e6%bb%a1%e8%b6%b3%e9%80%9a%e7%9f%a5">条件满足通知</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%95%b4%e4%bd%93%e6%b5%81%e7%a8%8b">整体流程</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-poll信号" aria-label="展开「poll信号」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#poll%e4%bf%a1%e5%8f%b7">poll信号</a>
+    </div>
+    <ul id="toc-poll信号">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%88%9d%e5%a7%8b%e5%8c%96-1">初始化</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%91%e9%80%81%e4%bf%a1%e5%8f%b7">发送信号</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-poll-event" aria-label="展开「poll event」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#poll-event">poll event</a>
+    </div>
+    <ul id="toc-poll-event">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#register_events">register_events</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#clear_event_registrations">clear_event_registrations</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%86%8d%e8%b0%88k_poll">再谈k_poll</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2020-03-27</span>
+      <a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E5%90%8C%E6%AD%A5%E4%B9%8B%E4%BA%92%E6%96%A5%E9%87%8F/">Zephyr内核对象--同步之互斥量</a>
+    </li>
+    <li>
+      <span class="date">2020-03-27</span>
+      <a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E5%90%8C%E6%AD%A5%E4%B9%8B%E4%BF%A1%E5%8F%B7%E9%87%8F/">Zephyr内核对象--同步之信号量</a>
+    </li>
+    <li>
+      <span class="date">2020-03-26</span>
+      <a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E5%90%8C%E6%AD%A5%E5%AF%B9%E8%B1%A1%E7%AE%80%E4%BB%8B/">Zephyr内核对象--同步对象简介</a>
+    </li>
+    <li>
+      <span class="date">2020-03-21</span>
+      <a href="/zephyr/zephyr%E8%AE%BE%E5%A4%87%E6%A0%91%E7%94%9F%E6%88%90c%E5%AE%8F%E8%A7%84%E5%88%99/">Zephyr设备树生成C宏规则</a>
+    </li>
+    <li>
+      <span class="date">2020-03-18</span>
+      <a href="/zephyr/zephyr%E5%8D%87%E7%BA%A7%E4%B8%BAwest0-7-2%E9%97%AE%E9%A2%98%E5%A4%84%E7%90%86/">Zephyr升级为West0.7.2问题处理</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

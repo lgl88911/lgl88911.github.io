@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Sbom on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/sbom/</link>
+    <description>Recent content in Sbom on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Tue, 12 Jul 2022 19:23:51 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/sbom/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr如何生成软件物料清单</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%A6%82%E4%BD%95%E7%94%9F%E6%88%90%E8%BD%AF%E4%BB%B6%E7%89%A9%E6%96%99%E6%B8%85%E5%8D%95/</link>
+      <pubDate>Tue, 12 Jul 2022 19:23:51 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%A6%82%E4%BD%95%E7%94%9F%E6%88%90%E8%BD%AF%E4%BB%B6%E7%89%A9%E6%96%99%E6%B8%85%E5%8D%95/</guid>
+      <description>&lt;p&gt;本文说明如何为Zephyr生成SPDX标准的软件物料清单。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

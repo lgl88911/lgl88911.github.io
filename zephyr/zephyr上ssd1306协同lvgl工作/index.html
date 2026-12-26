@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr上ssd1306协同lvgl工作 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文介绍如何在zephyr上配置ssd1306和lvgl，并让二者协同工作.">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr上ssd1306协同lvgl工作">
+  <meta name="twitter:description" content="本文介绍如何在zephyr上配置ssd1306和lvgl，并让二者协同工作.">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E4%B8%8Assd1306%E5%8D%8F%E5%90%8Clvgl%E5%B7%A5%E4%BD%9C/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr上ssd1306协同lvgl工作">
+  <meta property="og:description" content="本文介绍如何在zephyr上配置ssd1306和lvgl，并让二者协同工作.">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2019-09-07T18:18:28+08:00">
+    <meta property="article:modified_time" content="2019-09-07T18:18:28+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="Lvgl">
+    <meta property="article:tag" content="Ssd1306">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E4%B8%8Assd1306%E5%8D%8F%E5%90%8Clvgl%E5%B7%A5%E4%BD%9C/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2019-09-07T10:18:28" data-pagefind-meta="date:2019-09-07"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E4%B8%8Assd1306%E5%8D%8F%E5%90%8Clvgl%E5%B7%A5%E4%BD%9C/">
+              Zephyr上ssd1306协同lvgl工作
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2019-09-07T18:18:28&#43;08:00">
+                  2019-09-07
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：4 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/lvgl/">Lvgl</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/ssd1306/">Ssd1306</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文介绍如何在zephyr上配置ssd1306和lvgl，并让二者协同工作.</p>
+<p>LittlevGL(lvgl) 是一个开源免费的GUI, zephyr将其作为gui组件。SSD1306是一款单色的OLED屏，只有0.96寸大，分辨率为128*64。 一般情况下我们都是直接对SSD1306进行控制，在其framebuffer上画图需要的东西。但在Zephyr上，我们可用通过lvgl很方便在SSD1306上显示出我需要的内容。本文描述如何在Zephyr上配置ssd1306和lvgl，并基于nrf52832演示lvgl和ssd1306协同工作。</p>
+<h2 id="配置ssd1306">
+  配置SSD1306
+  <a class="heading-link" href="#%e9%85%8d%e7%bd%aessd1306">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>ssd1306一般有SPI和I2C接口，这里使用的I2C接口，配置SSD1306很简单只用在设备树中描述SSD1306使用的I2C情况，并在配置文件中启动SSD1306既可</p>
+<h3 id="设备树修改">
+  设备树修改
+  <a class="heading-link" href="#%e8%ae%be%e5%a4%87%e6%a0%91%e4%bf%ae%e6%94%b9">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>在你板子的dts文件中加入如下内容</p>
+<pre tabindex="0"><code>&amp;i2c0 {
+	status = &#34;okay&#34;;
+	sda-pin = &lt;5&gt;;
+	scl-pin = &lt;4&gt;;
+	clock-frequency = &lt;I2C_BITRATE_FAST&gt;;
+
+	ssd1306@3c{
+		compatible = &#34;solomon,ssd1306fb&#34;;
+		reg = &lt;0x3c&gt;;
+		label = &#34;SSD1306&#34;;
+		width = &lt;128&gt;;
+		height = &lt;64&gt;;
+		segment-offset = &lt;0&gt;;
+		page-offset = &lt;0&gt;;
+		display-offset = &lt;0&gt;;
+		segment-remap;
+		com-invdir;
+		prechargep = &lt;0x22&gt;;
+	};
+};
+</code></pre><p>以上内容含义如下:</p>
+<ul>
+<li>ssd1306使用i2c0，SDA为引脚5， SCK为引脚4</li>
+<li>I2C通讯速率为400kbps(参考nclude/dt-bindings/i2c/i2c.h)</li>
+<li>ssd1306的i2c地址为3c</li>
+<li>ssd1306的lable为SSD1306 (zephyr display drv name，后面配置LVGL display name要用到)
+其它ssd1306的参数可以参考dts/bindings/display/solomon,ssd1306fb.yaml，都会被对应的转化为宏在驱动代码ssd1306.c里面体现，这里就不做详细介绍。</li>
+</ul>
+<h3 id="配置文件修改">
+  配置文件修改
+  <a class="heading-link" href="#%e9%85%8d%e7%bd%ae%e6%96%87%e4%bb%b6%e4%bf%ae%e6%94%b9">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>详见注释</p>
+<pre tabindex="0"><code># 启用I2C驱动
+CONFIG_I2C_NRFX=y
+CONFIG_I2C_0=y
+CONFIG_I2C=y
+# 启用SSD1306驱动
+CONFIG_SSD1306=y
+
+# 不兼容SH1106，后面专门解释
+CONFIG_SSD1306_SH1106_COMPATIBLE=n
+</code></pre><h2 id="lvgl">
+  LVGL
+  <a class="heading-link" href="#lvgl">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>zephyr已经针对不同的显示形式用自己的display drv对接了LVGL的显示驱动接口，所以对于LVGL来说基本就是配置好就可以直接使用了</p>
+<h3 id="配置">
+  配置
+  <a class="heading-link" href="#%e9%85%8d%e7%bd%ae">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="基础配置">
+  基础配置
+  <a class="heading-link" href="#%e5%9f%ba%e7%a1%80%e9%85%8d%e7%bd%ae">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>要想ssd1306能在lvgl下工作，需要启动lvgl并针对ssd1306的显示特性进行配置</p>
+<pre tabindex="0"><code># 启用display drv
+CONFIG_DISPLAY=y
+
+# 启用LVGL
+CONFIG_LVGL=y
+
+# 根据SSD1306的特性配置 LVGL
+CONFIG_LVGL_COLOR_DEPTH_1=y
+CONFIG_LVGL_BITS_PER_PIXEL=1
+CONFIG_LVGL_HOR_RES=128
+CONFIG_LVGL_VER_RES=64
+CONFIG_LVGL_THEMES=y
+CONFIG_LVGL_THEME_MONO=y
+CONFIG_LVGL_DPI=30
+CONFIG_LVGL_VDB_SIZE=100
+
+#指定LVGL用的display drv name，和前文dts中ssd1306 lable对应
+CONFIG_LVGL_DISPLAY_DEV_NAME=&#34;SSD1306&#34;
+</code></pre><h4 id="组件配置">
+  组件配置
+  <a class="heading-link" href="#%e7%bb%84%e4%bb%b6%e9%85%8d%e7%bd%ae">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>为了最小化image，zephyr默认是关闭所有lvgl组件的，因此要根据需求启用组件</p>
+<pre tabindex="0"><code>#启用lable
+CONFIG_LVGL_OBJ_LABEL=y
+CONFIG_LVGL_OBJ_TEXT_AREA=y
+
+#启动button
+CONFIG_LVGL_OBJ_CONTAINER=y
+CONFIG_LVGL_OBJ_BUTTON=y
+
+#启用bar
+CONFIG_LVGL_OBJ_BAR=y
+CONFIG_LVGL_ANIMATION=y
+
+#启用UTF8，显示汉字用
+CONFIG_LVGL_TXT_ENC_UTF8=y
+</code></pre><h3 id="使用">
+  使用
+  <a class="heading-link" href="#%e4%bd%bf%e7%94%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>lvgl的使用不是本文重点，因此这里只列一下测试代码。
+在zephyr中一旦配置ssd1306和lvgl，对应的初始化代码就会被打开，不需要手动再写，只用进行主题初始化就可以使用lvgl组件了</p>
+<pre tabindex="0"><code>//ssd1306是单色屏，因此只能初始化为mono
+    lv_theme_mono_init(0 /* hue */,NULL /* use LV_FONT_DEFAULT */);
+    lv_theme_set_current( lv_theme_get_mono() );
+
+//lable使用汉字
+    LV_FONT_DECLARE(hang)   
+	static lv_style_t style1;
+    lv_style_copy(&amp;style1, &amp;lv_style_plain);
+    style1.text.font = &amp;hang; /*Set the base font whcih is concatenated with the others*/
+
+	title_label  = lv_label_create(lv_scr_act(), NULL);
+	lv_obj_set_pos(title_label, 40, 0);
+	lv_label_set_style(title_label, LV_LABEL_STYLE_MAIN, &amp;style1);
+	lv_label_set_text(title_label, &#34;下载中&#34;);       
+
+//lable使用英文
+	hello_world_label = lv_label_create(lv_scr_act(), NULL);
+	lv_obj_set_pos(hello_world_label, 3, 27);
+	lv_label_set_text(hello_world_label, &#34;pc:&#34;);
+
+//两个按键
+	lv_obj_t * btn_pause = lv_btn_create(lv_scr_act(), NULL);    
+	lv_obj_set_pos(btn_pause, 4, 48);
+	lv_obj_set_size(btn_pause, 46, 12);             
+	lv_obj_t * label_pause = lv_label_create(btn_pause, NULL);       
+	lv_label_set_text(label_pause, &#34;pause&#34;);             
+
+	lv_obj_t * btn_cancel = lv_btn_create(lv_scr_act(), NULL);    
+	lv_obj_set_pos(btn_cancel, 80, 48);
+	lv_obj_set_size(btn_cancel, 46, 12);             
+	lv_obj_t * label_cancel = lv_label_create(btn_cancel, NULL);       
+	lv_label_set_text(label_cancel, &#34;exit&#34;);    
+
+//一个bar
+	lv_obj_t * bar1 = lv_bar_create(lv_scr_act(), NULL);
+	lv_obj_set_pos(bar1, 26, 25);
+    lv_obj_set_size(bar1, 80, 12);
+
+//一个变化的lable
+    count_label = lv_label_create(lv_scr_act(), NULL);
+	lv_obj_set_pos(count_label, 110, 27);
+
+//将屏显打开
+    display_dev = device_get_binding(CONFIG_LVGL_DISPLAY_DEV_NAME);
+    display_blanking_off(display_dev);
+
+//更新bar和变化的lable
+    while (1) {
+		if ((count % 100) == 0U) {
+			if(count/100&lt;100){
+				sprintf(count_str, &#34;%d&#34;, count/100U);
+				lv_label_set_text(count_label, count_str);
+				lv_bar_set_value(bar1, count/100U, LV_ANIM_OFF);
+			}			
+		}
+		lv_task_handler();
+		k_sleep(2);
+		++count;
+	}
+</code></pre><p>以上显示的结果如下</p>
+<p><img src="/zephyr/zephyr%E4%B8%8Assd1306%E5%8D%8F%E5%90%8Clvgl%E5%B7%A5%E4%BD%9C/lvgl_hu_d75c2fe284327c8c.webp"
+       srcset="/zephyr/zephyr%E4%B8%8Assd1306%E5%8D%8F%E5%90%8Clvgl%E5%B7%A5%E4%BD%9C/lvgl_hu_d75c2fe284327c8c.webp 249w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="249" height="113"
+       alt="lvgl"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<h2 id="其它">
+  其它
+  <a class="heading-link" href="#%e5%85%b6%e5%ae%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="驱动">
+  驱动
+  <a class="heading-link" href="#%e9%a9%b1%e5%8a%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>目前zephyr master的code按照前面配置会工作异常，是因为上ssd1306的驱动支援并不完整，只能进行全屏更新，无法对指定显示区域进行更新，因此要进行修改后才能支援lvgl, 详见<a href="/zephyr/ssd1306%E9%A9%B1%E5%8A%A8%E8%A6%81%E7%82%B9/" >ssd1306驱动要点</a>最后一个小节, 我已提交PR: <a href="https://github.com/zephyrproject-rtos/zephyr/pull/18817"  class="external-link" target="_blank" rel="noopener">https://github.com/zephyrproject-rtos/zephyr/pull/18817</a>, merge后就可以生效了。由于没有SH1106无法对其测试，因此该修改只针对SSD1306有效，这就是为什么要在前面将关闭CONFIG_SSD1306_SH1106_COMPATIBLE的原因。</p>
+<h3 id="lvgl的porting">
+  lvgl的porting
+  <a class="heading-link" href="#lvgl%e7%9a%84porting">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>在lvgl外设驱动上zephyr目前只对display和fs进行了对接，porting代码见lib/gui/lvgl
+ssd1306单色屏的display porting文件是lib/gui/lvgl/lvgl_display_mono.c</p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-配置ssd1306" aria-label="展开「配置SSD1306」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e9%85%8d%e7%bd%aessd1306">配置SSD1306</a>
+    </div>
+    <ul id="toc-配置ssd1306">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%ae%be%e5%a4%87%e6%a0%91%e4%bf%ae%e6%94%b9">设备树修改</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%85%8d%e7%bd%ae%e6%96%87%e4%bb%b6%e4%bf%ae%e6%94%b9">配置文件修改</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-lvgl" aria-label="展开「LVGL」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#lvgl">LVGL</a>
+    </div>
+    <ul id="toc-lvgl">
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-配置" aria-label="展开「配置」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e9%85%8d%e7%bd%ae">配置</a>
+    </div>
+    <ul id="toc-配置">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%9f%ba%e7%a1%80%e9%85%8d%e7%bd%ae">基础配置</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%bb%84%e4%bb%b6%e9%85%8d%e7%bd%ae">组件配置</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%bd%bf%e7%94%a8">使用</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-其它" aria-label="展开「其它」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%85%b6%e5%ae%83">其它</a>
+    </div>
+    <ul id="toc-其它">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%a9%b1%e5%8a%a8">驱动</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#lvgl%e7%9a%84porting">lvgl的porting</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2019-09-01</span>
+      <a href="/zephyr/ssd1306%E9%A9%B1%E5%8A%A8%E8%A6%81%E7%82%B9/">ssd1306驱动要点</a>
+    </li>
+    <li>
+      <span class="date">2019-08-31</span>
+      <a href="/zephyr/zephyr%E4%BD%BF%E7%94%A8tf%E5%8D%A1/">Zephyr使用TF卡</a>
+    </li>
+    <li>
+      <span class="date">2019-08-26</span>
+      <a href="/zephyr/zephyr%E4%BD%BF%E7%94%A8%E9%AB%98%E7%89%88%E6%9C%AC%E5%B7%A5%E5%85%B7%E9%97%AE%E9%A2%98%E5%A4%84%E7%90%86/">Zephyr使用高版本工具问题处理</a>
+    </li>
+    <li>
+      <span class="date">2019-08-25</span>
+      <a href="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E4%BD%BF%E7%94%A8/">Zephyr连入阿里云物联网平台--使用</a>
+    </li>
+    <li>
+      <span class="date">2019-07-13</span>
+      <a href="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E7%A7%BB%E6%A4%8D/">Zephyr连入阿里云物联网平台-移植</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

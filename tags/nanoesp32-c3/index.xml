@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>NanoESP32-C3 on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/nanoesp32-c3/</link>
+    <description>Recent content in NanoESP32-C3 on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Thu, 29 Jul 2021 21:45:39 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/nanoesp32-c3/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>ESP32-c3下试跑Zephyr--基于nanoESP32-C3开发板</title>
+      <link>https://lgl88911.github.io/zephyr/esp32-c3%E4%B8%8B%E8%AF%95%E8%B7%91zephyr-%E5%9F%BA%E4%BA%8Enanoesp32-c3%E5%BC%80%E5%8F%91%E6%9D%BF/</link>
+      <pubDate>Thu, 29 Jul 2021 21:45:39 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/esp32-c3%E4%B8%8B%E8%AF%95%E8%B7%91zephyr-%E5%9F%BA%E4%BA%8Enanoesp32-c3%E5%BC%80%E5%8F%91%E6%9D%BF/</guid>
+      <description>&lt;p&gt;nanoESP32-C3开发板上跑Zephyr。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

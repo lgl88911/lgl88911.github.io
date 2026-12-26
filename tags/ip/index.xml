@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Ip on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/ip/</link>
+    <description>Recent content in Ip on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Wed, 26 Oct 2022 17:10:54 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/ip/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr网络使用-IP配置</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BD%BF%E7%94%A8-ip%E9%85%8D%E7%BD%AE/</link>
+      <pubDate>Wed, 26 Oct 2022 17:10:54 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BD%BF%E7%94%A8-ip%E9%85%8D%E7%BD%AE/</guid>
+      <description>&lt;p&gt;本文说明如何为Zephyr配置ip.&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

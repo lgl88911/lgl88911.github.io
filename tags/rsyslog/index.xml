@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Rsyslog on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/rsyslog/</link>
+    <description>Recent content in Rsyslog on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sun, 03 Feb 2019 15:10:08 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/rsyslog/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>如何接收UDP Syslog</title>
+      <link>https://lgl88911.github.io/posts/%E5%A6%82%E4%BD%95%E6%8E%A5%E6%94%B6udp-syslog/</link>
+      <pubDate>Sun, 03 Feb 2019 15:10:08 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/%E5%A6%82%E4%BD%95%E6%8E%A5%E6%94%B6udp-syslog/</guid>
+      <description>&lt;p&gt;本文说明如何在ubuntu 18.04中接收显示udp syslog&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

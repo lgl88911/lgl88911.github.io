@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Debug on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/debug/</link>
+    <description>Recent content in Debug on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sat, 17 Oct 2020 10:16:16 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/debug/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>使用gdbgui调试Zephyr</title>
+      <link>https://lgl88911.github.io/zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/</link>
+      <pubDate>Sat, 17 Oct 2020 10:16:16 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/</guid>
+      <description>&lt;p&gt;本文简要解释gdbgui以及如何用其调试zephyr.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr上添加RGB接口屏和调试方法</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E4%B8%8A%E6%B7%BB%E5%8A%A0rgb%E6%8E%A5%E5%8F%A3%E5%B1%8F%E5%92%8C%E8%B0%83%E8%AF%95%E6%96%B9%E6%B3%95/</link>
+      <pubDate>Wed, 20 May 2020 22:19:13 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E4%B8%8A%E6%B7%BB%E5%8A%A0rgb%E6%8E%A5%E5%8F%A3%E5%B1%8F%E5%92%8C%E8%B0%83%E8%AF%95%E6%96%B9%E6%B3%95/</guid>
+      <description>&lt;p&gt;本文说明如何向Zephyr添加RGB接口屏和调试方法。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr调试器配置及原理</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E8%B0%83%E8%AF%95%E5%99%A8%E9%85%8D%E7%BD%AE%E5%8F%8A%E5%8E%9F%E7%90%86/</link>
+      <pubDate>Mon, 25 Nov 2019 19:25:58 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E8%B0%83%E8%AF%95%E5%99%A8%E9%85%8D%E7%BD%AE%E5%8F%8A%E5%8E%9F%E7%90%86/</guid>
+      <description>&lt;p&gt;本文在ubuntu下以pyocd为例说明Zephyr如何配置调试器，及其实现的原理。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

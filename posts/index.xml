@@ -1,0 +1,356 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>日常记录 on Half Coder</title>
+    <link>https://lgl88911.github.io/posts/</link>
+    <description>Recent content in 日常记录 on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sat, 16 Apr 2022 16:56:26 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/posts/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>C变参函数实现原理</title>
+      <link>https://lgl88911.github.io/posts/c%E5%8F%98%E5%8F%82%E5%87%BD%E6%95%B0%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86/</link>
+      <pubDate>Sat, 16 Apr 2022 16:56:26 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/c%E5%8F%98%E5%8F%82%E5%87%BD%E6%95%B0%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86/</guid>
+      <description>&lt;p&gt;本文基于arm 32bit说明C变参函数的实现原理。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Android native service 死锁分析方法</title>
+      <link>https://lgl88911.github.io/posts/android-native-service-%E6%AD%BB%E9%94%81%E5%88%86%E6%9E%90%E6%96%B9%E6%B3%95/</link>
+      <pubDate>Sun, 20 Feb 2022 13:39:07 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/android-native-service-%E6%AD%BB%E9%94%81%E5%88%86%E6%9E%90%E6%96%B9%E6%B3%95/</guid>
+      <description>&lt;p&gt;本文简要说明如何分析Android Native Service 死锁的方法，并说明bionic和glibc在mutex上的实现差异。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>openEuler安装与简单试用</title>
+      <link>https://lgl88911.github.io/posts/openeuler%E5%AE%89%E8%A3%85%E4%B8%8E%E7%AE%80%E5%8D%95%E8%AF%95%E7%94%A8/</link>
+      <pubDate>Wed, 17 Nov 2021 20:07:35 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/openeuler%E5%AE%89%E8%A3%85%E4%B8%8E%E7%AE%80%E5%8D%95%E8%AF%95%E7%94%A8/</guid>
+      <description>&lt;p&gt;本文说明如何在虚拟机hyper-v下安装配置openEuler.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>切换github使用token登录</title>
+      <link>https://lgl88911.github.io/posts/%E5%88%87%E6%8D%A2github%E4%BD%BF%E7%94%A8token%E7%99%BB%E5%BD%95/</link>
+      <pubDate>Sun, 15 Aug 2021 16:03:19 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/%E5%88%87%E6%8D%A2github%E4%BD%BF%E7%94%A8token%E7%99%BB%E5%BD%95/</guid>
+      <description>&lt;p&gt;本文说明如何将本地使用密码访问的github仓库切换为token访问。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>手动删除python导致的问题和恢复</title>
+      <link>https://lgl88911.github.io/posts/%E6%89%8B%E5%8A%A8%E5%88%A0%E9%99%A4python%E5%AF%BC%E8%87%B4%E7%9A%84%E9%97%AE%E9%A2%98%E5%92%8C%E6%81%A2%E5%A4%8D/</link>
+      <pubDate>Sun, 11 Jul 2021 22:19:07 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/%E6%89%8B%E5%8A%A8%E5%88%A0%E9%99%A4python%E5%AF%BC%E8%87%B4%E7%9A%84%E9%97%AE%E9%A2%98%E5%92%8C%E6%81%A2%E5%A4%8D/</guid>
+      <description>&lt;p&gt;处理因删除python3.9导致的pip问题。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>WSL安装多个相同的发行版</title>
+      <link>https://lgl88911.github.io/posts/wsl%E5%AE%89%E8%A3%85%E5%A4%9A%E4%B8%AA%E7%9B%B8%E5%90%8C%E7%9A%84%E5%8F%91%E8%A1%8C%E7%89%88/</link>
+      <pubDate>Fri, 21 May 2021 22:17:12 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/wsl%E5%AE%89%E8%A3%85%E5%A4%9A%E4%B8%AA%E7%9B%B8%E5%90%8C%E7%9A%84%E5%8F%91%E8%A1%8C%E7%89%88/</guid>
+      <description>&lt;p&gt;本文说明如果在Windows下安装多个相同的WSL发行版。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>旧笔记本装OpenWrt变软路由</title>
+      <link>https://lgl88911.github.io/posts/%E6%97%A7%E7%AC%94%E8%AE%B0%E6%9C%AC%E8%A3%85openwrt%E5%8F%98%E8%BD%AF%E8%B7%AF%E7%94%B1/</link>
+      <pubDate>Thu, 11 Mar 2021 16:58:41 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/%E6%97%A7%E7%AC%94%E8%AE%B0%E6%9C%AC%E8%A3%85openwrt%E5%8F%98%E8%BD%AF%E8%B7%AF%E7%94%B1/</guid>
+      <description>&lt;p&gt;本文记录将旧笔记本装为openwrt的过程。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>WSL踩坑记录</title>
+      <link>https://lgl88911.github.io/posts/wsl%E8%B8%A9%E5%9D%91%E8%AE%B0%E5%BD%95/</link>
+      <pubDate>Wed, 30 Dec 2020 21:50:07 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/wsl%E8%B8%A9%E5%9D%91%E8%AE%B0%E5%BD%95/</guid>
+      <description>&lt;p&gt;本文记录使用WSL/WLS2中遇到的问题和处理方法。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>git后悔药</title>
+      <link>https://lgl88911.github.io/posts/git%E5%90%8E%E6%82%94%E8%8D%AF/</link>
+      <pubDate>Sat, 19 Dec 2020 20:18:59 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/git%E5%90%8E%E6%82%94%E8%8D%AF/</guid>
+      <description>&lt;p&gt;本文记录一些git下的撤销和修改历史操作。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Windows下Gitbook安装</title>
+      <link>https://lgl88911.github.io/posts/windows%E4%B8%8Bgitbook%E5%AE%89%E8%A3%85/</link>
+      <pubDate>Sun, 08 Nov 2020 19:51:07 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/windows%E4%B8%8Bgitbook%E5%AE%89%E8%A3%85/</guid>
+      <description>&lt;p&gt;本文说明在Windows下安装Gitbook遇到的问题和处理方式。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>WSL2体验</title>
+      <link>https://lgl88911.github.io/posts/wsl2%E4%BD%93%E9%AA%8C/</link>
+      <pubDate>Thu, 25 Jun 2020 22:32:55 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/wsl2%E4%BD%93%E9%AA%8C/</guid>
+      <description>&lt;p&gt;本文简介WSL2的安装和使用体验.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Perf和火焰图</title>
+      <link>https://lgl88911.github.io/posts/perf%E5%92%8C%E7%81%AB%E7%84%B0%E5%9B%BE/</link>
+      <pubDate>Thu, 19 Mar 2020 21:16:04 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/perf%E5%92%8C%E7%81%AB%E7%84%B0%E5%9B%BE/</guid>
+      <description>&lt;p&gt;本文说明如何搭配perf创建火焰图。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>如何在代码中引用git版本</title>
+      <link>https://lgl88911.github.io/posts/%E5%A6%82%E4%BD%95%E5%9C%A8%E4%BB%A3%E7%A0%81%E4%B8%AD%E5%BC%95%E7%94%A8git%E7%89%88%E6%9C%AC/</link>
+      <pubDate>Tue, 25 Feb 2020 21:04:01 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/%E5%A6%82%E4%BD%95%E5%9C%A8%E4%BB%A3%E7%A0%81%E4%B8%AD%E5%BC%95%E7%94%A8git%E7%89%88%E6%9C%AC/</guid>
+      <description>&lt;p&gt;本文说明如何将git版本号编译入C代码&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Github提交代码及冲突处理</title>
+      <link>https://lgl88911.github.io/posts/github%E6%8F%90%E4%BA%A4%E4%BB%A3%E7%A0%81%E5%8F%8A%E5%86%B2%E7%AA%81%E5%A4%84%E7%90%86/</link>
+      <pubDate>Sat, 04 Jan 2020 16:18:25 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/github%E6%8F%90%E4%BA%A4%E4%BB%A3%E7%A0%81%E5%8F%8A%E5%86%B2%E7%AA%81%E5%A4%84%E7%90%86/</guid>
+      <description>&lt;p&gt;本文简要说明如何对github上的项目进行代码提交&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Python2和3切换</title>
+      <link>https://lgl88911.github.io/posts/python2%E5%92%8C3%E5%88%87%E6%8D%A2/</link>
+      <pubDate>Fri, 03 Jan 2020 19:54:37 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/python2%E5%92%8C3%E5%88%87%E6%8D%A2/</guid>
+      <description>&lt;p&gt;本文说明如何在ubuntu下快速切换python版本&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>记2019-RTT成都开发者大会</title>
+      <link>https://lgl88911.github.io/posts/%E8%AE%B02019-rtt%E6%88%90%E9%83%BD%E5%BC%80%E5%8F%91%E8%80%85%E5%A4%A7%E4%BC%9A/</link>
+      <pubDate>Sat, 23 Nov 2019 22:13:28 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/%E8%AE%B02019-rtt%E6%88%90%E9%83%BD%E5%BC%80%E5%8F%91%E8%80%85%E5%A4%A7%E4%BC%9A/</guid>
+      <description>&lt;p&gt;本文记录2019 rt-thread 成都开发者大会见闻和个人参会的准备工作&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>man使用简要说明</title>
+      <link>https://lgl88911.github.io/posts/man%E4%BD%BF%E7%94%A8%E7%AE%80%E8%A6%81%E8%AF%B4%E6%98%8E/</link>
+      <pubDate>Sat, 16 Nov 2019 16:51:14 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/man%E4%BD%BF%E7%94%A8%E7%AE%80%E8%A6%81%E8%AF%B4%E6%98%8E/</guid>
+      <description>&lt;p&gt;本文简要说明linux man的使用&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>linux动态库加载路径</title>
+      <link>https://lgl88911.github.io/posts/linux%E5%8A%A8%E6%80%81%E5%BA%93%E5%8A%A0%E8%BD%BD%E8%B7%AF%E5%BE%84/</link>
+      <pubDate>Tue, 09 Jul 2019 18:56:19 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/linux%E5%8A%A8%E6%80%81%E5%BA%93%E5%8A%A0%E8%BD%BD%E8%B7%AF%E5%BE%84/</guid>
+      <description>&lt;p&gt;本文说明Linux动态库搜索路径和顺序.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Ubuntu cinnamon桌面setting出错解决</title>
+      <link>https://lgl88911.github.io/posts/ubuntu-cinnamon%E6%A1%8C%E9%9D%A2setting%E5%87%BA%E9%94%99%E8%A7%A3%E5%86%B3/</link>
+      <pubDate>Thu, 04 Jul 2019 11:44:18 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/ubuntu-cinnamon%E6%A1%8C%E9%9D%A2setting%E5%87%BA%E9%94%99%E8%A7%A3%E5%86%B3/</guid>
+      <description>&lt;p&gt;本文说明cinnamon-setting出错的处理。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>WSL体验</title>
+      <link>https://lgl88911.github.io/posts/wsl%E4%BD%93%E9%AA%8C/</link>
+      <pubDate>Sun, 26 May 2019 11:50:14 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/wsl%E4%BD%93%E9%AA%8C/</guid>
+      <description>&lt;p&gt;本文简介WSL的安装和使用体验&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>docker使用定制</title>
+      <link>https://lgl88911.github.io/posts/docker%E4%BD%BF%E7%94%A8%E5%AE%9A%E5%88%B6/</link>
+      <pubDate>Sat, 23 Mar 2019 18:42:06 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/docker%E4%BD%BF%E7%94%A8%E5%AE%9A%E5%88%B6/</guid>
+      <description>&lt;p&gt;本文说明如何修改docker image存放路径及Registry Mirrors.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>docker免sudo</title>
+      <link>https://lgl88911.github.io/posts/docker%E5%85%8Dsudo/</link>
+      <pubDate>Thu, 21 Mar 2019 20:21:02 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/docker%E5%85%8Dsudo/</guid>
+      <description>&lt;p&gt;本文说明如何处理执行docker命令需要sudo权限的问题。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>如何接收UDP Syslog</title>
+      <link>https://lgl88911.github.io/posts/%E5%A6%82%E4%BD%95%E6%8E%A5%E6%94%B6udp-syslog/</link>
+      <pubDate>Sun, 03 Feb 2019 15:10:08 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/%E5%A6%82%E4%BD%95%E6%8E%A5%E6%94%B6udp-syslog/</guid>
+      <description>&lt;p&gt;本文说明如何在ubuntu 18.04中接收显示udp syslog&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Android 9 APK迁移</title>
+      <link>https://lgl88911.github.io/posts/android-9-apk%E8%BF%81%E7%A7%BB/</link>
+      <pubDate>Sat, 02 Feb 2019 14:32:45 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/android-9-apk%E8%BF%81%E7%A7%BB/</guid>
+      <description>&lt;p&gt;本文说明如何解决Android 8迁移到Android 9时 AOSP内过Android.mk &amp;amp; make命令的自研APK运行错误的问题。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Android CallStack</title>
+      <link>https://lgl88911.github.io/posts/android-callstack/</link>
+      <pubDate>Sat, 02 Feb 2019 14:30:50 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/android-callstack/</guid>
+      <description>&lt;p&gt;在Android代码中可以通过了解函数的CallStack加速调试和分析过程，本文说明如何在Android运行时加入CallStack及Android P上的注意点。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>IPV6 header 简介</title>
+      <link>https://lgl88911.github.io/posts/ipv6-header-%E7%AE%80%E4%BB%8B/</link>
+      <pubDate>Sat, 02 Feb 2019 14:26:08 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/ipv6-header-%E7%AE%80%E4%BB%8B/</guid>
+      <description>&lt;p&gt;本文简要说明ipv6 header&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>IPV6地址</title>
+      <link>https://lgl88911.github.io/posts/ipv6%E5%9C%B0%E5%9D%80/</link>
+      <pubDate>Thu, 06 Dec 2018 10:13:26 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/ipv6%E5%9C%B0%E5%9D%80/</guid>
+      <description>&lt;p&gt;本文简要说明ipv6的地址构成和分类&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Linux使用杂记</title>
+      <link>https://lgl88911.github.io/posts/linux%E4%BD%BF%E7%94%A8%E6%9D%82%E8%AE%B0/</link>
+      <pubDate>Sat, 24 Nov 2018 21:06:10 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/linux%E4%BD%BF%E7%94%A8%E6%9D%82%E8%AE%B0/</guid>
+      <description>&lt;p&gt;本文记录使用linux操作系统的一些问题&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Bluez for BLE</title>
+      <link>https://lgl88911.github.io/posts/bluez-for-ble/</link>
+      <pubDate>Wed, 24 Oct 2018 11:38:42 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/bluez-for-ble/</guid>
+      <description>&lt;p&gt;本文说明如何编译和修改和使用bluez的btgatt-client&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Python问题集</title>
+      <link>https://lgl88911.github.io/posts/python%E9%97%AE%E9%A2%98%E9%9B%86/</link>
+      <pubDate>Tue, 23 Oct 2018 11:26:41 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/python%E9%97%AE%E9%A2%98%E9%9B%86/</guid>
+      <description>&lt;p&gt;纠集遇到的python的问题&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Ubuntu上抓图和录屏软件</title>
+      <link>https://lgl88911.github.io/posts/ubuntu%E4%B8%8A%E6%8A%93%E5%9B%BE%E5%92%8C%E5%BD%95%E5%B1%8F%E8%BD%AF%E4%BB%B6/</link>
+      <pubDate>Mon, 22 Oct 2018 17:45:02 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/ubuntu%E4%B8%8A%E6%8A%93%E5%9B%BE%E5%92%8C%E5%BD%95%E5%B1%8F%E8%BD%AF%E4%BB%B6/</guid>
+      <description>&lt;p&gt;介绍ubuntu下比较好用的几款抓图和录屏软件&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>BLE GATT Tool</title>
+      <link>https://lgl88911.github.io/posts/ble-gatt-tool/</link>
+      <pubDate>Mon, 22 Oct 2018 14:49:14 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/ble-gatt-tool/</guid>
+      <description>&lt;p&gt;本文分别介绍Ubuntu和Android下操作BLE GATT的两个工具。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Android BLE 读写</title>
+      <link>https://lgl88911.github.io/posts/android-ble-%E8%AF%BB%E5%86%99/</link>
+      <pubDate>Fri, 19 Oct 2018 16:09:28 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/android-ble-%E8%AF%BB%E5%86%99/</guid>
+      <description>&lt;p&gt;本文简要介绍如何在Android中进行BLE device的读写,实验平台Android 7, 编译SDK 28(android 9).&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Android BLE Connect</title>
+      <link>https://lgl88911.github.io/posts/android-ble-connect/</link>
+      <pubDate>Thu, 18 Oct 2018 16:04:16 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/android-ble-connect/</guid>
+      <description>&lt;p&gt;本文简要介绍如何在Android中进行BLE device的Connect,实验平台Android 7, 编译SDK 28(android 9).&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Android BLE Scan</title>
+      <link>https://lgl88911.github.io/posts/android-ble-scan/</link>
+      <pubDate>Wed, 17 Oct 2018 15:26:23 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/android-ble-scan/</guid>
+      <description>&lt;p&gt;本文简要介绍如何在Android中进行BLE device的Scan,实验平台Android 7, 编译SDK 28(android 9).&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>APK反编译</title>
+      <link>https://lgl88911.github.io/posts/apk%E5%8F%8D%E7%BC%96%E8%AF%91/</link>
+      <pubDate>Fri, 12 Oct 2018 14:55:40 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/apk%E5%8F%8D%E7%BC%96%E8%AF%91/</guid>
+      <description>&lt;p&gt;本文说明如何在ubuntu下进行apk的反编译&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Ubuntu下安装android studio</title>
+      <link>https://lgl88911.github.io/posts/ubuntu%E4%B8%8B%E5%AE%89%E8%A3%85android-studio/</link>
+      <pubDate>Mon, 08 Oct 2018 16:11:51 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/ubuntu%E4%B8%8B%E5%AE%89%E8%A3%85android-studio/</guid>
+      <description>&lt;p&gt;本文说明如何在ubuntu下安装运行android studio&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Diy ble sniffer</title>
+      <link>https://lgl88911.github.io/posts/diy-ble-sniffer/</link>
+      <pubDate>Thu, 27 Sep 2018 20:49:27 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/diy-ble-sniffer/</guid>
+      <description>&lt;p&gt;本文说明利用nrf52832 CoreBoard变为nrf sniffer dongle，并在ubuntu下搭建nrf sniffer环境进行BLE抓包。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>git使用杂记</title>
+      <link>https://lgl88911.github.io/posts/git%E4%BD%BF%E7%94%A8%E6%9D%82%E8%AE%B0/</link>
+      <pubDate>Wed, 29 Aug 2018 23:29:16 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/git%E4%BD%BF%E7%94%A8%E6%9D%82%E8%AE%B0/</guid>
+      <description>&lt;p&gt;本文记录git使用过程中的一些操作&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Ubuntu下的开源仪器</title>
+      <link>https://lgl88911.github.io/posts/ubuntu%E4%B8%8B%E7%9A%84%E5%BC%80%E6%BA%90%E4%BB%AA%E5%99%A8/</link>
+      <pubDate>Thu, 23 Aug 2018 23:06:23 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/ubuntu%E4%B8%8B%E7%9A%84%E5%BC%80%E6%BA%90%E4%BB%AA%E5%99%A8/</guid>
+      <description>&lt;p&gt;本文介绍在ubuntu下安装配置虚拟示波器和逻辑分析仪&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>coap uri转option</title>
+      <link>https://lgl88911.github.io/posts/coap-uri%E8%BD%ACoption/</link>
+      <pubDate>Wed, 20 Jun 2018 21:43:56 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/coap-uri%E8%BD%ACoption/</guid>
+      <description>&lt;p&gt;本文简要说明coap URI构成及URI到option的处理方式&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Next主题正文添加CC声明</title>
+      <link>https://lgl88911.github.io/posts/next%E4%B8%BB%E9%A2%98%E6%AD%A3%E6%96%87%E6%B7%BB%E5%8A%A0cc%E5%A3%B0%E6%98%8E/</link>
+      <pubDate>Sun, 03 Jun 2018 12:43:03 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/next%E4%B8%BB%E9%A2%98%E6%AD%A3%E6%96%87%E6%B7%BB%E5%8A%A0cc%E5%A3%B0%E6%98%8E/</guid>
+      <description>&lt;p&gt;Next主题自带creative_commons声明配置，配置后出现在站点概览内，不能起到明显的提示作用，本文说明如何修改Next主题，让署名信息出现在正文标题下&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>JTV节目指南格式</title>
+      <link>https://lgl88911.github.io/posts/jtv%E8%8A%82%E7%9B%AE%E6%8C%87%E5%8D%97%E6%A0%BC%E5%BC%8F/</link>
+      <pubDate>Tue, 22 May 2018 21:27:09 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/jtv%E8%8A%82%E7%9B%AE%E6%8C%87%E5%8D%97%E6%A0%BC%E5%BC%8F/</guid>
+      <description>&lt;p&gt;在TV的节目指南常用EPG, xmltv, jtv三种格式标准，本文简要介绍JTV格式&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>gsconnect安装</title>
+      <link>https://lgl88911.github.io/posts/gsconnect%E5%AE%89%E8%A3%85/</link>
+      <pubDate>Sat, 19 May 2018 21:43:02 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/gsconnect%E5%AE%89%E8%A3%85/</guid>
+      <description>&lt;p&gt;gsconnect是gnome 的一个插件,可以让Ubuntu PC和Android手机互连。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Ubuntu上使用VSCode</title>
+      <link>https://lgl88911.github.io/posts/ubuntu%E4%B8%8A%E4%BD%BF%E7%94%A8vscode/</link>
+      <pubDate>Sun, 06 May 2018 10:44:58 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/ubuntu%E4%B8%8A%E4%BD%BF%E7%94%A8vscode/</guid>
+      <description>&lt;p&gt;本文介绍如何在Ubuntu上安装配置VSCode，我的主要开发目标是嵌入式，因此配置主要是针对查看，编辑，调试C和汇编。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>RESTful简述</title>
+      <link>https://lgl88911.github.io/posts/restful%E7%AE%80%E8%BF%B0/</link>
+      <pubDate>Mon, 30 Apr 2018 19:28:49 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/restful%E7%AE%80%E8%BF%B0/</guid>
+      <description>&lt;p&gt;本文简要说明RESTFul概念&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>约束节点网络术语</title>
+      <link>https://lgl88911.github.io/posts/%E7%BA%A6%E6%9D%9F%E8%8A%82%E7%82%B9%E7%BD%91%E7%BB%9C%E6%9C%AF%E8%AF%AD/</link>
+      <pubDate>Mon, 30 Apr 2018 19:06:15 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/%E7%BA%A6%E6%9D%9F%E8%8A%82%E7%82%B9%E7%BD%91%E7%BB%9C%E6%9C%AF%E8%AF%AD/</guid>
+      <description>&lt;p&gt;本文简要说明RFC7228中对约束节点相关术语定义&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>利用libcoap搭建coap协议分析环境</title>
+      <link>https://lgl88911.github.io/posts/%E5%88%A9%E7%94%A8libcoap%E6%90%AD%E5%BB%BAcoap%E5%8D%8F%E8%AE%AE%E5%88%86%E6%9E%90%E7%8E%AF%E5%A2%83/</link>
+      <pubDate>Tue, 24 Apr 2018 22:14:26 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/%E5%88%A9%E7%94%A8libcoap%E6%90%AD%E5%BB%BAcoap%E5%8D%8F%E8%AE%AE%E5%88%86%E6%9E%90%E7%8E%AF%E5%A2%83/</guid>
+      <description>&lt;p&gt;本文说明libcoap在ubuntu下的编译过程，以利用libcoap来搭建一个coap协议分析环境帮助理解coap协议&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Live555交叉编译</title>
+      <link>https://lgl88911.github.io/posts/live555%E4%BA%A4%E5%8F%89%E7%BC%96%E8%AF%91/</link>
+      <pubDate>Sat, 10 Mar 2018 20:50:10 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/live555%E4%BA%A4%E5%8F%89%E7%BC%96%E8%AF%91/</guid>
+      <description>&lt;p&gt;本文介绍如何交叉编译live555&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

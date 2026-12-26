@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Gcc on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/gcc/</link>
+    <description>Recent content in Gcc on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sat, 19 Jun 2021 09:50:13 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/gcc/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr TLS线程本地存储的实现</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-tls%E7%BA%BF%E7%A8%8B%E6%9C%AC%E5%9C%B0%E5%AD%98%E5%82%A8%E7%9A%84%E5%AE%9E%E7%8E%B0/</link>
+      <pubDate>Sat, 19 Jun 2021 09:50:13 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-tls%E7%BA%BF%E7%A8%8B%E6%9C%AC%E5%9C%B0%E5%AD%98%E5%82%A8%E7%9A%84%E5%AE%9E%E7%8E%B0/</guid>
+      <description>&lt;p&gt;本文基于Cortex-M架构分析说明Zephyr中TLS(Thread Local Storage)的实现原理。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

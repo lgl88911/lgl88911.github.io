@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Esp32 on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/esp32/</link>
+    <description>Recent content in Esp32 on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Fri, 01 Oct 2021 22:26:10 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/esp32/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr ESP32 Heap实现分析</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-esp32-heap%E5%AE%9E%E7%8E%B0%E5%88%86%E6%9E%90/</link>
+      <pubDate>Fri, 01 Oct 2021 22:26:10 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-esp32-heap%E5%AE%9E%E7%8E%B0%E5%88%86%E6%9E%90/</guid>
+      <description>&lt;p&gt;本文分析esp32的内存如何整合为zephyr管理的heap。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>使用JTAG调试Zephyr ESP32</title>
+      <link>https://lgl88911.github.io/zephyr/%E4%BD%BF%E7%94%A8jtag%E8%B0%83%E8%AF%95zephyr-esp32/</link>
+      <pubDate>Wed, 02 Jun 2021 22:45:03 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/%E4%BD%BF%E7%94%A8jtag%E8%B0%83%E8%AF%95zephyr-esp32/</guid>
+      <description>&lt;p&gt;本文说明如何使用JTAG调试Zephyr ESP32.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr ESP32启动流程</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-esp32%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/</link>
+      <pubDate>Mon, 31 May 2021 21:42:19 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-esp32%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/</guid>
+      <description>&lt;p&gt;本文简要分析说明Zephyr在ESP32上的启动流程。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr ESP32 蓝牙试用</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-esp32-%E8%93%9D%E7%89%99%E8%AF%95%E7%94%A8/</link>
+      <pubDate>Fri, 28 May 2021 21:34:58 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-esp32-%E8%93%9D%E7%89%99%E8%AF%95%E7%94%A8/</guid>
+      <description>&lt;p&gt;本文简要说明如何通过配置启用zephyr上esp32蓝牙并运行一个测试例程。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr ESP32 蓝牙驱动简析</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-esp32-%E8%93%9D%E7%89%99%E9%A9%B1%E5%8A%A8%E7%AE%80%E6%9E%90/</link>
+      <pubDate>Wed, 26 May 2021 23:09:44 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-esp32-%E8%93%9D%E7%89%99%E9%A9%B1%E5%8A%A8%E7%AE%80%E6%9E%90/</guid>
+      <description>&lt;p&gt;本文简要分析zephyr上esp32的蓝牙驱动实现。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr esp32 wifi使用简述</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-esp32-wifi%E4%BD%BF%E7%94%A8%E7%AE%80%E8%BF%B0/</link>
+      <pubDate>Wed, 26 May 2021 22:47:22 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-esp32-wifi%E4%BD%BF%E7%94%A8%E7%AE%80%E8%BF%B0/</guid>
+      <description>&lt;p&gt;本文简要说明如何通过配置启用zephyr上esp32 wifi。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr ESP32 wifi驱动简析</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-esp32-wifi%E9%A9%B1%E5%8A%A8%E7%AE%80%E6%9E%90/</link>
+      <pubDate>Tue, 25 May 2021 22:21:54 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-esp32-wifi%E9%A9%B1%E5%8A%A8%E7%AE%80%E6%9E%90/</guid>
+      <description>&lt;p&gt;本文简要分析zephyr上esp32的wifi驱动实现。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr ESP32环境搭建</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-esp32%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA/</link>
+      <pubDate>Sat, 22 May 2021 10:08:50 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-esp32%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA/</guid>
+      <description>&lt;p&gt;本文说明如何如何搭建Zephyr ESP32环境。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

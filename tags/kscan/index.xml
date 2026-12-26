@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Kscan on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/kscan/</link>
+    <description>Recent content in Kscan on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Thu, 13 Jul 2023 13:58:37 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/kscan/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr输入子系统-3输入设备和KSCAN兼容</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E8%BE%93%E5%85%A5%E5%AD%90%E7%B3%BB%E7%BB%9F-3%E8%BE%93%E5%85%A5%E8%AE%BE%E5%A4%87%E5%92%8Ckscan%E5%85%BC%E5%AE%B9/</link>
+      <pubDate>Thu, 13 Jul 2023 13:58:37 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E8%BE%93%E5%85%A5%E5%AD%90%E7%B3%BB%E7%BB%9F-3%E8%BE%93%E5%85%A5%E8%AE%BE%E5%A4%87%E5%92%8Ckscan%E5%85%BC%E5%AE%B9/</guid>
+      <description>&lt;p&gt;本文简要介绍输入设备的实现情况和对Kscan的兼容。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr上添加触屏驱动</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E4%B8%8A%E6%B7%BB%E5%8A%A0%E8%A7%A6%E5%B1%8F%E9%A9%B1%E5%8A%A8/</link>
+      <pubDate>Sun, 05 Jul 2020 10:55:51 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E4%B8%8A%E6%B7%BB%E5%8A%A0%E8%A7%A6%E5%B1%8F%E9%A9%B1%E5%8A%A8/</guid>
+      <description>&lt;p&gt;本文简要介绍Zephyr下kscan驱动模型，并说明如何在kscan模型下实现触屏驱动。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

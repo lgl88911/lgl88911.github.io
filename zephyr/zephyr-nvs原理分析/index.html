@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr NVS原理分析 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文说明zephyr NVS的工作原理。">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr NVS原理分析">
+  <meta name="twitter:description" content="本文说明zephyr NVS的工作原理。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr-nvs%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr NVS原理分析">
+  <meta property="og:description" content="本文说明zephyr NVS的工作原理。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2022-04-05T16:52:24+08:00">
+    <meta property="article:modified_time" content="2022-04-05T16:52:24+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="Nvs">
+    <meta property="article:tag" content="Flash">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr-nvs%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2022-04-05T08:52:24" data-pagefind-meta="date:2022-04-05"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr-nvs%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/">
+              Zephyr NVS原理分析
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2022-04-05T16:52:24&#43;08:00">
+                  2022-04-05
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：6 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/nvs/">Nvs</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/flash/">Flash</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文说明zephyr NVS的工作原理。</p>
+<h2 id="基本概念">
+  基本概念
+  <a class="heading-link" href="#%e5%9f%ba%e6%9c%ac%e6%a6%82%e5%bf%b5">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>Zephyr NVS基于Flash之上提供一个简易的文件系统。其目标是利用Flash的特性，解决Flash在存储数据上的缺点。</p>
+<p>Flash的特性：</p>
+<ul>
+<li>
+<p>有数据的位置，再次写入前必须先擦除</p>
+</li>
+<li>
+<p>擦除总次数有限制</p>
+</li>
+<li>
+<p>擦除单位为页</p>
+</li>
+<li>
+<p>不同的Flash会有写入对齐要求</p>
+</li>
+<li>
+<p>读出数据无限制</p>
+</li>
+</ul>
+<p>由Flash的特性导致的缺点：</p>
+<ul>
+<li>
+<p>无论写多少数据，都要先进行页擦除</p>
+</li>
+<li>
+<p>擦除耗时，导致写入耗时</p>
+</li>
+<li>
+<p>频繁的擦除会降低Flash的使用寿命</p>
+</li>
+<li>
+<p>写入对齐对写入数据的位置和长度有限制</p>
+</li>
+</ul>
+<p>因此设计NVS的时候，主要是目标：</p>
+<ul>
+<li>
+<p>不是每次写入数据时都做擦除动作</p>
+</li>
+<li>
+<p>降低擦除Flash的次数，增加Flash的寿命</p>
+</li>
+<li>
+<p>屏蔽写入对齐的限制</p>
+</li>
+</ul>
+<h3 id="nvs扇区">
+  NVS扇区
+  <a class="heading-link" href="#nvs%e6%89%87%e5%8c%ba">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>NVS以扇区sector进行管理：</p>
+<ul>
+<li>
+<p>一个NVS由2个或以上的扇区组成</p>
+</li>
+<li>
+<p>一个扇区由Flash的1个或者多个页组成。</p>
+</li>
+</ul>
+<p>NVS和Flash的关系如下图：</p>
+<p><img src="/zephyr/zephyr-nvs%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/nvs-flash_hu_38bf516af08351ad.webp"
+       srcset="/zephyr/zephyr-nvs%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/nvs-flash_hu_6cfd11f3ed115fa6.webp 480w, /zephyr/zephyr-nvs%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/nvs-flash_hu_38bf516af08351ad.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="170"
+       alt="NVS 与 Flash 分区的关系图"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<p>由于扇区和Flash的页是对齐的，所以对扇区进行擦除动作时可以直接使用Flash擦除API，而无需额外的代码。</p>
+<h3 id="nvs记录">
+  NVS记录
+  <a class="heading-link" href="#nvs%e8%ae%b0%e5%bd%95">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>写入NVS的数据叫做NVS记录，写入时用ID标识记录，一个ID标识一条记录，ID的长度为16bit，因此NVS内的记录不会超过65536条。在NVS中一条记录被分为两部分</p>
+<ul>
+<li>
+<p>记录分配表 ate： Allocation Table Entry，用于记录数据的ID和数据在扇区中的信息。</p>
+</li>
+<li>
+<p>记录的数据</p>
+</li>
+</ul>
+<p>在<code>zephyr\subsys\fs\nvs\nvs_priv.h</code>中定义ate的结构</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="k">struct</span> <span class="n">nvs_ate</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">uint16_t</span> <span class="n">id</span><span class="p">;</span>	<span class="cm">/* 数据的ID */</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">uint16_t</span> <span class="n">offset</span><span class="p">;</span>	<span class="cm">/* 数据在扇区内的偏移 */</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">uint16_t</span> <span class="n">len</span><span class="p">;</span>	<span class="cm">/* 数据的长度 */</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">uint8_t</span> <span class="n">part</span><span class="p">;</span>	<span class="cm">/*  */</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">uint8_t</span> <span class="n">crc8</span><span class="p">;</span>	<span class="cm">/* crc8 check of the entry */</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span> <span class="n">__packed</span><span class="p">;</span>
+</span></span></code></pre></div><p>从ate的结构体可以看出NVS记录的数据长度用<code>uint16_t</code>记录，因此NVS一条记录的数据长度最多为64K。</p>
+<p>当NVS写入一条记录时ate和其指向的数据在物理位置上是分开的，ate从扇区的最后向前生长，而数据从扇区的最前面向后生长。</p>
+<p><img src="/zephyr/zephyr-nvs%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/ate1_hu_149bc0d3f339a40e.webp"
+       srcset="/zephyr/zephyr-nvs%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/ate1_hu_149bc0d3f339a40e.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="187"
+       alt="ATE 与其指向数据在扇区中的物理位置"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<h3 id="特殊定义">
+  特殊定义
+  <a class="heading-link" href="#%e7%89%b9%e6%ae%8a%e5%ae%9a%e4%b9%89">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>基于NVS的设计，为了方便后续的说明，这里约定一些特殊定义：</p>
+<h4 id="ate相关">
+  ate相关
+  <a class="heading-link" href="#ate%e7%9b%b8%e5%85%b3">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<ul>
+<li>
+<p>last ate</p>
+<ul>
+<li>最近一次写入的ate</li>
+</ul>
+</li>
+<li>
+<p>close ate</p>
+<ul>
+<li>
+<p><code>id=0xFFFF</code></p>
+</li>
+<li>
+<p><code>len=0</code></p>
+</li>
+<li>
+<p><code>offset</code>指向该扇区最后写入的ate</p>
+</li>
+<li>
+<p>close ate固定位于扇区的最末尾，不指向任何数据，用于标识扇区已被关闭</p>
+</li>
+</ul>
+</li>
+<li>
+<p>gc ate</p>
+<ul>
+<li>
+<p><code>id=0xFFFF</code></p>
+</li>
+<li>
+<p><code>len=0</code></p>
+</li>
+<li>
+<p><code>offset</code>指向gc ate自己</p>
+</li>
+<li>
+<p>gc ate固定位于close ate前，不指向任何数据，用于标识该扇区的数据是被垃圾回收过的</p>
+</li>
+</ul>
+</li>
+<li>
+<p>delete ate</p>
+<ul>
+<li>
+<p><code>id</code>为被删除数据的id</p>
+</li>
+<li>
+<p><code>len=0</code></p>
+</li>
+<li>
+<p><code>offset=0</code></p>
+</li>
+<li>
+<p>delete ate用于标识某个id的数据被删除</p>
+</li>
+</ul>
+</li>
+</ul>
+<h4 id="扇区相关">
+  扇区相关
+  <a class="heading-link" href="#%e6%89%87%e5%8c%ba%e7%9b%b8%e5%85%b3">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<ul>
+<li>
+<p>open sector 不含有有效close ate的扇区</p>
+</li>
+<li>
+<p>close sector 含有有效close ate的扇区</p>
+</li>
+<li>
+<p>write sector 当前可写入的扇区</p>
+</li>
+<li>
+<p>empty sector 被擦除后，内容为全FF的扇区</p>
+</li>
+</ul>
+<h2 id="原理说明">
+  原理说明
+  <a class="heading-link" href="#%e5%8e%9f%e7%90%86%e8%af%b4%e6%98%8e">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>NVS将扇区当作循环缓冲进行管理，写入记录被添加到扇区内，当一个扇区被写满后切换到下一个扇区。</p>
+<h3 id="写入">
+  写入
+  <a class="heading-link" href="#%e5%86%99%e5%85%a5">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>NVS写入记录时，不会擦除老的记录，而在最新的位置写入记录，ID的有效数据只是最新记录的这一条。这种写入时不擦除的操作大大的降低了对Flash的擦除次数。</p>
+<h4 id="常规写入">
+  常规写入
+  <a class="heading-link" href="#%e5%b8%b8%e8%a7%84%e5%86%99%e5%85%a5">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>NVS写入记录时对write sector进行写入遵循下面步骤：</p>
+<ol>
+<li>
+<p>检查是否有相同记录：ID相同且数据相同，不需要再次写入</p>
+</li>
+<li>
+<p>如果没有相同记录，写入新的记录</p>
+</li>
+</ol>
+<p>注意: 判断相同的标准时ID和数据都相同，就算是查到有相同的ID，数据不同也需要写入</p>
+<p><img src="/zephyr/zephyr-nvs%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/nvs-write_hu_5b5505282d25a8a3.webp"
+       srcset="/zephyr/zephyr-nvs%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/nvs-write_hu_5b5505282d25a8a3.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="259"
+       alt="NVS 常规写入流程"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<h4 id="切换扇区">
+  切换扇区
+  <a class="heading-link" href="#%e5%88%87%e6%8d%a2%e6%89%87%e5%8c%ba">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>当写入数据时发现write sector的空闲空间无法容纳新的记录时，进行扇区切换，遵循下面步骤：</p>
+<ol>
+<li>
+<p>write sector剩余空间小于写入记录的data len+ate size，写入close ate</p>
+</li>
+<li>
+<p>write sector切换为下一个sector，写入记录</p>
+</li>
+</ol>
+<p><img src="/zephyr/zephyr-nvs%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/nvs-write-switch_hu_1dcf89fd33c6d1b7.webp"
+       srcset="/zephyr/zephyr-nvs%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/nvs-write-switch_hu_1c38fdc851de4882.webp 480w, /zephyr/zephyr-nvs%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/nvs-write-switch_hu_1dcf89fd33c6d1b7.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="306"
+       alt="写入时切换扇区的流程"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>NVS在写入ate和数据时，会参考Flash写入对齐的要求，分别对ate和数据进行对齐补齐。</p>
+<h3 id="读出">
+  读出
+  <a class="heading-link" href="#%e8%af%bb%e5%87%ba">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>从写入分析可以知道，NVS中会存在多条相同的ID的记录，只需要找出最近一次与ID匹配的写入记录既可。下图示例要读出ID1的记录</p>
+<p><img src="/zephyr/zephyr-nvs%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/nvs-read_hu_3def42a223ae6ae5.webp"
+       srcset="/zephyr/zephyr-nvs%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/nvs-read_hu_3def42a223ae6ae5.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="182"
+       alt="NVS 读取流程，定位最近一次的记录"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<h3 id="删除">
+  删除
+  <a class="heading-link" href="#%e5%88%a0%e9%99%a4">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>同样为了避免删除记录导致Flash擦除，删除时只是写入一个delete ate</p>
+<p><img src="/zephyr/zephyr-nvs%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/nvs-delete_hu_277c162a7d2239e3.webp"
+       srcset="/zephyr/zephyr-nvs%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/nvs-delete_hu_277c162a7d2239e3.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="110"
+       alt="NVS 删除记录时写入 delete ATE"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>次数如果再去读ID1的记录，会去找最近写入的ID1 的ate，也就是delete ate，表示ID1的记录已经从NVS内删除而读不到数据。</p>
+<h3 id="垃圾回收">
+  垃圾回收
+  <a class="heading-link" href="#%e5%9e%83%e5%9c%be%e5%9b%9e%e6%94%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>由于对同ID的多次操作将导致NVS中含有大量的冗余数据</p>
+<ul>
+<li>
+<p>从写入机制可知：NVS内可能会存在多笔同ID的数据，但只有最后一笔有效。</p>
+</li>
+<li>
+<p>从删除机制可知：即使ID的数据从NVS内删除，但任然占用Flash空间。</p>
+</li>
+</ul>
+<p>NVS引入了垃圾回收机制处理这些冗余：</p>
+<ul>
+<li>
+<p>NVS永远保留一个扇区为empty sector</p>
+</li>
+<li>
+<p>当写NVS引发扇区切换时进行垃圾回收</p>
+</li>
+<li>
+<p>一次垃圾回收只处理一个扇区</p>
+</li>
+<li>
+<p>垃圾回收的扇区是即将要写入扇区的下一个扇区</p>
+</li>
+</ul>
+<p>一次写入引发的垃圾回收过程如下图，其中虚线框中的2，3，4是垃圾回收过程：</p>
+<p><img src="/zephyr/zephyr-nvs%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/nvs-gc_hu_c7e0c03e490c5214.webp"
+       srcset="/zephyr/zephyr-nvs%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/nvs-gc_hu_6f0d59a6f0e2685b.webp 480w, /zephyr/zephyr-nvs%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/nvs-gc_hu_9f39f7c31a44de2f.webp 768w, /zephyr/zephyr-nvs%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/nvs-gc_hu_c7e0c03e490c5214.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="1065"
+       alt="一次写入触发的垃圾回收过程"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<ol>
+<li>
+<p>写入的ID1记录比扇区B的剩余空间大</p>
+</li>
+<li>
+<p>将B扇区关闭，切换到C扇区</p>
+</li>
+<li>
+<p>对A扇区进行垃圾回收</p>
+<ol>
+<li>
+<p>A扇区中ID2的数据为最新数据，搬运到C扇区</p>
+</li>
+<li>
+<p>A扇区中的ID1在B扇区中有更新的数据，不需要搬运</p>
+</li>
+<li>
+<p>其它A扇区中的数据都是冗余数据，无需搬运</p>
+</li>
+</ol>
+</li>
+<li>
+<p>A扇区被回收完后将A扇区擦除，将C扇区标识为已完成垃圾回收</p>
+</li>
+<li>
+<p>C扇区的数据可以容纳要写入ID1的数据，写入ID1最新的数据</p>
+</li>
+<li>
+<p>当C扇区被写满后，下一次将对B扇区进行垃圾回收，然后擦除B扇区。这样循环往复。</p>
+</li>
+</ol>
+<p>从上面分析可以看到NVS的擦除是在其管理的扇区中循环进行的，这种机制可以均衡对Flash的磨损，从整体上延长Flash的寿命。垃圾回收付出的代价是要浪费一个扇区无法写数据，因此在创建NVS时需要评估写入单笔记录数据的最大长度，尽量配置小的扇区减少浪费。</p>
+<h3 id="nvs创建与恢复">
+  NVS创建与恢复
+  <a class="heading-link" href="#nvs%e5%88%9b%e5%bb%ba%e4%b8%8e%e6%81%a2%e5%a4%8d">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>NVS本身不存在创建格式化的问题，只要指定了NVS在Flash中的位置以及扇区大小和个数，NVS会按照初始化的信息进行操作。如果Flash中之前没有写过NVS，NVS会自己进行擦除操作。如果Flash之前有NVS，初始化的时候会通过下面步骤进行恢复：</p>
+<ol>
+<li>
+<p>遍历扇区，找到close sector之后的open sector，将其设置为write sector</p>
+</li>
+<li>
+<p>如果全部是open sector，那么第一个扇区作为write sector</p>
+</li>
+<li>
+<p>检查write sector之后是否为empty sector，如果不是</p>
+<ol>
+<li>
+<p>write sector如果无gc ate，擦除write sector，做gc</p>
+</li>
+<li>
+<p>write sector如果有gc ate，擦除下一个sector</p>
+</li>
+</ol>
+</li>
+</ol>
+<h2 id="总结">
+  总结
+  <a class="heading-link" href="#%e6%80%bb%e7%bb%93">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>Zephyr NVS代码实现相对复杂，通过本文可以理解Zephyr NVS的设计思想和工作原理，为分析Zephyr NVS打基础。Zephyr NVS对Flash进行封装，通过冗余扇区减轻Flash的两个缺点带来的影响：</p>
+<ul>
+<li>
+<p>写入/删除时只写不擦除，降低Flash磨损，增加Flash使用寿命。</p>
+</li>
+<li>
+<p>垃圾回收时循环擦除，均衡Flash磨损，增加Flash整体寿命。</p>
+</li>
+</ul>
+<h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://docs.zephyrproject.org/latest/reference/storage/nvs/nvs.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/reference/storage/nvs/nvs.html</a></p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-基本概念" aria-label="展开「基本概念」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%9f%ba%e6%9c%ac%e6%a6%82%e5%bf%b5">基本概念</a>
+    </div>
+    <ul id="toc-基本概念">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#nvs%e6%89%87%e5%8c%ba">NVS扇区</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#nvs%e8%ae%b0%e5%bd%95">NVS记录</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-特殊定义" aria-label="展开「特殊定义」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e7%89%b9%e6%ae%8a%e5%ae%9a%e4%b9%89">特殊定义</a>
+    </div>
+    <ul id="toc-特殊定义">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#ate%e7%9b%b8%e5%85%b3">ate相关</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%89%87%e5%8c%ba%e7%9b%b8%e5%85%b3">扇区相关</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-原理说明" aria-label="展开「原理说明」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%8e%9f%e7%90%86%e8%af%b4%e6%98%8e">原理说明</a>
+    </div>
+    <ul id="toc-原理说明">
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-写入" aria-label="展开「写入」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%86%99%e5%85%a5">写入</a>
+    </div>
+    <ul id="toc-写入">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%b8%b8%e8%a7%84%e5%86%99%e5%85%a5">常规写入</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%88%87%e6%8d%a2%e6%89%87%e5%8c%ba">切换扇区</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%af%bb%e5%87%ba">读出</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%88%a0%e9%99%a4">删除</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%9e%83%e5%9c%be%e5%9b%9e%e6%94%b6">垃圾回收</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#nvs%e5%88%9b%e5%bb%ba%e4%b8%8e%e6%81%a2%e5%a4%8d">NVS创建与恢复</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%80%bb%e7%bb%93">总结</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2022-04-03</span>
+      <a href="/zephyr/zephyr-nvs%E6%A8%A1%E5%9D%97%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E/">Zephyr NVS模块使用说明</a>
+    </li>
+    <li>
+      <span class="date">2022-03-26</span>
+      <a href="/zephyr/zephyr-flash%E6%B5%81%E5%BC%8F%E6%93%8D%E4%BD%9C/">Zephyr flash流式操作</a>
+    </li>
+    <li>
+      <span class="date">2022-03-19</span>
+      <a href="/zephyr/zephyr-flash-map%E7%AE%80%E4%BB%8B/">Zephyr Flash Map实现分析</a>
+    </li>
+    <li>
+      <span class="date">2022-03-19</span>
+      <a href="/zephyr/zephyr-flash%E9%A9%B1%E5%8A%A8%E4%B9%8B%E9%A9%B1%E5%8A%A8%E6%A8%A1%E5%9E%8B/">Zephyr Flash驱动之驱动模型</a>
+    </li>
+    <li>
+      <span class="date">2019-11-25</span>
+      <a href="/zephyr/zephyr%E8%B0%83%E8%AF%95%E5%99%A8%E9%85%8D%E7%BD%AE%E5%8F%8A%E5%8E%9F%E7%90%86/">Zephyr调试器配置及原理</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

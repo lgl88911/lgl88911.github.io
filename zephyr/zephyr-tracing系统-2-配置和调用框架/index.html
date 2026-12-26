@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr tracing系统--2 配置和调用框架 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文介绍Zephyr tracing系统的公共配置项和调用框架代码分析。">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr tracing系统--2 配置和调用框架">
+  <meta name="twitter:description" content="本文介绍Zephyr tracing系统的公共配置项和调用框架代码分析。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr-tracing%E7%B3%BB%E7%BB%9F-2-%E9%85%8D%E7%BD%AE%E5%92%8C%E8%B0%83%E7%94%A8%E6%A1%86%E6%9E%B6/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr tracing系统--2 配置和调用框架">
+  <meta property="og:description" content="本文介绍Zephyr tracing系统的公共配置项和调用框架代码分析。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2021-12-30T23:03:19+08:00">
+    <meta property="article:modified_time" content="2021-12-30T23:03:19+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="Tracing">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr-tracing%E7%B3%BB%E7%BB%9F-2-%E9%85%8D%E7%BD%AE%E5%92%8C%E8%B0%83%E7%94%A8%E6%A1%86%E6%9E%B6/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2021-12-30T15:03:19" data-pagefind-meta="date:2021-12-30"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr-tracing%E7%B3%BB%E7%BB%9F-2-%E9%85%8D%E7%BD%AE%E5%92%8C%E8%B0%83%E7%94%A8%E6%A1%86%E6%9E%B6/">
+              Zephyr tracing系统--2 配置和调用框架
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2021-12-30T23:03:19&#43;08:00">
+                  2021-12-30
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：6 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/tracing/">Tracing</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文介绍Zephyr tracing系统的公共配置项和调用框架代码分析。</p>
+<p>Zephyr支持5种Trace Tool，虽然每种tool的实现都不一样, 但从内核代码埋入tracing API到实际调用到tool是共用的，本文对共用部分进行分析。</p>
+<h2 id="配置">
+  配置
+  <a class="heading-link" href="#%e9%85%8d%e7%bd%ae">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><code>CONFIG_TRACING</code> 配置启用tracing系统，如果为<code>n</code>，tracing系统将不会被编译进zephyr
+下面6项是多选1：
+<code>TRACING_NONE</code>: 不使用Trace tool
+<code>CONFIG_PERCEPIO_TRACERECORDER</code> : 使用trace recoder
+<code>SEGGER_SYSTEMVIEW</code>: 使用systemview
+<code>TRACING_CTF</code>: 使用CTS
+<code>TRACING_TEST</code>： 使用test
+<code>TRACING_USER</code>: 使用user
+下面17项是对tracing对象的选择，默认为选中，当配置为n时将不会在该对象中埋入hook API
+<code>CONFIG_SYSCALL_TRACING</code> : trace系统调用，目前没有实现
+<code>CONFIG_TRACING_THREAD</code> : trace thread,sys_port_trace_type_mask_k_thread
+<code>CONFIG_TRACING_WORK</code> : trace work
+<code>CONFIG_TRACING_ISR</code> : trace ISR
+<code>CONFIG_TRACING_SEMAPHORE</code> : trace信号量
+<code>CONFIG_TRACING_MUTEX</code> : trace互斥量
+<code>CONFIG_TRACING_CONDVAR</code> : trace条件变量
+<code>CONFIG_TRACING_QUEUE</code> : trace queue
+<code>CONFIG_TRACING_FIFO</code> : trace FIFO
+<code>CONFIG_TRACING_LIFO</code> : trace LIFO
+<code>CONFIG_TRACING_STACK</code> : trace stack
+<code>CONFIG_TRACING_MESSAGE_QUEUE</code> : trace消息列队
+<code>CONFIG_TRACING_MAILBOX</code> : trace邮箱
+<code>CONFIG_TRACING_PIPE</code> : trace管道
+<code>CONFIG_TRACING_HEAP</code> : trace heap
+<code>CONFIG_TRACING_MEMORY_SLAB</code> : trace slab
+<code>CONFIG_TRACING_TIMER</code> : trace timer</p>
+<h2 id="框架代码">
+  框架代码
+  <a class="heading-link" href="#%e6%a1%86%e6%9e%b6%e4%bb%a3%e7%a0%81">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="hook宏">
+  hook宏
+  <a class="heading-link" href="#hook%e5%ae%8f">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>所有被trace内核对象中都是调用下面9个宏进行hook</p>
+<pre tabindex="0"><code>SYS_PORT_TRACING_FUNC(type, func, ...)
+SYS_PORT_TRACING_FUNC_ENTER(type, func, ...)
+SYS_PORT_TRACING_FUNC_BLOCKING(type, func, ...)
+SYS_PORT_TRACING_FUNC_EXIT(type, func, ...)
+SYS_PORT_TRACING_OBJ_INIT(obj_type, obj, ...)
+SYS_PORT_TRACING_OBJ_FUNC(obj_type, func, obj, ...)
+SYS_PORT_TRACING_OBJ_FUNC_ENTER(obj_type, func, obj, ...)
+SYS_PORT_TRACING_OBJ_FUNC_BLOCKING(obj_type, func, obj, timeout, ...)
+SYS_PORT_TRACING_OBJ_FUNC_EXIT(obj_type, func, obj, ...)
+</code></pre><p>这9个宏可以份为两组，一组是普通函数得hook，一组是内核对象函数得hook, 两组宏都支持变参，可以记录被trace函数的参数</p>
+<h4 id="普通函数的hook">
+  普通函数的hook
+  <a class="heading-link" href="#%e6%99%ae%e9%80%9a%e5%87%bd%e6%95%b0%e7%9a%84hook">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>用于hook一般的内核函数：</p>
+<ul>
+<li>线程相关函数</li>
+<li>调度相关函数</li>
+<li>poll相关函数</li>
+<li>timeout相关函数</li>
+<li>电源管理相关函数：目前电源管理虽然有插入hook，但最后并没有实现</li>
+</ul>
+<p>各个宏的含义
+** SYS_PORT_TRACING_FUNC(type, func, &hellip;) **
+跟踪函数被调用次数和何时调用，类型为type功能为func， 例如要跟踪k_thread_user_mode_enter，其type是<code>k_thread</code>，函数功能是<code>user_mode_enter</code>就在其中埋入</p>
+<pre tabindex="0"><code>SYS_PORT_TRACING_FUNC(k_thread, user_mode_enter);
+</code></pre><p>** SYS_PORT_TRACING_FUNC_ENTER(type, func, &hellip;) **
+** <code>SYS_PORT_TRACING_FUNC_EXIT(type, func, ...) **:  跟踪函数进入和退出的时机点，类型为type功能为func，例如要跟踪线程sleep函数z_impl_k_usleep，其type是</code>k_thread`，函数功能是usleep，sleep的时间为us，埋入情况如下</p>
+<pre tabindex="0"><code>int32_t z_impl_k_usleep(int us)
+{
+	int32_t ticks;
+
+	SYS_PORT_TRACING_FUNC_ENTER(k_thread, usleep, us);
+
+	ticks = k_us_to_ticks_ceil64(us);
+	ticks = z_tick_sleep(ticks);
+
+	SYS_PORT_TRACING_FUNC_EXIT(k_thread, usleep, us, k_ticks_to_us_floor64(ticks));
+
+	return k_ticks_to_us_floor64(ticks);
+}
+</code></pre><p><strong>SYS_PORT_TRACING_FUNC_BLOCKING(type, func, &hellip;)</strong>
+跟踪函数被bloking的时机点,类型为type功能为func, 目前Zephyr内核未使用该种trace。</p>
+<h4 id="内核对象函数得hook">
+  内核对象函数得hook
+  <a class="heading-link" href="#%e5%86%85%e6%a0%b8%e5%af%b9%e8%b1%a1%e5%87%bd%e6%95%b0%e5%be%97hook">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>用于hook内核对象：mutex, semaphore, msgq, pipes, queue, timer, fifo, lifo, work, stack, mailbox, condvar, heap, slab</p>
+<p><strong>SYS_PORT_TRACING_OBJ_INIT(obj_type, obj, &hellip;)</strong>
+跟踪内核对象obj初始化的时机，类型为obj_type，例如要跟踪mutex的初始化，埋入下面hook</p>
+<pre tabindex="0"><code>SYS_PORT_TRACING_OBJ_INIT(k_mutex, mutex, 0);
+</code></pre><p><strong>SYS_PORT_TRACING_OBJ_FUNC(obj_type, func, obj, &hellip;)</strong>
+跟踪内核对象obj的函数被调用时机，类型为type功能为func，例如要跟踪z_impl_k_timer_start，埋入下面hook</p>
+<pre tabindex="0"><code>SYS_PORT_TRACING_OBJ_FUNC(k_timer, start, timer);
+</code></pre><p><strong>SYS_PORT_TRACING_OBJ_FUNC_ENTER(obj_type, func, obj, &hellip;)</strong>
+<strong>SYS_PORT_TRACING_OBJ_FUNC_EXIT(obj_type, func, obj, &hellip;)</strong>
+跟踪内核对象obj的函数进入和退出时机点，类型为type功能为func，例如要跟踪k_malloc，埋入下面hook</p>
+<pre tabindex="0"><code>void *k_malloc(size_t size)
+{
+	SYS_PORT_TRACING_OBJ_FUNC_ENTER(k_heap_sys, k_malloc, _SYSTEM_HEAP);
+
+	void *ret = k_aligned_alloc(sizeof(void *), size);
+
+	SYS_PORT_TRACING_OBJ_FUNC_EXIT(k_heap_sys, k_malloc, _SYSTEM_HEAP, ret);
+
+	return ret;
+}
+</code></pre><p><strong>SYS_PORT_TRACING_OBJ_FUNC_BLOCKING(obj_type, func, obj, timeout, &hellip;)</strong>
+跟踪内核对象obj的函数block时机点，类型为type功能为func，例如要跟踪k_malloc，埋入下面hook</p>
+<pre tabindex="0"><code>bool k_work_flush(struct k_work *work,
+		  struct k_work_sync *sync)
+{
+
+	SYS_PORT_TRACING_OBJ_FUNC_ENTER(k_work, flush, work);
+
+	struct z_work_flusher *flusher = &amp;sync-&gt;flusher;
+	k_spinlock_key_t key = k_spin_lock(&amp;lock);
+
+	bool need_flush = work_flush_locked(work, flusher);
+
+	k_spin_unlock(&amp;lock, key);
+
+	/* If necessary wait until the flusher item completes */
+	if (need_flush) {
+		//在block等待前埋入hook
+		SYS_PORT_TRACING_OBJ_FUNC_BLOCKING(k_work, flush, work, K_FOREVER);
+
+		k_sem_take(&amp;flusher-&gt;sem, K_FOREVER);
+	}
+
+	SYS_PORT_TRACING_OBJ_FUNC_EXIT(k_work, flush, work, need_flush);
+
+	return need_flush;
+}
+</code></pre><h3 id="宏的展开">
+  宏的展开
+  <a class="heading-link" href="#%e5%ae%8f%e7%9a%84%e5%b1%95%e5%bc%80">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>tracing的头文件都放在<code>include\tracing</code>下，和宏相关的放在tracing_macros.h中。
+当配置<code>CONFIG_TRACING=n</code>时，所有的宏都变为如下，经过编译器优化后不会产生任何代码，因此不会对被hook的函数造成任何影响</p>
+<pre tabindex="0"><code>#ifndef CONFIG_TRACING
+
+#define SYS_PORT_TRACING_FUNC(type, func, ...) do { } while (false)
+#define SYS_PORT_TRACING_FUNC_ENTER(type, func, ...) do { } while (false)
+#define SYS_PORT_TRACING_FUNC_BLOCKING(type, func, ...) do { } while (false)
+#define SYS_PORT_TRACING_FUNC_EXIT(type, func, ...) do { } while (false)
+#define SYS_PORT_TRACING_OBJ_INIT(obj_type, obj, ...) do { } while (false)
+#define SYS_PORT_TRACING_OBJ_FUNC(obj_type, func, obj, ...) do { } while (false)
+#define SYS_PORT_TRACING_OBJ_FUNC_ENTER(obj_type, func, obj, ...) do { } while (false)
+#define SYS_PORT_TRACING_OBJ_FUNC_BLOCKING(obj_type, func, obj, ...) do { } while (false)
+#define SYS_PORT_TRACING_OBJ_FUNC_EXIT(obj_type, func, obj, ...) do { } while (false)
+#else
+</code></pre><p>在CONFIG_TRACING=y时，9个宏的展开模式都一样，这里选择其中两种进行分析</p>
+<h4 id="普通函数的hook-1">
+  普通函数的hook
+  <a class="heading-link" href="#%e6%99%ae%e9%80%9a%e5%87%bd%e6%95%b0%e7%9a%84hook-1">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>普通函数的hook由宏直接展开为调用函数，以SYS_PORT_TRACING_FUNC(k_thread, switched_in)来分析</p>
+<pre tabindex="0"><code>#define SYS_PORT_TRACING_FUNC(type, func, ...) \
+	do { \
+		_SYS_PORT_TRACING_FUNC(type, func)(__VA_ARGS__); \
+	} while (false)
+	
+#define _SYS_PORT_TRACING_FUNC(name, func) \
+	sys_port_trace_ ## name ## _ ## func
+</code></pre><p>SYS_PORT_TRACING_FUNC(k_thread, switched_in)被展开为</p>
+<pre tabindex="0"><code>do { \
+		sys_port_trace_k_thread_switched_in(); \
+	} while (false)
+</code></pre><p>trace tool需要实现sys_port_trace_k_thread_switched_in这个函数才能达到tracing的目的</p>
+<h4 id="内核对象函数得hook-1">
+  内核对象函数得hook
+  <a class="heading-link" href="#%e5%86%85%e6%a0%b8%e5%af%b9%e8%b1%a1%e5%87%bd%e6%95%b0%e5%be%97hook-1">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>相比较于普通函数，内核对象的hook多了一层判断，以<code>SYS_PORT_TRACING_OBJ_FUNC(k_thread, name_set, thread, -ENOSYS)</code>来分析</p>
+<pre tabindex="0"><code>#define SYS_PORT_TRACING_OBJ_FUNC(obj_type, func, obj, ...) \
+	do { \
+		SYS_PORT_TRACING_TYPE_MASK(obj_type, \
+			_SYS_PORT_TRACING_OBJ_FUNC(obj_type, func)(obj, ##__VA_ARGS__)); \
+	} while (false)
+#define SYS_PORT_TRACING_TYPE_MASK(type, trace_call) \
+	_SYS_PORT_TRACING_TYPE_MASK(type)(trace_call)
+
+#define _SYS_PORT_TRACING_TYPE_MASK(type) \
+	sys_port_trace_type_mask_ ## type
+
+#define _SYS_PORT_TRACING_OBJ_FUNC(name, func) \
+	sys_port_trace_ ## name ## _ ## func
+</code></pre><p>SYS_PORT_TRACING_OBJ_FUNC(k_thread, name_set, thread, -ENOSYS)被展开为</p>
+<pre tabindex="0"><code>sys_port_trace_type_mask_k_thread(sys_port_trace_k_thread_name_set(thread,-ENOSYS))
+</code></pre><p>通过<code>CONFIG_TRACING_THREAD</code>来选定，是否要真正的trace，不同的内核对象会有不同的config来配置</p>
+<pre tabindex="0"><code>#if defined(CONFIG_TRACING_THREAD)
+	#define sys_port_trace_type_mask_k_thread(trace_call) trace_call
+#else
+	#define sys_port_trace_type_mask_k_thread(trace_call)
+#endif
+</code></pre><p>如果不配置sys_port_trace_type_mask_k_thread(sys_port_trace_k_thread_name_set(thread,-ENOSYS))变为NULL,相当于没有埋入hook，如果配置则变为<code>sys_port_trace_k_thread_name_set(thread,-ENOSYS)</code>.
+trace tool需要实现sys_port_trace_k_thread_switched_in这个函数</p>
+<h3 id="trace函数对接">
+  Trace函数对接
+  <a class="heading-link" href="#trace%e5%87%bd%e6%95%b0%e5%af%b9%e6%8e%a5">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>从前面的分析可以看到所有埋入的hook宏，最后都会一一对应到不同的函数，在zephyr这些函数是以宏的形式声明在tracing.h中，在该文件中有所有tracing API的原型和说明，这里就不一一列出了。
+Trace函数和tool对接采用了宏定义的方式，如果没有配置tool,则为空的宏，tracing不会生效，例如下面的sys_port_trace_k_thread_switched_out</p>
+<pre tabindex="0"><code>#if defined CONFIG_SEGGER_SYSTEMVIEW
+#include &#34;tracing_sysview.h&#34;
+
+#elif defined CONFIG_TRACING_CTF
+#include &#34;tracing_ctf.h&#34;
+
+#elif defined CONFIG_TRACING_TEST
+#include &#34;tracing_test.h&#34;
+
+#elif defined CONFIG_TRACING_USER
+#include &#34;tracing_user.h&#34;
+
+#else
+#define sys_port_trace_k_thread_foreach_enter()
+....
+#define sys_port_trace_k_thread_switched_out()
+
+#if defined CONFIG_PERCEPIO_TRACERECORDER
+#include &#34;tracing_tracerecorder.h&#34;
+#else
+void sys_trace_isr_enter(void);
+void sys_trace_isr_exit(void);
+void sys_trace_isr_exit_to_scheduler(void);
+void sys_trace_idle(void);
+#endif
+#endif
+</code></pre><p>当有配置tracing tool时，就会走到不同的头文件中，使用其实现，还是以sys_port_trace_k_thread_foreach_enter为例：
+在tracing_sysview.h中调用了SEGGER_SYSVIEW_OnTaskStopExec</p>
+<pre tabindex="0"><code>#define sys_port_trace_k_thread_switched_out() sys_trace_k_thread_switched_out()
+
+void sys_trace_k_thread_switched_out(void)
+{
+	SEGGER_SYSVIEW_OnTaskStopExec();
+}
+</code></pre><p>在tracing_ctf.h中调用了</p>
+<pre tabindex="0"><code>#define sys_port_trace_k_thread_switched_out() sys_trace_k_thread_switched_out()
+
+void sys_trace_k_thread_switched_out(void)
+{
+	ctf_bounded_string_t name = { &#34;unknown&#34; };
+	struct k_thread *thread;
+
+	thread = k_current_get();
+	_get_thread_name(thread, &amp;name);
+
+	ctf_top_thread_switched_out((uint32_t)(uintptr_t)thread, name);
+}
+</code></pre><p>在tracing_test.h中进行了打印</p>
+<pre tabindex="0"><code>#define sys_port_trace_k_thread_switched_out() sys_trace_k_thread_switched_out()
+
+void sys_trace_k_thread_switched_out(void)
+{
+	struct k_thread *thread;
+
+	thread = k_current_get();
+	TRACING_STRING(&#34;%s: %p\n&#34;, __func__, thread);
+}
+</code></pre><p>在tracing_user.h中调用了sys_trace_thread_switched_out_user，该函数是一个弱符号函数，可以被用户覆盖</p>
+<pre tabindex="0"><code>#define sys_port_trace_k_thread_switched_out() sys_trace_k_thread_switched_out()
+
+void __weak sys_trace_thread_switched_out_user(struct k_thread *thread) {}
+void sys_trace_k_thread_switched_out(void)
+{
+	int key = irq_lock();
+
+	__ASSERT_NO_MSG(nested_interrupts == 0);
+
+	sys_trace_thread_switched_out_user(k_current_get());
+
+	irq_unlock(key);
+}
+</code></pre><p>&ldquo;tracing_tracerecorder.h&quot;比较特殊，和tracing.h中的空宏是放在一起的，因此头文件内会先进行undef，再重新define。实际实现是空函数，没有做记录</p>
+<pre tabindex="0"><code>#undef sys_port_trace_k_thread_switched_out
+#define sys_port_trace_k_thread_switched_out() 								   \
+    sys_trace_k_thread_switched_out()
+
+void sys_trace_k_thread_switched_out(void) {
+}
+</code></pre>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%85%8d%e7%bd%ae">配置</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-框架代码" aria-label="展开「框架代码」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e6%a1%86%e6%9e%b6%e4%bb%a3%e7%a0%81">框架代码</a>
+    </div>
+    <ul id="toc-框架代码">
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-hook宏" aria-label="展开「hook宏」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#hook%e5%ae%8f">hook宏</a>
+    </div>
+    <ul id="toc-hook宏">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%99%ae%e9%80%9a%e5%87%bd%e6%95%b0%e7%9a%84hook">普通函数的hook</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%86%85%e6%a0%b8%e5%af%b9%e8%b1%a1%e5%87%bd%e6%95%b0%e5%be%97hook">内核对象函数得hook</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-宏的展开" aria-label="展开「宏的展开」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%ae%8f%e7%9a%84%e5%b1%95%e5%bc%80">宏的展开</a>
+    </div>
+    <ul id="toc-宏的展开">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%99%ae%e9%80%9a%e5%87%bd%e6%95%b0%e7%9a%84hook-1">普通函数的hook</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%86%85%e6%a0%b8%e5%af%b9%e8%b1%a1%e5%87%bd%e6%95%b0%e5%be%97hook-1">内核对象函数得hook</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#trace%e5%87%bd%e6%95%b0%e5%af%b9%e6%8e%a5">Trace函数对接</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2021-12-10</span>
+      <a href="/zephyr/zephyr-tracing%E7%B3%BB%E7%BB%9F-1-%E7%AE%80%E4%BB%8B/">Zephyr tracing系统--1 简介</a>
+    </li>
+    <li>
+      <span class="date">2021-11-17</span>
+      <a href="/zephyr/openeuler%E4%B8%8B%E6%90%AD%E5%BB%BAzephyr%E6%9E%84%E5%BB%BA%E7%8E%AF%E5%A2%83/">openEuler下搭建Zephyr构建环境</a>
+    </li>
+    <li>
+      <span class="date">2021-11-13</span>
+      <a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E6%97%B6%E9%97%B4%E7%89%87%E5%AE%9E%E7%8E%B0%E5%88%86%E6%9E%90/">Zephyr内核时间片实现分析</a>
+    </li>
+    <li>
+      <span class="date">2021-11-13</span>
+      <a href="/zephyr/zephyr%E5%86%85%E6%A0%B8tickless%E8%AF%A6%E8%A7%A3/">Zephyr内核Tickless详解</a>
+    </li>
+    <li>
+      <span class="date">2021-10-23</span>
+      <a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E8%B0%83%E5%BA%A6%E4%B9%8B%E4%BB%A3%E7%A0%81%E5%88%86%E6%9E%907-%E6%97%B6%E9%97%B4%E7%89%87-timer%E5%92%8C%E8%B0%83%E5%BA%A6%E9%94%81/">Zephyr内核调度之代码分析7---时间片,Timer和调度锁</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

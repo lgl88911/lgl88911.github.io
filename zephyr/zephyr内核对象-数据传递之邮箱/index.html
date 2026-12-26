@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr内核对象-数据传递之邮箱 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文分析说明Zephyr mailbox的使用和实现。">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr内核对象-数据传递之邮箱">
+  <meta name="twitter:description" content="本文分析说明Zephyr mailbox的使用和实现。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E6%95%B0%E6%8D%AE%E4%BC%A0%E9%80%92%E4%B9%8B%E9%82%AE%E7%AE%B1/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr内核对象-数据传递之邮箱">
+  <meta property="og:description" content="本文分析说明Zephyr mailbox的使用和实现。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2021-09-04T23:08:53+08:00">
+    <meta property="article:modified_time" content="2021-09-04T23:08:53+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="Mailbox">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E6%95%B0%E6%8D%AE%E4%BC%A0%E9%80%92%E4%B9%8B%E9%82%AE%E7%AE%B1/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2021-09-04T15:08:53" data-pagefind-meta="date:2021-09-04"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E6%95%B0%E6%8D%AE%E4%BC%A0%E9%80%92%E4%B9%8B%E9%82%AE%E7%AE%B1/">
+              Zephyr内核对象-数据传递之邮箱
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2021-09-04T23:08:53&#43;08:00">
+                  2021-09-04
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：13 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/mailbox/">Mailbox</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文分析说明Zephyr mailbox的使用和实现。</p>
+<h2 id="原理简介">
+  原理简介
+  <a class="heading-link" href="#%e5%8e%9f%e7%90%86%e7%ae%80%e4%bb%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>Zephyr的邮箱(mailbox)可以看作是升级版的消息队列(msgq)，与msgq不一样的是：邮箱的消息可以指定发送者和接收者，邮箱消息的大小可以不固定，长度也没有对齐的要求。此外邮箱只能用于线程间交换消息，不能用于ISR内。</p>
+<h3 id="邮箱构成和特性">
+  邮箱构成和特性
+  <a class="heading-link" href="#%e9%82%ae%e7%ae%b1%e6%9e%84%e6%88%90%e5%92%8c%e7%89%b9%e6%80%a7">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Zephyr允许定义任意数量的邮箱，最大数量只由可用内存的量决定。
+一个邮箱主要是由发送队列和消息队列两个wait_q组才，如下定义：</p>
+<pre tabindex="0"><code>struct k_mbox {
+	_wait_q_t tx_msg_queue;
+	_wait_q_t rx_msg_queue;
+	struct k_spinlock lock;
+};
+</code></pre><ul>
+<li>发送队列：用于保存已发送但还未被接收的消息</li>
+<li>接收队列：用于保存正在等待消息的线程</li>
+</ul>
+<p>当发送线程发送消息到邮箱后会阻塞等待(同步发送)接收线程完成消息接收才退出等待，或是不阻塞而是等待接收线程完成消息接收后通过信号量通知(异步发送)。
+邮箱支持：</p>
+<ul>
+<li>一对一： A发到邮箱的消息只能B收, B只收A的消息</li>
+<li>一对多： A发到邮箱的消息任意线程都可以收，注意不是广播。</li>
+<li>多对一：B线程可以收任意线程发到邮箱中消息。</li>
+</ul>
+<p>邮箱不支持广播，邮箱中的消息只能被一个线程使用。</p>
+<h3 id="消息">
+  消息
+  <a class="heading-link" href="#%e6%b6%88%e6%81%af">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="消息描述符">
+  消息描述符
+  <a class="heading-link" href="#%e6%b6%88%e6%81%af%e6%8f%8f%e8%bf%b0%e7%ac%a6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>消息是由消息描述符描述，指定消息的内存地址，并描述消息如何被邮箱处理。发送线程和接收线程在访问邮箱时都需要提供消息描述符，消息描述符相互匹配才能传递消息。
+消息描述符的结构如下：</p>
+<pre tabindex="0"><code>struct k_mbox_msg {
+	uint32_t _mailbox;
+	size_t size;
+	uint32_t info;
+	void *tx_data;
+	void *_rx_data;
+	struct k_mem_block tx_block;
+	k_tid_t rx_source_thread;
+	k_tid_t tx_target_thread;
+	k_tid_t _syncing_thread;
+#if (CONFIG_NUM_MBOX_ASYNC_MSGS &gt; 0)
+	struct k_sem *_async_sem;
+#endif
+};
+</code></pre><p><code>_mailbox</code>和<code>_rx_data</code>这两个字段已经不再使用
+<code>_syncing_thread</code> 用于通知发送者发送的消息已经被接收，<code>_async_sem</code>用于异步发送后通知消息已经完成，这两个字段都是内部使用。</p>
+<p>消息描述符中容纳消息的方式有两种：</p>
+<ul>
+<li>缓冲： 给定一段buffer，消息数据放于其中</li>
+<li>内存块：申请的一片内存块，消息数据放于其中</li>
+</ul>
+<p>实际的消息发送二选一，如果二者都为NULL，则表示发送空消息。
+<code>tx_data</code> 发送缓冲消息的内存指针，如果是内存块消息或者空消息该字段为NULL，接收者不初始化该字段
+<code>tx_block</code> 内存块id，发送内存块消息时使用该字段。如果是缓冲消息或是空消息该字段为NULL，接收者不初始化该字段。
+<code>size</code> 消息大小，允许为0，为0时表示空消息. 接收时表示允许接收消息的最大size, 如果收到的消息不是想要的发送方的size将为设为0，如果消息被接收，发送方的size将被更新为实际接收的大小。
+<code>info</code> 发送者和接收者在消息接收时双向交换字段，32bit大小
+<code>tx_target_thread</code> 接收消息的线程id，接收者消息不初始化该字段，接收者接收该消息后邮箱会将该字段更新为为实际接收者的id。当指定为K_ANY时该消息可以被任意线程接收。
+<code>rx_source_thread</code> 发送消息的线程id，发送者消息不初始化该字段，接收者接收该消息后邮箱会将该字段更新为为实际发送者的id。当指定为K_ANY时该线程可接收任意消息。</p>
+<h4 id="消息的生命周期">
+  消息的生命周期
+  <a class="heading-link" href="#%e6%b6%88%e6%81%af%e7%9a%84%e7%94%9f%e5%91%bd%e5%91%a8%e6%9c%9f">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>创建消息：发送线程将消息发送到邮箱
+消息保存在邮箱
+删除消息：接收线程从邮箱接收消息，并将其消耗</p>
+<h2 id="使用">
+  使用
+  <a class="heading-link" href="#%e4%bd%bf%e7%94%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="api">
+  API
+  <a class="heading-link" href="#api">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p><code>#define K_MBOX_DEFINE(name)</code>
+作用:定义一个k_mbox，并初始化
+name: k_mbox name</p>
+<p><code>void k_mbox_init(struct k_mbox *mbox)</code>
+作用:初始化k_mbox
+mbox: 要初始化的mbox
+返回值: 0标示初始化成功</p>
+<p><code>int k_mbox_put(struct k_mbox *mbox, struct k_mbox_msg *tx_msg, k_timeout_t timeout)</code>
+作用：同步发送消息到邮箱，会等到有线程从邮箱接收，或是超时才退出。如果发送超时消息将不会被保存在邮箱中
+mbox: 邮箱
+tx_msg: 发送消息的描述符，包含了接收者，消息信息，见前文说明
+timeout： 等待时间，单位ms。K_NO_WAIT不等待, K_FOREVER一直等
+返回值：0发送成果，-ENOMSG不等待发送失败，-EAGAIN 等待超时</p>
+<p><code>void k_mbox_async_put(struct k_mbox *mbox, struct k_mbox_msg *tx_msg, struct k_sem *sem)</code>
+作用：异步发送消息到邮箱，发送后立即返回，有线程从邮箱接收该消息时使用sem通知。
+mbox: 邮箱
+tx_msg: 发送消息的描述符，包含了接收者，消息信息，见前文说明
+sem：接收消息通知信号量</p>
+<p><code>int k_mbox_get(struct k_mbox *mbox, struct k_mbox_msg *rx_msg, void *buffer, k_timeout_t timeout)</code>
+作用：从邮箱接收消息。
+mbox: 邮箱
+rx_msg: 接收消息的描述符，指定发送者，接收消息的信息，见前文说明
+buffer: 接收消息数据存放buffer，如果为NULL，邮箱将保存该消息，消息的信息保存在rx_msg中，直到使用k_mbox_data_get消耗该消息才会从邮箱中删除
+timeout： 等待时间，单位ms。K_NO_WAIT不等待, K_FOREVER一直等
+返回值：0发送成果，-ENOMSG不等待发送失败，-EAGAIN 等待超时</p>
+<p><code>void k_mbox_data_get(struct k_mbox_msg *rx_msg, void *buffer)</code>
+作用：将消息数据搬运到buffer中，并从邮箱中删除该消息。
+rx_msg: 接收消息的描述符，包含了要接收消息的信息
+buffer: 接收消息数据存放buffer，如果为NULL将直接丢弃该消息</p>
+<h3 id="使用说明">
+  使用说明
+  <a class="heading-link" href="#%e4%bd%bf%e7%94%a8%e8%af%b4%e6%98%8e">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="初始化">
+  初始化
+  <a class="heading-link" href="#%e5%88%9d%e5%a7%8b%e5%8c%96">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>先定义初始化一个邮箱，下面两种方式的效果是一样的
+使用宏</p>
+<pre tabindex="0"><code>K_MBOX_DEFINE(my_mailbox);
+</code></pre><p>使用函数</p>
+<pre tabindex="0"><code>struct k_mbox my_mailbox;
+k_mbox_init(&amp;my_mailbox);
+</code></pre><h4 id="发送消息">
+  发送消息
+  <a class="heading-link" href="#%e5%8f%91%e9%80%81%e6%b6%88%e6%81%af">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>同步</p>
+<pre tabindex="0"><code>void producer_thread(void)
+{
+    char buffer[100];
+    int buffer_bytes_used;
+
+    struct k_mbox_msg send_msg;
+
+    while (1) {
+
+        //准备要发送的消息数据
+        ...
+        buffer_bytes_used = ... ;
+        memcpy(buffer, source, buffer_bytes_used);
+
+        //准备消息描述符
+        send_msg.info = 123;
+        send_msg.size = buffer_bytes_used;
+        send_msg.tx_data = buffer;
+        send_msg.tx_block.data = NULL;
+        send_msg.tx_target_thread = consumer_thread_id;
+
+        //发送消息到mailbox，并等待被接收
+        k_mbox_put(&amp;my_mailbox, &amp;send_msg, K_FOREVER);
+
+        //接收完毕退出等待，检查info, size, tx_target_thread 的更新
+		//info和接收者交换会变为456
+		//size变为实际接收的30
+		
+        /* verify that message data was fully received */
+        if (send_msg.size &lt; buffer_bytes_used) {
+            printf(&#34;some message data dropped during transfer!&#34;);
+            printf(&#34;receiver only had room for %d bytes&#34;, send_msg.info);
+        }
+    }
+}
+</code></pre><p>异步，异步发送函数<code>k_mbox_async_put</code>在配置了<code>CONFIG_NUM_MBOX_ASYNC_MSGS=y</code>后才会有效</p>
+<pre tabindex="0"><code>void producer_thread(void)
+{
+    char buffer[100];
+    int buffer_bytes_used = 100;
+
+    struct k_mbox_msg send_msg;
+	
+	struct k_sem rev_sem;
+	k_sem_init(&amp;rev_sem, 0, 10);
+
+    while (1) {
+
+        //准备消息描述符
+        ...
+        buffer_bytes_used = ... ;
+        memcpy(buffer, source, buffer_bytes_used);
+
+        /* prepare to send message */
+        send_msg.info = 123;
+        send_msg.size = buffer_bytes_used;
+        send_msg.tx_data = buffer;
+        send_msg.tx_block.data = NULL;
+        send_msg.tx_target_thread = consumer_thread_id;
+
+        //发送消息到mailbox
+        k_mbox_async_put(&amp;my_mailbox, &amp;send_msg, &amp;rev_sem);
+		
+		//等待消息被接收通知信号量
+		k_sem_take(&amp;rev_sem, K_FOREVER);
+
+        //接收完毕退出等待，检查info, size, tx_target_thread 的更新
+		//info和接收者交换会变为456
+		//size变为实际接收的30
+
+        /* verify that message data was fully received */
+        if (send_msg.size &lt; buffer_bytes_used) {
+            printf(&#34;some message data dropped during transfer!&#34;);
+            printf(&#34;receiver only had room for %d bytes&#34;, send_msg.info);
+        }
+    }
+}
+</code></pre><h4 id="接收消息">
+  接收消息
+  <a class="heading-link" href="#%e6%8e%a5%e6%94%b6%e6%b6%88%e6%81%af">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<pre tabindex="0"><code>void consumer_thread(void)
+{
+    struct k_mbox_msg recv_msg;
+    char buffer[100];
+
+    int i;
+    int total;
+
+    while (1) {
+        //准备消息描述符
+        recv_msg.info = 456;
+        recv_msg.size = 30;
+        recv_msg.rx_source_thread = producer_thread_id;
+
+        //等待接收消息
+        k_mbox_get(&amp;my_mailbox, &amp;recv_msg, buffer, K_FOREVER);
+
+        //接收完毕退出等待，检查info, size, rx_target_thread 的更新
+		//info和发收者交换会变为123
+		//size为实际接收的数据长度30
+
+        /* verify that message data was fully received */
+        if (recv_msg.info != recv_msg.size) {
+            printf(&#34;some message data dropped during transfer!&#34;);
+            printf(&#34;sender tried to send %d bytes&#34;, recv_msg.info);
+        }
+
+        /* compute sum of all message bytes (from 0 to 100 of them) */
+        total = 0;
+        for (i = 0; i &lt; recv_msg.size; i++) {
+            total += buffer[i];
+        }
+    }
+}
+</code></pre><h2 id="实现">
+  实现
+  <a class="heading-link" href="#%e5%ae%9e%e7%8e%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>该小节通过对邮箱内核代码的分析，理解Zephyr是如何实现以上描述的功能特性.
+mailbox的实现代码在kernel\mailbox.c中</p>
+<h3 id="初始化-1">
+  初始化
+  <a class="heading-link" href="#%e5%88%9d%e5%a7%8b%e5%8c%96-1">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>前文提到过mailbox的核心就是两个wait_q，初始化则是对发送和接收的wait_q进行初始话，并初始化一个lock用于操作wait_q时锁调度</p>
+<pre tabindex="0"><code>void k_mbox_init(struct k_mbox *mbox)
+{
+	z_waitq_init(&amp;mbox-&gt;tx_msg_queue);
+	z_waitq_init(&amp;mbox-&gt;rx_msg_queue);
+	mbox-&gt;lock = (struct k_spinlock) {};
+}
+</code></pre><h3 id="发送消息-1">
+  发送消息
+  <a class="heading-link" href="#%e5%8f%91%e9%80%81%e6%b6%88%e6%81%af-1">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>这里主要分析同步发送，<code>k_mbox_put-&gt;mbox_message_put</code></p>
+<pre tabindex="0"><code>int k_mbox_put(struct k_mbox *mbox, struct k_mbox_msg *tx_msg,
+	       k_timeout_t timeout)
+{
+	//发送消息的线程在消息被接收前会被放入tx_msg_queue中挂起，这里将当前thread保存在消息中的_syncing_thread，方便消息被接收后对_syncing_thread进行恢复
+	tx_msg-&gt;_syncing_thread = _current;
+
+	int ret = mbox_message_put(mbox, tx_msg, timeout);
+
+	return ret;
+}
+</code></pre><p>消息发送的主要流程位于<code>mbox_message_put</code>中，有下面两种情况：</p>
+<ol>
+<li>遍历邮箱<code>rx_msg_queue</code>中等待消息的线程，如果找到匹配的接收线程，让接收线程变为就绪，挂起当前线程。</li>
+<li>如果没找到匹配的接收线程，将消息放入<code>tx_msg_queue</code>，挂起当前线程并等待超时。</li>
+</ol>
+<p>代码详细分析如下：</p>
+<pre tabindex="0"><code>static int mbox_message_put(struct k_mbox *mbox, struct k_mbox_msg *tx_msg,
+			     k_timeout_t timeout)
+{
+	struct k_thread *sending_thread;
+	struct k_thread *receiving_thread;
+	struct k_mbox_msg *rx_msg;
+	k_spinlock_key_t key;
+
+	//设置描述符中发送线程id为当前线程
+	tx_msg-&gt;rx_source_thread = _current;
+
+	//发送线程要交换的数据被设置为消息描述符
+	sending_thread = tx_msg-&gt;_syncing_thread;
+	sending_thread-&gt;base.swap_data = tx_msg;
+
+	//锁调度，开始处理消息发送
+	key = k_spin_lock(&amp;mbox-&gt;lock);
+
+	//检查rx_msg_queue中是否有线程在等待接收邮箱消息
+	_WAIT_Q_FOR_EACH(&amp;mbox-&gt;rx_msg_queue, receiving_thread) {
+		//获取接收消息描述符
+		rx_msg = (struct k_mbox_msg *)receiving_thread-&gt;base.swap_data;
+
+		//将收发消息描述进行匹配
+		if (mbox_message_match(tx_msg, rx_msg) == 0) {
+			//该消息有线程可匹配，让接收线程从挂起恢复
+			z_unpend_thread(receiving_thread);
+
+			//pend返回设置为0，表示有正常拿到消息
+			arch_thread_return_value_set(receiving_thread, 0);
+			//让接收线程处于就绪态，下一次调度的时候接收线程就会取得消息进行处理
+			z_ready_thread(receiving_thread);
+
+#if (CONFIG_NUM_MBOX_ASYNC_MSGS &gt; 0)
+			//异步发送流程，接收线程处理消失时不做阻塞
+			if ((sending_thread-&gt;base.thread_state &amp; _THREAD_DUMMY)
+			    != 0U) {
+				z_reschedule(&amp;mbox-&gt;lock, key);
+				return 0;
+			}
+#endif
+
+			//同步发送流程，异步线程处理消息时，发送消息线程被直接挂起，异步线程处理完后会通过线程交换数据中保存的tx_msg-&gt;_syncing_thread让发送线程进入就绪继续运行
+			int ret = z_pend_curr(&amp;mbox-&gt;lock, key, NULL, K_FOREVER);
+
+			return ret;
+		}
+	}
+
+	//没有匹配的接收线程，同时也不等待消息发送，就立即退出
+	if (K_TIMEOUT_EQ(timeout, K_NO_WAIT)) {
+		k_spin_unlock(&amp;mbox-&gt;lock, key);
+		return -ENOMSG;
+	}
+
+#if (CONFIG_NUM_MBOX_ASYNC_MSGS &gt; 0)
+	//异步发送时会用一个dummy thread来进行等待消息接收完成，真正的发送线程会立即退出
+	if ((sending_thread-&gt;base.thread_state &amp; _THREAD_DUMMY) != 0U) {
+		//这里是在发送线程中执行，而挂起的dummy thread，因此不会卡在这里
+		z_pend_thread(sending_thread, &amp;mbox-&gt;tx_msg_queue, K_FOREVER);
+		k_spin_unlock(&amp;mbox-&gt;lock, key);
+		return 0;
+	}
+#endif
+	//同步发送，如果没有匹配的线程接收，当前线程被加入tx_msg_queue中，等待超时。因为tx_msg是放到当前线程的交换数据内，这个操作就相当于将消息放入了邮箱
+	int ret = z_pend_curr(&amp;mbox-&gt;lock, key, &amp;mbox-&gt;tx_msg_queue, timeout);
+
+	return ret;
+}
+</code></pre><h3 id="接收">
+  接收
+  <a class="heading-link" href="#%e6%8e%a5%e6%94%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>消息接收的流程和发送的流程是对称的，有下面两种情况：</p>
+<ol>
+<li>遍历邮箱<code>tx_msg_queue</code>中查看是否有消息，如果找到匹配的消息，接收线程接收处理该消息后通知发送线程恢复执行。</li>
+<li>如果没找到匹配的消息，将接收线程放入<code>rx_msg_queue</code>，挂起当前线程并等待接收消息超时。</li>
+</ol>
+<p>代码详细分析如下：</p>
+<pre tabindex="0"><code>int k_mbox_get(struct k_mbox *mbox, struct k_mbox_msg *rx_msg, void *buffer,
+	       k_timeout_t timeout)
+{
+	struct k_thread *sending_thread;
+	struct k_mbox_msg *tx_msg;
+	k_spinlock_key_t key;
+	int result;
+
+	//设置描述符中接收线程id为当前线程
+	rx_msg-&gt;tx_target_thread = _current;
+
+	//锁调度，开始处理消息接收
+	key = k_spin_lock(&amp;mbox-&gt;lock);
+
+	//检查邮箱的tx_msg_queue中是否有可用消息
+	_WAIT_Q_FOR_EACH(&amp;mbox-&gt;tx_msg_queue, sending_thread) {
+		//从线程交换数据中获取发送消息描述符
+		tx_msg = (struct k_mbox_msg *)sending_thread-&gt;base.swap_data;
+		
+		//将收发消息描述进行匹配
+		if (mbox_message_match(tx_msg, rx_msg) == 0) {
+			//该消息和接收线程匹配，将发送消息的线程从邮箱tx_msg_queue中取出
+			z_unpend_thread(sending_thread);
+
+			k_spin_unlock(&amp;mbox-&gt;lock, key);
+
+			//处理数据，数据处理完后会让发送线程就绪并重新调度。如果这里buffer为空，会将数据保留，同时发送线程仍然处理挂起状态。
+			result = mbox_message_data_check(rx_msg, buffer);
+
+			return result;
+		}
+	}
+
+	//没有匹配的消息，同时也不等待，退出本次接收
+	if (K_TIMEOUT_EQ(timeout, K_NO_WAIT)) {
+		k_spin_unlock(&amp;mbox-&gt;lock, key);
+		return -ENOMSG;
+	}
+
+	//如果没有匹配的消息，当前线程被加入rx_msg_queue中，等待超时
+	_current-&gt;base.swap_data = rx_msg;
+	result = z_pend_curr(&amp;mbox-&gt;lock, key, &amp;mbox-&gt;rx_msg_queue, timeout);
+
+	//接收到消息进行消息处理，数据处理完后会让发送线程就绪并重新调度。如果这里buffer为空，会将数据保留，同时发送线程仍然处理挂起状态。
+	if (result == 0) {
+		result = mbox_message_data_check(rx_msg, buffer);
+	}
+
+	return result;
+}
+</code></pre><h3 id="消息匹配">
+  消息匹配
+  <a class="heading-link" href="#%e6%b6%88%e6%81%af%e5%8c%b9%e9%85%8d">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>从前面的分析看到消息匹配是使用<code>mbox_message_match</code>对收发消息描述符进行比较，比较过程中主要有如下事项：</p>
+<ol>
+<li>比较收发的thread id是否匹配</li>
+<li>进行thread id交换</li>
+<li>进行info交换</li>
+<li>更新实际可以接收的size</li>
+<li>将消息的数据地址更新到接收消息描述符内</li>
+<li>将发送线程id更新到接收消息描述符中</li>
+</ol>
+<pre tabindex="0"><code>static int mbox_message_match(struct k_mbox_msg *tx_msg,
+			       struct k_mbox_msg *rx_msg)
+{
+	uint32_t temp_info;
+
+	//匹配thread id
+	if (((tx_msg-&gt;tx_target_thread == (k_tid_t)K_ANY) ||
+	     (tx_msg-&gt;tx_target_thread == rx_msg-&gt;tx_target_thread)) &amp;&amp;
+	    ((rx_msg-&gt;rx_source_thread == (k_tid_t)K_ANY) ||
+	     (rx_msg-&gt;rx_source_thread == tx_msg-&gt;rx_source_thread))) {
+
+		//更新收发者的id，主要是給一方是K_ANY用，否则不会有变化
+		rx_msg-&gt;rx_source_thread = tx_msg-&gt;rx_source_thread;
+		tx_msg-&gt;tx_target_thread = rx_msg-&gt;tx_target_thread;
+
+		//交换info
+		temp_info = rx_msg-&gt;info;
+		rx_msg-&gt;info = tx_msg-&gt;info;
+		tx_msg-&gt;info = temp_info;
+
+		//计算实际可以接收的数据
+		if (rx_msg-&gt;size &gt; tx_msg-&gt;size) {
+			rx_msg-&gt;size = tx_msg-&gt;size;
+		}
+
+		//将消息的数据地址更新到接收消息描述符内
+		rx_msg-&gt;tx_data = tx_msg-&gt;tx_data;
+		rx_msg-&gt;tx_block = tx_msg-&gt;tx_block;
+		if (rx_msg-&gt;tx_data != NULL) {
+			rx_msg-&gt;tx_block.data = NULL;
+		} else if (rx_msg-&gt;tx_block.data != NULL) {
+			rx_msg-&gt;tx_data = rx_msg-&gt;tx_block.data;
+		} else {
+			/* no data */
+		}
+
+		//将发送线程id更新到接收消息描述符中
+		rx_msg-&gt;_syncing_thread = tx_msg-&gt;_syncing_thread;
+
+		return 0;
+	}
+
+	return -1;
+}
+</code></pre><h3 id="消息处理">
+  消息处理
+  <a class="heading-link" href="#%e6%b6%88%e6%81%af%e5%a4%84%e7%90%86">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>邮箱消息数据的处理有内部函数<code>mbox_message_data_check</code>和外部函数<code>k_mbox_data_ge</code>t两个。在<code>k_mbox_get</code>传入的参数<code>buffer=NULL</code>时，<code>mbox_message_data_check</code>检查到时消息会被保留在邮箱。之后可以再通过<code>k_mbox_data_get</code>来读取该消息，如果此时<code>buffer=NULL</code>该消息就会从邮箱中取出丢弃。
+代码分析如下：</p>
+<pre tabindex="0"><code>static int mbox_message_data_check(struct k_mbox_msg *rx_msg, void *buffer)
+{
+	if (buffer != NULL) {
+		//buffer不为NULL将数据读到buffer中
+		k_mbox_data_get(rx_msg, buffer);
+	} else if (rx_msg-&gt;size == 0U) {
+		//buffer为空，且size为0，表示为空消息无需接收数据，直接将消息从邮箱中取出丢弃
+		mbox_message_dispose(rx_msg);
+	} else {
+		//buffer为NULL且不是空消息，表示应用后续会用k_mbox_data_get取数据
+	}
+
+	return 0;
+}
+
+void k_mbox_data_get(struct k_mbox_msg *rx_msg, void *buffer)
+{
+	//buffer为空，不需要消息数据，直接丢弃该消息
+	if (buffer == NULL) {
+		rx_msg-&gt;size = 0;
+		mbox_message_dispose(rx_msg);
+		return;
+	}
+
+	//不是空消息，将消息数据copy到buffer中
+	if ((rx_msg-&gt;tx_data != NULL) &amp;&amp; (rx_msg-&gt;size &gt; 0U)) {
+		(void)memcpy(buffer, rx_msg-&gt;tx_data, rx_msg-&gt;size);
+	}
+	
+	//空消息，无需接收数据，直接将消息从邮箱中取出丢弃
+	mbox_message_dispose(rx_msg);
+}
+</code></pre><p>mbox_message_dispose再来看取出消息丢弃的流程</p>
+<pre tabindex="0"><code>static void mbox_message_dispose(struct k_mbox_msg *rx_msg)
+{
+	struct k_thread *sending_thread;
+	struct k_mbox_msg *tx_msg;
+
+	// 消息被接收被通知的thread会变为NULL，因此不用再丢弃，这季节返回
+	if (rx_msg-&gt;_syncing_thread == NULL) {
+		return;
+	}
+
+	if (rx_msg-&gt;tx_block.data != NULL) {
+		rx_msg-&gt;tx_block.data = NULL;
+	}
+
+	//通过将被通知thread设置为NULL，表示该消息已经被接收，并从邮箱丢弃
+	sending_thread = rx_msg-&gt;_syncing_thread;
+	rx_msg-&gt;_syncing_thread = NULL;
+	
+
+	//更新实际接收数据的大小	
+	tx_msg = (struct k_mbox_msg *)sending_thread-&gt;base.swap_data;
+	tx_msg-&gt;size = rx_msg-&gt;size;
+
+#if (CONFIG_NUM_MBOX_ASYNC_MSGS &gt; 0)
+	//异步发送，消息接收完毕，邮箱中已删除该消息，使用信号量进行通知
+	if ((sending_thread-&gt;base.thread_state &amp; _THREAD_DUMMY) != 0U) {
+		struct k_sem *async_sem = tx_msg-&gt;_async_sem;
+
+		mbox_async_free((struct k_mbox_async *)sending_thread);
+		if (async_sem != NULL) {
+			k_sem_give(async_sem);
+		}
+		return;
+	}
+#endif
+
+	//同步发送，消息接收完毕，邮箱中已删除该消息，通知发送者退出等待状态，发送线程变为ready，并重新调度
+	arch_thread_return_value_set(sending_thread, 0);
+	z_mark_thread_as_not_pending(sending_thread);
+	z_ready_thread(sending_thread);
+	z_reschedule_unlocked();
+}
+</code></pre><h3 id="异步支持">
+  异步支持
+  <a class="heading-link" href="#%e5%bc%82%e6%ad%a5%e6%94%af%e6%8c%81">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>邮箱支持异步，在发送者发送消息后可以立即退出不用等到被接收后才退出。通过下面手段实现异步支持：</p>
+<ol>
+<li>初始化时创建指定数量的异步消息，里面包含一个发送消息描述符和一个用于等待消息被接收的dummy thread</li>
+<li>发送异步消息时，将发送描述符存放在异步消息内，并将等待的同步_syncing_thread设置为dummy thread，并指定通知接收完成的信号量</li>
+<li>接收消息完成后通过信号量通知接收已经完成</li>
+</ol>
+<p>异步消息支持的数量受<code>CONFIG_NUM_MBOX_ASYNC_MSGS</code>配置限制。
+这里我们主要分析异步消息初始化和发送的流程，其它都已经在前文分析的代码中进行了注释</p>
+<h4 id="异步消息">
+  异步消息
+  <a class="heading-link" href="#%e5%bc%82%e6%ad%a5%e6%b6%88%e6%81%af">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>异步消息的结构如下</p>
+<pre tabindex="0"><code>struct k_mbox_async {
+	struct _thread_base thread;		//dummy thread
+	struct k_mbox_msg tx_msg;	//发送消息描述符
+};
+</code></pre><h4 id="初始化-2">
+  初始化
+  <a class="heading-link" href="#%e5%88%9d%e5%a7%8b%e5%8c%96-2">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>初始化建立异步消息的stack，并将声明好的异步消息放入stack</p>
+<pre tabindex="0"><code>static int init_mbox_module(const struct device *dev)
+{
+	ARG_UNUSED(dev);
+
+	//声明CONFIG_NUM_MBOX_ASYNC_MSGS个异步消息
+	static struct k_mbox_async __noinit async_msg[CONFIG_NUM_MBOX_ASYNC_MSGS];
+
+
+	int i;
+	
+	for (i = 0; i &lt; CONFIG_NUM_MBOX_ASYNC_MSGS; i++) {
+		//将异步消息内的thread设置为dummy状态
+		z_init_thread_base(&amp;async_msg[i].thread, 0, _THREAD_DUMMY, 0);
+		//将异步消息压入堆栈内
+		k_stack_push(&amp;async_msg_free, (stack_data_t)&amp;async_msg[i]);
+	}
+
+	return 0;
+}
+
+//在Zephyr初始化的PRE_KERNEL_1阶段会调用init_mbox_module
+SYS_INIT(init_mbox_module, PRE_KERNEL_1, CONFIG_KERNEL_INIT_PRIORITY_OBJECTS);
+</code></pre><h4 id="异步发送">
+  异步发送
+  <a class="heading-link" href="#%e5%bc%82%e6%ad%a5%e5%8f%91%e9%80%81">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>异步发送和同步发送的主要流程一致，差别就是使用异步消息和dummy thread进行等待，的代码如下：</p>
+<pre tabindex="0"><code>void k_mbox_async_put(struct k_mbox *mbox, struct k_mbox_msg *tx_msg,
+		      struct k_sem *sem)
+{
+	struct k_mbox_async *async;
+
+	//分配异步消息
+	mbox_async_alloc(&amp;async);
+
+	//初始化dummy thread的优先级
+	async-&gt;thread.prio = _current-&gt;base.prio;
+
+	//将发送消息存放在异步消息内
+	async-&gt;tx_msg = *tx_msg;
+	//将dummy_thread做为被通知thread进行等待，当前thread调用k_mbox_async_put可立即返回
+	async-&gt;tx_msg._syncing_thread = (struct k_thread *)&amp;async-&gt;thread;
+	//将通知信号量保存在异步信息中
+	async-&gt;tx_msg._async_sem = sem;
+
+	//发送消息
+	(void)mbox_message_put(mbox, &amp;async-&gt;tx_msg, K_FOREVER);
+}
+</code></pre><p>上面出现了对异步消息的堆栈的处理函数，其实就是对初始化时异步消息堆栈的处理，发送时pop出一个空的异步消息，接收完后将异步消息又加入到堆栈中</p>
+<pre tabindex="0"><code>static inline void mbox_async_alloc(struct k_mbox_async **async)
+{
+	(void)k_stack_pop(&amp;async_msg_free, (stack_data_t *)async, K_FOREVER);
+}
+
+static inline void mbox_async_free(struct k_mbox_async *async)
+{
+	k_stack_push(&amp;async_msg_free, (stack_data_t)async);
+}
+</code></pre><p>从前面的分析我们知道初始化时空闲的异步消息只有<code>CONFIG_NUM_MBOX_ASYNC_MSGS</code>个。当空闲的异步消息用完后stack就为空了，此时再发送异步消息就会因为stack pop的特性发生阻塞，<code>k_mbox_async_put</code>被挂起，直到有异步消息被接收后push回stack。
+关于stack的特性可以参考<a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E6%95%B0%E6%8D%AE%E4%BC%A0%E9%80%92%E4%B9%8Bstack/" >Zephyr内核对象-数据传递之Stack</a></p>
+<h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://docs.zephyrproject.org/latest/reference/kernel/data_passing/mailboxes.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/reference/kernel/data_passing/mailboxes.html</a></p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-原理简介" aria-label="展开「原理简介」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%8e%9f%e7%90%86%e7%ae%80%e4%bb%8b">原理简介</a>
+    </div>
+    <ul id="toc-原理简介">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%82%ae%e7%ae%b1%e6%9e%84%e6%88%90%e5%92%8c%e7%89%b9%e6%80%a7">邮箱构成和特性</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-消息" aria-label="展开「消息」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e6%b6%88%e6%81%af">消息</a>
+    </div>
+    <ul id="toc-消息">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%b6%88%e6%81%af%e6%8f%8f%e8%bf%b0%e7%ac%a6">消息描述符</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%b6%88%e6%81%af%e7%9a%84%e7%94%9f%e5%91%bd%e5%91%a8%e6%9c%9f">消息的生命周期</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-使用" aria-label="展开「使用」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e4%bd%bf%e7%94%a8">使用</a>
+    </div>
+    <ul id="toc-使用">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#api">API</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-使用说明" aria-label="展开「使用说明」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e4%bd%bf%e7%94%a8%e8%af%b4%e6%98%8e">使用说明</a>
+    </div>
+    <ul id="toc-使用说明">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%88%9d%e5%a7%8b%e5%8c%96">初始化</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%91%e9%80%81%e6%b6%88%e6%81%af">发送消息</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%8e%a5%e6%94%b6%e6%b6%88%e6%81%af">接收消息</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-实现" aria-label="展开「实现」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%ae%9e%e7%8e%b0">实现</a>
+    </div>
+    <ul id="toc-实现">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%88%9d%e5%a7%8b%e5%8c%96-1">初始化</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%91%e9%80%81%e6%b6%88%e6%81%af-1">发送消息</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%8e%a5%e6%94%b6">接收</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%b6%88%e6%81%af%e5%8c%b9%e9%85%8d">消息匹配</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%b6%88%e6%81%af%e5%a4%84%e7%90%86">消息处理</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-异步支持" aria-label="展开「异步支持」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%bc%82%e6%ad%a5%e6%94%af%e6%8c%81">异步支持</a>
+    </div>
+    <ul id="toc-异步支持">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%bc%82%e6%ad%a5%e6%b6%88%e6%81%af">异步消息</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%88%9d%e5%a7%8b%e5%8c%96-2">初始化</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%bc%82%e6%ad%a5%e5%8f%91%e9%80%81">异步发送</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2021-08-21</span>
+      <a href="/zephyr/zephyr%E4%B8%8B%E4%BD%BF%E7%94%A8lvgl-%E5%A2%9E%E5%8A%A0%E8%BE%93%E5%85%A5%E8%AE%BE%E5%A4%87/">Zephyr下使用LVGL-增加输入设备</a>
+    </li>
+    <li>
+      <span class="date">2021-08-20</span>
+      <a href="/zephyr/zephyr%E4%B8%8B%E4%BD%BF%E7%94%A8lvgl%E6%8C%87%E5%8D%97/">Zephyr下使用LVGL指南</a>
+    </li>
+    <li>
+      <span class="date">2021-08-06</span>
+      <a href="/zephyr/zephyr%E5%BA%94%E7%94%A8%E7%9A%84%E4%BB%A3%E7%A0%81%E7%BB%93%E6%9E%84-%E8%87%AA%E5%AE%9A%E4%B9%89%E9%A9%B1%E5%8A%A8/">Zephyr应用的代码结构--自定义驱动</a>
+    </li>
+    <li>
+      <span class="date">2021-08-06</span>
+      <a href="/zephyr/zephyr%E5%BA%94%E7%94%A8%E7%9A%84%E4%BB%A3%E7%A0%81%E7%BB%93%E6%9E%84-%E8%87%AA%E5%AE%9A%E4%B9%89%E5%BC%80%E5%8F%91%E6%9D%BF/">Zephyr应用的代码结构--自定义开发板</a>
+    </li>
+    <li>
+      <span class="date">2021-08-05</span>
+      <a href="/zephyr/zephyr%E5%BA%94%E7%94%A8%E7%9A%84%E4%BB%A3%E7%A0%81%E7%BB%93%E6%9E%84-west%E6%8F%90%E8%B4%A7%E5%8D%95/">Zephyr应用的代码结构--West提货单</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Gitbook on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/gitbook/</link>
+    <description>Recent content in Gitbook on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sun, 08 Nov 2020 19:51:07 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/gitbook/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Windows下Gitbook安装</title>
+      <link>https://lgl88911.github.io/posts/windows%E4%B8%8Bgitbook%E5%AE%89%E8%A3%85/</link>
+      <pubDate>Sun, 08 Nov 2020 19:51:07 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/windows%E4%B8%8Bgitbook%E5%AE%89%E8%A3%85/</guid>
+      <description>&lt;p&gt;本文说明在Windows下安装Gitbook遇到的问题和处理方式。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

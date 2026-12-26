@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Memory on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/memory/</link>
+    <description>Recent content in Memory on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Thu, 17 Aug 2023 15:09:18 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/memory/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>基于Zephyr v3.4.0内存管理增补说明</title>
+      <link>https://lgl88911.github.io/zephyr/%E5%9F%BA%E4%BA%8Ezephyr-v3-4-0%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E5%A2%9E%E8%A1%A5%E8%AF%B4%E6%98%8E/</link>
+      <pubDate>Thu, 17 Aug 2023 15:09:18 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/%E5%9F%BA%E4%BA%8Ezephyr-v3-4-0%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E5%A2%9E%E8%A1%A5%E8%AF%B4%E6%98%8E/</guid>
+      <description>&lt;p&gt;本文对早期写的Zephyr内存管理的文章和最近增补的文章说明&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr内存管理之Block</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8B%E5%85%B1%E4%BA%ABblock/</link>
+      <pubDate>Wed, 16 Aug 2023 17:42:38 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8B%E5%85%B1%E4%BA%ABblock/</guid>
+      <description>&lt;p&gt;本文分析说明Zephyr的内存块分配器(Memory Blocks Allocator)机制。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr内存管理之共享Heap</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8B%E5%85%B1%E4%BA%ABheap/</link>
+      <pubDate>Mon, 07 Aug 2023 16:52:46 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8B%E5%85%B1%E4%BA%ABheap/</guid>
+      <description>&lt;p&gt;本文分析说明Zephyr共享堆机制。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr镜像存储区域配置-基于RT1062的实例</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E9%95%9C%E5%83%8F%E5%AD%98%E5%82%A8%E5%8C%BA%E5%9F%9F%E9%85%8D%E7%BD%AE-%E5%9F%BA%E4%BA%8Ert1062%E7%9A%84%E5%AE%9E%E4%BE%8B/</link>
+      <pubDate>Tue, 22 Feb 2022 23:31:00 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E9%95%9C%E5%83%8F%E5%AD%98%E5%82%A8%E5%8C%BA%E5%9F%9F%E9%85%8D%E7%BD%AE-%E5%9F%BA%E4%BA%8Ert1062%E7%9A%84%E5%AE%9E%E4%BE%8B/</guid>
+      <description>&lt;p&gt;本文举例说明如何配置Zephyr可执行程序中代码和数据的存储区域。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr内存管理之Pool</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bpool/</link>
+      <pubDate>Sat, 26 Sep 2020 22:28:52 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bpool/</guid>
+      <description>&lt;p&gt;本文通过分析代码介绍Zephyr Pool内存管理的实现。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr内存管理之Heap</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bheap/</link>
+      <pubDate>Sun, 06 Sep 2020 22:50:22 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bheap/</guid>
+      <description>&lt;p&gt;本文介绍Zephyr Heap内存管理的实现。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr内存管理之slab</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bslab/</link>
+      <pubDate>Sat, 29 Aug 2020 18:52:33 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bslab/</guid>
+      <description>&lt;p&gt;本文介绍Zephyr内存管理器和Slab的实现。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

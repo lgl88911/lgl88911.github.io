@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr Video驱动之驱动添加 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文以摄像头OV7725为例说明如何添加一个新的Video驱动到Zephyr。">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr Video驱动之驱动添加">
+  <meta name="twitter:description" content="本文以摄像头OV7725为例说明如何添加一个新的Video驱动到Zephyr。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr-video%E9%A9%B1%E5%8A%A8%E4%B9%8B%E9%A9%B1%E5%8A%A8%E6%B7%BB%E5%8A%A0/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr Video驱动之驱动添加">
+  <meta property="og:description" content="本文以摄像头OV7725为例说明如何添加一个新的Video驱动到Zephyr。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2020-12-25T22:12:03+08:00">
+    <meta property="article:modified_time" content="2020-12-25T22:12:03+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="Video">
+    <meta property="article:tag" content="Ov7725">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr-video%E9%A9%B1%E5%8A%A8%E4%B9%8B%E9%A9%B1%E5%8A%A8%E6%B7%BB%E5%8A%A0/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2020-12-25T14:12:03" data-pagefind-meta="date:2020-12-25"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr-video%E9%A9%B1%E5%8A%A8%E4%B9%8B%E9%A9%B1%E5%8A%A8%E6%B7%BB%E5%8A%A0/">
+              Zephyr Video驱动之驱动添加
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2020-12-25T22:12:03&#43;08:00">
+                  2020-12-25
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：6 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/video/">Video</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/ov7725/">Ov7725</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文以摄像头OV7725为例说明如何添加一个新的Video驱动到Zephyr。</p>
+<p>通过前面几篇文章我们对Zephyr的视频驱动的模型使用和实现有一个大致的了解，本文通过OV7725在Zephyr上驱动的实现来说明如何添加新的Video驱动。
+本文只说明实现Video驱动中和Zephyr驱动Video模型相关联的部分，不说明如何设置OV7725寄存器等硬件上的操作。</p>
+<h2 id="硬件接口分析">
+  硬件接口分析
+  <a class="heading-link" href="#%e7%a1%ac%e4%bb%b6%e6%8e%a5%e5%8f%a3%e5%88%86%e6%9e%90">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>硬件上使用开发板mm_swiftio搭配正点原子的OV7725。
+OV7725是一颗VGA CMOS的摄像头，硬件接口可分为下面四类：</p>
+<ul>
+<li>CSI接口：必须，包括D0~D7, PCLK, VYSNC,HSYNC。用于读取OV7725捕获的图像数据。</li>
+<li>SCCB接口：必须，包括SDA和SCL。用于读写OV7725寄存器，对OV7725进行控制，例如初始化硬件，设置画幅，格式，饱和度，亮度等等。</li>
+<li>Reset：必须，只有一个硬件引脚，用于硬件复位OV7725</li>
+<li>外部clock: 非必须，包含一个CTRL和一个MCLK， 正点原子的OV7725模块带有时钟产生，可以不需要外部clock。 CTRL默认上拉选择内部Clock。这里我们不使用。</li>
+</ul>
+<p>mm_swiftio使用rt1052为SOC，和OV7725对接的硬件接口：</p>
+<ul>
+<li>CSI接口</li>
+<li>1个I2C接口，在<a href="/zephyr/zephyr%E9%A9%B1%E5%8A%A8sccb%E8%AE%BE%E5%A4%87/" >Zephyr驱动SCCB设备</a>一文中有说明Zephyr下可以用I2C驱动SCCB</li>
+<li>1个GPIO用于硬件复位</li>
+</ul>
+<p>RT1052的CSI Video驱动在zephyr已经实现，驱动OV7725只需要将OV7725作为senor添加即可。</p>
+<h2 id="驱动添加流程">
+  驱动添加流程
+  <a class="heading-link" href="#%e9%a9%b1%e5%8a%a8%e6%b7%bb%e5%8a%a0%e6%b5%81%e7%a8%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="1-增加设备树绑定">
+  1. 增加设备树绑定
+  <a class="heading-link" href="#1-%e5%a2%9e%e5%8a%a0%e8%ae%be%e5%a4%87%e6%a0%91%e7%bb%91%e5%ae%9a">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Zephyr内目前没有支持OV7725，要根据OV7725的硬件添加新的设备树绑定，因此需要进行添加才能在设备树中进行使用。对于Sensor来说CSI out是以port的形式和CSI in交互, 这里相关的硬件就只有1个I2C和1个GPIO.
+在dts/bindings/video下添加文件omnivision,ov7725.yaml，绑定文件的文件名由厂商名和器件名组成，内容如下：</p>
+<pre tabindex="0"><code>description: OV7725 CMOS video sensor
+
+compatible: &#34;ovti,ov7725&#34;
+
+properties:
+    reset-gpios:
+      type: phandle-array
+      required: false
+      description: |
+        The RESETn pin is asserted to disable the sensor causing a hard
+        reset.  The sensor receives this as an active-low signal.
+include: i2c-device.yaml
+</code></pre><p>compatible提供绑定名，dts中会引用。properties中的reset-gpios提供硬件复位引脚的绑定。I2C的绑定通过Include i2c-device.yaml来完成</p>
+<h3 id="2-驱动代码添加">
+  2. 驱动代码添加
+  <a class="heading-link" href="#2-%e9%a9%b1%e5%8a%a8%e4%bb%a3%e7%a0%81%e6%b7%bb%e5%8a%a0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="源文件">
+  源文件
+  <a class="heading-link" href="#%e6%ba%90%e6%96%87%e4%bb%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>driver/video/下增加文件ov7725.c，里面包含的驱动ov7725的驱动代码，为了使驱动能够访问设备树，需要在文件开头放置如下内容</p>
+<pre tabindex="0"><code>#define DT_DRV_COMPAT ovti_ov7725
+#include &lt;zephyr.h&gt;
+#include &lt;device.h&gt;
+</code></pre><p>其中<code>DT_DRV_COMPAT</code>定义非常重要，C对设备树中的节点和属性的访问是依靠宏生成的DT_DRV_COMPAT的内容就是设备树中设备区别于其它设备的关键内容，其内容是compatible的值将** , <strong>转化为</strong> _ **. 例如这里ovti,ov7725被变为ovti_ov7725。
+驱动的实现模式和mt9m114一样，目前主要实现了下面API并注册，由于Zephyr演进很快在我提交PR的时候，review已经要求从<code>DEVICE_AND_API_INIT</code>修改为<code>DEVICE_DT_INST_DEFINE</code>, 这点和前面的文章列举的示例代码有所差别。</p>
+<pre tabindex="0"><code>static const struct video_driver_api ov7725_driver_api = {
+	.set_format = ov7725_set_fmt,
+	.get_format = ov7725_get_fmt,
+	.get_caps = ov7725_get_caps,
+	.stream_start = ov7725_stream_start,
+	.stream_stop = ov7725_stream_stop,
+};
+
+DEVICE_DT_INST_DEFINE(0, &amp;ov7725_init_0, device_pm_control_nop,
+		    &amp;ov7725_data_0, NULL,
+		    POST_KERNEL, CONFIG_KERNEL_INIT_PRIORITY_DEVICE,
+		    &amp;ov7725_driver_api);
+</code></pre><p>重点分析Zephyr下驱动实现的特点，将配置硬件的部分省略掉。在注册ov7725 device驱动后，Zephyr系统初始化的时候会自动调用ov7725_init_0对ov7725驱动进行初始化，具体流程如下</p>
+<pre tabindex="0"><code>struct ov7725_data {
+	const struct device *i2c;
+	const struct device *reset_gpio;
+	uint8_t reset_pin;
+	gpio_dt_flags_t reset_flags;
+	struct video_format fmt;
+	uint8_t i2c_addr;
+};
+
+static int ov7725_init_0(const struct device *dev)
+{
+	struct ov7725_data *drv_data = dev-&gt;data;
+	char *gpio_name = DT_INST_GPIO_LABEL(0, reset_gpios);	//获取reset gpio device name
+
+	drv_data-&gt;reset_pin = DT_INST_GPIO_PIN(0, reset_gpios),	//获取reset gpio device pin
+	drv_data-&gt;reset_flags = DT_INST_GPIO_FLAGS(0, reset_gpios),	//获取reset gpio flags
+	
+	//获取用于reset的GPIO handle
+	if (gpio_name) {
+		drv_data-&gt;reset_gpio = device_get_binding(gpio_name);
+		if (drv_data-&gt;reset_gpio == NULL) {
+			LOG_ERR(&#34;Failed to get pointer to %s device!&#34;,
+				gpio_name);
+		}
+	}
+
+	//获取用于SCCB的i2c handle
+	drv_data-&gt;i2c = device_get_binding(DT_INST_BUS_LABEL(0));
+	if (drv_data-&gt;i2c == NULL) {
+		LOG_ERR(&#34;Failed to get pointer to %s device!&#34;,
+			DT_INST_LABEL(0));
+		return -EINVAL;
+	}
+	//获取ov7725的I2C Salver地址
+	drv_data-&gt;i2c_addr = DT_INST_REG_ADDR(0);
+
+	//对ov7725进行初始化
+	return ov7725_init(dev);
+}
+</code></pre><p><code>ov7725_init</code>对ov7725进行初始化就是使用GPIO对ov7725的reset引脚进行操作和使用I2C对ov7725的寄存器进行配置。与硬件相关的配置不做说明，可以参考文末PR连接。
+目前实现非常简单，sersor只提供一种格式<code>ov7725_get_caps</code>给出的caps如下，ov7725支持的格式还很多，可以根据需要再进行添加</p>
+<pre tabindex="0"><code>static const struct video_format_cap fmts[] = {
+	{
+		.pixelformat = VIDEO_PIX_FMT_RGB565,
+		.width_min = 640,
+		.width_max = 640,
+		.height_min = 480,
+		.height_max = 480,
+		.width_step = 0,
+		.height_step = 0,
+	},
+	{ 0 }
+};
+
+static int ov7725_get_caps(const struct device *dev,
+			   enum video_endpoint_id ep,
+			   struct video_caps *caps)
+{
+	caps-&gt;format_caps = fmts;
+	return 0;
+}
+</code></pre><p><code>ov7725_set_fmt</code>会将符合caps的格式进行设置，并将格式保存在驱动内，使用<code>ov7725_get_fmt</code>时将保存的格式送出，代码如下</p>
+<pre tabindex="0"><code>static int ov7725_set_fmt(const struct device *dev,
+			  enum video_endpoint_id ep,
+			  struct video_format *fmt)
+{
+	struct ov7725_data *drv_data = dev-&gt;data;
+
+
+	/* we only support one format for now (VGA RGB565) */
+	if (fmt-&gt;pixelformat != VIDEO_PIX_FMT_RGB565 || fmt-&gt;height != 480 ||
+	    fmt-&gt;width != 640) {
+		return -ENOTSUP;
+	}
+
+	width = fmt-&gt;width;
+	height = fmt-&gt;height;
+
+	if (!memcmp(&amp;drv_data-&gt;fmt, fmt, sizeof(drv_data-&gt;fmt))) {
+		/* nothing to do */
+		return 0;
+	}
+
+	drv_data-&gt;fmt = *fmt;
+
+	//在这之后是使用I2C读写ov7725的寄存器流程，不再列出
+}
+
+static int ov7725_get_fmt(const struct device *dev,
+			  enum video_endpoint_id ep,
+			  struct video_format *fmt)
+{
+	struct ov7725_data *drv_data = dev-&gt;data;
+
+	*fmt = drv_data-&gt;fmt;
+
+	return 0;
+}
+</code></pre><p>这是一个简单的驱动实现示例，在ov7725初始化完成后，ov7725就开始工作了，没有提供start和stop的功能，因此<code>ov7725_stream_start</code>和<code>ov7725_stream_stop</code>留空不做任何事情</p>
+<pre tabindex="0"><code>static int ov7725_stream_start(const struct device *dev)
+{
+	return 0;
+}
+
+static int ov7725_stream_stop(const struct device *dev)
+{
+	return 0;
+}
+</code></pre><p>到这里驱动的代码部分就已经全部完成了。</p>
+<h4 id="构建配置修改">
+  构建配置修改
+  <a class="heading-link" href="#%e6%9e%84%e5%bb%ba%e9%85%8d%e7%bd%ae%e4%bf%ae%e6%94%b9">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>在driver/video/下增加Kconfig.ov7725文件，用于配置启用OV7725，内容如下</p>
+<pre tabindex="0"><code>config VIDEO_OV7725
+	bool &#34;OV7725 CMOS digital image sensor&#34;
+	depends on I2C
+	help
+	  Enable driver for OV7725 CMOS digital image sensor device.
+</code></pre><p>在drivers/video/Kconfig中增加</p>
+<pre tabindex="0"><code>source &#34;drivers/video/Kconfig.ov7725&#34;
+</code></pre><p>在drivers/video/CMakeLists.txt中增加如下内容，将ov7725.c加入构建</p>
+<pre tabindex="0"><code>zephyr_library_sources_ifdef(CONFIG_VIDEO_OV7725	ov7725.c)
+</code></pre><h2 id="使用">
+  使用
+  <a class="heading-link" href="#%e4%bd%bf%e7%94%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>以mm_swiftio为例说明如何使用OV7725</p>
+<h3 id="修改dts">
+  修改DTS
+  <a class="heading-link" href="#%e4%bf%ae%e6%94%b9dts">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>在boards/arm/mm_swiftio/mm_swiftio.dts中添加如下内容，和前面文章mt9m114区别不大，只多一个<code>reset-gpios = &lt;&amp;gpio2 20 GPIO_ACTIVE_HIGH&gt;;</code>用于指定gpio2.20作为reset引脚</p>
+<pre tabindex="0"><code>&amp;lpi2c3 {
+	status = &#34;okay&#34;;
+
+	ov7725@21 {
+		compatible = &#34;ovti,ov7725&#34;;
+		reg = &lt;0x21&gt;;
+		label = &#34;OV7725&#34;;
+		status = &#34;okay&#34;;
+
+		reset-gpios = &lt;&amp;gpio2 20 GPIO_ACTIVE_HIGH&gt;;
+
+		port {
+			ov7725_ep_out: endpoint {
+				remote-endpoint = &lt;&amp;csi_ep_in&gt;;
+			};
+		};
+	};
+};
+
+&amp;csi {
+	status = &#34;okay&#34;;
+	sensor-label = &#34;OV7725&#34;;
+
+	port {
+		csi_ep_in: endpoint {
+			remote-endpoint = &lt;&amp;ov7725_ep_out&gt;;
+		};
+	};
+};
+</code></pre><h3 id="添加pin-mux">
+  添加PIN Mux
+  <a class="heading-link" href="#%e6%b7%bb%e5%8a%a0pin-mux">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>不同的开发板方式不一样，mm_swiftio需要在boards/arm/mm_swiftio/pinmux.c中将CSI使用的IO配置为CSI功能</p>
+<pre tabindex="0"><code>#if DT_NODE_HAS_STATUS(DT_NODELABEL(csi), okay) &amp;&amp; CONFIG_VIDEO
+	IOMUXC_SetPinMux(
+		IOMUXC_GPIO_AD_B1_04_CSI_PIXCLK,
+		0U);
+	IOMUXC_SetPinMux(
+		IOMUXC_GPIO_AD_B1_05_CSI_MCLK,
+		0U);
+	IOMUXC_SetPinMux(
+		IOMUXC_GPIO_AD_B0_14_CSI_VSYNC,
+		0U);
+	IOMUXC_SetPinMux(
+		IOMUXC_GPIO_AD_B0_15_CSI_HSYNC,
+		0U);
+	IOMUXC_SetPinMux(
+		IOMUXC_GPIO_AD_B1_08_CSI_DATA09,
+		0U);
+	IOMUXC_SetPinMux(
+		IOMUXC_GPIO_AD_B1_09_CSI_DATA08,
+		0U);
+	IOMUXC_SetPinMux(
+		IOMUXC_GPIO_AD_B1_10_CSI_DATA07,
+		0U);
+	IOMUXC_SetPinMux(
+		IOMUXC_GPIO_AD_B1_11_CSI_DATA06,
+		0U);
+	IOMUXC_SetPinMux(
+		IOMUXC_GPIO_AD_B1_12_CSI_DATA05,
+		0U);
+	IOMUXC_SetPinMux(
+		IOMUXC_GPIO_AD_B1_13_CSI_DATA04,
+		0U);
+	IOMUXC_SetPinMux(
+		IOMUXC_GPIO_AD_B1_14_CSI_DATA03,
+		0U);
+	IOMUXC_SetPinMux(
+		IOMUXC_GPIO_AD_B1_15_CSI_DATA02,
+		0U);
+#endif
+</code></pre><h3 id="测试程序">
+  测试程序
+  <a class="heading-link" href="#%e6%b5%8b%e8%af%95%e7%a8%8b%e5%ba%8f">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>这里测试程序就直接借用Zephyr的Sample了，新增文件samples/video/capture/boards/mm_swiftio.conf ，内容为</p>
+<pre tabindex="0"><code>CONFIG_VIDEO_OV7725=y
+CONFIG_I2C=y
+</code></pre><p>然后使用west build -b mm_swiftio samples/video/capture 编译出结果即可运行测试。</p>
+<h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>OV7725的支持已提交PR，正在接受review修改，这个版本的只是很基础的功能，以后会根据实际需求逐步添加
+<a href="https://github.com/zephyrproject-rtos/zephyr/pull/30744/files"  class="external-link" target="_blank" rel="noopener">https://github.com/zephyrproject-rtos/zephyr/pull/30744/files</a></p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%a1%ac%e4%bb%b6%e6%8e%a5%e5%8f%a3%e5%88%86%e6%9e%90">硬件接口分析</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-驱动添加流程" aria-label="展开「驱动添加流程」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e9%a9%b1%e5%8a%a8%e6%b7%bb%e5%8a%a0%e6%b5%81%e7%a8%8b">驱动添加流程</a>
+    </div>
+    <ul id="toc-驱动添加流程">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#1-%e5%a2%9e%e5%8a%a0%e8%ae%be%e5%a4%87%e6%a0%91%e7%bb%91%e5%ae%9a">1. 增加设备树绑定</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-2-驱动代码添加" aria-label="展开「2. 驱动代码添加」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#2-%e9%a9%b1%e5%8a%a8%e4%bb%a3%e7%a0%81%e6%b7%bb%e5%8a%a0">2. 驱动代码添加</a>
+    </div>
+    <ul id="toc-2-驱动代码添加">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%ba%90%e6%96%87%e4%bb%b6">源文件</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%9e%84%e5%bb%ba%e9%85%8d%e7%bd%ae%e4%bf%ae%e6%94%b9">构建配置修改</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-使用" aria-label="展开「使用」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e4%bd%bf%e7%94%a8">使用</a>
+    </div>
+    <ul id="toc-使用">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%bf%ae%e6%94%b9dts">修改DTS</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%b7%bb%e5%8a%a0pin-mux">添加PIN Mux</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%b5%8b%e8%af%95%e7%a8%8b%e5%ba%8f">测试程序</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2020-12-17</span>
+      <a href="/zephyr/zephyr-video%E9%A9%B1%E5%8A%A8%E4%B9%8B%E5%AE%9E%E7%8E%B0%E5%88%86%E6%9E%90/">Zephyr Video驱动之实现分析</a>
+    </li>
+    <li>
+      <span class="date">2020-12-16</span>
+      <a href="/zephyr/zephyr-video%E9%A9%B1%E5%8A%A8%E4%B9%8B%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E/">Zephyr Video驱动之使用说明</a>
+    </li>
+    <li>
+      <span class="date">2020-12-15</span>
+      <a href="/zephyr/zephyr-video%E9%A9%B1%E5%8A%A8%E4%B9%8B%E9%A9%B1%E5%8A%A8%E6%A8%A1%E5%9E%8B/">Zephyr Video驱动之驱动模型</a>
+    </li>
+    <li>
+      <span class="date">2020-12-12</span>
+      <a href="/zephyr/zephyr%E9%A9%B1%E5%8A%A8sccb%E8%AE%BE%E5%A4%87/">Zephyr驱动SCCB设备</a>
+    </li>
+    <li>
+      <span class="date">2020-11-29</span>
+      <a href="/zephyr/zephyr-%E6%A1%86%E6%9E%B6%E7%BB%93%E6%9E%84%E7%AE%80%E4%BB%8B/">Zephyr 框架结构简介</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

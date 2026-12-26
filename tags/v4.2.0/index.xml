@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>V4.2.0 on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/v4.2.0/</link>
+    <description>Recent content in V4.2.0 on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sun, 03 Aug 2025 18:38:53 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/v4.2.0/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr 中 Display 驱动的硬件与软件层级关系</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-display-%E9%A9%B1%E5%8A%A8%E7%BB%93%E6%9E%84/</link>
+      <pubDate>Sun, 03 Aug 2025 18:38:53 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-display-%E9%A9%B1%E5%8A%A8%E7%BB%93%E6%9E%84/</guid>
+      <description>&lt;p&gt;在嵌入式系统中，显示设备作为人机交互的核心组件，其硬件接口的多样性给驱动开发带来了的挑战。Zephyr RTOS 通过一套统一的驱动模型，支持从低功耗 OLED 到高清 MIPI 面板的各种显示设备。本文从驱动之间的硬件和软件层次关系进行说明，并通过设备树展示显示驱动中这种层级关系。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

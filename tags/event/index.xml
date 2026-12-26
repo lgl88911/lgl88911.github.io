@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Event on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/event/</link>
+    <description>Recent content in Event on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Fri, 28 Jan 2022 22:10:36 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/event/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr内核对象--同步之事件</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E5%90%8C%E6%AD%A5%E4%B9%8B%E4%BA%8B%E4%BB%B6/</link>
+      <pubDate>Fri, 28 Jan 2022 22:10:36 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E5%90%8C%E6%AD%A5%E4%B9%8B%E4%BA%8B%E4%BB%B6/</guid>
+      <description>&lt;p&gt;本文简要说明Zephyr事件内核对象的使用和实现。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

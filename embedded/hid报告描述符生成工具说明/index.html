@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  HID 报告描述符生成工具说明 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文说明如何使用 USB 官网提供的 HID 报告描述符生成工具">
+<meta name="keywords" content="embedded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="HID 报告描述符生成工具说明">
+  <meta name="twitter:description" content="本文说明如何使用 USB 官网提供的 HID 报告描述符生成工具">
+
+<meta property="og:url" content="https://lgl88911.github.io/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="HID 报告描述符生成工具说明">
+  <meta property="og:description" content="本文说明如何使用 USB 官网提供的 HID 报告描述符生成工具">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="embedded">
+    <meta property="article:published_time" content="2024-02-22T10:35:50+08:00">
+    <meta property="article:modified_time" content="2024-02-22T10:35:50+08:00">
+    <meta property="article:tag" content="Embedded">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2024-02-22T02:35:50" data-pagefind-meta="date:2024-02-22"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/">
+              HID 报告描述符生成工具说明
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2024-02-22T10:35:50&#43;08:00">
+                  2024-02-22
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：3 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/embedded/">Embedded</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/embedded/">Embedded</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>在前文 <a href="" >HID 报告描述符</a> 中提到过 USB 官网提供的 HID 报告描述符生成工具，https://www.usb.org/document-library/hid-descriptor-tool 该工具提供以下功能：</p>
+<ul>
+<li>创建新的 HID 报告描述符。</li>
+<li>编辑已存在的 HID 报告描述符</li>
+<li>验证描述符</li>
+<li>导出不同格式 ( .hid、.dat、 .txt、.inc、.h)</li>
+</ul>
+<p>通过本文你可以获取下面知识</p>
+<ul>
+<li>使用 HID 报告描述符生成工具</li>
+<li>增加 USAGE 内容</li>
+</ul>
+<h2 id="使用">
+  使用
+  <a class="heading-link" href="#%e4%bd%bf%e7%94%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>该工具只能在 windows 上工作，下载后解压缩，双击 dt.exe 看到如下界面</p>
+<p><img src="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/dt_hu_aca8cab0370d6024.webp"
+       srcset="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/dt_hu_aca8cab0370d6024.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="380"
+       alt="dt"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<h3 id="创建报告描述符">
+  创建报告描述符
+  <a class="heading-link" href="#%e5%88%9b%e5%bb%ba%e6%8a%a5%e5%91%8a%e6%8f%8f%e8%bf%b0%e7%ac%a6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>在 dt.exe 的界面左侧 HID Items 栏中是一系列的 Item，通过双击需要的 Item 添加到右侧 Report Descriptor 中。添加过程中该工具会根据不同的 Item 让你选择或者填入值。以<a href="" >HID 报告描述符</a> 一文为例</p>
+<pre tabindex="0"><code>USAGE_PAGE ( Consumer Devices)
+USAGE ( Consumer Control)
+COLLECTION ( Application)
+    REPORT_ID ( 1)
+    LOGICAL_MINIMUM ( 0)
+    LOGICAL_MAXIMUM ( 1)
+    REPORT_SIZE ( 1)
+    REPORT_COUNT ( 1)
+    USAGE ( Play/Pause)
+    INPUT ( Data,Var,Abs)
+    USAGE ( Volume Up)
+    INPUT ( Data,Var,Abs)
+    USAGE ( Volume Down)
+    INPUT ( Data,Var,Abs)
+    USAGE ( Scan Next Track)
+    INPUT ( Data,Var,Abs)
+    USAGE ( Scan Previous Track)
+    INPUT ( Data,Var,Abs)
+    REPORT_COUNT ( 1)
+    REPORT_SIZE ( 3)
+    INPUT ( Cnst,Var,Abs)
+END_COLLECTION
+</code></pre><p>选择有代表性的进行说明：
+<strong>USAGE_PAGE ( Consumer Devices)</strong>, 双击 USAGE_PAGE，在弹出的对话框中双击 Consumer Devices</p>
+<p><img src="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/usage_page_hu_4370c949157215fa.webp"
+       srcset="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/usage_page_hu_4370c949157215fa.webp 456w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="456" height="394"
+       alt="usage_page"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p><strong>USAGE ( Consumer Control)</strong>, 双击 USAGE，在弹出的对话框中双击 Consumer Control</p>
+<p><img src="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/page_hu_8a58ccaff66461fd.webp"
+       srcset="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/page_hu_8a58ccaff66461fd.webp 453w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="453" height="434"
+       alt="page"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>dt.exe 会根据你最近一次的 USAGE PAGE 给出 PAGE ID，此时也可以点击 Change Page 按钮选择所需 USAGE_PAGE</p>
+<p><img src="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/change_hu_83aa3275264477c1.webp"
+       srcset="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/change_hu_83aa3275264477c1.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="439"
+       alt="change"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p><strong>COLLECTION ( Application)</strong>, 双击 COLLECTION，在弹出的对话框中选中 Application 后点 OK</p>
+<p><img src="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/collection_hu_f570c81ab4279c68.webp"
+       srcset="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/collection_hu_f570c81ab4279c68.webp 295w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="295" height="215"
+       alt="collection"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p><strong>REPORT_ID ( 1)</strong>, 双击 REPORT_ID，在弹出的对话框中输入 REPORT_ID 的值后点 OK. LOGICAL_MINIMUM, LOGICAL_MAXIMUM, REPORT_SIZE, REPORT_COUNT 这些都一样，通过填值完成。</p>
+<p><img src="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/reportid_hu_d346d7376545cf83.webp"
+       srcset="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/reportid_hu_d346d7376545cf83.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="327"
+       alt="reportid"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p><strong>INPUT ( Data,Var,Abs)</strong>，双击 INPUT，在弹出的对话框中对不同的 bit 进行选择配置，完成后点 OK</p>
+<p><img src="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/input_hu_4f8f0f80a4346772.webp"
+       srcset="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/input_hu_4f8f0f80a4346772.webp 471w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="471" height="428"
+       alt="input"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p><strong>END_COLLECTION</strong>, 不存在可选数据，直接双击 END_COLLECTION 即可完成
+按照上面的方法将所有的 Item 加完后的结果如下：</p>
+<p><img src="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/show_hu_28f44d87a3ddfef.webp"
+       srcset="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/show_hu_28f44d87a3ddfef.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="325"
+       alt="show"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<h3 id="校验">
+  校验
+  <a class="heading-link" href="#%e6%a0%a1%e9%aa%8c">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>点击 Parser Descriptor 就会显示解析的结果</p>
+<p><img src="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/verify_hu_6a4dc619ed1720c0.webp"
+       srcset="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/verify_hu_6a4dc619ed1720c0.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="376"
+       alt="verify"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>如果描述符有错，会给予提示，例如把例子中的 END_COLLECTION 去掉，再进行校验就会有如下提示：</p>
+<p><img src="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/verify_fail_hu_3387136445b7bb10.webp"
+       srcset="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/verify_fail_hu_3387136445b7bb10.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="358"
+       alt="verify_fail"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<h3 id="编辑">
+  编辑
+  <a class="heading-link" href="#%e7%bc%96%e8%be%91">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>通过 File-&gt;Open 打开已存在的。hid 文件，然后在 Report Discriptor 中进行编辑。注意该软件只能打开。hid 文件</p>
+<ul>
+<li>修改：双击要修改的 Item，在弹出的对话框中修改值</li>
+<li>删除：选中要删除的 Item，按键盘的 Delete 按建</li>
+<li>插入：选中要插入条目的位置，再双击左侧 HID Items 栏位中想要插入的 Item。注意插入的位置是选中条目的前面。</li>
+<li>复制：选中要复制的 Item，做 Ctrl+C</li>
+<li>粘贴：选中要插入条目的位置，做 Ctrl+V。注意粘贴的位置是选中条目的前面。</li>
+</ul>
+<h3 id="保存和导出">
+  保存和导出
+  <a class="heading-link" href="#%e4%bf%9d%e5%ad%98%e5%92%8c%e5%af%bc%e5%87%ba">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>不同的情况的处理方式如下：</p>
+<ul>
+<li>新建的报告描述符: 只能通过 File-&gt;Save As 保存为 hid，将来可以再次打开编辑</li>
+<li>被打开的 hid 文件：修改后通过 File-&gt;Save 保存</li>
+<li>导出文件：通过 File-&gt;Save As，按照需要选择要保存的格式
+<img src="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/save_hu_1457a419cda32c59.webp"
+       srcset="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/save_hu_1457a419cda32c59.webp 275w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="275" height="145"
+       alt="save"
+       
+       loading="lazy"
+       decoding="async"
+       ></li>
+</ul>
+<h2 id="增加-usage-内容">
+  增加 Usage 内容
+  <a class="heading-link" href="#%e5%a2%9e%e5%8a%a0-usage-%e5%86%85%e5%ae%b9">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>该工具从官网的信息看是 2001 年发布的，已经非常&quot;老&quot;了， 这导致后面更新的 USB hud Spec 描述的 Usage 通过该软件无法加入，不过该软件做了很好的扩展，可以对其进行修改。</p>
+<h3 id="增加-usage-id">
+  增加 Usage ID
+  <a class="heading-link" href="#%e5%a2%9e%e5%8a%a0-usage-id">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>在我创建 consumer 设备时，要加入 USAGE ( Play/Pause) ，发现工具中无该选项，通过下面方式进行添加:
+在 <a href="https://www.usb.org/sites/default/files/hut1_22.pdf"  class="external-link" target="_blank" rel="noopener">hut</a> 中查找 Play/Pause 的 Usage ID，可以知道 Usage ID=CC 对应的是 Play/Pause</p>
+<p><img src="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/id_hu_5eb3413eddb76165.webp"
+       srcset="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/id_hu_2122a6e2e9e309fb.webp 480w, /embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/id_hu_fc47f385b2696d82.webp 768w, /embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/id_hu_5eb3413eddb76165.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="260"
+       alt="id"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>在 dt.exe 所在的目录下打开 consume.upg, 可以看到老的 spec 中 CC-DF 都是保留字段</p>
+<pre tabindex="0"><code>CA    Tracking Increment
+CB    Tracking Decrement
+CC-DF    Reserved
+E0    Volume
+E1    Balance
+</code></pre><p>将下面内容加入到该文件，重开 dt.exe 就可以看到 USAGE ( Play/Pause) 了</p>
+<pre tabindex="0"><code>CA    Tracking Increment
+CB    Tracking Decrement
+CC    Stop/Eject
+CD    Play/Pause
+CE    Play/Skip
+CF    Voice Command
+D0-DF    Reserved
+E0    Volume
+</code></pre><p>注意 Page ID 和描述之间是 Tab，用空格将无法显示在软件中</p>
+<h3 id="增加-usage-page">
+  增加 Usage Page
+  <a class="heading-link" href="#%e5%a2%9e%e5%8a%a0-usage-page">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>如果你需要有自定义的 Usage Page，可以通过添加。upg 文件来完成，例如我要增加一个 Frank Device 的 Usage Page, Usage Page 值为 65281，方法如下：</p>
+<p>修改 dt.ini 文件，最后增加一项 <code>UP21=65281,Frank Device,frank.upg</code>,将 Count 总数从 21 变成 22</p>
+<pre tabindex="0"><code>[UsagePages]
+Count=22
+UP0=01,Generic Desktop,desktop.upg
+UP1=02,Simulation Controls,sim.upg
+UP2=03,VR Controls,vr.upg
+UP3=04,Sports Controls,sports.upg
+UP4=05,Gaming Controls,gaming.upg
+UP5=07,Keyboard,kbd.upg
+UP6=08,LEDs,leds.upg
+UP7=09,Button,button.upg
+UP8=10,Ordinals,ordinal.upg
+UP9=11,Telephony Devices,tele.upg
+UP10=12,Consumer Devices,consume.upg
+UP11=13,Digitizers,digit.upg
+UP12=16,Unicode,unicode.upg
+UP13=20,Alphnumeric Display,andisp.upg
+UP14=128,Monitor,monitor.upg
+UP15=129,Monitor Enumerated Values,mon_enum.upg
+UP16=130,VESA Virtual Controls,VESAVC.upg
+UP17=131,VESA Command,VESACmnd.upg
+UP18=132,Power Device,pwrdev.upg
+UP19=133,Battery System,batsys.upg
+UP20=65280,Vendor Defined Page 1,vendor1.upg
+UP21=65281,Frank Device,frank.upg
+</code></pre><p>增加 frank.upg 文件，该 Usage Page 下有 Run/Skip/Stop 三个 Usage，内容如下：</p>
+<pre tabindex="0"><code>Frank Device
+NORMAL
+00    Run
+01    Skip
+02    Stop
+03-FFFF    Reserved
+</code></pre><p>注意 frank.upg 中第一行的内容 Frank Device，一定要和 ini 文件中的一致。
+添加完后重开 dt.exe 就可以选择新添加的 USAGE_PAGE 和 USAGE 了：</p>
+<p><img src="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/add_hu_b577b3a3e9ef06f9.webp"
+       srcset="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/add_hu_b577b3a3e9ef06f9.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="273"
+       alt="add"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-使用" aria-label="展开「使用」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e4%bd%bf%e7%94%a8">使用</a>
+    </div>
+    <ul id="toc-使用">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%88%9b%e5%bb%ba%e6%8a%a5%e5%91%8a%e6%8f%8f%e8%bf%b0%e7%ac%a6">创建报告描述符</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%a0%a1%e9%aa%8c">校验</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%bc%96%e8%be%91">编辑</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%bf%9d%e5%ad%98%e5%92%8c%e5%af%bc%e5%87%ba">保存和导出</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-增加-usage-内容" aria-label="展开「增加 Usage 内容」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%a2%9e%e5%8a%a0-usage-%e5%86%85%e5%ae%b9">增加 Usage 内容</a>
+    </div>
+    <ul id="toc-增加-usage-内容">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%a2%9e%e5%8a%a0-usage-id">增加 Usage ID</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%a2%9e%e5%8a%a0-usage-page">增加 Usage Page</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2024-02-20</span>
+      <a href="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6/">HID 报告描述符</a>
+    </li>
+    <li>
+      <span class="date">2023-08-17</span>
+      <a href="/embedded/milk-v-duo%E4%B8%8A%E6%89%8B%E4%BD%93%E9%AA%8C/">Milk-v duo上手体验</a>
+    </li>
+    <li>
+      <span class="date">2022-10-04</span>
+      <a href="/embedded/%E4%B8%BAesp-hosted%E6%B7%BB%E5%8A%A0%E7%A7%81%E6%9C%89%E5%91%BD%E4%BB%A4/">为esp-hosted添加私有命令</a>
+    </li>
+    <li>
+      <span class="date">2022-02-11</span>
+      <a href="/embedded/%E7%94%B1%E7%BC%96%E8%AF%91%E4%BC%98%E5%8C%96%E5%B8%A6%E6%9D%A5%E7%9A%84boot%E8%B7%B3%E8%BD%AC%E9%97%AE%E9%A2%98/">由编译优化带来的boot跳转问题</a>
+    </li>
+    <li>
+      <span class="date">2021-02-28</span>
+      <a href="/embedded/risc-v%E6%B1%87%E7%BC%96%E5%BF%AB%E9%80%9F%E5%85%A5%E9%97%A8/">RISC-V汇编快速入门</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

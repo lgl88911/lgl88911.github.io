@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr Devicetree 详解-如何写 Devicetree · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文说明如何从头写一个Zephyr Devicetree">
+<meta name="keywords" content="Zephyr">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr Devicetree 详解-如何写 Devicetree">
+  <meta name="twitter:description" content="本文说明如何从头写一个Zephyr Devicetree">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr-devicetree%E8%AF%A6%E8%A7%A3-%E5%A6%82%E4%BD%95%E5%86%99devicetree/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr Devicetree 详解-如何写 Devicetree">
+  <meta property="og:description" content="本文说明如何从头写一个Zephyr Devicetree">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2024-08-15T15:01:11+08:00">
+    <meta property="article:modified_time" content="2024-08-15T15:01:11+08:00">
+    <meta property="article:tag" content="Zephyr">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr-devicetree%E8%AF%A6%E8%A7%A3-%E5%A6%82%E4%BD%95%E5%86%99devicetree/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2024-08-15T07:01:11" data-pagefind-meta="date:2024-08-15"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr-devicetree%E8%AF%A6%E8%A7%A3-%E5%A6%82%E4%BD%95%E5%86%99devicetree/">
+              Zephyr Devicetree 详解-如何写 Devicetree
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2024-08-15T15:01:11&#43;08:00">
+                  2024-08-15
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：8 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/zephyr/">Zephyr</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>写 Zephyr Devicetree 的方法就是读 Devicetree 的过程反过来：</p>
+<ol>
+<li>根据硬件内容添加单个节点</li>
+<li>根据绑定文件和硬件配置特性写节点属性</li>
+</ol>
+<h2 id="什么时候需要写-devicetree">
+  什么时候需要写 Devicetree
+  <a class="heading-link" href="#%e4%bb%80%e4%b9%88%e6%97%b6%e5%80%99%e9%9c%80%e8%a6%81%e5%86%99-devicetree">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>在 Zephyr 中有下面几种情况需要写 Devicetree</p>
+<ol>
+<li>添加 SOC</li>
+<li>添加新的主板</li>
+<li>硬件调整和修改</li>
+<li>同硬件不同应用功能</li>
+</ol>
+<p>SOC 的 Devicetree 是依据 SOC 的硬件特性进行编写，一般情况下是由 SOC 供应商来提供。因此本文的内容描述情况 2~4。</p>
+<h2 id="写主板-devicetree">
+  写主板 Devicetree
+  <a class="heading-link" href="#%e5%86%99%e4%b8%bb%e6%9d%bf-devicetree">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>写主板设备树最快速的方法就是「抄」，找一个使用了相同 SOC 的主板复制过来然后修改即可。为了对写主板 Devicetree 有一个认识，本文则是基于 SOC 开始写。</p>
+<p>本文以 <a href="https://docs.espressif.com/projects/esp-dev-kits/zh_CN/latest/esp32c3/esp32-c3-lcdkit/user_guide.html#esp32-c3-lcdkit"  class="external-link" target="_blank" rel="noopener">ESP32-C3-LCDkit</a> 的硬件为例说明如何建立主板 Devicetree。
+ESP32-C3-LCDkit 的原理图参考：https://docs.espressif.com/projects/esp-dev-kits/zh_CN/latest/_static/esp32-c3-lcdkit/schematics/SCH_ESP32-C3-C6-LCDkit-MB_V1.1_20230417.pdf</p>
+<h2 id="外部设备有">
+  外部设备有
+  <a class="heading-link" href="#%e5%a4%96%e9%83%a8%e8%ae%be%e5%a4%87%e6%9c%89">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<ul>
+<li>外部 UART 接口： TXD0,RXD0, 使用 uart0</li>
+<li>USB: IO18,19, 使用片上 usb</li>
+<li>EC11 旋转编码器：IO6,9,10</li>
+<li>SPI LCD: IO0-2,5,7,18,19,22,23，使用 spi2</li>
+<li>按键： IO9</li>
+<li>按键： EN, EN 为 reset，不需要出现在 Devicetree</li>
+<li>WS2812C LED: IO8, SPI 被 LCD 占用，RMT 无驱动，因此不用该设备</li>
+<li>IR: IO4, Zephyr 驱动目前不支持红外遥控，因此不用该设备</li>
+<li>PA 功放： IO3， 使用 I2S 的 PDM 模式，Zephyr 驱动目前不支持 esp32c3 的 i2s，因此不用该设备</li>
+</ul>
+<h3 id="外部-uart-接口">
+  外部 UART 接口
+  <a class="heading-link" href="#%e5%a4%96%e9%83%a8-uart-%e6%8e%a5%e5%8f%a3">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>使用 uart1, 波特率默认配置为 115200，将其作为 console 输出</p>
+<pre tabindex="0"><code>/ {
+    chosen {
+        zephyr,console = &amp;uart0;
+    };
+}
+
+&amp;uart0 {
+    status = &#34;okay&#34;;
+    current-speed = &lt;115200&gt;;
+    pinctrl-0 = &lt;&amp;uart0_default&gt;;
+    pinctrl-names = &#34;default&#34;;
+};
+</code></pre><ul>
+<li><code>current-speed</code> - 设置默认波特率</li>
+<li><code>pinctrl-0/pinctrl-names</code> - 为uart0配置引脚，关于 pinctrl 之后文统一说明。</li>
+</ul>
+<h3 id="usb">
+  USB
+  <a class="heading-link" href="#usb">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>esp32c3 的 USB 只含有 CDC-ACM 虚拟串口及 JTAG 适配器功能，这里将其作为 usb 串口，并且 shell 使用该串口通信</p>
+<pre tabindex="0"><code>/ {
+    chosen {
+        zephyr,shell-console = &amp;usb_serial;
+    };
+}
+&amp;usb_serial {
+    status = &#34;okay&#34;;
+};
+</code></pre><h3 id="ec11-旋转编码器">
+  EC11 旋转编码器
+  <a class="heading-link" href="#ec11-%e6%97%8b%e8%bd%ac%e7%bc%96%e7%a0%81%e5%99%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>旋转编码器使用 EC11，硬件连线如下：</p>
+<ul>
+<li>A-IO10</li>
+<li>B-IO6</li>
+<li>D-IO9</li>
+<li>C, E-GND</li>
+</ul>
+<p>其中 AB，作为旋转编码器的编码线用于检查相位信号变化， D 单独作为按键。</p>
+<p>在 Zephyr 中有旋转编码器的驱动，找到对应的绑定文件 <code>zephyr/dts/bindings/input/gpio-qdec.yaml</code>, 参考说明添加</p>
+<pre tabindex="0"><code># include &lt;zephyr/dt-bindings/input/input-event-codes.h&gt;
+/{
+    ec11_qdec: qdec{
+            compatible = &#34;gpio-qdec&#34;;
+            gpios = &lt;&amp;gpio0 6 ( GPIO_PULL_UP | GPIO_ACTIVE_HIGH )&gt;,
+                    &lt;&amp;gpio0 10 ( GPIO_PULL_UP | GPIO_ACTIVE_HIGH )&gt;;
+            steps-per-period = &lt;4&gt;;
+            zephyr,axis = &lt;INPUT_REL_X&gt;;
+            sample-time-us = &lt;2000&gt;;
+            idle-timeout-ms = &lt;200&gt;;
+    };
+
+}
+</code></pre><p>在绑定中的属性描述并不一定能理解属性的作用，这时需要具备 ec11 硬件驱动的知识和去看旋转编码器的驱动 <code>zephyr/drivers/input/input_gpio_qdec.c</code>，但这不是本文的重点，这里就简要说明一下：</p>
+<ul>
+<li>steps-per-period
+<ul>
+<li>旋转编码器有两个输出信号，称为 A 和 B。这两个信号在编码器旋转时会产生方波，它们之间有 90 度的相位差。编码器的旋转方向和步长就可以通过这两个信号的变化来确定。</li>
+<li>信号在一个周期内有一次上升和一次下降，A/B 两条信号线就是两次上升，两次下降，<code>steps-per-period</code> 可取的值有
+<ul>
+<li>4: A 上升 -&gt; B 上升 -&gt; A 下降 -&gt; B 下降，每个边沿计数，边沿出现的顺序确定方向，也叫做「Full-period mode」</li>
+<li>2: A 上升 -&gt; A 下降， 只有信号 A 的变化被计数， 信号 B 的高低电平用于确定方向，也叫做&quot;Half-period mode&quot;</li>
+<li>1: A 上升，只计数 A 信号的上升沿，B 信号仍用于确定方向， 也叫做「Quarter-period mode」</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<pre tabindex="0"><code>Full-period mode:
+B: ¯¯¯|___|¯¯¯|___|¯¯¯
+A: _|¯¯¯|___|¯¯¯|___|
+    1 2 3 4 1 2 3 4 ( 计数点 )
+
+Half-period mode:
+B: ¯¯¯|___|¯¯¯|___|¯¯¯
+A: _|¯¯¯|___|¯¯¯|___|
+    1   2   1   2 ( 计数点 )
+
+Quarter-period mode:
+A: ¯¯¯|___|¯¯¯|__|¯¯¯
+B: _|¯¯¯|___|¯¯¯|___|
+    1       1 ( 计数点 )
+</code></pre><ul>
+<li><code>zephyr,axis</code> - 旋转编码器对应的 input event <code>INPUT_REL_X</code></li>
+<li><code>sample-time-us</code> - 从边沿中断产生开始多长时间后对 A/B 电平进行采样</li>
+<li><code>idle-timeout-ms</code> - 据边沿中断产生多长时间后无信号变化就当作是旋转停止</li>
+</ul>
+<p>旋转编码器的 D 作为普通按键，连接到 IO9，使用 <code>gpio-keys</code> 绑定，为其关联 input event <code>INPUT_KEY_0</code></p>
+<pre tabindex="0"><code>/{
+    gpio_keys {
+            compatible = &#34;gpio-keys&#34;;
+            ec11_btn: btn {
+                label = &#34;EC11 BTN&#34;;
+                gpios = &lt;&amp;gpio0 9 ( GPIO_PULL_UP | GPIO_ACTIVE_LOW )&gt;;
+                zephyr,code = &lt;INPUT_KEY_0&gt;;
+            };
+        };
+
+}
+</code></pre><h3 id="spi-屏">
+  SPI 屏
+  <a class="heading-link" href="#spi-%e5%b1%8f">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>SPI 屏使用 1.28 寸 TFT 屏幕，硬件连线如下：
+<a href="https://docs.espressif.com/projects/esp-dev-kits/zh_CN/latest/_static/esp32-c3-lcdkit/schematics/SCH_ESP32-C3-LCDkit-DB_V1.0_20230329.pdf"  class="external-link" target="_blank" rel="noopener">https://docs.espressif.com/projects/esp-dev-kits/zh_CN/latest/_static/esp32-c3-lcdkit/schematics/SCH_ESP32-C3-LCDkit-DB_V1.0_20230329.pdf</a></p>
+<ul>
+<li>LCD_BL_CTRL-IO5</li>
+<li>LCD_D/C-IO2</li>
+<li>LCD_CS-IO7</li>
+<li>LCD_SCL-IO1</li>
+<li>LCD_SDA-IO2</li>
+</ul>
+<p>屏的规格如下：
+<a href="https://docs.espressif.com/projects/esp-dev-kits/zh_CN/latest/_static/esp32-c3-lcdkit/datasheets/1.28_TFT_240x240_SPI_%E5%B1%8F.pdf"  class="external-link" target="_blank" rel="noopener">https://docs.espressif.com/projects/esp-dev-kits/zh_CN/latest/_static/esp32-c3-lcdkit/datasheets/1.28_TFT_240x240_SPI_%E5%B1%8F.pdf</a>
+与设备树相关的参数如下：</p>
+<ul>
+<li>Driver: GC9A01</li>
+<li>大小： 240*240</li>
+<li>写时钟最小周期：10ns</li>
+<li>读时钟最小周期：150ns</li>
+</ul>
+<p>Zephyr 所有的 SPI 屏幕都纳入到 MIPI-DBI 模型下，因此需要查看绑定文件 <code>zephyr/dts/bindings/mipi-dbi/zephyr,mipi-dbi-spi.yaml</code>，屏的驱动使用 GC9A01，还要查看绑定文件 <code>zephyr/dts/bindings/display/galaxycore,gc9x01x.yaml</code></p>
+<pre tabindex="0"><code>/{
+    /* MIPI DBI */
+    mipi_dbi {
+        compatible = &#34;zephyr,mipi-dbi-spi&#34;;
+        spi-dev = &lt;&amp;spi2&gt;;
+        dc-gpios = &lt;&amp;gpio0 2 GPIO_ACTIVE_HIGH&gt;;
+        write-only;
+        #address-cells = &lt;1&gt;;
+        #size-cells = &lt;0&gt;;
+
+        gc9a01: gc9a01@0 {
+            status = &#34;okay&#34;;
+            compatible = &#34;galaxycore,gc9x01x&#34;;
+            reg = &lt;0&gt;;
+            mipi-max-frequency = &lt;100000000&gt;;
+            pixel-format = &lt;PANEL_PIXEL_FORMAT_RGB_888&gt;;
+            display-inversion;
+            width = &lt;240&gt;;
+            height = &lt;240&gt;;
+        };
+    };
+}
+
+&amp;spi2 {
+    status = &#34;okay&#34;;
+    #address-cells = &lt;1&gt;;
+    #size-cells = &lt;0&gt;;
+    pinctrl-0 = &lt;&amp;spim2_default&gt;;
+    pinctrl-names = &#34;default&#34;;
+    cs-gpios = &lt;&amp;gpio0 7 GPIO_ACTIVE_LOW&gt;;
+};
+</code></pre><ul>
+<li><code>spi-dev</code> 表示选择使用的 SPI 设备</li>
+<li><code>dc-gpios</code> 数据命令选择信号</li>
+<li><code>write-only</code> 只写不读</li>
+<li><code>gc9a01</code> 作为子节点挂在 mipi dbi 下</li>
+<li><code>mipi-max-frequency</code> 通信频率
+<ul>
+<li>由于使用的是 SPI，因此这里就算指 SPI SCL 的频率，因为只写，而规格书写的最小写时钟周期为 10ns，换算为频率就是 100M</li>
+</ul>
+</li>
+<li><code>pixel-format</code> 颜色格式为 RGB888</li>
+<li><code>display-inversion</code> 显示反转模式。从帧存储器到显示器的每个位都反转</li>
+<li><code>width</code> 显示器的宽</li>
+<li><code>height</code> 显示器的高</li>
+</ul>
+<p>由于 MIPI DBI 使用了 spi2,也要对 spi2 进行配置</p>
+<ul>
+<li><code>pinctrl-0/pinctrl-names </code>引脚的复用配置</li>
+<li><code>cs-gpios</code> 片选引脚</li>
+</ul>
+<p>除了以上内容外，SPI 屏还有一条背光线 LCD_BL_CTRL-IO5, 我们使用 pwm 可以将其驱动起来，在 <code>zephyr/dts/riscv/espressif/esp32c3/esp32c3_common.dtsi</code> 已经添加了 pwm 节点 <code>ledc0</code>,我们按照 <code>zephyr/dts/bindings/pwm/espressif,esp32-ledc.yaml</code> 对其添加参数既可以。PWM LED 要参考 <code>zephyr/dts/bindings/led/pwm-leds.yaml</code> 绑定</p>
+<pre tabindex="0"><code>/ {
+    pwmleds {
+        compatible = &#34;pwm-leds&#34;;
+        pwm_lcd_backlight: pwm_led_gpio0_5 {
+            label = &#34;LCD BACKLIGHT&#34;;
+            pwms = &lt;&amp;ledc0 0 1000 PWM_POLARITY_NORMAL&gt;;
+        };
+    };
+};
+
+&amp;ledc0 {
+    pinctrl-0 = &lt;&amp;ledc0_default&gt;;
+    pinctrl-names = &#34;default&#34;;
+    status = &#34;okay&#34;;
+    #address-cells = &lt;1&gt;;
+    #size-cells = &lt;0&gt;;
+    channel0@0 {
+        reg = &lt;0x0&gt;;
+        timer = &lt;0&gt;;
+    };
+};
+</code></pre><ul>
+<li><code>pwmleds</code> 节点是将一组使用 pwd 的 led 集合在一起，其子节点 pwm_lcd_backlight 才是实际的 lcd 背光节点</li>
+<li><code>label</code> - 指定节点的 LABLE</li>
+<li><code>pwms</code> - 说明 LCB 背光关联的是哪个 pwm，参数为多少</li>
+<li><code>pinctrl-0/pinctrl-names</code> - 引脚的复用配置，后文说明</li>
+</ul>
+<p>channel0 下</p>
+<ul>
+<li><code>reg</code> 指定使用 channel 0 的 pwm 通道</li>
+<li><code>timer</code> 使用 timer 0</li>
+</ul>
+<h2 id="内部设备">
+  内部设备
+  <a class="heading-link" href="#%e5%86%85%e9%83%a8%e8%ae%be%e5%a4%87">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>内部设备选用</p>
+<ul>
+<li>内置的 flash</li>
+<li>蓝牙</li>
+<li>WIFI</li>
+</ul>
+<h3 id="flash-配置">
+  Flash 配置
+  <a class="heading-link" href="#flash-%e9%85%8d%e7%bd%ae">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>这个项目 flash 有 4M，不使用 mcuboot，并且要引入 nvs 和 lfs,具体如下</p>
+<ul>
+<li>最开始 1.5M 放 image</li>
+<li>中间的 0.5M 放 nvs</li>
+<li>最后 2M 放 lfs</li>
+</ul>
+<p>在 flash0 的节点下添加 partitions 子节点，写法参考 <code>zephyr/dts/bindings/mtd/fixed-partitions.yaml</code>。添加 3 个 partition。
+通过 <code>zephyr,flash</code> 指定 zephyr 使用 flash0，<code>zephyr,code-partition</code> 指定用 image_partition 放可执行代码。
+添加 <code>fstab</code> 节点，用于放置文件系统节点 <code>lfs</code>, 写法参考 <code>zephyr/dts/bindings/fs/zephyr,fstab,littlefs.yaml</code></p>
+<pre tabindex="0"><code>/{
+    chosen {
+        zephyr,flash = &amp;flash0;
+        zephyr,code-partition = &amp;image_partition;
+    };
+
+    fstab {
+        compatible = &#34;zephyr,fstab&#34;;
+        lfs: lfs {
+            compatible = &#34;zephyr,fstab,littlefs&#34;;
+            mount-point = &#34;/lfs&#34;;
+            partition = &lt;&amp;lfs_part&gt;;
+            automount;
+            read-size = &lt;16&gt;;
+            prog-size = &lt;16&gt;;
+            cache-size = &lt;64&gt;;
+            lookahead-size = &lt;32&gt;;
+            block-cycles = &lt;512&gt;;
+        };
+    };
+}
+
+&amp;flash0 {
+    status = &#34;okay&#34;;
+    partitions {
+        compatible = &#34;fixed-partitions&#34;;
+        #address-cells = &lt;1&gt;;
+        #size-cells = &lt;1&gt;;
+
+        image_partition: partition@0 {
+            label = &#34;image&#34;;
+            reg = &lt;0x00000000 0x00180000&gt;;
+            read-only;
+        };
+
+        storage_partition: partition@180000 {
+            label = &#34;storage&#34;;
+            reg = &lt;0x00180000 0x00080000&gt;;
+        };
+
+        lfs_part: partition@220000 {
+            label = &#34;lfs&#34;;
+            reg = &lt;0x00200000 0x00200000&gt;;
+        };
+    };
+};
+</code></pre><ul>
+<li><code>mount-point</code> - mount 路径</li>
+<li><code>partition</code> - 指定文件系统使用的 partition</li>
+<li><code>automount</code> - 开机自动 mount</li>
+<li><code>read-size </code>- 文件系统读取的单位大小</li>
+<li><code>prog-size</code> - 文件系统写的单位大小</li>
+<li><code>cache-size</code> - 缓存大小</li>
+<li><code>lookahead-size</code> - 前瞻缓冲区的大小 ( 以字节为单位 ) 。</li>
+<li><code>block-cycles</code> - 将数据移至另一个块之前的擦除周期数，用于磨损均衡；</li>
+</ul>
+<h3 id="蓝牙">
+  蓝牙
+  <a class="heading-link" href="#%e8%93%9d%e7%89%99">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>soc 的 dtsi 中已存在蓝牙节点 <code>esp32_bt_hci</code>, 直接启用，然后将 <code>zephyr,bt-hci</code> 指定使用该节点既可。</p>
+<pre tabindex="0"><code>/{
+    chosen {
+        zephyr,bt-hci = &amp;esp32_bt_hci;
+    };
+
+&amp;esp32_bt_hci {
+    status = &#34;okay&#34;;
+};
+}
+</code></pre><h3 id="wifi">
+  WIFI
+  <a class="heading-link" href="#wifi">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>soc 的 dtsi 中已存在 WIFI 节点 <code>wifi</code>, 直接启用既可。</p>
+<pre tabindex="0"><code>&amp;wifi {
+    status = &#34;okay&#34;;
+};
+</code></pre><h2 id="引脚配置">
+  引脚配置
+  <a class="heading-link" href="#%e5%bc%95%e8%84%9a%e9%85%8d%e7%bd%ae">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>前面的串口，SPI, PWM 引用了引脚配置</p>
+<ul>
+<li><code>uart0_default</code></li>
+<li><code>spim2_default</code></li>
+<li><code>ledc0_default</code></li>
+<li></li>
+</ul>
+<p>这些我们可以建立一个单独的文件 esp32_c3_lcdkit-pinctrl.dtsi 进行，具体的写法可以参考 <a href="/tags/pinctrl/" >Zerphyr-pinctrl</a></p>
+<pre tabindex="0"><code>#include &lt;zephyr/dt-bindings/pinctrl/esp-pinctrl-common.h&gt;
+#include &lt;dt-bindings/pinctrl/esp32c3-pinctrl.h&gt;
+#include &lt;zephyr/dt-bindings/pinctrl/esp32c3-gpio-sigmap.h&gt;
+
+    uart0_default: uart0_default {
+        group1 {
+            pinmux = &lt;UART0_TX_GPIO21&gt;;
+            output-high;
+        };
+        group2 {
+            pinmux = &lt;UART0_RX_GPIO20&gt;;
+            bias-pull-up;
+        };
+    };
+
+    spim2_default: spim2_default {
+        group1 {
+            pinmux = &lt;SPIM2_MOSI_GPIO2&gt;,
+                 &lt;SPIM2_SCLK_GPIO1&gt;,
+                 &lt;SPIM2_CSEL_GPIO7&gt;;
+        };
+    };
+
+    ledc0_default: ledc0_default {
+        group1 {
+            pinmux = &lt;LEDC_CH0_GPIO5&gt;;
+            output-enable;
+        };
+    };
+</code></pre><h2 id="devicetree-整合">
+  Devicetree 整合
+  <a class="heading-link" href="#devicetree-%e6%95%b4%e5%90%88">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>实际操作过程中会建立一个 esp32_c3_lcdkit.dts，依次添加各个片段，整合到一起，新的节点放到根节点 <code>/{}</code> 下，修改/覆盖 soc 中已经存在的节点和 <code>/{}</code> 同级。此外为 <code>zephyr,sram</code> 指定使用 sram0，最后再加上 include 的 dtsi 就完成了。</p>
+<pre tabindex="0"><code>/* esp32c3 内置封装 4M Flash soc 的 dtsi*/
+# include &lt;espressif/esp32c3/esp32c3_mini_n4.dtsi&gt;
+
+/* 引脚配置的 dtsi*/
+# include &#34;esp32_c3_lcdkit-pinctrl.dtsi&#34;
+
+/* 引用按键值 */
+# include &lt;zephyr/dt-bindings/input/input-event-codes.h&gt;
+
+/ {
+    chosen {
+        zephyr,sram = &amp;sram0;
+        zephyr,flash = &amp;flash0;
+        zephyr,code-partition = &amp;image_partition;
+        zephyr,console = &amp;uart0;
+        zephyr,shell-console = &amp;usb_serial;
+        zephyr,display = &amp;gc9a01;
+        zephyr,bt-hci = &amp;esp32_bt_hci;
+    };
+
+    /* 旋转编码器旋转轴 */
+    ec11_qdec: qdec{
+        compatible = &#34;gpio-qdec&#34;;
+        gpios = &lt;&amp;gpio0 6 ( GPIO_PULL_UP | GPIO_ACTIVE_HIGH )&gt;,
+                &lt;&amp;gpio0 10 ( GPIO_PULL_UP | GPIO_ACTIVE_HIGH )&gt;;
+        steps-per-period = &lt;4&gt;;
+        zephyr,axis = &lt;INPUT_REL_X&gt;;
+        sample-time-us = &lt;2000&gt;;
+        idle-timeout-ms = &lt;200&gt;;
+    };
+
+    /* 旋转编码器按键 */
+    gpio_keys {
+        compatible = &#34;gpio-keys&#34;;
+        ec11_btn: btn {
+            label = &#34;EC11 BTN&#34;;
+            gpios = &lt;&amp;gpio0 9 ( GPIO_PULL_UP | GPIO_ACTIVE_LOW )&gt;;
+            zephyr,code = &lt;INPUT_KEY_0&gt;;
+        };
+    };
+
+    /* SPI LCD 屏 */
+    mipi_dbi {
+        compatible = &#34;zephyr,mipi-dbi-spi&#34;;
+        spi-dev = &lt;&amp;spi2&gt;;
+        dc-gpios = &lt;&amp;gpio0 2 GPIO_ACTIVE_HIGH&gt;;
+        write-only;
+        #address-cells = &lt;1&gt;;
+        #size-cells = &lt;0&gt;;
+
+        gc9a01: gc9a01@0 {
+            status = &#34;okay&#34;;
+            compatible = &#34;galaxycore,gc9x01x&#34;;
+            reg = &lt;0&gt;;
+            mipi-max-frequency = &lt;100000000&gt;;
+            pixel-format = &lt;PANEL_PIXEL_FORMAT_RGB_888&gt;;
+            display-inversion;
+            width = &lt;240&gt;;
+            height = &lt;240&gt;;
+        };
+    };
+
+    /* SPI LCD 屏背光 LED */
+    pwmleds {
+        compatible = &#34;pwm-leds&#34;;
+        pwm_lcd_backlight: pwm_led_gpio0_5 {
+            label = &#34;LCD BACKLIGHT&#34;;
+            pwms = &lt;&amp;ledc0 0 1000 PWM_POLARITY_NORMAL&gt;;
+        };
+    };
+
+    /* 文件系统表挂载 lfs */
+    fstab {
+        compatible = &#34;zephyr,fstab&#34;;
+        lfs: lfs {
+            compatible = &#34;zephyr,fstab,littlefs&#34;;
+            mount-point = &#34;/lfs&#34;;
+            partition = &lt;&amp;lfs_part&gt;;
+            automount;
+            read-size = &lt;16&gt;;
+            prog-size = &lt;16&gt;;
+            cache-size = &lt;64&gt;;
+            lookahead-size = &lt;32&gt;;
+            block-cycles = &lt;512&gt;;
+        };
+    };
+}
+
+/* 启用 USB 串口 */
+&amp;usb_serial {
+    status = &#34;okay&#34;;
+};
+
+/* 启用串口，并配置默认波特率和引脚 */
+&amp;uart0 {
+    status = &#34;okay&#34;;
+    current-speed = &lt;115200&gt;;
+    pinctrl-0 = &lt;&amp;uart0_default&gt;;
+    pinctrl-names = &#34;default&#34;;
+};
+
+/* 为 LCD 启用 spi2，并配置引脚 */
+&amp;spi2 {
+    status = &#34;okay&#34;;
+    #address-cells = &lt;1&gt;;
+    #size-cells = &lt;0&gt;;
+    pinctrl-0 = &lt;&amp;spim2_default&gt;;
+    pinctrl-names = &#34;default&#34;;
+    cs-gpios = &lt;&amp;gpio0 7 GPIO_ACTIVE_LOW&gt;;
+};
+
+/* 为 LCD 背光启用 pwm，并配置引脚和使用的 pwm 通道 */
+&amp;ledc0 {
+    pinctrl-0 = &lt;&amp;ledc0_default&gt;;
+    pinctrl-names = &#34;default&#34;;
+    status = &#34;okay&#34;;
+    #address-cells = &lt;1&gt;;
+    #size-cells = &lt;0&gt;;
+    channel0@0 {
+        reg = &lt;0x0&gt;;
+        timer = &lt;0&gt;;
+    };
+};
+
+/* 启用蓝牙 */
+&amp;esp32_bt_hci {
+    status = &#34;okay&#34;;
+};
+
+/* 启用 WIFI */
+&amp;wifi {
+    status = &#34;okay&#34;;
+};
+</code></pre><h2 id="应对硬件调整">
+  应对硬件调整
+  <a class="heading-link" href="#%e5%ba%94%e5%af%b9%e7%a1%ac%e4%bb%b6%e8%b0%83%e6%95%b4">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>Zephyr应对硬件调整非常简单，就是修改Devicetree,例如我调整了SPI LCD的连线</p>
+<ul>
+<li>LCD_CS-IO13</li>
+<li>LCD_SCL-IO14</li>
+<li>LCD_SDA-IO15</li>
+</ul>
+<p>只用对esp32_c3_lcdkit-pinctrl.dtsi中spi2的引脚配置进行修改</p>
+<pre tabindex="0"><code>    spim2_default: spim2_default {
+        group1 {
+            pinmux = &lt;SPIM2_MOSI_GPIO15&gt;,
+                 &lt;SPIM2_SCLK_GPIO14&gt;,
+                 &lt;SPIM2_CSEL_GPIO13&gt;;
+        };
+    };
+</code></pre><h2 id="同硬件不同应用功能">
+  同硬件不同应用功能
+  <a class="heading-link" href="#%e5%90%8c%e7%a1%ac%e4%bb%b6%e4%b8%8d%e5%90%8c%e5%ba%94%e7%94%a8%e5%8a%9f%e8%83%bd">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>硬件不变的情况下，针对不同应用，我想做一些调整，例如：</p>
+<ul>
+<li>不使用蓝牙</li>
+<li>不使用uart0</li>
+<li>将usb_serial作为console</li>
+</ul>
+<p>这种情况下适合使用覆盖文件，建立lcdkid_cut.overlay，内容如下</p>
+<pre tabindex="0"><code>/ {
+    chosen {
+        /*删除属性 zephyr,bt-hci*/
+        /delete-property/ zephyr,bt-hci;
+    };
+};
+
+/ {
+    chosen {
+            /* 修改属性 */
+            zephyr,console = &amp;usb_serial;
+    };
+};
+
+/* 禁用 uart0 */
+&amp;uart0 {
+    status = &#34;disabled&#34;;
+}; 
+
+/* 禁用 蓝牙 */
+&amp;esp32_bt_hci {
+    status = &#34;disabled&#34;;
+};
+</code></pre>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%bb%80%e4%b9%88%e6%97%b6%e5%80%99%e9%9c%80%e8%a6%81%e5%86%99-devicetree">什么时候需要写 Devicetree</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%86%99%e4%b8%bb%e6%9d%bf-devicetree">写主板 Devicetree</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-外部设备有" aria-label="展开「外部设备有」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%a4%96%e9%83%a8%e8%ae%be%e5%a4%87%e6%9c%89">外部设备有</a>
+    </div>
+    <ul id="toc-外部设备有">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%a4%96%e9%83%a8-uart-%e6%8e%a5%e5%8f%a3">外部 UART 接口</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#usb">USB</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#ec11-%e6%97%8b%e8%bd%ac%e7%bc%96%e7%a0%81%e5%99%a8">EC11 旋转编码器</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#spi-%e5%b1%8f">SPI 屏</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-内部设备" aria-label="展开「内部设备」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%86%85%e9%83%a8%e8%ae%be%e5%a4%87">内部设备</a>
+    </div>
+    <ul id="toc-内部设备">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#flash-%e9%85%8d%e7%bd%ae">Flash 配置</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%93%9d%e7%89%99">蓝牙</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#wifi">WIFI</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%bc%95%e8%84%9a%e9%85%8d%e7%bd%ae">引脚配置</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#devicetree-%e6%95%b4%e5%90%88">Devicetree 整合</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%ba%94%e5%af%b9%e7%a1%ac%e4%bb%b6%e8%b0%83%e6%95%b4">应对硬件调整</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%90%8c%e7%a1%ac%e4%bb%b6%e4%b8%8d%e5%90%8c%e5%ba%94%e7%94%a8%e5%8a%9f%e8%83%bd">同硬件不同应用功能</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2024-08-06</span>
+      <a href="/zephyr/zephyr-devicetree%E8%AF%A6%E8%A7%A3-devicetree%E8%A6%86%E7%9B%96/">Zephyr Devicetree 详解 Devicetree 覆盖</a>
+    </li>
+    <li>
+      <span class="date">2024-08-02</span>
+      <a href="/zephyr/zephyr-devicetree%E8%AF%A6%E8%A7%A3-%E9%87%8D%E8%A6%81%E5%B1%9E%E6%80%A7%E5%92%8C%E8%8A%82%E7%82%B9/">Zephyr Devicetree详解-重要属性和节点</a>
+    </li>
+    <li>
+      <span class="date">2024-08-01</span>
+      <a href="/zephyr/zephyr-devicetree%E8%AF%A6%E8%A7%A3-%E5%A6%82%E4%BD%95%E8%AF%BB%E6%87%82devicetree/">Zephyr Devicetree 详解-如何读懂 Devicetree</a>
+    </li>
+    <li>
+      <span class="date">2024-07-27</span>
+      <a href="/zephyr/zephyr3.7.0-lts3%E6%AD%A3%E5%BC%8F%E5%8F%91%E5%B8%83/">Zephyr V3.7.0-LTS3 正式发布</a>
+    </li>
+    <li>
+      <span class="date">2024-07-25</span>
+      <a href="/zephyr/zephyr-devicetree%E8%AF%A6%E8%A7%A3-devicetree%E7%BB%91%E5%AE%9Aproperty%E8%AF%AD%E6%B3%95/">Zephyr Devicetree详解 Devicetree绑定property语法</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

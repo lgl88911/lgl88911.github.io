@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Flamegraph on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/flamegraph/</link>
+    <description>Recent content in Flamegraph on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Thu, 19 Mar 2020 21:16:04 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/flamegraph/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Perf和火焰图</title>
+      <link>https://lgl88911.github.io/posts/perf%E5%92%8C%E7%81%AB%E7%84%B0%E5%9B%BE/</link>
+      <pubDate>Thu, 19 Mar 2020 21:16:04 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/perf%E5%92%8C%E7%81%AB%E7%84%B0%E5%9B%BE/</guid>
+      <description>&lt;p&gt;本文说明如何搭配perf创建火焰图。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

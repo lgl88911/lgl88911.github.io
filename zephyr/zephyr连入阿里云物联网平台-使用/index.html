@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr连入阿里云物联网平台--使用 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文说明如何使用移植在zephyr上使用Link Kit SDK开发物联网应用">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr连入阿里云物联网平台--使用">
+  <meta name="twitter:description" content="本文说明如何使用移植在zephyr上使用Link Kit SDK开发物联网应用">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E4%BD%BF%E7%94%A8/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr连入阿里云物联网平台--使用">
+  <meta property="og:description" content="本文说明如何使用移植在zephyr上使用Link Kit SDK开发物联网应用">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2019-08-25T16:44:39+08:00">
+    <meta property="article:modified_time" content="2019-08-25T16:44:39+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="阿里云">
+    <meta property="article:tag" content="Mqtt">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E4%BD%BF%E7%94%A8/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2019-08-25T08:44:39" data-pagefind-meta="date:2019-08-25"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E4%BD%BF%E7%94%A8/">
+              Zephyr连入阿里云物联网平台--使用
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2019-08-25T16:44:39&#43;08:00">
+                  2019-08-25
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：4 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/%E9%98%BF%E9%87%8C%E4%BA%91/">阿里云</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/mqtt/">Mqtt</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文说明如何使用移植在zephyr上使用Link Kit SDK开发物联网应用</p>
+<p>在<a href="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E7%A7%BB%E6%A4%8D/" >移植</a>一文中说明了如何将阿里云的link kit sdk移植到zephyr，这里我们更进一步使用link kit sdk在zephyr开发一个应用，用于发布本地的温度和湿度到阿里云，并订阅阿里云上收到的温度和湿度到本地。</p>
+<h2 id="云端">
+  云端
+  <a class="heading-link" href="#%e4%ba%91%e7%ab%af">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>云端主要是增加功能定义，在阿里云物联网平台上点击&quot;产品-&gt;功能定义&quot;，在自定义功能中&quot;添加功能&quot;，如下图</p>
+<p><img src="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E4%BD%BF%E7%94%A8/add_hu_7c1d50ba77f10917.webp"
+       srcset="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E4%BD%BF%E7%94%A8/add_hu_a64ebfde203f81a2.webp 480w, /zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E4%BD%BF%E7%94%A8/add_hu_cb32bca7c31ad0ae.webp 768w, /zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E4%BD%BF%E7%94%A8/add_hu_7c1d50ba77f10917.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="524"
+       alt="add"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<p>点击添加功能后会弹出功能框，如下图</p>
+<p><img src="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E4%BD%BF%E7%94%A8/addmenu_hu_b9036bcdc7d32459.webp"
+       srcset="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E4%BD%BF%E7%94%A8/addmenu_hu_b9036bcdc7d32459.webp 395w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="395" height="630"
+       alt="addmenu"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>这里我添加了湿度和温度两个，类型，取值，步长都根据实际device来设置，标识符唯一标示功能的字符串，在device端会用到，如下图</p>
+<p><img src="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E4%BD%BF%E7%94%A8/t_hu_db232c6ba7b67f72.webp"
+       srcset="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E4%BD%BF%E7%94%A8/t_hu_db232c6ba7b67f72.webp 412w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="412" height="555"
+       alt="t"
+       
+       loading="lazy"
+       decoding="async"
+       >
+<img src="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E4%BD%BF%E7%94%A8/h_hu_26ad4f1703b83f3f.webp"
+       srcset="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E4%BD%BF%E7%94%A8/h_hu_26ad4f1703b83f3f.webp 426w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="426" height="585"
+       alt="h"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<h2 id="设备端">
+  设备端
+  <a class="heading-link" href="#%e8%ae%be%e5%a4%87%e7%ab%af">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>设备端使用Zephyr的驱动获取温湿度，再通过阿里云SDK将温湿度送到云端</p>
+<h3 id="主程序">
+  主程序
+  <a class="heading-link" href="#%e4%b8%bb%e7%a8%8b%e5%ba%8f">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<pre tabindex="0"><code>void main(void)
+{    
+    int                     res = 0;
+    int                     loop_cnt = 0;
+    iotx_mqtt_param_t       mqtt_params;
+
+    //获取DHT11的device handle，方便之后从DHT11读取温湿度
+	struct device *dev = device_get_binding(&#34;DHT11&#34;); 
+	printk(&#34;dev %p name %s\n&#34;, dev, dev-&gt;config-&gt;name);
+	
+    //因为使用的是ethernet连入网络，因此初始化ethernet
+    struct net_if *iface = net_if_get_default();
+    ethernet_init(iface);
+
+    //读取连入阿里云的鉴权信息
+    HAL_GetProductKey(DEMO_PRODUCT_KEY);
+    HAL_GetDeviceName(DEMO_DEVICE_NAME);
+    HAL_GetDeviceSecret(DEMO_DEVICE_SECRET);
+
+    EXAMPLE_TRACE(&#34;mqtt example&#34;);
+
+    //可以根据实际情况设置iotx_mqtt_param_t，这里只设置
+    memset(&amp;mqtt_params, 0x0, sizeof(mqtt_params));   
+    mqtt_params.handle_event.h_fp = example_event_handle;
+
+     //  初始化MQTT
+    pclient = IOT_MQTT_Construct(&amp;mqtt_params);
+    if (NULL == pclient) {
+        EXAMPLE_TRACE(&#34;MQTT construct failed&#34;);
+        return -1;
+    }
+
+    //订阅信息
+    res = example_subscribe(pclient);
+    if (res &lt; 0) {
+        IOT_MQTT_Destroy(&amp;pclient);
+        return -1;
+    }
+
+    //每40s获取一次本地温湿度并发布到云端
+    while (1) {
+        if (0 == loop_cnt % 200) {
+            sensor_sample_fetch(dev);								  //从dh11读取数据
+            sensor_channel_get(dev, SENSOR_CHAN_AMBIENT_TEMP, &amp;temp); //读取温度
+            sensor_channel_get(dev, SENSOR_CHAN_HUMIDITY, &amp;humidity); //读取湿度
+            example_publish(pclient);       //发布
+        }
+
+        IOT_MQTT_Yield(pclient, 200);
+
+        loop_cnt += 1;
+    }
+
+    return 0;
+}
+</code></pre><h3 id="发布">
+  发布
+  <a class="heading-link" href="#%e5%8f%91%e5%b8%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>注意其payload，已json数据的形式将温度和湿度通过IOT_MQTT_Publish_Simple发送到云端</p>
+<pre tabindex="0"><code>int example_publish(void *handle)
+{
+    int             res = 0;
+
+    //Topic模板
+    const char *fmt = &#34;/sys/%s/%s/thing/event/property/post&#34;;
+    char *topic = NULL;
+    int  topic_len = 0;
+
+    //Payload模板
+    char *payload = &#34;{\
+                                         \&#34;id\&#34;: %d,\
+                                        \&#34;params\&#34;: {\
+                                                                    \&#34;TargetTemperature\&#34;: %d,\
+                                                                    \&#34;Humidity\&#34;: %d\
+                                                                },\
+                                        \&#34;method\&#34;: \&#34;thing.event.property.post\&#34;}&#34;;
+
+    topic_len = strlen(fmt) + strlen(DEMO_PRODUCT_KEY) + strlen(DEMO_DEVICE_NAME) + 1;
+    topic = HAL_Malloc(topic_len);
+    if (topic == NULL) {
+        EXAMPLE_TRACE(&#34;memory not enough&#34;);
+        return -1;
+    }
+    memset(topic, 0, topic_len);
+    //准备topic数据
+    HAL_Snprintf(topic, topic_len, fmt, DEMO_PRODUCT_KEY, DEMO_DEVICE_NAME);
+
+
+    memset(acPayload, 0, 128);
+    //准备payload数据，温度，湿度
+    HAL_Snprintf(acPayload, 128, payload, idnumber++, temp.val1, humidity.val1);
+
+    EXAMPLE_TRACE(&#34;Topic %s\n&#34;, topic);
+    EXAMPLE_TRACE(&#34;Payload %s\n&#34;, acPayload);
+
+    //
+    res = IOT_MQTT_Publish_Simple(0, topic, IOTX_MQTT_QOS0, acPayload, strlen(acPayload));
+    if (res &lt; 0) {
+        EXAMPLE_TRACE(&#34;publish failed, res = %d&#34;, res);
+        HAL_Free(topic);
+        return -1;
+    }
+
+    HAL_Free(topic);
+    return 0;
+}
+</code></pre><h4 id="topic">
+  topic
+  <a class="heading-link" href="#topic">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>使用云端已定义好的topic，如图</p>
+<p><img src="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E4%BD%BF%E7%94%A8/post_hu_6f3f0602822eb43d.webp"
+       srcset="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E4%BD%BF%E7%94%A8/post_hu_18962c7b749c3a76.webp 480w, /zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E4%BD%BF%E7%94%A8/post_hu_6f3f0602822eb43d.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="193"
+       alt="POST"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>对照加入topic模板,其中字符串分别对应的是product key和device name</p>
+<pre tabindex="0"><code>const char *fmt = &#34;/sys/%s/%s/thing/event/property/post&#34;;
+HAL_Snprintf(topic, topic_len, fmt, DEMO_PRODUCT_KEY, DEMO_DEVICE_NAME);
+</code></pre><h4 id="payload">
+  Payload
+  <a class="heading-link" href="#payload">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>这里将报温度和湿度已Json格式上报
+模板如下:</p>
+<pre tabindex="0"><code>char *payload = &#34;{\
+\&#34;id\&#34;: %d,\
+\&#34;params\&#34;: {\
+\&#34;TargetTemperature\&#34;: %d,\
+\&#34;Humidity\&#34;: %d\
+},\
+\&#34;method\&#34;: \&#34;thing.event.property.post\&#34;}&#34;;
+</code></pre><p>对应的value可根据情况定义，代码中是顺序增加的.
+温度和湿度的key从前面提到的在云端的“标识符”来，对应的value就是想要上报的温度和湿度
+method将topic的device name的string对应转换而来，thing/event/property/post -&gt; thing.event.property.post 这点必须匹配，否则上报数据会出错
+实例：</p>
+<pre tabindex="0"><code>&#34;id&#34;: 1,&#34;params&#34;: {&#34;TargetTemperature&#34;: 29,&#34;Humidity&#34;: 29},&#34;method&#34;: &#34;thing.event.property.post&#34;}
+</code></pre><p>云端显示的示例在<a href="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E6%A6%82%E8%A7%88/" >概览</a>一文有贴出，这里贴出一下device端的log</p>
+<pre tabindex="0"><code>uart:~$ publish
+example_publish|116 :: Topic /sys/a10Bd3A14DDC/4Z3Oeud7Sh5cod49oo2U/thing/event/property/post
+
+example_publish|117 :: Payload {&#34;id&#34;: 1,&#34;params&#34;: {&#34;TargetTemperature&#34;: 29,&#34;Humidity&#34;: 29},&#34;method&#34;: &#34;thing.event.property.post&#34;}
+
+
+&gt; {
+&gt;     &#34;id&#34;:  1,
+&gt;     &#34;params&#34;:  {
+&gt;         &#34;TargetTemperature&#34;:  29,
+&gt;         &#34;Humidity&#34;:  29
+&gt;     },
+&gt;     &#34;method&#34;:  &#34;thing.event.property.post&#34;
+&gt; }
+</code></pre><h3 id="订阅">
+  订阅
+  <a class="heading-link" href="#%e8%ae%a2%e9%98%85">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>device订阅也很简单，下面代码示例订阅user/get topic内容，当收到云端发布的信息后，将数据打印出来</p>
+<pre tabindex="0"><code>void example_message_arrive(void *pcontext, void *pclient, iotx_mqtt_event_msg_pt msg)
+{
+    iotx_mqtt_topic_info_t *topic_info = (iotx_mqtt_topic_info_pt) msg-&gt;msg;
+
+    switch (msg-&gt;event_type) {
+        case IOTX_MQTT_EVENT_PUBLISH_RECEIVED:
+            /* print topic name and topic message */
+            EXAMPLE_TRACE(&#34;Message Arrived:&#34;);
+            EXAMPLE_TRACE(&#34;Topic  : %.*s&#34;, topic_info-&gt;topic_len, topic_info-&gt;ptopic);
+            EXAMPLE_TRACE(&#34;Payload: %.*s&#34;, topic_info-&gt;payload_len, topic_info-&gt;payload);
+            EXAMPLE_TRACE(&#34;\n&#34;);
+            break;
+        default:
+            break;
+    }
+}
+
+int example_subscribe(void *handle)
+{
+    int res = -1;
+    const char *fmt = &#34;/%s/%s/user/get&#34;;
+    char *topic = NULL;
+    int topic_len = 0;
+
+    topic_len = strlen(fmt) + strlen(DEMO_PRODUCT_KEY) + strlen(DEMO_DEVICE_NAME) + 1;
+    topic = HAL_Malloc(topic_len);
+    if (topic == NULL) {
+        EXAMPLE_TRACE(&#34;memory not enough&#34;);
+        return -1;
+    }
+    memset(topic, 0, topic_len);
+    HAL_Snprintf(topic, topic_len, fmt, DEMO_PRODUCT_KEY, DEMO_DEVICE_NAME);
+
+    //订阅信息
+    res = IOT_MQTT_Subscribe(handle, topic, IOTX_MQTT_QOS0, example_message_arrive, NULL);
+    if (res &lt; 0) {
+        EXAMPLE_TRACE(&#34;subscribe failed&#34;);
+        HAL_Free(topic);
+        return -1;
+    }
+
+    HAL_Free(topic);
+    return 0;
+}
+</code></pre><h4 id="topic-1">
+  topic
+  <a class="heading-link" href="#topic-1">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>使用云端已定义好的topic，如图</p>
+<p><img src="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E4%BD%BF%E7%94%A8/get_hu_7253dc1f21e15089.webp"
+       srcset="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E4%BD%BF%E7%94%A8/get_hu_7655fe5e082bd480.webp 480w, /zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E4%BD%BF%E7%94%A8/get_hu_7253dc1f21e15089.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="43"
+       alt="get"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>和上面代码自行对应不再详述</p>
+<h4 id="云端发布">
+  云端发布
+  <a class="heading-link" href="#%e4%ba%91%e7%ab%af%e5%8f%91%e5%b8%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>点击Topic的<strong>发布消息</strong>，在弹出的对话框中发布数据，如图</p>
+<p><img src="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E4%BD%BF%E7%94%A8/send_hu_c7b777b0e44118f5.webp"
+       srcset="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E4%BD%BF%E7%94%A8/send_hu_c7b777b0e44118f5.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="405"
+       alt="Send"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>发布成功后device端可以收到数据，log如下</p>
+<pre tabindex="0"><code>example_event_handle|132 :: msg-&gt;event_type : 12
+example_message_arrive|052 :: Message Arrived:
+example_message_arrive|053 :: Topic  : /a10Bd3AmDDC/4Z0Oeud7Sh4cod49oo2U/user/get
+example_message_arrive|054 :: Payload: Hello half coder!!
+example_message_arrive|055 ::
+</code></pre><h2 id="其它">
+  其它
+  <a class="heading-link" href="#%e5%85%b6%e5%ae%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>测试过程中有zephyr网络用一会就不通的情况，原因是NET_PKG和BUF给小了，增大即可</p>
+<pre tabindex="0"><code>CONFIG_NET_PKT_RX_COUNT=34
+CONFIG_NET_PKT_TX_COUNT=34
+CONFIG_NET_BUF_RX_COUNT=34
+CONFIG_NET_BUF_TX_COUNT=34
+</code></pre><h2 id="后记">
+  后记
+  <a class="heading-link" href="#%e5%90%8e%e8%ae%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>终于将zephyr接入阿里云收尾，主要是将云端和device串起来并了解zephyr上使用阿里云物联网SDK, 更深入的内容是MQTT/阿里云物联网SDK的使用相关，就不再深入研究了。</p>
+<h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://code.aliyun.com/edward.yangx/public-docs/wikis/user-guide/linkkit/Quick_Start#%E4%BB%A5MQTT%20Topic%E7%BC%96%E7%A8%8B%E6%96%B9%E5%BC%8F%E6%8E%A5%E5%85%A5%E8%AE%BE%E5%A4%87"  class="external-link" target="_blank" rel="noopener">https://code.aliyun.com/edward.yangx/public-docs/wikis/user-guide/linkkit/Quick_Start#%E4%BB%A5MQTT%20Topic%E7%BC%96%E7%A8%8B%E6%96%B9%E5%BC%8F%E6%8E%A5%E5%85%A5%E8%AE%BE%E5%A4%87</a></p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%ba%91%e7%ab%af">云端</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-设备端" aria-label="展开「设备端」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e8%ae%be%e5%a4%87%e7%ab%af">设备端</a>
+    </div>
+    <ul id="toc-设备端">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%b8%bb%e7%a8%8b%e5%ba%8f">主程序</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-发布" aria-label="展开「发布」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%8f%91%e5%b8%83">发布</a>
+    </div>
+    <ul id="toc-发布">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#topic">topic</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#payload">Payload</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-订阅" aria-label="展开「订阅」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e8%ae%a2%e9%98%85">订阅</a>
+    </div>
+    <ul id="toc-订阅">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#topic-1">topic</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%ba%91%e7%ab%af%e5%8f%91%e5%b8%83">云端发布</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%85%b6%e5%ae%83">其它</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%90%8e%e8%ae%b0">后记</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2019-07-07</span>
+      <a href="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E6%A6%82%E8%A7%88/">Zephyr连入阿里云物联网平台--概览</a>
+    </li>
+    <li>
+      <span class="date">2019-07-13</span>
+      <a href="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E7%A7%BB%E6%A4%8D/">Zephyr连入阿里云物联网平台-移植</a>
+    </li>
+    <li>
+      <span class="date">2019-06-15</span>
+      <a href="/zephyr/zephyr%E4%BD%BF%E7%94%A8mcumgr/">Zephyr使用mcumgr</a>
+    </li>
+    <li>
+      <span class="date">2019-06-14</span>
+      <a href="/zephyr/zephyr%E4%BD%BF%E7%94%A8dfu/">Zephyr使用DFU</a>
+    </li>
+    <li>
+      <span class="date">2019-06-12</span>
+      <a href="/zephyr/zephyr-west%E7%AE%80%E4%BB%8B/">Zephyr west简介</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

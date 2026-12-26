@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr 网络内存分析之net_pkt篇 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="Zephyr的net pkt內存由net_pkt和net_buf組成，net_pkt通过slab管理, net_buf通过buf pool管理。net_pkt作为管理结构，将一组net_buf用链表串在一起行程net pkt，用于管理和存储网络封包。本文基于rx和tx分析了net_pkt的初始化和管 …">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr 网络内存分析之net_pkt篇">
+  <meta name="twitter:description" content="Zephyr的net pkt內存由net_pkt和net_buf組成，net_pkt通过slab管理, net_buf通过buf pool管理。net_pkt作为管理结构，将一组net_buf用链表串在一起行程net pkt，用于管理和存储网络封包。本文基于rx和tx分析了net_pkt的初始化和管理机制。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr-%E7%BD%91%E7%BB%9C%E5%86%85%E5%AD%98%E5%88%86%E6%9E%90%E4%B9%8Bnet-pkt%E7%AF%87/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr 网络内存分析之net_pkt篇">
+  <meta property="og:description" content="Zephyr的net pkt內存由net_pkt和net_buf組成，net_pkt通过slab管理, net_buf通过buf pool管理。net_pkt作为管理结构，将一组net_buf用链表串在一起行程net pkt，用于管理和存储网络封包。本文基于rx和tx分析了net_pkt的初始化和管理机制。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2018-05-25T21:28:33+08:00">
+    <meta property="article:modified_time" content="2018-05-25T21:28:33+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="Network">
+    <meta property="article:tag" content="Packet">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr-%E7%BD%91%E7%BB%9C%E5%86%85%E5%AD%98%E5%88%86%E6%9E%90%E4%B9%8Bnet-pkt%E7%AF%87/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2018-05-25T13:28:33" data-pagefind-meta="date:2018-05-25"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr-%E7%BD%91%E7%BB%9C%E5%86%85%E5%AD%98%E5%88%86%E6%9E%90%E4%B9%8Bnet-pkt%E7%AF%87/">
+              Zephyr 网络内存分析之net_pkt篇
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2018-05-25T21:28:33&#43;08:00">
+                  2018-05-25
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：6 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/network/">Network</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/packet/">Packet</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>Zephyr的net pkt內存由net_pkt和net_buf組成，net_pkt通过slab管理, net_buf通过buf pool管理。net_pkt作为管理结构，将一组net_buf用链表串在一起行程net pkt，用于管理和存储网络封包。本文基于rx和tx分析了net_pkt的初始化和管理机制。</p>
+<h2 id="概述">
+  概述
+  <a class="heading-link" href="#%e6%a6%82%e8%bf%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>一个net pkt由一个net_pkt将多个net_buf串在一起组成，每个net_buf指向一片固定大小的内存用于保存pkt数据，如下图</p>
+<hr>
+<center> 
+<p><img src="/zephyr/zephyr-%E7%BD%91%E7%BB%9C%E5%86%85%E5%AD%98%E5%88%86%E6%9E%90%E4%B9%8Bnet-pkt%E7%AF%87/netpkt_hu_1e397c9846a01abf.webp"
+       srcset="/zephyr/zephyr-%E7%BD%91%E7%BB%9C%E5%86%85%E5%AD%98%E5%88%86%E6%9E%90%E4%B9%8Bnet-pkt%E7%AF%87/netpkt_hu_df8b17defb67109d.webp 480w, /zephyr/zephyr-%E7%BD%91%E7%BB%9C%E5%86%85%E5%AD%98%E5%88%86%E6%9E%90%E4%B9%8Bnet-pkt%E7%AF%87/netpkt_hu_f7d2b7fb0936ec44.webp 768w, /zephyr/zephyr-%E7%BD%91%E7%BB%9C%E5%86%85%E5%AD%98%E5%88%86%E6%9E%90%E4%B9%8Bnet-pkt%E7%AF%87/netpkt_hu_1e397c9846a01abf.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="749"
+       alt="net pkt"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<p><strong>图一</strong></p>
+</center>
+---
+<h2 id="net_pkt">
+  net_pkt
+  <a class="heading-link" href="#net_pkt">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>tx和rx的net_pkt都通过slab来管理，通过slab分配一个内存块用于保存net_pkt，下面针对slab管理的pkt都以tx_pkts来分析</p>
+<h3 id="slab管理">
+  slab管理
+  <a class="heading-link" href="#slab%e7%ae%a1%e7%90%86">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="定义slab">
+  定义slab
+  <a class="heading-link" href="#%e5%ae%9a%e4%b9%89slab">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>zephyr用NET_PKT_SLAB_DEFINE定义了两个数组rx_pkts和tx_pkts，在配置文件内通过CONFIG_NET_BUF_RX_COUNT和CONFIG_NET_BUF_TX_COUNT定义其packet的个数。该阶段在编译时就完成</p>
+<pre tabindex="0"><code>// subsys/net/ip/net_pkt.c
+NET_PKT_SLAB_DEFINE(rx_pkts, CONFIG_NET_PKT_RX_COUNT);
+NET_PKT_SLAB_DEFINE(tx_pkts, CONFIG_NET_PKT_TX_COUNT);
+</code></pre><p>NET_PKT_SLAB_DEFINE的定义将宏展开为</p>
+<pre tabindex="0"><code>char __noinit __aligned(4) _k_mem_slab_buf_rx_pkts[sizeof(struct net_pkt)*CONFIG_NET_BUF_RX_COUNT];
+struct k_mem_slab rx_pkts __attribute__((section(._k_mem_slab.static.rx))) = {
+    .wait_q = {{(&amp;rx_pkts.wait_q)},{(&amp;rx_pkts.wait_q)}},
+    .buffer = _k_mem_slab_buf_rx_pkts,
+    .block_size = sizeof(struct net_pkt),
+    .num_blocks = CONFIG_NET_BUF_RX_COUNT,
+    .free_list = NULL,
+    .num_used = 0,
+}
+
+char __noinit __aligned(4) _k_mem_slab_buf_tx_pkts[sizeof(struct net_pkt)*CONFIG_NET_BUF_TX_COUNT];
+struct k_mem_slab tx_pkts __attribute__((section(._k_mem_slab.static.tx))) = {
+    .wait_q = {{(&amp;tx_pkts.wait_q)},{(&amp;tx_pkts.wait_q)}},
+    .buffer = _k_mem_slab_buf_tx_pkts,
+    .block_size = sizeof(struct net_pkt),
+    .num_blocks = CONFIG_NET_BUF_TX_COUNT,
+    .free_list = NULL,
+    .num_used = 0,
+}
+</code></pre><p>从展开可见rx,tx分别定义了两个slab管理器rx_pkts和tx_pkts放到seciton ._k_mem_slab.static.中，同时定义了slab管理的内存_k_mem_slab_buf_rx_pkts和_k_mem_slab_buf_tx_pkts被放在heap内，由k_mem_slab-&gt;buffer指向slab要管理的buffer。</p>
+<h4 id="初始化slab">
+  初始化slab
+  <a class="heading-link" href="#%e5%88%9d%e5%a7%8b%e5%8c%96slab">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>slab初始化函数init_mem_slab_module通过SYS_INIT注册入drv init section，在驱动初始化PRE_KERNEL_1阶段被调用</p>
+<pre tabindex="0"><code>//kernel/mem_slab.c
+SYS_INIT(init_mem_slab_module, PRE_KERNEL_1,
+    CONFIG_KERNEL_INIT_PRIORITY_OBJECTS);
+static int init_mem_slab_module(struct device *dev)
+{
+	ARG_UNUSED(dev);
+
+	struct k_mem_slab *slab;
+
+	for (slab = _k_mem_slab_list_start;
+	     slab &lt; _k_mem_slab_list_end;
+	     slab++) {
+		create_free_list(slab);
+		SYS_TRACING_OBJ_INIT(k_mem_slab, slab);
+	}
+	return 0;
+}
+</code></pre><p>init_mem_slab_module会将._k_mem_slab.static.段中所有的slab管理器都逐一初始化，包括tx_pkts和rx_pkts</p>
+<pre tabindex="0"><code>//include/linker/common-ram.ld
+	SECTION_DATA_PROLOGUE(_k_mem_slab_area, (OPTIONAL), SUBALIGN(4))
+	{
+		_k_mem_slab_list_start = .;
+		KEEP(*(SORT_BY_NAME(&#34;._k_mem_slab.static.*&#34;)))
+		_k_mem_slab_list_end = .;
+	} GROUP_DATA_LINK_IN(RAMABLE_REGION, ROMABLE_REGION)
+
+//    
+</code></pre><p>使用create_free_list初始化一个slab,主要是把slab所管理的内存进行分块然后建立链表,每个内存块的最开始4byte用存储链表节点的指针，当初始化完成后_k_mem_slab_buf_tx_pkts以sizeof(struct net_pkt)被割裂成内存块，被链表串接起来放到slab管理器的free_list中见<strong>图2</strong>①</p>
+<pre tabindex="0"><code>//kernel/mem_slab.c
+static void create_free_list(struct k_mem_slab *slab)
+{
+	u32_t j;
+	char *p;
+
+	slab-&gt;free_list = NULL;
+	p = slab-&gt;buffer;
+
+	for (j = 0; j &lt; slab-&gt;num_blocks; j++) {
+		*(char **)p = slab-&gt;free_list;      //被分割内存的最开始4字节被用作存储指向下一个节点地址
+		slab-&gt;free_list = p;
+		p += slab-&gt;block_size;
+	}
+}
+</code></pre><h4 id="分配slab">
+  分配Slab
+  <a class="heading-link" href="#%e5%88%86%e9%85%8dslab">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>分配Slab就是从free_list里面取出一个节点,如<strong>图2</strong> ②，当free_list没有空闲的节点时，等待其它用户释放节点</p>
+<pre tabindex="0"><code>//kernel/mem_slab.c
+int k_mem_slab_alloc(struct k_mem_slab *slab, void **mem, s32_t timeout)
+{
+	unsigned int key = irq_lock();
+	int result;
+
+	if (slab-&gt;free_list != NULL) {
+		/* 从free list里面取空闲节点内存 */
+		*mem = slab-&gt;free_list;
+		slab-&gt;free_list = *(char **)(slab-&gt;free_list);
+		slab-&gt;num_used++;
+		result = 0;
+	} else if (timeout == K_NO_WAIT) {
+		/* don&#39;t wait for a free block to become available */
+		*mem = NULL;
+		result = -ENOMEM;
+	} else {
+		/* 没有空闲节点等待其它用户释放 */
+		_pend_current_thread(&amp;slab-&gt;wait_q, timeout);
+		result = _Swap(key);
+		if (result == 0) {
+			*mem = _current-&gt;base.swap_data;
+		}
+		return result;
+	}
+
+	irq_unlock(key);
+
+	return result;
+}
+</code></pre><h4 id="释放slab">
+  释放slab
+  <a class="heading-link" href="#%e9%87%8a%e6%94%beslab">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>当free slab时，如果发现有其它用户在等待空闲的节点内存，就将释放的提供给它，否则直接加入到free_list,如<strong>图二</strong>③</p>
+<pre tabindex="0"><code>//kernel/mem_slab.c
+void k_mem_slab_free(struct k_mem_slab *slab, void **mem)
+{
+	int key = irq_lock();
+	struct k_thread *pending_thread = _unpend_first_thread(&amp;slab-&gt;wait_q);
+
+	if (pending_thread) {
+        //提供给等待free slab的用户
+		_set_thread_return_value_with_data(pending_thread, 0, *mem);
+		_abort_thread_timeout(pending_thread);
+		_ready_thread(pending_thread);
+		if (_must_switch_threads()) {
+			_Swap(key);
+			return;
+		}
+	} else {
+        //加入到free list
+		**(char ***)mem = slab-&gt;free_list;
+		slab-&gt;free_list = *(char **)mem;
+		slab-&gt;num_used--;
+	}
+
+	irq_unlock(key);
+}
+</code></pre><hr>
+<center>
+<p><img src="/zephyr/zephyr-%E7%BD%91%E7%BB%9C%E5%86%85%E5%AD%98%E5%88%86%E6%9E%90%E4%B9%8Bnet-pkt%E7%AF%87/pktslab_hu_5abc4490254f26af.webp"
+       srcset="/zephyr/zephyr-%E7%BD%91%E7%BB%9C%E5%86%85%E5%AD%98%E5%88%86%E6%9E%90%E4%B9%8Bnet-pkt%E7%AF%87/pktslab_hu_37c1fe393e6dc5a2.webp 480w, /zephyr/zephyr-%E7%BD%91%E7%BB%9C%E5%86%85%E5%AD%98%E5%88%86%E6%9E%90%E4%B9%8Bnet-pkt%E7%AF%87/pktslab_hu_f5cf1e294f0b7dfb.webp 768w, /zephyr/zephyr-%E7%BD%91%E7%BB%9C%E5%86%85%E5%AD%98%E5%88%86%E6%9E%90%E4%B9%8Bnet-pkt%E7%AF%87/pktslab_hu_5abc4490254f26af.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="675"
+       alt="pkgslab"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p><strong>图二</strong></p>
+</center>
+---
+<h3 id="net_pkt结构">
+  net_pkt结构
+  <a class="heading-link" href="#net_pkt%e7%bb%93%e6%9e%84">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>从slab分配出来的pkt管理buf是无任何数据的空buf，zephyr以struct net_pkt来格式化pkt slab buf，net_pkt内不含封包的数据内存</p>
+<pre tabindex="0"><code>// include/net/net_pkt.h
+struct net_pkt {
+    int _reserved;  //net_pkt被slab分配管理, 这里保留为slab作为链表用，前面提到的4字节指针
+
+    struct k_mem_slab *slab;    //指向自己的slab管理器
+
+    struct net_buf *frags;  //指向net_buf
+
+    struct net_context *context;    //指向pkt所属的net context
+
+    void *token;
+
+    struct net_if *iface;   //指向pkt所属的iface(网络接口)
+
+    u8_t *appdata;    /* application data starts here */
+    u8_t *next_hdr;    /* where is the next header */
+
+    struct net_linkaddr lladdr_src;     //pkt的src address(mac)
+    struct net_linkaddr lladdr_dst;     //pkt的dst address(mac)
+
+    u16_t data_len;         //payload的长度
+
+    u16_t appdatalen;
+    u8_t ll_reserve;    //link layer的长度(MAC address+type)
+    u8_t ip_hdr_len;    
+    u8_t sent_or_eof: 1;    
+    u8_t pkt_queued: 1;    
+    u8_t forwarding : 1;    
+    u8_t family     : 4;    //ipv4 or v6
+    u8_t _unused    : 3;
+
+    union {
+        u8_t ipv6_hop_limit;
+        u8_t ipv4_ttl;
+    };
+    u8_t ref;       //一个pkt实例可以被多个用户引用，引用一次+1, free一次-1, -到0时方可做真正的free
+}
+</code></pre><h3 id="net-pkt分配">
+  net pkt分配
+  <a class="heading-link" href="#net-pkt%e5%88%86%e9%85%8d">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>net_pkt_get_tx从tx_pkts slab中分配一个slab并初始化为一个net_pkt,调用关系net_pkt_get_tx-&gt;net_pkt_get-&gt;net_pkt_get_reserve-&gt;k_mem_slab_alloc,数据的设置一共分为三层：</p>
+<ul>
+<li>通过k_mem_slab_alloc得到net_pkt的slab buf</li>
+<li>通过net_pkt_get_reserve初始化net_pkt中的slab(所属slab管理器)，ref(每引用一次+1)</li>
+<li>通过net_pkt_get初始化net_pkt中的context，iface，family，data_len(data_len是可以存储的数据多少，是mtu抛出TCP/IP header长度)</li>
+</ul>
+<p>示意代码如下，可以在源文件中查看详细代码。</p>
+<pre tabindex="0"><code>// subsys/net/ip/net_pkt.c
+struct net_pkt *net_pkt_get_tx(struct net_context *context, s32_t timeout)
+{
+	return net_pkt_get(&amp;tx_pkts, context, timeout);
+}
+
+static struct net_pkt *net_pkt_get(struct k_mem_slab *slab,
+				   struct net_context *context,
+				   s32_t timeout)
+{
+...
+	pkt = net_pkt_get_reserve(slab, net_if_get_ll_reserve(iface, addr6),
+				  timeout);
+
+	net_pkt_set_context(pkt, context);
+	net_pkt_set_iface(pkt, iface);
+	family = net_context_get_family(context);
+	net_pkt_set_family(pkt, family);
+
+	if (slab != &amp;rx_pkts) {
+...
+		pkt-&gt;data_len = data_len;
+	}
+
+	return pkt;
+}
+
+struct net_pkt *net_pkt_get_reserve(struct k_mem_slab *slab,
+				    u16_t reserve_head,
+				    s32_t timeout)
+#endif /* CONFIG_NET_DEBUG_NET_PKT */
+{
+...
+	ret = k_mem_slab_alloc(slab, (void **)&amp;pkt, timeout);
+	memset(pkt, 0, sizeof(struct net_pkt));
+
+	net_pkt_set_ll_reserve(pkt, reserve_head);
+
+	pkt-&gt;ref = 1;
+	pkt-&gt;slab = slab;
+
+	return pkt;
+}
+</code></pre><p>上面的描述过程见<strong>图三</strong></p>
+<hr>
+<center>
+<p><img src="/zephyr/zephyr-%E7%BD%91%E7%BB%9C%E5%86%85%E5%AD%98%E5%88%86%E6%9E%90%E4%B9%8Bnet-pkt%E7%AF%87/pkt_hu_428fb2c8b3b1aa38.webp"
+       srcset="/zephyr/zephyr-%E7%BD%91%E7%BB%9C%E5%86%85%E5%AD%98%E5%88%86%E6%9E%90%E4%B9%8Bnet-pkt%E7%AF%87/pkt_hu_26620bf23777b278.webp 480w, /zephyr/zephyr-%E7%BD%91%E7%BB%9C%E5%86%85%E5%AD%98%E5%88%86%E6%9E%90%E4%B9%8Bnet-pkt%E7%AF%87/pkt_hu_f44466c2df91898c.webp 768w, /zephyr/zephyr-%E7%BD%91%E7%BB%9C%E5%86%85%E5%AD%98%E5%88%86%E6%9E%90%E4%B9%8Bnet-pkt%E7%AF%87/pkt_hu_428fb2c8b3b1aa38.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="675"
+       alt="pkt.png"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p><strong>图三</strong></p>
+</center>
+---
+<h3 id="net_pkt-ref">
+  net_pkt ref
+  <a class="heading-link" href="#net_pkt-ref">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>一个网络封包可以被多个用户使用，使用一次就用net_pkt_ref增加一次ref</p>
+<pre tabindex="0"><code>// subsys/net/ip/net_pkt.c
+struct net_pkt *net_pkt_ref(struct net_pkt *pkt)
+{
+    pkt-&gt;ref++;
+
+	return pkt;
+}
+</code></pre><h3 id="pkg-free">
+  pkg free
+  <a class="heading-link" href="#pkg-free">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>由于一个网络封包可以被多个用户ref，因此net_pkt_unref来进行free，当ref大于0时，只对pkt-&gt;ref&ndash;，直到没人ref时(ref==0)才调用k_mem_slab_free对pkt进行释放</p>
+<pre tabindex="0"><code>// subsys/net/ip/net_pkt.c
+void net_pkt_unref(struct net_pkt *pkt)
+{
+    if (--pkt-&gt;ref &gt; 0) {
+		return;
+	}
+
+	if (pkt-&gt;frags) {
+		net_pkt_frag_unref(pkt-&gt;frags);
+	}
+
+	k_mem_slab_free(pkt-&gt;slab, (void **)&amp;pkt);
+}
+</code></pre><h2 id="参考代码">
+  参考代码
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83%e4%bb%a3%e7%a0%81">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://github.com/zephyrproject-rtos/zephyr/tree/master/subsys/net/ip"  class="external-link" target="_blank" rel="noopener">https://github.com/zephyrproject-rtos/zephyr/tree/master/subsys/net/ip</a></p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%a6%82%e8%bf%b0">概述</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-net_pkt" aria-label="展开「net_pkt」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#net_pkt">net_pkt</a>
+    </div>
+    <ul id="toc-net_pkt">
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-slab管理" aria-label="展开「slab管理」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#slab%e7%ae%a1%e7%90%86">slab管理</a>
+    </div>
+    <ul id="toc-slab管理">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%ae%9a%e4%b9%89slab">定义slab</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%88%9d%e5%a7%8b%e5%8c%96slab">初始化slab</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%88%86%e9%85%8dslab">分配Slab</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%87%8a%e6%94%beslab">释放slab</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#net_pkt%e7%bb%93%e6%9e%84">net_pkt结构</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#net-pkt%e5%88%86%e9%85%8d">net pkt分配</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#net_pkt-ref">net_pkt ref</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#pkg-free">pkg free</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83%e4%bb%a3%e7%a0%81">参考代码</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2018-05-13</span>
+      <a href="/zephyr/zephyr-network-connectivity-api/">Zephyr Network Connectivity API</a>
+    </li>
+    <li>
+      <span class="date">2018-05-12</span>
+      <a href="/zephyr/zephyr%E4%B8%8Bcoap%E8%B0%83%E8%AF%95%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA/">zephyr下coap调试环境搭建</a>
+    </li>
+    <li>
+      <span class="date">2018-05-06</span>
+      <a href="/zephyr/%E4%BD%BF%E7%94%A8vscode%E8%B0%83%E8%AF%95zephyr/">使用VSCode调试Zephyr</a>
+    </li>
+    <li>
+      <span class="date">2018-04-21</span>
+      <a href="/zephyr/zephyr-uart-console/">Zephyr Uart console</a>
+    </li>
+    <li>
+      <span class="date">2018-04-10</span>
+      <a href="/zephyr/zephyr%E9%A9%B1%E5%8A%A8%E6%A8%A1%E5%9E%8B/">zephyr驱动模型</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

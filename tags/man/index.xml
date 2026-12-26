@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Man on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/man/</link>
+    <description>Recent content in Man on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sat, 16 Nov 2019 16:51:14 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/man/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>man使用简要说明</title>
+      <link>https://lgl88911.github.io/posts/man%E4%BD%BF%E7%94%A8%E7%AE%80%E8%A6%81%E8%AF%B4%E6%98%8E/</link>
+      <pubDate>Sat, 16 Nov 2019 16:51:14 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/man%E4%BD%BF%E7%94%A8%E7%AE%80%E8%A6%81%E8%AF%B4%E6%98%8E/</guid>
+      <description>&lt;p&gt;本文简要说明linux man的使用&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

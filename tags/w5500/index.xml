@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>W5500 on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/w5500/</link>
+    <description>Recent content in W5500 on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sun, 23 Jan 2022 19:04:08 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/w5500/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr配置使用w5500</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E9%85%8D%E7%BD%AE%E4%BD%BF%E7%94%A8w5500/</link>
+      <pubDate>Sun, 23 Jan 2022 19:04:08 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E9%85%8D%E7%BD%AE%E4%BD%BF%E7%94%A8w5500/</guid>
+      <description>&lt;p&gt;本文演示如何配置使用w5500.&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

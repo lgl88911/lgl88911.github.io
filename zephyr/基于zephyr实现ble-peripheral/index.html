@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  基于Zephyr实现BLE Peripheral · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文以环境传感器为例说明如何使用zephyr gatt来实现一个BLE Peripheral">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="基于Zephyr实现BLE Peripheral">
+  <meta name="twitter:description" content="本文以环境传感器为例说明如何使用zephyr gatt来实现一个BLE Peripheral">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/%E5%9F%BA%E4%BA%8Ezephyr%E5%AE%9E%E7%8E%B0ble-peripheral/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="基于Zephyr实现BLE Peripheral">
+  <meta property="og:description" content="本文以环境传感器为例说明如何使用zephyr gatt来实现一个BLE Peripheral">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2018-10-25T13:34:47+08:00">
+    <meta property="article:modified_time" content="2018-10-25T13:34:47+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="Ble">
+    <meta property="article:tag" content="Peripheral">
+    <meta property="article:tag" content="Ess">
+    <meta property="article:tag" content="Esp">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/%E5%9F%BA%E4%BA%8Ezephyr%E5%AE%9E%E7%8E%B0ble-peripheral/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2018-10-25T05:34:47" data-pagefind-meta="date:2018-10-25"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/%E5%9F%BA%E4%BA%8Ezephyr%E5%AE%9E%E7%8E%B0ble-peripheral/">
+              基于Zephyr实现BLE Peripheral
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2018-10-25T13:34:47&#43;08:00">
+                  2018-10-25
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：6 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/ble/">Ble</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/peripheral/">Peripheral</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/ess/">Ess</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/esp/">Esp</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文以环境传感器为例说明如何使用zephyr gatt来实现一个BLE Peripheral</p>
+<h2 id="硬件">
+  硬件
+  <a class="heading-link" href="#%e7%a1%ac%e4%bb%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>包含DHT11，可以测试温度和湿度</p>
+<h2 id="spec">
+  Spec
+  <a class="heading-link" href="#spec">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>实现第一步先了解BLE环境传感器的spec，BLE中基于GATT的spec有4个层次：</p>
+<ul>
+<li>Profile: 配置文件：定义一个实际的应用场景，由一组Service组成</li>
+<li>Service：服务：由一组Characteristic组成</li>
+<li>Characteristic：有自己的读写Nodify属性, 并由一组Descriptor描述其它属性</li>
+<li>Descriptor：用于描述Characteristic的属性</li>
+</ul>
+<h3 id="profile">
+  Profile
+  <a class="heading-link" href="#profile">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>读Profile找到要实现的service
+环境传感器的profile是ESP：ENVIRONMENTAL SENSING PROFILE，找到包含的services</p>
+<p><img src="/zephyr/%E5%9F%BA%E4%BA%8Ezephyr%E5%AE%9E%E7%8E%B0ble-peripheral/profile_hu_17e36cc90ee4e2bf.webp"
+       srcset="/zephyr/%E5%9F%BA%E4%BA%8Ezephyr%E5%AE%9E%E7%8E%B0ble-peripheral/profile_hu_17e36cc90ee4e2bf.webp 476w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="476" height="132"
+       alt="profile"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<p>可以看到Environmental Sensing Service必须实现</p>
+<h3 id="service">
+  Service
+  <a class="heading-link" href="#service">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>我们只实现Environmental Sensing Service，读<a href="https://www.bluetooth.org/docman/handlers/downloaddoc.ashx?doc_id=294797&amp;_ga=2.199870182.950606537.1540349688-395659099.1539667858"  class="external-link" target="_blank" rel="noopener">ESS的spec</a>，并下载 <a href="https://www.bluetooth.com/api/gatt/xmlfile?xmlFileName=org.bluetooth.service.environmental_sensing.xml"  class="external-link" target="_blank" rel="noopener">org.bluetooth.service.environmental_sensing</a>可以得到如下信息：</p>
+<h4 id="declare">
+  Declare
+  <a class="heading-link" href="#declare">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>推荐为Primary service</p>
+<p><img src="/zephyr/%E5%9F%BA%E4%BA%8Ezephyr%E5%AE%9E%E7%8E%B0ble-peripheral/declar_hu_b1056d9e38868f7a.webp"
+       srcset="/zephyr/%E5%9F%BA%E4%BA%8Ezephyr%E5%AE%9E%E7%8E%B0ble-peripheral/declar_hu_b1056d9e38868f7a.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="55"
+       alt="declar"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<h4 id="characteristic">
+  Characteristic
+  <a class="heading-link" href="#characteristic">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>ESS可选的Characteristic有很多种，ESS spec要求至少实现一种(Page 10， Table 3.1)，这里选择温度和湿度两种。</p>
+<p><img src="/zephyr/%E5%9F%BA%E4%BA%8Ezephyr%E5%AE%9E%E7%8E%B0ble-peripheral/char_hu_ab29b827b784b2b3.webp"
+       srcset="/zephyr/%E5%9F%BA%E4%BA%8Ezephyr%E5%AE%9E%E7%8E%B0ble-peripheral/char_hu_916279ce8aa64f77.webp 480w, /zephyr/%E5%9F%BA%E4%BA%8Ezephyr%E5%AE%9E%E7%8E%B0ble-peripheral/char_hu_ab29b827b784b2b3.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="335"
+       alt="char"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<h4 id="descriptor">
+  Descriptor
+  <a class="heading-link" href="#descriptor">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>温度和湿度支援的描述,ESS spec未强制要求一定要实现</p>
+<p><img src="/zephyr/%E5%9F%BA%E4%BA%8Ezephyr%E5%AE%9E%E7%8E%B0ble-peripheral/dest_hu_347ea7568e6ea33.webp"
+       srcset="/zephyr/%E5%9F%BA%E4%BA%8Ezephyr%E5%AE%9E%E7%8E%B0ble-peripheral/dest_hu_ed8db1a14bb10249.webp 480w, /zephyr/%E5%9F%BA%E4%BA%8Ezephyr%E5%AE%9E%E7%8E%B0ble-peripheral/dest_hu_347ea7568e6ea33.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="126"
+       alt="dest"
+       
+       loading="lazy"
+       decoding="async"
+       >
+<img src="/zephyr/%E5%9F%BA%E4%BA%8Ezephyr%E5%AE%9E%E7%8E%B0ble-peripheral/desh_hu_627cdf0682882ba4.webp"
+       srcset="/zephyr/%E5%9F%BA%E4%BA%8Ezephyr%E5%AE%9E%E7%8E%B0ble-peripheral/desh_hu_e77d13ca095d69ee.webp 480w, /zephyr/%E5%9F%BA%E4%BA%8Ezephyr%E5%AE%9E%E7%8E%B0ble-peripheral/desh_hu_627cdf0682882ba4.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="123"
+       alt="desh"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<h2 id="实现">
+  实现
+  <a class="heading-link" href="#%e5%ae%9e%e7%8e%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>一个Profile可以包含多个service，在Zephyr的实现中Profile是个逻辑概念，分别对Service进行定义即可。对于ESP我只实现了ESS,如下：</p>
+<pre tabindex="0"><code>Profile:ESP
+`-- Service:BT_UUID_ESS
+    |-- Characteristic:BT_UUID_TEMPERATURE
+    |   |-- Descriptor:BT_UUID_ES_MEASUREMENT
+    |   |-- Descriptor:BT_UUID_GATT_CUD
+    |   |-- Descriptor:BT_UUID_VALID_RANGE
+    |   |-- Descriptor:BT_UUID_ES_TRIGGER_SETTING
+    |   `-- Descriptor:BT_UUID_GATT_CCC
+    `-- Characteristic:BT_UUID_HUMIDITY
+        |-- Descriptor:BT_UUID_GATT_CCC
+        `-- Descriptor:BT_UUID_GATT_CUD
+</code></pre><h3 id="service定义">
+  Service定义
+  <a class="heading-link" href="#service%e5%ae%9a%e4%b9%89">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="service-1">
+  Service
+  <a class="heading-link" href="#service-1">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>下面代码是ess service的定义</p>
+<pre tabindex="0"><code>//定义attr数组
+static struct bt_gatt_attr ess_attrs[] = {
+    /* Primary service declare */
+	BT_GATT_PRIMARY_SERVICE(BT_UUID_ESS),       //声明Primary service
+
+	/* Temperature Sensor*/
+	BT_GATT_CHARACTERISTIC(BT_UUID_TEMPERATURE,
+			       BT_GATT_CHRC_READ | BT_GATT_CHRC_NOTIFY,
+			       BT_GATT_PERM_READ,
+			       read_u16, NULL, &amp;sensor_temp.temp_value),        //定义Temperature characteristic,提供温度
+	BT_GATT_DESCRIPTOR(BT_UUID_ES_MEASUREMENT, BT_GATT_PERM_READ,
+			   read_es_measurement, NULL, &amp;sensor_temp.meas),   //Environmental Sensing Measurement Descriptor,提供温度传感器的测量参数，例如更新时间，测量精度等等
+	BT_GATT_CUD(SENSOR_T_NAME, BT_GATT_PERM_READ),  //Characteristic User Description，用户自定义，这里用于提供传感器的名字
+	BT_GATT_DESCRIPTOR(BT_UUID_VALID_RANGE, BT_GATT_PERM_READ,
+			   read_temp_valid_range, NULL, &amp;sensor_temp),  //Valid Range Descriptor传感器有效值范围
+	BT_GATT_DESCRIPTOR(BT_UUID_ES_TRIGGER_SETTING,
+			   BT_GATT_PERM_READ | BT_GATT_PERM_WRITE, read_temp_trigger_setting,
+			   write_temp_trigger_setting, &amp;sensor_temp),   // Environmental Sensing Trigger Setting Descriptor 设置和读区传感器触发方式，例如温度变化才nodify
+	BT_GATT_CCC(sensor_temp.ccc_cfg, temp_ccc_cfg_changed), //Client Characteristic Configuration Descriptor， 配置Characteristic的描述符，例如可以配置让该Characteristic自动或者停止Nodify
+
+	/* Humidity Sensor */
+	BT_GATT_CHARACTERISTIC(BT_UUID_HUMIDITY, BT_GATT_CHRC_READ,
+			       BT_GATT_PERM_READ,
+			       read_u16, NULL, &amp;sensor_hum.humid_value),    //湿度描述符
+	BT_GATT_CUD(SENSOR_H_NAME, BT_GATT_PERM_READ),              //湿度传感器的名称
+	BT_GATT_DESCRIPTOR(BT_UUID_ES_MEASUREMENT, BT_GATT_PERM_READ,
+			   read_es_measurement, NULL, &amp;sensor_hum.meas),    //湿度传感器的测量参数
+};
+
+//定义ess service
+static struct bt_gatt_service ess_svc = BT_GATT_SERVICE(ess_attrs);
+</code></pre><p>在<a href="/zephyr/ble%E5%8D%8F%E8%AE%AE%E7%AE%80%E8%BF%B0/" >BLE协议简述</a>一文中说明了GATT Service就是一组Attribute组成，这些Attribute分为Declare/Characteristic/Descriptor，从上也可以看到确实是先定义了一个bt_gatt_attr数组，再以这个数组来定义service,从下面代码可以看到一个service就是存放了attr数组和attr的个数</p>
+<pre tabindex="0"><code>#define BT_GATT_SERVICE(_attrs)						\
+{									\
+	.attrs = _attrs,						\
+	.attr_count = ARRAY_SIZE(_attrs),				\
+}
+
+struct bt_gatt_service {
+	/** Service Attributes */
+	struct bt_gatt_attr	*attrs;
+	/** Service Attribute count */
+	size_t			attr_count;
+	sys_snode_t		node;
+};
+</code></pre><h4 id="declarecharacteristicdescriptor">
+  Declare/Characteristic/Descriptor
+  <a class="heading-link" href="#declarecharacteristicdescriptor">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>将前面代码的几个宏展开,可以看到Declare/Characteristic/Descriptor最后都是Attr， Zephyr为方便使用将一些有共性的Descriptor进行重新封装，例如BT_GATT_CUD，BT_GATT_CCC</p>
+<pre tabindex="0"><code>#define BT_GATT_PRIMARY_SERVICE(_service)				\
+	BT_GATT_ATTRIBUTE(BT_UUID_GATT_PRIMARY, BT_GATT_PERM_READ,	\
+			 bt_gatt_attr_read_service, NULL, _service)
+
+
+#define BT_GATT_CHARACTERISTIC(_uuid, _props, _perm, _read, _write, _value) \
+	BT_GATT_ATTRIBUTE(BT_UUID_GATT_CHRC, BT_GATT_PERM_READ,		\
+			  bt_gatt_attr_read_chrc, NULL,			\
+			  (&amp;(struct bt_gatt_chrc) { .uuid = _uuid,	\
+						   .properties = _props, })), \
+	BT_GATT_ATTRIBUTE(_uuid, _perm, _read, _write, _value)
+
+#define BT_GATT_DESCRIPTOR(_uuid, _perm, _read, _write, _value)		\
+	BT_GATT_ATTRIBUTE(_uuid, _perm, _read, _write, _value)
+
+#define BT_GATT_CUD(_value, _perm)					\
+	BT_GATT_DESCRIPTOR(BT_UUID_GATT_CUD, _perm, bt_gatt_attr_read_cud, \
+			   NULL, (void *)_value)
+
+#define BT_GATT_CCC(_cfg, _cfg_changed)					\
+	BT_GATT_ATTRIBUTE(BT_UUID_GATT_CCC,				\
+			BT_GATT_PERM_READ | BT_GATT_PERM_WRITE,		\
+			bt_gatt_attr_read_ccc, bt_gatt_attr_write_ccc,	\
+			(&amp;(struct _bt_gatt_ccc) { .cfg = _cfg,		\
+					       .cfg_len = ARRAY_SIZE(_cfg), \
+					       .cfg_changed = _cfg_changed, }))
+</code></pre><h4 id="attribute">
+  Attribute
+  <a class="heading-link" href="#attribute">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>Service所有的元素最后都落脚于Attribute，这里也看下Attribute的定义</p>
+<pre tabindex="0"><code>#define BT_GATT_ATTRIBUTE(_uuid, _perm, _read, _write, _value)		\
+{									\
+	.uuid = _uuid,							\
+	.perm = _perm,							\
+	.read = _read,							\
+	.write = _write,						\
+	.user_data = _value,						\
+}
+
+struct bt_gatt_attr {
+	//UUID
+	const struct bt_uuid	*uuid;
+    //读回调，Central要求读对应Attr的时候会在Client调用该回调
+	ssize_t			(*read)(struct bt_conn *conn,
+					const struct bt_gatt_attr *attr,
+					void *buf, u16_t len,
+					u16_t offset);
+    //写回调，Central要求写对应Attr的时候会在Client调用该回调
+	ssize_t			(*write)(struct bt_conn *conn,
+					 const struct bt_gatt_attr *attr,
+					 const void *buf, u16_t len,
+					 u16_t offset, u8_t flags);
+    //用户自定义数据
+	void			*user_data;
+    //handle，由BLE Stack分配
+	u16_t			handle;
+    //ATTR权限，读/写/Nodify
+	u8_t			perm;
+};
+</code></pre><h3 id="启动ble-serivce">
+  启动BLE Serivce
+  <a class="heading-link" href="#%e5%90%af%e5%8a%a8ble-serivce">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<pre tabindex="0"><code>static void bt_ready(int err)
+{
+	if (err) {
+		printk(&#34;Bluetooth init failed (err %d)\n&#34;, err);
+		return;
+	}
+
+	printk(&#34;Bluetooth initialized\n&#34;);
+    //注册ess
+    bt_gatt_service_register(&amp;ess_svc);
+
+    //启动client广播
+	err = bt_le_adv_start(BT_LE_ADV_CONN_NAME, ad, ARRAY_SIZE(ad), NULL, 0);
+	if (err) {
+		printk(&#34;Advertising failed to start (err %d)\n&#34;, err);
+		return;
+	}
+
+	printk(&#34;Advertising successfully started\n&#34;);
+}
+
+void esp_init(void)
+{
+	int err;
+    //初始化时enable ble，ready后会调用bt_ready
+	err = bt_enable(bt_ready);
+	if (err) {
+		printk(&#34;Bluetooth init failed (err %d)\n&#34;, err);
+		return;
+	}
+
+	while (1) {
+		k_sleep(MSEC_PER_SEC);
+		//每秒poll一次温度和湿度
+		ess_poll();
+	}
+}
+</code></pre><h3 id="gatt操作">
+  GATT操作
+  <a class="heading-link" href="#gatt%e6%93%8d%e4%bd%9c">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="characteristic读写">
+  CHARACTERISTIC读写
+  <a class="heading-link" href="#characteristic%e8%af%bb%e5%86%99">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>在使用宏BT_GATT_CHARACTERISTIC定义Characteristic时会将Read和Write的函数注册进入，当Central端进行读GATT时Peripheral调用Read函数，响应的Central端进行GATT写的时候就调用Write函数，例如</p>
+<pre tabindex="0"><code>BT_GATT_CHARACTERISTIC(BT_UUID_TEMPERATURE,
+	BT_GATT_CHRC_READ | BT_GATT_CHRC_NOTIFY,
+	BT_GATT_PERM_READ,
+	read_u16, NULL, &amp;sensor_temp.temp_value)
+</code></pre><p>只定义了读函数也就是支持gatt读温度,当Central需要读温度时，Peripheral主动调用该函数</p>
+<pre tabindex="0"><code>static ssize_t read_u16(struct bt_conn *conn, const struct bt_gatt_attr *attr,
+			void *buf, u16_t len, u16_t offset)
+{
+	const u16_t *u16 = attr-&gt;user_data;		//这里的user_data就是前面注册的sensor_temp.temp_value
+	u16_t value = sys_cpu_to_le16(*u16);	
+	//通过gatt attr read将temp送到Central
+	return bt_gatt_attr_read(conn, attr, buf, len, offset, &amp;value,
+				 sizeof(value));
+}
+</code></pre><p>写类似，本文可参考Descriptor的写</p>
+<h4 id="descriptor读写">
+  Descriptor读写
+  <a class="heading-link" href="#descriptor%e8%af%bb%e5%86%99">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>在使用宏BT_GATT_DESCRIPTOR定义Descriptor时会将Read和Write的函数注册进入，当Central端进行读GATT时Peripheral调用Read函数，响应的Central端进行GATT写的时候就调用Write函数，例如</p>
+<pre tabindex="0"><code>BT_GATT_DESCRIPTOR(BT_UUID_ES_TRIGGER_SETTING,
+			   BT_GATT_PERM_READ | BT_GATT_PERM_WRITE, read_temp_trigger_setting,
+			   write_temp_trigger_setting, &amp;sensor_temp)
+</code></pre><p>上面的read_temp_trigger_setting和write_temp_trigger_setting分别用于读取和设置温度传感器的触发方式</p>
+<h4 id="特殊descriptor操作">
+  特殊Descriptor操作
+  <a class="heading-link" href="#%e7%89%b9%e6%ae%8adescriptor%e6%93%8d%e4%bd%9c">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>对于一些特殊的Descriptor操作是固定的，所以读写函数Zephyr已经帮我们将其写好了，只用在定义的时候给出Value即可例如</p>
+<pre tabindex="0"><code>#define BT_GATT_CUD(_value, _perm)
+</code></pre><p>也有一些Descriptor操作是特定的，Zephyr将其操作接口抽象出来由用户实现既可以，例如：</p>
+<pre tabindex="0"><code>#define BT_GATT_CCC(_cfg, _cfg_changed)	
+</code></pre><h3 id="传感器poll">
+  传感器Poll
+  <a class="heading-link" href="#%e4%bc%a0%e6%84%9f%e5%99%a8poll">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>在主thread中每1s poll一次温湿度</p>
+<pre tabindex="0"><code>static void ess_poll(void)
+{
+	static u8_t i;
+	u16_t val;
+
+	//定期fetch温湿度
+	if (!(i % SENSOR_UPDATE_IVAL)) {
+		struct sensor_value temp, humidity;
+		struct device *dev = device_get_binding(&#34;DHT11&#34;);
+		sensor_sample_fetch(dev);								  //从dh11读取数据
+		sensor_channel_get(dev, SENSOR_CHAN_AMBIENT_TEMP, &amp;temp); //读取温度
+		sensor_channel_get(dev, SENSOR_CHAN_HUMIDITY, &amp;humidity); //读取湿度
+		val = temp.val1*100 + temp.val2/10000;
+		//将温湿度保存在user_data中，供gatt读取
+		update_temperature(NULL, &amp;ess_attrs[2], val, &amp;sensor_temp);
+		sensor_hum.humid_value = humidity.val1*100 + humidity.val2/10000;
+	}
+
+	if (!(i % INT8_MAX)) {
+		i = 0;
+	}
+
+	i++;
+}
+</code></pre><h2 id="演示">
+  演示
+  <a class="heading-link" href="#%e6%bc%94%e7%a4%ba">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>终端上直接看温度和湿度</p>
+<p><video class="post-anim"
+         autoplay loop muted playsinline preload="none"
+         poster="/zephyr/%E5%9F%BA%E4%BA%8Ezephyr%E5%AE%9E%E7%8E%B0ble-peripheral/uart-poster.jpg" width="718" height="302"
+         aria-label="uart"
+         >
+    <source src="/zephyr/%E5%9F%BA%E4%BA%8Ezephyr%E5%AE%9E%E7%8E%B0ble-peripheral/uart.mp4" type="video/mp4">
+    您的浏览器不支持内嵌视频，可<a href="/zephyr/%E5%9F%BA%E4%BA%8Ezephyr%E5%AE%9E%E7%8E%B0ble-peripheral/uart.mp4">下载观看</a>。
+  </video></p>
+<p>通过手机蓝牙看温度和湿度</p>
+<p><video class="post-anim"
+         autoplay loop muted playsinline preload="none"
+         poster="/zephyr/%E5%9F%BA%E4%BA%8Ezephyr%E5%AE%9E%E7%8E%B0ble-peripheral/sen-poster.jpg" width="500" height="832"
+         aria-label="sen"
+         >
+    <source src="/zephyr/%E5%9F%BA%E4%BA%8Ezephyr%E5%AE%9E%E7%8E%B0ble-peripheral/sen.mp4" type="video/mp4">
+    您的浏览器不支持内嵌视频，可<a href="/zephyr/%E5%9F%BA%E4%BA%8Ezephyr%E5%AE%9E%E7%8E%B0ble-peripheral/sen.mp4">下载观看</a>。
+  </video></p>
+<h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://docs.zephyrproject.org/latest/samples/bluetooth/peripheral_esp/README.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/samples/bluetooth/peripheral_esp/README.html</a></p>
+<p><a href="https://www.bluetooth.com/specifications/gatt"  class="external-link" target="_blank" rel="noopener">https://www.bluetooth.com/specifications/gatt</a></p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%a1%ac%e4%bb%b6">硬件</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-spec" aria-label="展开「Spec」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#spec">Spec</a>
+    </div>
+    <ul id="toc-spec">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#profile">Profile</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-service" aria-label="展开「Service」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#service">Service</a>
+    </div>
+    <ul id="toc-service">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#declare">Declare</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#characteristic">Characteristic</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#descriptor">Descriptor</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-实现" aria-label="展开「实现」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%ae%9e%e7%8e%b0">实现</a>
+    </div>
+    <ul id="toc-实现">
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-service定义" aria-label="展开「Service定义」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#service%e5%ae%9a%e4%b9%89">Service定义</a>
+    </div>
+    <ul id="toc-service定义">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#service-1">Service</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#declarecharacteristicdescriptor">Declare/Characteristic/Descriptor</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#attribute">Attribute</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%90%af%e5%8a%a8ble-serivce">启动BLE Serivce</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-gatt操作" aria-label="展开「GATT操作」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#gatt%e6%93%8d%e4%bd%9c">GATT操作</a>
+    </div>
+    <ul id="toc-gatt操作">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#characteristic%e8%af%bb%e5%86%99">CHARACTERISTIC读写</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#descriptor%e8%af%bb%e5%86%99">Descriptor读写</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%89%b9%e6%ae%8adescriptor%e6%93%8d%e4%bd%9c">特殊Descriptor操作</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%bc%a0%e6%84%9f%e5%99%a8poll">传感器Poll</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%bc%94%e7%a4%ba">演示</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2018-10-16</span>
+      <a href="/zephyr/ble%E5%8D%8F%E8%AE%AE%E7%AE%80%E8%BF%B0/">BLE协议简述</a>
+    </li>
+    <li>
+      <span class="date">2018-10-24</span>
+      <a href="/posts/bluez-for-ble/">Bluez for BLE</a>
+    </li>
+    <li>
+      <span class="date">2018-10-22</span>
+      <a href="/posts/ble-gatt-tool/">BLE GATT Tool</a>
+    </li>
+    <li>
+      <span class="date">2018-09-16</span>
+      <a href="/zephyr/nrf52-moderate-motherboard%E8%AF%B4%E6%98%8E/">nrf52_moderate MotherBoard说明</a>
+    </li>
+    <li>
+      <span class="date">2018-09-12</span>
+      <a href="/zephyr/zephyr%E7%BD%91%E7%BB%9C%E6%95%B0%E6%8D%AE%E6%B5%81/">Zephyr网络数据流</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

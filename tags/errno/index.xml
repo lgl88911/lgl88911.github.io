@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Errno on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/errno/</link>
+    <description>Recent content in Errno on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Mon, 21 Jun 2021 22:33:56 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/errno/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr errno的多线程实现方式</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-errno%E7%9A%84%E5%A4%9A%E7%BA%BF%E7%A8%8B%E5%AE%9E%E7%8E%B0%E6%96%B9%E5%BC%8F/</link>
+      <pubDate>Mon, 21 Jun 2021 22:33:56 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-errno%E7%9A%84%E5%A4%9A%E7%BA%BF%E7%A8%8B%E5%AE%9E%E7%8E%B0%E6%96%B9%E5%BC%8F/</guid>
+      <description>&lt;p&gt;本文分析说明Zephyr errno的多线程实现方式。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

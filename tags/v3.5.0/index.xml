@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>V3.5.0 on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/v3.5.0/</link>
+    <description>Recent content in V3.5.0 on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Tue, 30 Jan 2024 14:26:35 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/v3.5.0/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr 内核调试工具 Object Cores 原理简要及使用状态</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E8%B0%83%E8%AF%95%E5%B7%A5%E5%85%B7object-cores%E5%8E%9F%E7%90%86%E7%AE%80%E8%A6%81%E5%8F%8A%E4%BD%BF%E7%94%A8%E7%8A%B6%E6%80%81/</link>
+      <pubDate>Tue, 30 Jan 2024 14:26:35 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E8%B0%83%E8%AF%95%E5%B7%A5%E5%85%B7object-cores%E5%8E%9F%E7%90%86%E7%AE%80%E8%A6%81%E5%8F%8A%E4%BD%BF%E7%94%A8%E7%8A%B6%E6%80%81/</guid>
+      <description>&lt;p&gt;在 &lt;a href=&#34;&#34; &gt;Zephyr 内核调试工具 Object Cores&lt;/a&gt; 一文中了解了 Object Cores 的用法，本文进一步说明其实现原理和其在 Zephyr 中的使用状态。&lt;/p&gt;&#xA;&lt;h2 id=&#34;原理简要&#34;&gt;&#xA;  原理简要&#xA;  &lt;a class=&#34;heading-link&#34; href=&#34;#%e5%8e%9f%e7%90%86%e7%ae%80%e8%a6%81&#34;&gt;&#xA;    &lt;i class=&#34;fa fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;链接到标题&#34;&gt;&lt;/i&gt;&#xA;    &lt;span class=&#34;sr-only&#34;&gt;链接到标题&lt;/span&gt;&#xA;  &lt;/a&gt;&#xA;&lt;/h2&gt;&#xA;&lt;h3 id=&#34;对象管理&#34;&gt;&#xA;  对象管理&#xA;  &lt;a class=&#34;heading-link&#34; href=&#34;#%e5%af%b9%e8%b1%a1%e7%ae%a1%e7%90%86&#34;&gt;&#xA;    &lt;i class=&#34;fa fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;链接到标题&#34;&gt;&lt;/i&gt;&#xA;    &lt;span class=&#34;sr-only&#34;&gt;链接到标题&lt;/span&gt;&#xA;  &lt;/a&gt;&#xA;&lt;/h3&gt;&#xA;&lt;p&gt;Object Cores 其本质就是一个 &lt;a href=&#34;&#34; &gt;单链表&lt;/a&gt; ，将同一类对象加入到一个链表中，然后提供遍历函数进行访问。 一个 Object Cores 管理的对象对应一个单链表，其信息使用 &lt;code&gt;struct k_obj_type&lt;/code&gt;管理&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr 内核调试工具 Object Cores</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E8%B0%83%E8%AF%95%E5%B7%A5%E5%85%B7object-cores/</link>
+      <pubDate>Wed, 03 Jan 2024 13:37:02 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E8%B0%83%E8%AF%95%E5%B7%A5%E5%85%B7object-cores/</guid>
+      <description>&lt;h2 id=&#34;概述&#34;&gt;&#xA;  概述&#xA;  &lt;a class=&#34;heading-link&#34; href=&#34;#%e6%a6%82%e8%bf%b0&#34;&gt;&#xA;    &lt;i class=&#34;fa fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;链接到标题&#34;&gt;&lt;/i&gt;&#xA;    &lt;span class=&#34;sr-only&#34;&gt;链接到标题&lt;/span&gt;&#xA;  &lt;/a&gt;&#xA;&lt;/h2&gt;&#xA;&lt;p&gt;Object Cores 是 Zephyr 提供的一种内核调试工具，用于标识注册对象并对其执行统计操作。大多数 RTOS 的内核对象都建立有各自的 list 用于收集和报告统计信息，而 Zephyr 独立抽象出 Object Cores 提供了统一的方法来统计和检索信息。Zephyr 的各种内核对象允许通过 Object Cores 收集和报告统计信息。Object Core 被抽象出来标识对象和统计操作用的，但并不仅局限于在内核中使用，开发人员也可以自由地将它们集成到项目中的其他对象中。本文先集中说明如何使用 Object Core，而 Object Core 在 Zephyr 内的使用情况另文说明。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr 数据结构 Iterable Sections</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84iterable-sections/</link>
+      <pubDate>Thu, 28 Dec 2023 17:44:11 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84iterable-sections/</guid>
+      <description>&lt;h2 id=&#34;概述&#34;&gt;&#xA;  概述&#xA;  &lt;a class=&#34;heading-link&#34; href=&#34;#%e6%a6%82%e8%bf%b0&#34;&gt;&#xA;    &lt;i class=&#34;fa fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;链接到标题&#34;&gt;&lt;/i&gt;&#xA;    &lt;span class=&#34;sr-only&#34;&gt;链接到标题&lt;/span&gt;&#xA;  &lt;/a&gt;&#xA;&lt;/h2&gt;&#xA;&lt;p&gt;Iterable Sections 直译为可迭代段，在 Zephyr 中的作用是将相同数据结构的多条记录集中放在一个 section 内，方便遍历访问，在 Zephyr 的模块中大量使用这种机制，例如 shell, usb， 蓝牙，传感器等等。Iterable Sections 是利用链接脚本的特性完成，Zephyr 中通过 cmake 和头文件抽象出独立易用的接口，在不用修改 ld 文件的情况下可以很方便的加入 Iterable Sections。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr 内核数据结构 环形缓存</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84-%E7%8E%AF%E5%BD%A2%E7%BC%93%E5%AD%98/</link>
+      <pubDate>Wed, 20 Dec 2023 15:58:39 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84-%E7%8E%AF%E5%BD%A2%E7%BC%93%E5%AD%98/</guid>
+      <description>&lt;h2 id=&#34;概述&#34;&gt;&#xA;  概述&#xA;  &lt;a class=&#34;heading-link&#34; href=&#34;#%e6%a6%82%e8%bf%b0&#34;&gt;&#xA;    &lt;i class=&#34;fa fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;链接到标题&#34;&gt;&lt;/i&gt;&#xA;    &lt;span class=&#34;sr-only&#34;&gt;链接到标题&lt;/span&gt;&#xA;  &lt;/a&gt;&#xA;&lt;/h2&gt;&#xA;&lt;p&gt;环形缓存是嵌入式软件开发中常用的数据结构之一， 其内容按先进先出的顺序存储，用于实现数据的异步「流式」复制。Zephyr 提供了一个 &lt;code&gt;struct ring_buf&lt;/code&gt; 抽象来管理此类数据结构。 Zephyr 中的驱动 ( UART, Modem,I2S 等 ) ，shell, usb, net, tracking 都有使用环形缓存。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr 内核数据结构-红黑树</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84-%E7%BA%A2%E9%BB%91%E6%A0%91/</link>
+      <pubDate>Wed, 20 Dec 2023 10:50:29 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84-%E7%BA%A2%E9%BB%91%E6%A0%91/</guid>
+      <description>&lt;h2 id=&#34;概述&#34;&gt;&#xA;  概述&#xA;  &lt;a class=&#34;heading-link&#34; href=&#34;#%e6%a6%82%e8%bf%b0&#34;&gt;&#xA;    &lt;i class=&#34;fa fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;链接到标题&#34;&gt;&lt;/i&gt;&#xA;    &lt;span class=&#34;sr-only&#34;&gt;链接到标题&lt;/span&gt;&#xA;  &lt;/a&gt;&#xA;&lt;/h2&gt;&#xA;&lt;p&gt;链表的搜索时间复杂度为 O(N) ，在链表管理的成员规模变大时，搜索的算法成本变大。对于这种情况，Zephyr 提供了一个红黑树实现，对于大小为 N 的树，搜索和删除操作的时间复杂度为 O(log2(N)) 。在 Zephyr 中内核调度算法和 p4wq 中使用了红黑树。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr 内核数据结构 SPSC</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84-spsc/</link>
+      <pubDate>Thu, 14 Dec 2023 15:28:21 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84-spsc/</guid>
+      <description>&lt;p&gt;SPSC_PBUF ( Single  Producer Single Consumer Packet Buffer ) 单生产者单消费者包缓冲器是一个循环缓冲区，SPSC_PBUF 中的数据以包为单位进行管理，并且包的大小不定，用户以包为单位从 SPSC_PBUF 中读取或者存储。为了减少数据在内存中的复制，生产数据分为两个步骤：分配数据包空间和填充数据并提交。消费数据包也分两个步骤：消费者请求数据包，使用数据并释放数据包。与 MPSC 不同的是 SPSC_PBUF 只支持一个生产者和一个消费者，其实现的重点是高性能和低内存占用：&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr 下 esp32c3 构建引导之 MCUBoot</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E4%B8%8Besp32c3%E6%9E%84%E5%BB%BA%E5%BC%95%E5%AF%BC%E4%B9%8Bmcuboot/</link>
+      <pubDate>Wed, 06 Dec 2023 00:00:00 +0000</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E4%B8%8Besp32c3%E6%9E%84%E5%BB%BA%E5%BC%95%E5%AF%BC%E4%B9%8Bmcuboot/</guid>
+      <description>&lt;p&gt;在 &lt;a href=&#34;&#34; &gt;Zephyr 下 esp32c3 构建引导之 ESP Bootloader&lt;/a&gt; 一文中提到 Zephyr 对 esp32c3 也支持从 MCUBoot 引导：&lt;/p&gt;&#xA;&lt;p&gt;ROM-&amp;gt; MCUboot -&amp;gt; Zephyr.bin ( App )&lt;/p&gt;&#xA;&lt;p&gt;ROM 在前文已经说明，本文着重分析 MCUboot 的构建引导部分。&lt;/p&gt;&#xA;&lt;h2 id=&#34;构建&#34;&gt;&#xA;  构建&#xA;  &lt;a class=&#34;heading-link&#34; href=&#34;#%e6%9e%84%e5%bb%ba&#34;&gt;&#xA;    &lt;i class=&#34;fa fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;链接到标题&#34;&gt;&lt;/i&gt;&#xA;    &lt;span class=&#34;sr-only&#34;&gt;链接到标题&lt;/span&gt;&#xA;  &lt;/a&gt;&#xA;&lt;/h2&gt;&#xA;&lt;p&gt;使用 &lt;code&gt;west -v build -b esp32c3_zgp --sysbuild zephyr_sample/ -- -DBOARD_ROOT=/mnt/g/project/v3.4.0/zephyr_sample/ -Dmcuboot_BOARD_ROOT=/mnt/g/project/v3.4.0/zephyr_sample/&lt;/code&gt; 构建，会编译出 mcuboot 和 app 两部分 image. 主要流程如下：&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr 下 esp32c3 构建引导之 ESP Bootloader</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E4%B8%8Besp32c3%E6%9E%84%E5%BB%BA%E5%BC%95%E5%AF%BC%E4%B9%8Besp-bootloader/</link>
+      <pubDate>Tue, 05 Dec 2023 00:00:00 +0000</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E4%B8%8Besp32c3%E6%9E%84%E5%BB%BA%E5%BC%95%E5%AF%BC%E4%B9%8Besp-bootloader/</guid>
+      <description>&lt;p&gt;在 Zephyr 中针对 ESP32 系列的 SOC 都可以有两种引导流程：&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;无 mcuboot: ROM-&amp;gt; ESP Bootloader-&amp;gt; Zephyr.bin（App）&lt;/li&gt;&#xA;&lt;li&gt;有 mcuboot: ROM-&amp;gt; MCUboot -&amp;gt; Zephyr.bin（App）&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;本文着重分析无 mcuboot 部分。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr 内核数据结构 MPSC</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84-mpsc/</link>
+      <pubDate>Sat, 02 Dec 2023 00:00:00 +0000</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84-mpsc/</guid>
+      <description>&lt;h2 id=&#34;概述&#34;&gt;&#xA;  概述&#xA;  &lt;a class=&#34;heading-link&#34; href=&#34;#%e6%a6%82%e8%bf%b0&#34;&gt;&#xA;    &lt;i class=&#34;fa fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;链接到标题&#34;&gt;&lt;/i&gt;&#xA;    &lt;span class=&#34;sr-only&#34;&gt;链接到标题&lt;/span&gt;&#xA;  &lt;/a&gt;&#xA;&lt;/h2&gt;&#xA;&lt;p&gt;MPSC_PBUF ( Multi Producer Single Consumer Packet Buffer ) 多生产者单消费者包缓冲器是一个循环缓冲区，MPSC_PBUF 中的数据以包为单位进行管理，并且包的大小不定，用户以包为单位从 MPSC_PBUF 中读取或者存储。为了减少数据在内存中的复制，生产数据分为两个步骤：分配数据包空间和填充数据并提交。消费数据包也分两个步骤：消费者请求数据包，使用数据并释放数据包。MPSC 的关键特性如下：&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr 内核数据结构 双向链表</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84-%E5%8F%8C%E5%90%91%E9%93%BE%E8%A1%A8/</link>
+      <pubDate>Mon, 27 Nov 2023 21:51:44 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84-%E5%8F%8C%E5%90%91%E9%93%BE%E8%A1%A8/</guid>
+      <description>&lt;h2 id=&#34;双向链表结构&#34;&gt;&#xA;  双向链表结构&#xA;  &lt;a class=&#34;heading-link&#34; href=&#34;#%e5%8f%8c%e5%90%91%e9%93%be%e8%a1%a8%e7%bb%93%e6%9e%84&#34;&gt;&#xA;    &lt;i class=&#34;fa fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;链接到标题&#34;&gt;&lt;/i&gt;&#xA;    &lt;span class=&#34;sr-only&#34;&gt;链接到标题&lt;/span&gt;&#xA;  &lt;/a&gt;&#xA;&lt;/h2&gt;&#xA;&lt;p&gt;Zephyr 双向链表实现在下列文件中：&lt;code&gt;zephyr/include/zephyr/sys/dlist.h&lt;/code&gt;。&lt;/p&gt;&#xA;&lt;p&gt;Zephyr 以 &lt;code&gt;sys_dlist_t&lt;/code&gt; 存储双向链表数据 ( 即每个链表元素存储指向下一个和上一个元素的指针 ) 。与单向链表有专门的链表结构不同，双向链表直接使用节点数据结构作为链表结构：&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr 内核数据结构 单向链表</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84-%E9%93%BE%E8%A1%A8/</link>
+      <pubDate>Fri, 17 Nov 2023 11:34:59 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84-%E9%93%BE%E8%A1%A8/</guid>
+      <description>&lt;h2 id=&#34;单项链表&#34;&gt;&#xA;  单项链表&#xA;  &lt;a class=&#34;heading-link&#34; href=&#34;#%e5%8d%95%e9%a1%b9%e9%93%be%e8%a1%a8&#34;&gt;&#xA;    &lt;i class=&#34;fa fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;链接到标题&#34;&gt;&lt;/i&gt;&#xA;    &lt;span class=&#34;sr-only&#34;&gt;链接到标题&lt;/span&gt;&#xA;  &lt;/a&gt;&#xA;&lt;/h2&gt;&#xA;&lt;p&gt;Zephyr 单向链表实现在下列文件中：zephyr/include/zephyr/sys/slist.h。&lt;/p&gt;&#xA;&lt;p&gt;Zephyr 以 &lt;code&gt;sys_slist_t&lt;/code&gt; 存储单向链表数据 ( 即每个链表元素存储指向下一个元素的指针，而不是前一个元素的数据 ) 。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr C标准库-Picolibc</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E6%A0%87%E5%87%86c%E5%BA%93-picolibc/</link>
+      <pubDate>Wed, 01 Nov 2023 00:00:00 +0000</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E6%A0%87%E5%87%86c%E5%BA%93-picolibc/</guid>
+      <description>&lt;p&gt;Picolibc 是一种适用于小型微控制器嵌入式系统的 C 标准库，该库的 API 甚至允许在低内存 ( RAM ) 设备中运行。picolibc 是「newlib-nano」的升级版本，它没有成熟的 stdio lib，使用的是 avrlibc 的轻量级 stdio lib，更适合低内存嵌入式设备。&#xA;Zephyr 在 v3.3.0 引入 Picolibc,从 v3.5.0 开始将 Picolibc 做为默认的标准 C 库。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr C 标准库简介</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-c%E6%A0%87%E5%87%86%E5%BA%93%E7%AE%80%E4%BB%8B/</link>
+      <pubDate>Mon, 30 Oct 2023 00:00:00 +0000</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-c%E6%A0%87%E5%87%86%E5%BA%93%E7%AE%80%E4%BB%8B/</guid>
+      <description>&lt;h2 id=&#34;c-标准库&#34;&gt;&#xA;  C 标准库&#xA;  &lt;a class=&#34;heading-link&#34; href=&#34;#c-%e6%a0%87%e5%87%86%e5%ba%93&#34;&gt;&#xA;    &lt;i class=&#34;fa fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;链接到标题&#34;&gt;&lt;/i&gt;&#xA;    &lt;span class=&#34;sr-only&#34;&gt;链接到标题&lt;/span&gt;&#xA;  &lt;/a&gt;&#xA;&lt;/h2&gt;&#xA;&lt;p&gt;Zephyr 提供了几种 C 标准库供用户使用：&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;通用 C 库&lt;/li&gt;&#xA;&lt;li&gt;Minimal libc&lt;/li&gt;&#xA;&lt;li&gt;Newlib&lt;/li&gt;&#xA;&lt;li&gt;Picolib&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h3 id=&#34;通用-c-库&#34;&gt;&#xA;  通用 C 库&#xA;  &lt;a class=&#34;heading-link&#34; href=&#34;#%e9%80%9a%e7%94%a8-c-%e5%ba%93&#34;&gt;&#xA;    &lt;i class=&#34;fa fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;链接到标题&#34;&gt;&lt;/i&gt;&#xA;    &lt;span class=&#34;sr-only&#34;&gt;链接到标题&lt;/span&gt;&#xA;  &lt;/a&gt;&#xA;&lt;/h3&gt;&#xA;&lt;p&gt;通用 C 库并不是完整的 C 标准库，它提供一些 C 库函数与其它 C 标准库结合使用，主要是为了应对：&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr 内核常用数据结构</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%B8%B8%E7%94%A8%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/</link>
+      <pubDate>Wed, 25 Oct 2023 00:00:00 +0000</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%B8%B8%E7%94%A8%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/</guid>
+      <description>&lt;p&gt;本文做内容介绍，不包含技术细节和使用说明。&lt;/p&gt;&#xA;&lt;p&gt;Zephyr 内核使用一个通用数据结构库，这些数据结构也可以用到应用程序中。数据结构包含：&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;链表&lt;/li&gt;&#xA;&lt;li&gt;包缓存&lt;/li&gt;&#xA;&lt;li&gt;红黑树&lt;/li&gt;&#xA;&lt;li&gt;环形缓存&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;需要注意的是：这些库访问数据结构的 API 都不是线程安全的。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr V3.5.0 Release</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-v3.5.0-release/</link>
+      <pubDate>Sat, 21 Oct 2023 22:08:00 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-v3.5.0-release/</guid>
+      <description>&lt;p&gt;Zephyr v3.5.0 在 2023.10.21 按计划正式 release。&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Release 文件&#xA;&lt;a href=&#34;https://github.com/zephyrproject-rtos/zephyr/releases/tag/v3.5.0&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;https://github.com/zephyrproject-rtos/zephyr/releases/tag/v3.5.0&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;Relase Notes&#xA;&lt;a href=&#34;https://docs.zephyrproject.org/3.5.0/releases/release-notes-3.5.html&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;https://docs.zephyrproject.org/3.5.0/releases/release-notes-3.5.html&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;Release Blog&#xA;&lt;a href=&#34;https://www.zephyrproject.org/introducing-zephyr-3-5/&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;https://www.zephyrproject.org/introducing-zephyr-3-5/&lt;/a&gt;&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;和以往的 Release 不同，这次增加了大版本更新的迁移指南，让使用者更容易切换到 v3.5.0&#xA;&lt;a href=&#34;https://docs.zephyrproject.org/3.5.0/releases/migration-guide-3.5.html&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;https://docs.zephyrproject.org/3.5.0/releases/migration-guide-3.5.html&lt;/a&gt;&lt;/p&gt;&#xA;&lt;p&gt;官方 Release 博客说明了 v3.5.0 的重大修改，Release note 可以找到细节，本文一二级标题列出主要更新内容，正文文字列出个人关注的内容。个人认为v3.5.0最大的亮点就是开始支持动态模块。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr 下 ESP32S3 镜像加载细节 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="从 Zephyr 3.6 开始，ESP32 系列的 SoC 在 Zephyr 下不开启 MCUBoot 的情况下，直接使用 ESP32 片上 ROM 引导 Zephyr 的镜像。">
+<meta name="keywords" content="Zephyr">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr 下 ESP32S3 镜像加载细节">
+  <meta name="twitter:description" content="从 Zephyr 3.6 开始，ESP32 系列的 SoC 在 Zephyr 下不开启 MCUBoot 的情况下，直接使用 ESP32 片上 ROM 引导 Zephyr 的镜像。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E4%B8%8Besp32s3%E9%95%9C%E5%83%8F%E5%8A%A0%E8%BD%BD%E7%BB%86%E8%8A%82/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr 下 ESP32S3 镜像加载细节">
+  <meta property="og:description" content="从 Zephyr 3.6 开始，ESP32 系列的 SoC 在 Zephyr 下不开启 MCUBoot 的情况下，直接使用 ESP32 片上 ROM 引导 Zephyr 的镜像。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2026-03-22T12:59:10+08:00">
+    <meta property="article:modified_time" content="2026-03-22T12:59:10+08:00">
+    <meta property="article:tag" content="Zephyr">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E4%B8%8Besp32s3%E9%95%9C%E5%83%8F%E5%8A%A0%E8%BD%BD%E7%BB%86%E8%8A%82/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2026-03-22T04:59:10" data-pagefind-meta="date:2026-03-22"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E4%B8%8Besp32s3%E9%95%9C%E5%83%8F%E5%8A%A0%E8%BD%BD%E7%BB%86%E8%8A%82/">
+              Zephyr 下 ESP32S3 镜像加载细节
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2026-03-22T12:59:10&#43;08:00">
+                  2026-03-22
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：7 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/zephyr/">Zephyr</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>从 Zephyr 3.6 开始，ESP32 系列的 SoC 在 Zephyr 下不开启 MCUBoot 的情况下，直接使用 ESP32 片上 ROM 引导 Zephyr 的镜像。本文将以 ESP32S3 为例，介绍 Zephyr 下 ESP32S3 镜像加载细节。</p>
+<h2 id="镜像生成">
+  镜像生成
+  <a class="heading-link" href="#%e9%95%9c%e5%83%8f%e7%94%9f%e6%88%90">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>Zephyr 下 ESP32S3 构建会根据 <code>zephyr/soc/espressif/esp32s3/default.ld</code> 生成 ELF 文件，ELF 文件中包含各个 section 的数据，从 ELF 中可以获取到各个段的加载地址 (PhysAddr) 和运行地址 (VirtAddr)。</p>
+<pre tabindex="0"><code>Program Headers:
+  Type           Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align
+  LOAD           0x0001b4 0x40374000 0x00000000 0x0d5a0 0x0d5a0 R E 0x4
+  LOAD           0x00d758 0x3fc915b0 0x0000d5a0 0x0218c 0x0218c RW  0x8
+  LOAD           0x000000 0x403815a0 0x0000d5a0 0x00000 0x00010 RW  0x1
+  LOAD           0x00f8e4 0x3fc9373c 0x0000f72c 0x00494 0x00494 RW  0x4
+  LOAD           0x000000 0x0000fbc0 0x0000fbc0 0x00000 0x00440 RW  0x1
+  LOAD           0x000000 0x3fc93bd0 0x0000fbc0 0x00000 0x2d420 RW  0x10
+  LOAD           0x000000 0x3fcc0ff0 0x0000fbc0 0x00000 0x017d0 RW  0x10
+  LOAD           0x00fd80 0x42000000 0x00010000 0x3fbfa 0x3fbfa R E 0x10
+  LOAD           0x050000 0x3c040000 0x00050000 0x156ac8 0x156ac8 RW  0x10000
+  LOAD           0x000000 0x3c000000 0x3c000000 0x00000 0x40000 RW  0x1
+  LOAD           0x000000 0x3c000000 0x3c000000 0x00000 0x49f540 RW  0x8
+  LOAD           0x000000 0x3fc88000 0x3fc88000 0x00000 0x095b0 RW  0x1
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .iram0.vectors .iram0.text .loader.text 
+   01     .dram0.data 
+   02     .iram0.text_end 
+   03     .loader.data sw_isr_table device_states log_mpsc_pbuf_area log_msg_ptr_area log_dynamic_area k_heap_area k_mutex_area k_msgq_area k_sem_area log_const_area log_backend_area 
+   04     .flash.text_dummy 
+   05     .dram0.noinit 
+   06     .dram0.bss 
+   07     .flash.text 
+   08     .flash.rodata initlevel device_area _static_thread_data_area gpio_driver_api_area i2c_driver_api_area spi_driver_api_area clock_control_driver_api_area display_driver_api_area mipi_dbi_driver_api_area regulator_driver_api_area uart_driver_api_area input_callback_area shell_area shell_root_cmds_area shell_subcmds_area shell_dynamic_subcmds_area 
+   09     .flash.rodata_dummy 
+   10     .flash.rodata_dummy .ext_ram.dummy .ext_ram.data 
+   11     .dram0.dummy 
+</code></pre><p>在构建的最后阶段<code>zephyr/soc/espressif/common/CMakeLists.txt</code>会指定把 zephyr.elf 转换成 ESP32S3 片上 ROM 可引导的 zephyr.bin</p>
+<pre tabindex="0"><code>if((CONFIG_ESP_SIMPLE_BOOT OR CONFIG_MCUBOOT) AND NOT CONFIG_SOC_ESP32C6_LPCORE)
+  if(CONFIG_BUILD_OUTPUT_BIN)
+    set(ELF2IMAGE_ARG &#34;&#34;)
+    if(NOT CONFIG_MCUBOOT)
+      set(ELF2IMAGE_ARG &#34;--ram-only-header&#34;)
+    endif()
+
+    set_property(GLOBAL APPEND PROPERTY extra_post_build_commands
+      COMMAND esptool
+      ARGS --chip ${CONFIG_SOC} elf2image ${ELF2IMAGE_ARG}
+      --flash-mode dio
+      --flash-freq ${CONFIG_ESPTOOLPY_FLASHFREQ}
+      --flash-size ${esptoolpy_flashsize}MB
+      -o ${CMAKE_BINARY_DIR}/zephyr/${KERNEL_BIN_NAME}
+      ${CMAKE_BINARY_DIR}/zephyr/${KERNEL_ELF_NAME})
+  endif()
+endif()
+</code></pre><p>实际执行的命令就是</p>
+<pre tabindex="0"><code>esptool --chip esp32s3 elf2image \
+  --ram-only-header \
+  --flash-mode dio \
+  --flash-freq 80m \
+  --flash-size 16MB \
+  -o zephyr.bin \
+  zephyr.elf
+</code></pre><p>该命令转换出来的 zephyr.bin 格式，由一个 Header、一个扩展 Header、多个 Segment 和一个 Footer 组成。多字节的字段是小端构成。</p>
+<p><img src="/zephyr/zephyr%E4%B8%8Besp32s3%E9%95%9C%E5%83%8F%E5%8A%A0%E8%BD%BD%E7%BB%86%E8%8A%82/espfm_format_hu_d25806c8c95b364e.webp"
+       srcset="/zephyr/zephyr%E4%B8%8Besp32s3%E9%95%9C%E5%83%8F%E5%8A%A0%E8%BD%BD%E7%BB%86%E8%8A%82/espfm_format_hu_4de39e2700c4b83d.webp 480w, /zephyr/zephyr%E4%B8%8Besp32s3%E9%95%9C%E5%83%8F%E5%8A%A0%E8%BD%BD%E7%BB%86%E8%8A%82/espfm_format_hu_d25806c8c95b364e.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="265"
+       alt="espfm_format"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<h3 id="header">
+  Header
+  <a class="heading-link" href="#header">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p><img src="/zephyr/zephyr%E4%B8%8Besp32s3%E9%95%9C%E5%83%8F%E5%8A%A0%E8%BD%BD%E7%BB%86%E8%8A%82/header_hu_82fed3e358925958.webp"
+       srcset="/zephyr/zephyr%E4%B8%8Besp32s3%E9%95%9C%E5%83%8F%E5%8A%A0%E8%BD%BD%E7%BB%86%E8%8A%82/header_hu_cdee9995d78ef7a.webp 480w, /zephyr/zephyr%E4%B8%8Besp32s3%E9%95%9C%E5%83%8F%E5%8A%A0%E8%BD%BD%E7%BB%86%E8%8A%82/header_hu_c6efbc1810fd3ded.webp 768w, /zephyr/zephyr%E4%B8%8Besp32s3%E9%95%9C%E5%83%8F%E5%8A%A0%E8%BD%BD%E7%BB%86%E8%8A%82/header_hu_82fed3e358925958.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="184"
+       alt="header"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p><code>--ram-only-header</code> 表示这个镜像的 header 按“RAM 运行镜像”来生成，代码运行地址是 RAM（IRAM/DRAM），因此 header 内会有 IRAM 和 DRAM 两个段的计数，也就是 Number of Segment 为 2。</p>
+<p>esptool 会根据命令行参数 <code>--flash-mode dio</code> 选项设置 Flash mode 字段，根据 <code>--flash-freq 80m --flash-size 16MB</code> 设置 Flash size/freq 字段。</p>
+<p>esptool 从 zephyr.elf 中解析出 <code>.entry_addr</code> section，将该 section 中存放的 <code>_entry_point</code> 放到 header 内。<code>_entry_point</code> 在 <code>zephyr/soc/espressif/common/loader.c</code> 中定义。</p>
+<pre tabindex="0"><code>#define HDR_ATTR __attribute__((section(&#34;.entry_addr&#34;))) __attribute__((used))
+void __start(void);
+static HDR_ATTR void (*_entry_point)(void) = &amp;__start;
+</code></pre><p>可见入口地址保存的是 <code>zephyr/soc/espressif/common/loader.c</code> 内的 <code>__start</code> 函数地址。</p>
+<h3 id="扩展-header">
+  扩展 Header
+  <a class="heading-link" href="#%e6%89%a9%e5%b1%95-header">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p><img src="/zephyr/zephyr%E4%B8%8Besp32s3%E9%95%9C%E5%83%8F%E5%8A%A0%E8%BD%BD%E7%BB%86%E8%8A%82/exheader_hu_6674955bbb898659.webp"
+       srcset="/zephyr/zephyr%E4%B8%8Besp32s3%E9%95%9C%E5%83%8F%E5%8A%A0%E8%BD%BD%E7%BB%86%E8%8A%82/exheader_hu_db27b843916a5812.webp 480w, /zephyr/zephyr%E4%B8%8Besp32s3%E9%95%9C%E5%83%8F%E5%8A%A0%E8%BD%BD%E7%BB%86%E8%8A%82/exheader_hu_b106ff91b49fe9ec.webp 768w, /zephyr/zephyr%E4%B8%8Besp32s3%E9%95%9C%E5%83%8F%E5%8A%A0%E8%BD%BD%E7%BB%86%E8%8A%82/exheader_hu_6674955bbb898659.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="184"
+       alt="exheader"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>根据 <code>--chip esp32s3</code> 设置 CHIP_ID 为 9，其它都是默认值或者计算出来的值，最后一个 hash 标记位用于安全启动，如果为 01，footer 最后就带有一个 SHA256。</p>
+<pre tabindex="0"><code>WP pin: 0xee (disabled)
+Flash pins drive settings: clk_drv: 0x0, q_drv: 0x0, d_drv: 0x0, cs0_drv: 0x0, hd_drv: 0x0, wp_drv: 0x0
+Chip ID: 9 (ESP32-S3)
+Minimal chip revision: v0.0, (legacy min_rev = 0)
+Maximal chip revision: v655.35
+</code></pre><h3 id="segment">
+  Segment
+  <a class="heading-link" href="#segment">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p><img src="/zephyr/zephyr%E4%B8%8Besp32s3%E9%95%9C%E5%83%8F%E5%8A%A0%E8%BD%BD%E7%BB%86%E8%8A%82/segment_hu_9293f053b94e837.webp"
+       srcset="/zephyr/zephyr%E4%B8%8Besp32s3%E9%95%9C%E5%83%8F%E5%8A%A0%E8%BD%BD%E7%BB%86%E8%8A%82/segment_hu_9293f053b94e837.webp 458w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="458" height="332"
+       alt="segment"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>Memory offset 是该段运行时的地址，esptool 会从 zephyr.elf 中读取。
+Segment size 是段的大小，esptool 会从 zephyr.elf 中读取。
+Data 就是 ELF 实际的数据，直接 copy 过去。</p>
+<p>生成 Segment 只会将有实际内容的 ELF Segment 复制到 zephyr.bin 中，前面 Program Headers 中有下面的 Section 会被复制</p>
+<pre tabindex="0"><code>  Type           Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align
+00     .iram0.vectors .iram0.text .loader.text 
+  LOAD           0x0001b4 0x40374000 0x00000000 0x0d5a0 0x0d5a0 R E 0x4
+01     .dram0.data 
+  LOAD           0x00d758 0x3fc915b0 0x0000d5a0 0x0218c 0x0218c RW  0x8
+03     .loader.data sw_isr_table device_states log_mpsc_pbuf_area log_msg_ptr_area log_dynamic_area k_heap_area k_mutex_area k_msgq_area k_sem_area log_const_area log_backend_area 
+  LOAD           0x00f8e4 0x3fc9373c 0x0000f72c 0x00494 0x00494 RW  0x4
+07     .flash.text 
+  LOAD           0x00fd80 0x42000000 0x00010000 0x3fbfa 0x3fbfa R E 0x10
+08     .flash.rodata initlevel device_area _static_thread_data_area gpio_driver_api_area i2c_driver_api_area spi_driver_api_area clock_control_driver_api_area display_driver_api_area mipi_dbi_driver_api_area regulator_driver_api_area uart_driver_api_area input_callback_area shell_area shell_root_cmds_area shell_subcmds_area shell_dynamic_subcmds_area 
+  LOAD           0x050000 0x3c040000 0x00050000 0x156ac8 0x156ac8 RW  0x10000
+</code></pre><p>如果段在运行地址上相邻，会将它们合并为一个 segment。Segment 会按实际的段进行生成，其数量和 Header 里面描述的 Segment number 不一定一样。</p>
+<p>下图就是前面示例生成的镜像结构：</p>
+<p><img src="/zephyr/zephyr%E4%B8%8Besp32s3%E9%95%9C%E5%83%8F%E5%8A%A0%E8%BD%BD%E7%BB%86%E8%8A%82/espimage_hu_2f9940391890df52.webp"
+       srcset="/zephyr/zephyr%E4%B8%8Besp32s3%E9%95%9C%E5%83%8F%E5%8A%A0%E8%BD%BD%E7%BB%86%E8%8A%82/espimage_hu_2f9940391890df52.webp 391w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="391" height="401"
+       alt="espimage"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<h3 id="footer">
+  Footer
+  <a class="heading-link" href="#footer">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>整个镜像大小以 16 字节对齐，Footer 就是对齐填充，最后一个字节是所有数据段的校验和，其余字节填充 0。如果扩展 Header 中的 hash appended 是 0x01，则校验和之后会追加一个 SHA256。</p>
+<h2 id="启动镜像">
+  启动镜像
+  <a class="heading-link" href="#%e5%90%af%e5%8a%a8%e9%95%9c%e5%83%8f">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>zephyr.bin 烧录在 ESP32S3 的外部 Flash 上，启动 zephyr.bin 分为两个阶段：</p>
+<ul>
+<li>由 ESP32S3 片上 ROM 进行引导</li>
+<li>由 zephyr.bin 自己的 loader 进行启动</li>
+</ul>
+<h3 id="rom-引导">
+  ROM 引导
+  <a class="heading-link" href="#rom-%e5%bc%95%e5%af%bc">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>ROM 会读取 Header 和扩展 Header，根据 Header 中的 Flash 信息，对 Flash 进行初始化，让 Flash 可读。接着 ROM 将 segment(00) 从 Flash 中拷贝到 DRAM 中，将 segment(01+03) 从 Flash 中拷贝到 IRAM 中，然后读出 header 中的 entry point，并跳转执行，也就是从 <code>_start()</code> 开始执行。</p>
+<p><img src="/zephyr/zephyr%E4%B8%8Besp32s3%E9%95%9C%E5%83%8F%E5%8A%A0%E8%BD%BD%E7%BB%86%E8%8A%82/esp32rom_hu_2599ae9d4290a691.webp"
+       srcset="/zephyr/zephyr%E4%B8%8Besp32s3%E9%95%9C%E5%83%8F%E5%8A%A0%E8%BD%BD%E7%BB%86%E8%8A%82/esp32rom_hu_6ac12c4b5d3789f.webp 480w, /zephyr/zephyr%E4%B8%8Besp32s3%E9%95%9C%E5%83%8F%E5%8A%A0%E8%BD%BD%E7%BB%86%E8%8A%82/esp32rom_hu_2599ae9d4290a691.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="583"
+       alt="esp32rom"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<h3 id="自启动">
+  自启动
+  <a class="heading-link" href="#%e8%87%aa%e5%90%af%e5%8a%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>从 ROM 跳到 <code>zephyr/soc/espressif/common/loader.c</code> 的 <code>__start</code> 运行，主要的流程如下：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="kt">void</span> <span class="nf">__start</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">  <span class="k">extern</span> <span class="kt">uint32_t</span> <span class="n">_init_start</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">  <span class="cm">/* Move the exception vector table to IRAM. */</span>
+</span></span><span class="line"><span class="cl">  <span class="c1">//重置中断向量表到 zephyr/soc/espressif/esp32s3/default.ld .iram0.vectors _init_start
+</span></span></span><span class="line"><span class="cl">  <span class="n">__asm__</span> <span class="nf">__volatile__</span><span class="p">(</span><span class="s">&#34;wsr %0, vecbase&#34;</span> <span class="o">:</span> <span class="o">:</span> <span class="s">&#34;r&#34;</span><span class="p">(</span><span class="o">&amp;</span><span class="n">_init_start</span><span class="p">));</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">  <span class="c1">//将 .dram0.bss 清 0
+</span></span></span><span class="line"><span class="cl">  <span class="c1">//zephyr/arch/common/init.c
+</span></span></span><span class="line"><span class="cl">  <span class="nf">arch_bss_zero</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">  <span class="c1">//内存屏障，确保清 0 bss 发生在禁止中断前
+</span></span></span><span class="line"><span class="cl">  <span class="n">__asm__</span> <span class="nf">__volatile__</span><span class="p">(</span><span class="s">&#34;&#34;</span> <span class="o">:</span> <span class="o">:</span> <span class="s">&#34;g&#34;</span><span class="p">(</span><span class="o">&amp;</span><span class="n">__bss_start</span><span class="p">)</span> <span class="o">:</span> <span class="s">&#34;memory&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">  <span class="cm">/* Disable normal interrupts. */</span>
+</span></span><span class="line"><span class="cl">  <span class="n">__asm__</span> <span class="nf">__volatile__</span><span class="p">(</span><span class="s">&#34;wsr %0, PS&#34;</span> <span class="o">:</span> <span class="o">:</span> <span class="s">&#34;r&#34;</span><span class="p">(</span><span class="nf">PS_INTLEVEL</span><span class="p">(</span><span class="n">XCHAL_EXCM_LEVEL</span><span class="p">)</span> <span class="o">|</span> <span class="n">PS_UM</span> <span class="o">|</span> <span class="n">PS_WOE</span><span class="p">));</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">  <span class="cm">/* Initialize the architecture CPU pointer.  Some of the
+</span></span></span><span class="line"><span class="cl"><span class="cm">   * initialization code wants a valid arch_current_thread() before
+</span></span></span><span class="line"><span class="cl"><span class="cm">   * arch_kernel_init() is invoked.
+</span></span></span><span class="line"><span class="cl"><span class="cm">   */</span>
+</span></span><span class="line"><span class="cl">  <span class="n">__asm__</span> <span class="nf">__volatile__</span><span class="p">(</span><span class="s">&#34;wsr.MISC0 %0; rsync&#34;</span> <span class="o">:</span> <span class="o">:</span> <span class="s">&#34;r&#34;</span><span class="p">(</span><span class="o">&amp;</span><span class="n">_kernel</span><span class="p">.</span><span class="n">cpus</span><span class="p">[</span><span class="mi">0</span><span class="p">]));</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="cm">/* Initialize hardware only during 1st boot  */</span>
+</span></span><span class="line"><span class="cl">  <span class="c1">//硬件初始化，zephyr/soc/espressif/esp32s3/hw_init.c
+</span></span></span><span class="line"><span class="cl">  <span class="c1">//时钟配置、cache 初始化、MMU 初始化、更新 Flash 配置、配置看门狗
+</span></span></span><span class="line"><span class="cl">  <span class="k">if</span> <span class="p">(</span><span class="nf">hardware_init</span><span class="p">())</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nf">ESP_EARLY_LOGE</span><span class="p">(</span><span class="n">TAG</span><span class="p">,</span> <span class="s">&#34;HW init failed, aborting&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="nf">abort</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">  <span class="c1">//对 Flash 做 MMU 映射，将 Flash 映射到 irom 和 drom 地址上
+</span></span></span><span class="line"><span class="cl">  <span class="c1">//映射信息在 map 内
+</span></span></span><span class="line"><span class="cl">  <span class="nf">map_rom_segments</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">map</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">  <span class="cm">/* Disable RNG entropy source as it was already used */</span>
+</span></span><span class="line"><span class="cl">  <span class="nf">soc_random_disable</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">  <span class="cm">/* Disable glitch detection as it can be falsely triggered by EMI interference */</span>
+</span></span><span class="line"><span class="cl">  <span class="nf">ana_clock_glitch_reset_config</span><span class="p">(</span><span class="nb">false</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">  <span class="nf">ESP_EARLY_LOGI</span><span class="p">(</span><span class="n">TAG</span><span class="p">,</span> <span class="s">&#34;libc heap size %d kB.&#34;</span><span class="p">,</span> <span class="n">libc_heap_size</span> <span class="o">/</span> <span class="mi">1024</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">  <span class="c1">//启动 app
+</span></span></span><span class="line"><span class="cl">  <span class="nf">__esp_platform_app_start</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p>在<code>map_rom_segments</code>的主要任务是将 Flash 中的指令和 ro 数据通过 MMU 映射到 irom 和 drom 地址上，此后才能直接在 Flash 上直接运行。<code>map_rom_segments</code>并不会关心 header 中描述有多少个 segment，而是直接跳过 header，逐个去遍历 segment，根据 segment 中 memory offset 和 size 来进行判断，如果落在 irom 和 drom 中，就进行 MMU 映射。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="kt">void</span> <span class="nf">map_rom_segments</span><span class="p">(</span><span class="kt">int</span> <span class="n">core</span><span class="p">,</span> <span class="k">struct</span> <span class="n">rom_segments</span> <span class="o">*</span><span class="n">map</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">  <span class="c1">//map 中存有 irom 和 drom 在 Flash 中默认的偏移地址 irom_flash_offset 和 drom_flash_offset，这是 zephyr 通过 default.ld 链接的时候生成的值
+</span></span></span><span class="line"><span class="cl">  <span class="c1">//这里将这两个生成的值先保存到 app_irom_start_align 和 app_drom_start_align 中，后面要根据 segment 中数据的实际偏移地址来进行修正
+</span></span></span><span class="line"><span class="cl">  <span class="kt">uint32_t</span> <span class="n">app_irom_vaddr_align</span> <span class="o">=</span> <span class="n">map</span><span class="o">-&gt;</span><span class="n">irom_map_addr</span> <span class="o">&amp;</span> <span class="n">MMU_FLASH_MASK</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">  <span class="kt">uint32_t</span> <span class="n">app_irom_start_align</span> <span class="o">=</span> <span class="n">map</span><span class="o">-&gt;</span><span class="n">irom_flash_offset</span> <span class="o">&amp;</span> <span class="n">MMU_FLASH_MASK</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="kt">uint32_t</span> <span class="n">app_drom_vaddr_align</span> <span class="o">=</span> <span class="n">map</span><span class="o">-&gt;</span><span class="n">drom_map_addr</span> <span class="o">&amp;</span> <span class="n">MMU_FLASH_MASK</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">uint32_t</span> <span class="n">app_drom_start_align</span> <span class="o">=</span> <span class="n">map</span><span class="o">-&gt;</span><span class="n">drom_flash_offset</span> <span class="o">&amp;</span> <span class="n">MMU_FLASH_MASK</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="kt">esp_image_segment_header_t</span> <span class="n">WORD_ALIGNED_ATTR</span> <span class="n">segment_hdr</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">  <span class="c1">//zephyr.bin 的镜像烧写在 boot_partition 分区中，对于 ROM 直接引导的镜像，boot_partition 分区就是从 Flash 的 0 地址开始，因此这里的 offset 就是 0
+</span></span></span><span class="line"><span class="cl">  <span class="kt">size_t</span> <span class="n">offset</span> <span class="o">=</span> <span class="nf">FIXED_PARTITION_OFFSET</span><span class="p">(</span><span class="n">boot_partition</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">bool</span> <span class="n">checksum</span> <span class="o">=</span> <span class="nb">false</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">unsigned</span> <span class="kt">int</span> <span class="n">segments</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">unsigned</span> <span class="kt">int</span> <span class="n">ram_segments</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">  <span class="c1">//跳过 header 和 ext header
+</span></span></span><span class="line"><span class="cl">  <span class="n">offset</span> <span class="o">+=</span> <span class="k">sizeof</span><span class="p">(</span><span class="kt">esp_image_header_t</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">  <span class="c1">//逐个遍历镜像，ESP32 的 ROM 最多支持 16 个 segment，所以这里最多遍历 16 个 segment
+</span></span></span><span class="line"><span class="cl">  <span class="k">while</span> <span class="p">(</span><span class="n">segments</span><span class="o">++</span> <span class="o">&lt;</span> <span class="mi">16</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">//读取 segment header，也就是 segment 的前 8 个字节，memory offset(load_addr) 和 segment size(data_len)
+</span></span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="nf">esp_rom_flash_read</span><span class="p">(</span><span class="n">offset</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">segment_hdr</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">              <span class="k">sizeof</span><span class="p">(</span><span class="kt">esp_image_segment_header_t</span><span class="p">),</span> <span class="nb">true</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">			<span class="nf">ESP_EARLY_LOGE</span><span class="p">(</span><span class="n">TAG</span><span class="p">,</span> <span class="s">&#34;Failed to read segment header at %x&#34;</span><span class="p">,</span> <span class="n">offset</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">			<span class="nf">abort</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">		<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">		<span class="k">if</span> <span class="p">(</span><span class="nf">IS_LAST</span><span class="p">(</span><span class="n">segment_hdr</span><span class="p">))</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">			<span class="cm">/* Total segment count = (segments - 1) */</span>
+</span></span><span class="line"><span class="cl">			<span class="k">break</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">		<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">		<span class="c1">//当发现 segment 的 load_addr 等于 drom_map_addr 时，说明该 segment 是 drom segment，需要修正 app_drom_start_align 为当前 segment 的 flash 偏移地址，再与 MMU_FLASH_MASK 进行与操作，得到当前 segment 的 flash 偏移地址
+</span></span></span><span class="line"><span class="cl">		<span class="k">if</span> <span class="p">(</span><span class="n">segment_hdr</span><span class="p">.</span><span class="n">load_addr</span> <span class="o">==</span> <span class="n">map</span><span class="o">-&gt;</span><span class="n">drom_map_addr</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">			<span class="n">map</span><span class="o">-&gt;</span><span class="n">drom_flash_offset</span> <span class="o">=</span> <span class="n">offset</span> <span class="o">+</span> <span class="k">sizeof</span><span class="p">(</span><span class="kt">esp_image_segment_header_t</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">			<span class="n">app_drom_start_align</span> <span class="o">=</span> <span class="n">map</span><span class="o">-&gt;</span><span class="n">drom_flash_offset</span> <span class="o">&amp;</span> <span class="n">MMU_FLASH_MASK</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">		<span class="p">}</span>
+</span></span><span class="line"><span class="cl">		<span class="c1">//当发现 segment 的 load_addr 等于 irom_map_addr 时，说明该 segment 是 irom segment，需要修正 app_irom_start_align 为当前 segment 的 flash 偏移地址，再与 MMU_FLASH_MASK 进行与操作，得到当前 segment 的 flash 偏移地址
+</span></span></span><span class="line"><span class="cl">		<span class="k">if</span> <span class="p">(</span><span class="n">segment_hdr</span><span class="p">.</span><span class="n">load_addr</span> <span class="o">==</span> <span class="n">map</span><span class="o">-&gt;</span><span class="n">irom_map_addr</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">			<span class="n">map</span><span class="o">-&gt;</span><span class="n">irom_flash_offset</span> <span class="o">=</span> <span class="n">offset</span> <span class="o">+</span> <span class="k">sizeof</span><span class="p">(</span><span class="kt">esp_image_segment_header_t</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">			<span class="n">app_irom_start_align</span> <span class="o">=</span> <span class="n">map</span><span class="o">-&gt;</span><span class="n">irom_flash_offset</span> <span class="o">&amp;</span> <span class="n">MMU_FLASH_MASK</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">		<span class="p">}</span>
+</span></span><span class="line"><span class="cl">		<span class="k">if</span> <span class="p">(</span><span class="nf">IS_SRAM</span><span class="p">(</span><span class="n">segment_hdr</span><span class="p">)</span> <span class="o">||</span> <span class="nf">IS_RTC</span><span class="p">(</span><span class="n">segment_hdr</span><span class="p">))</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">			<span class="n">ram_segments</span><span class="o">++</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">		<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">  <span class="c1">//跳到下一个 segment
+</span></span></span><span class="line"><span class="cl">    <span class="n">offset</span> <span class="o">+=</span> <span class="k">sizeof</span><span class="p">(</span><span class="kt">esp_image_segment_header_t</span><span class="p">)</span> <span class="o">+</span> <span class="n">segment_hdr</span><span class="p">.</span><span class="n">data_len</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">		<span class="k">if</span> <span class="p">(</span><span class="n">ram_segments</span> <span class="o">==</span> <span class="n">bootloader_image_hdr</span><span class="p">.</span><span class="n">segment_count</span> <span class="o">&amp;&amp;</span> <span class="o">!</span><span class="n">checksum</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">			<span class="n">offset</span> <span class="o">+=</span> <span class="p">(</span><span class="n">CHECKSUM_ALIGN</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="p">(</span><span class="n">offset</span> <span class="o">%</span> <span class="n">CHECKSUM_ALIGN</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">			<span class="n">checksum</span> <span class="o">=</span> <span class="nb">true</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">		<span class="p">}</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">(</span><span class="n">segments</span> <span class="o">==</span> <span class="mi">0</span> <span class="o">||</span> <span class="n">segments</span> <span class="o">==</span> <span class="mi">16</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="nf">ESP_EARLY_LOGE</span><span class="p">(</span><span class="n">TAG</span><span class="p">,</span> <span class="s">&#34;Error parsing segments&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">		<span class="nf">abort</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="nf">esp_rom_uart_tx_wait_idle</span><span class="p">(</span><span class="n">CONFIG_ESP_CONSOLE_UART_NUM</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="nf">cache_hal_disable</span><span class="p">(</span><span class="n">CACHE_TYPE_ALL</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="cm">/* Clear the MMU entries that are already set up,
+</span></span></span><span class="line"><span class="cl"><span class="cm">	 * so the new app only has the mappings it creates.
+</span></span></span><span class="line"><span class="cl"><span class="cm">	 */</span>
+</span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">(</span><span class="n">core</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="nf">mmu_hal_unmap_all</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="kt">uint32_t</span> <span class="n">actual_mapped_len</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">  <span class="c1">//将 drom 和 irom 的 Flash 地址映射到 irom 和 drom 的虚拟地址上，此后就可以在 Flash 上运行指令和读到 ro 数据
+</span></span></span><span class="line"><span class="cl">  <span class="nf">mmu_hal_map_region</span><span class="p">(</span><span class="n">core</span><span class="p">,</span> <span class="n">MMU_TARGET_FLASH0</span><span class="p">,</span> <span class="n">app_drom_vaddr_align</span><span class="p">,</span> <span class="n">app_drom_start_align</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">         <span class="n">map</span><span class="o">-&gt;</span><span class="n">drom_size</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">actual_mapped_len</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="nf">mmu_hal_map_region</span><span class="p">(</span><span class="n">core</span><span class="p">,</span> <span class="n">MMU_TARGET_FLASH0</span><span class="p">,</span> <span class="n">app_irom_vaddr_align</span><span class="p">,</span> <span class="n">app_irom_start_align</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">			   <span class="n">map</span><span class="o">-&gt;</span><span class="n">irom_size</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">actual_mapped_len</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="cm">/* ----------------------Enable corresponding buses---------------- */</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">cache_bus_mask_t</span> <span class="n">bus_mask</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="n">bus_mask</span> <span class="o">=</span> <span class="nf">cache_ll_l1_get_bus</span><span class="p">(</span><span class="n">core</span><span class="p">,</span> <span class="n">app_drom_vaddr_align</span><span class="p">,</span> <span class="n">map</span><span class="o">-&gt;</span><span class="n">drom_size</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">	<span class="nf">cache_ll_l1_enable_bus</span><span class="p">(</span><span class="n">core</span><span class="p">,</span> <span class="n">bus_mask</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">	<span class="n">bus_mask</span> <span class="o">=</span> <span class="nf">cache_ll_l1_get_bus</span><span class="p">(</span><span class="n">core</span><span class="p">,</span> <span class="n">app_irom_vaddr_align</span><span class="p">,</span> <span class="n">map</span><span class="o">-&gt;</span><span class="n">irom_size</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">	<span class="nf">cache_ll_l1_enable_bus</span><span class="p">(</span><span class="n">core</span><span class="p">,</span> <span class="n">bus_mask</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="cp">#if CONFIG_MP_MAX_NUM_CPUS &gt; 1
+</span></span></span><span class="line"><span class="cl">	<span class="n">bus_mask</span> <span class="o">=</span> <span class="nf">cache_ll_l1_get_bus</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">app_drom_vaddr_align</span><span class="p">,</span> <span class="n">map</span><span class="o">-&gt;</span><span class="n">drom_size</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">	<span class="nf">cache_ll_l1_enable_bus</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">bus_mask</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">	<span class="n">bus_mask</span> <span class="o">=</span> <span class="nf">cache_ll_l1_get_bus</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">app_irom_vaddr_align</span><span class="p">,</span> <span class="n">map</span><span class="o">-&gt;</span><span class="n">irom_size</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">	<span class="nf">cache_ll_l1_enable_bus</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">bus_mask</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="cp">#endif
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="cm">/* ----------------------Enable Cache---------------- */</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="nf">cache_hal_enable</span><span class="p">(</span><span class="n">CACHE_TYPE_ALL</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p>建立的映射关系如下</p>
+<p><img src="/zephyr/zephyr%E4%B8%8Besp32s3%E9%95%9C%E5%83%8F%E5%8A%A0%E8%BD%BD%E7%BB%86%E8%8A%82/esp32flashmap_hu_5cdb032816f0f18f.webp"
+       srcset="/zephyr/zephyr%E4%B8%8Besp32s3%E9%95%9C%E5%83%8F%E5%8A%A0%E8%BD%BD%E7%BB%86%E8%8A%82/esp32flashmap_hu_2c936a288ebdfab9.webp 480w, /zephyr/zephyr%E4%B8%8Besp32s3%E9%95%9C%E5%83%8F%E5%8A%A0%E8%BD%BD%E7%BB%86%E8%8A%82/esp32flashmap_hu_5cdb032816f0f18f.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="663"
+       alt="esp32flashmap"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>到此 ESP32S3 运行指令和 RO 数据已经通过 ROM 搬运到 SRAM 中和将 Flash 进行 MMU 映射已经完全可用，最后就通过<code>__esp_platform_app_start</code>踏入到真正的 Zephyr 大门内。
+<code>__esp_platform_app_start</code>还会做一些 esp 硬件相关的初始化，然后调用<code>z_prep_c-&gt;z_cstart</code>进入到 Zephyr 内核初始化，再往后就是通用的 Zephyr 内核初始化流程和进入到 Main(), 本文就不再做详细说明。</p>
+<h2 id="sram-还是-flash-xip">
+  SRAM 还是 Flash XIP
+  <a class="heading-link" href="#sram-%e8%bf%98%e6%98%af-flash-xip">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>从前面的分析可以看到，代码和数据都存放在 Flash 中，但是有一部分要从 Flash 上 copy 到 SRAM 中 (IRAM/DRAM)，但有一部分通过 MMU 映射可以在 Flash 上 XIP 运行。那么选择的标准是什么呢？普遍的遵循下面两条：</p>
+<ul>
+<li>在 Flash MMU 映射建立前的代码/数据要被搬运到 SRAM 中 (IRAM/DRAM)</li>
+<li>访问 Flash 的驱动需要放到 SRAM 中</li>
+</ul>
+<p>在 Zephyr 中是如何做到上面两点的呢？一共有两种方式：</p>
+<p>一是通过 default.ld 对文件进行描述，将 lib 中指定的文件放到 iram 和 dram 中，例如</p>
+<pre tabindex="0"><code>.iram0.text : ALIGN(4)
+  {
+    /* Code marked as running out of IRAM */
+    _iram_text_start = ABSOLUTE(.);
+    *(.iram1 .iram1.*)
+    *(.iram0.literal .iram.literal .iram.text.literal .iram0.text .iram.text)
+    *libarch__xtensa__core.a:(.literal .text .literal.* .text.*)
+    *libarch__common.a:(.literal .text .literal.* .text.*)
+    *libkernel.a:(.literal .text .literal.* .text.*)
+    *libgcc.a:lib2funcs.*(.literal .text .literal.* .text.*)
+    *libzephyr.a:cbprintf_packaged.*(.literal .text .literal.* .text.*)
+    *libdrivers__flash.a:flash_esp32.*(.literal .text .literal.* .text.*)
+    *libzephyr.a:windowspill_asm.*(.literal .text .literal.* .text.*)
+    *libzephyr.a:log_noos.*(.literal .text .literal.* .text.*)
+    *libdrivers__timer.a:xtensa_sys_timer.*(.literal .text .literal.* .text.*)
+    *libzephyr.a:log_core.*(.literal .text .literal.* .text.*)
+    *libzephyr.a:cbprintf_complete.*(.literal .text .literal.* .text.*)
+</code></pre><p>二是通过 section 属性对函数进行限定放到 IRAM 和 DRAM 中，例如：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="kt">void</span> <span class="n">IRAM_ATTR</span> <span class="nf">__esp_platform_app_start</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+</span></span></code></pre></div><p><code>modules/hal/espressif/components/esp_common/include/esp_attr.h</code>中定义有如下，因此可以看到，<code>__esp_platform_app_start</code>被限定放到 iram1 中</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="c1">// Forces code into IRAM instead of flash
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define IRAM_ATTR _SECTION_ATTR_IMPL(&#34;.iram1&#34;, __COUNTER__)
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">// Forces data into DRAM instead of flash
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define DRAM_ATTR _SECTION_ATTR_IMPL(&#34;.dram1&#34;, __COUNTER__)
+</span></span></span></code></pre></div><h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="/zephyr/zephyr%E4%B8%8Besp32c3%E6%9E%84%E5%BB%BA%E5%BC%95%E5%AF%BC%E4%B9%8Besp-bootloader/" >Zephyr 下 esp32c3 构建引导之 ESP Bootloader</a></p>
+<p><a href="https://docs.espressif.com/projects/esptool/en/latest/esp32c3/advanced-topics/firmware-image-format.html"  class="external-link" target="_blank" rel="noopener">https://docs.espressif.com/projects/esptool/en/latest/esp32c3/advanced-topics/firmware-image-format.html</a></p>
+
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-镜像生成" aria-label="展开「镜像生成」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e9%95%9c%e5%83%8f%e7%94%9f%e6%88%90">镜像生成</a>
+    </div>
+    <ul id="toc-镜像生成">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#header">Header</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%89%a9%e5%b1%95-header">扩展 Header</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#segment">Segment</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#footer">Footer</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-启动镜像" aria-label="展开「启动镜像」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%90%af%e5%8a%a8%e9%95%9c%e5%83%8f">启动镜像</a>
+    </div>
+    <ul id="toc-启动镜像">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#rom-%e5%bc%95%e5%af%bc">ROM 引导</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%87%aa%e5%90%af%e5%8a%a8">自启动</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#sram-%e8%bf%98%e6%98%af-flash-xip">SRAM 还是 Flash XIP</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2026-02-27</span>
+      <a href="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-14-%E6%9C%9F/">Zephyr 爱好者月刊第 14 期</a>
+    </li>
+    <li>
+      <span class="date">2026-02-13</span>
+      <a href="/zephyr/zephyr-%E7%9C%8B%E9%97%A8%E7%8B%97-%E7%A1%AC%E4%BB%B6%E7%9C%8B%E9%97%A8%E7%8B%97/">Zephyr看门狗-硬件看门狗</a>
+    </li>
+    <li>
+      <span class="date">2026-01-30</span>
+      <a href="/zephyr/zephyr-%E5%BA%8F%E5%88%97%E5%8C%96%E5%B7%A5%E5%85%B7/">Zephyr 序列化工具</a>
+    </li>
+    <li>
+      <span class="date">2026-01-24</span>
+      <a href="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-13-%E6%9C%9F/">Zephyr 爱好者月刊第 13 期</a>
+    </li>
+    <li>
+      <span class="date">2026-01-18</span>
+      <a href="/zephyr/zephyr%E5%B8%B8%E7%94%A8%E6%9C%AF%E8%AF%AD%E8%A1%A8/">Zephyr常用术语表</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

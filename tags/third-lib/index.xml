@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Third Lib on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/third-lib/</link>
+    <description>Recent content in Third Lib on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Tue, 22 Sep 2020 22:28:56 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/third-lib/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr应用链接第三方库</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%BA%94%E7%94%A8%E9%93%BE%E6%8E%A5%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93/</link>
+      <pubDate>Tue, 22 Sep 2020 22:28:56 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%BA%94%E7%94%A8%E9%93%BE%E6%8E%A5%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93/</guid>
+      <description>&lt;p&gt;本文说明如何在Zephyr中链接第三方库。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  LVGL Pro 使用指南[01] - XML 编辑器 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文介绍LVGL Pro的XML 编辑器使用方法。">
+<meta name="keywords" content="XML, Editor">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="LVGL Pro 使用指南[01] - XML 编辑器">
+  <meta name="twitter:description" content="本文介绍LVGL Pro的XML 编辑器使用方法。">
+
+<meta property="og:url" content="https://lgl88911.github.io/lvgl/lvgl-pro%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%9701-xml%E7%BC%96%E8%BE%91%E5%99%A8/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="LVGL Pro 使用指南[01] - XML 编辑器">
+  <meta property="og:description" content="本文介绍LVGL Pro的XML 编辑器使用方法。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="lvgl">
+    <meta property="article:published_time" content="2025-10-11T19:32:26+08:00">
+    <meta property="article:modified_time" content="2025-10-11T19:32:26+08:00">
+    <meta property="article:tag" content="Lvgl">
+    <meta property="article:tag" content="LVGL PRO">
+    <meta property="article:tag" content="XML">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/lvgl/lvgl-pro%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%9701-xml%E7%BC%96%E8%BE%91%E5%99%A8/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2025-10-11T11:32:26" data-pagefind-meta="date:2025-10-11"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/lvgl/lvgl-pro%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%9701-xml%E7%BC%96%E8%BE%91%E5%99%A8/">
+              LVGL Pro 使用指南[01] - XML 编辑器
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2025-10-11T19:32:26&#43;08:00">
+                  2025-10-11
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：4 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/lvgl/">LVGL</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/lvgl/">Lvgl</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/lvgl-pro/">LVGL PRO</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/xml/">XML</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文介绍LVGL Pro的XML 编辑器使用方法。</p>
+<h2 id="概述">
+  概述
+  <a class="heading-link" href="#%e6%a6%82%e8%bf%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>在XML 编辑器中使用 XML 开发 LVGL UI 能简化和加速构建嵌入式 UI，具有实时像素级渲染预览功能。除了支持组件和 Screen 的创建和预览外，还支持 UI 测试，动画，多语言翻译等。XML 编辑器可以将 XML 转换为 C 代码，转换出来的 C 代码可直接用于 C 的项目中。在 XML 编辑中直接用 C 编写自定义的 widgets 也可以实时预览。</p>
+<p>XML 编辑器的优点（为什么不是直接手写 XML)</p>
+<ul>
+<li>可以在预览中实时看到组件的渲染效果</li>
+<li>可以使用检查 (inspector) 工具查看和调整 Widgets 的组成</li>
+<li>自动补全</li>
+<li>支持 Figma 插件</li>
+<li>支持编写和运行 UI 测试</li>
+<li>通过调整<code>subject</code>来测试数据绑定</li>
+</ul>
+<p>可以通过下面方法使用 XML 编辑器：</p>
+<ul>
+<li>在 Windows，Linux，Mac 上均有独立的运行程序</li>
+<li>在线编辑器</li>
+</ul>
+<h2 id="安装">
+  安装
+  <a class="heading-link" href="#%e5%ae%89%e8%a3%85">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>各个 OS 下的安装包都可以在 <a href="https://pro.lvgl.io/#download"  class="external-link" target="_blank" rel="noopener">https://pro.lvgl.io/#download</a> 下载到，目前是 1.0-rc2 版本，还不是最终的正式发布版本。</p>
+<p>Linux 和 MacOS 需要在安装运行前先安装 Podman，后续文章都是基于 Linux 的 Ubuntu 发行版进行，因此所有的命令都是基于 Linux。首先安装 Podman</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-shell" data-lang="shell"><span class="line"><span class="cl">sudo apt-get install podman
+</span></span></code></pre></div><h3 id="windows">
+  Windows
+  <a class="heading-link" href="#windows">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>下载后可直接执行安装程序。</p>
+<h3 id="linux">
+  Linux
+  <a class="heading-link" href="#linux">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>下载 AppImage、添加可执行权限 <code>chmod +x LVGL_Pro_Editor.AppImage</code>，双击 AppImage 既可运行</p>
+<h4 id="排除故障">
+  排除故障
+  <a class="heading-link" href="#%e6%8e%92%e9%99%a4%e6%95%85%e9%9a%9c">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>如果双击没有反应，就尝试通过终端运行，如果看到下面错误提示：</p>
+<blockquote>
+<p>(process:3943): Gtk-ERROR **: 11:45:01.301: GTK 2/3 symbols detected.<br>
+Using GTK 2/3 and GTK 4 in the same process is not supported<br>
+Trace/breakpoint trap (core dumped)</p>
+</blockquote>
+<p>使用 <code>--gtk-version=3</code> 指定应用程序的 gtk 版本来解决</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-shell" data-lang="shell"><span class="line"><span class="cl"><span class="sb">`</span>./path/to/x LVGL_Pro_Editor.AppImage --gtk-version<span class="o">=</span>3<span class="sb">`</span>
+</span></span></code></pre></div><h3 id="mac">
+  Mac
+  <a class="heading-link" href="#mac">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>下载适用于 Apple Silicon 的 ARM 版本，并将应用程序拖到 Finder 中的应用程序文件夹中</p>
+<h2 id="用户界面">
+  用户界面
+  <a class="heading-link" href="#%e7%94%a8%e6%88%b7%e7%95%8c%e9%9d%a2">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="首次运行">
+  首次运行
+  <a class="heading-link" href="#%e9%a6%96%e6%ac%a1%e8%bf%90%e8%a1%8c">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>首次运行 XML 编辑器时，会弹出窗口提示 XML 编辑器正在下载 LVGL 的容器镜像，其中包含构建 LVGL 的所有工具和依赖项，该动作只会执行一次。</p>
+<blockquote>
+<p>&ldquo;Pulling Container image for LVGL, this may take a few minutes&hellip;&rdquo;.</p>
+</blockquote>
+<p>当容器有新版本时（工具链更新，构建逻辑发生变化等），XML 编辑器会自动检查并拉取最新的版本。</p>
+<h3 id="登录">
+  登录
+  <a class="heading-link" href="#%e7%99%bb%e5%bd%95">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>首次使用时会弹框提示要求输入邮箱地址，LVGL 以该邮箱地址为你创建账号，输入后邮箱会收到 OTP(On Time Password)</p>
+<p><img src="/lvgl/lvgl-pro%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%9701-xml%E7%BC%96%E8%BE%91%E5%99%A8/login_hu_9ab03bb6c5f1898e.webp"
+       srcset="/lvgl/lvgl-pro%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%9701-xml%E7%BC%96%E8%BE%91%E5%99%A8/login_hu_9126c2c56091c19f.webp 480w, /lvgl/lvgl-pro%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%9701-xml%E7%BC%96%E8%BE%91%E5%99%A8/login_hu_9ab03bb6c5f1898e.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="459"
+       alt="login"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<p>将 OPT 输入到后续的密码要求</p>
+<p><img src="/lvgl/lvgl-pro%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%9701-xml%E7%BC%96%E8%BE%91%E5%99%A8/otp_hu_70439d0b28dc2b03.webp"
+       srcset="/lvgl/lvgl-pro%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%9701-xml%E7%BC%96%E8%BE%91%E5%99%A8/otp_hu_eab699cd639645f9.webp 480w, /lvgl/lvgl-pro%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%9701-xml%E7%BC%96%E8%BE%91%E5%99%A8/otp_hu_70439d0b28dc2b03.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="459"
+       alt="otp"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>输入密码后登录完成</p>
+<h3 id="license-选择">
+  License 选择
+  <a class="heading-link" href="#license-%e9%80%89%e6%8b%a9">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>1.0-rc2 只有 Demo License</p>
+<p><img src="/lvgl/lvgl-pro%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%9701-xml%E7%BC%96%E8%BE%91%E5%99%A8/license_hu_dc0e19a3ebea310e.webp"
+       srcset="/lvgl/lvgl-pro%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%9701-xml%E7%BC%96%E8%BE%91%E5%99%A8/license_hu_dc0e19a3ebea310e.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="571"
+       alt="license"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>XML 编辑器的配置信息都放在~/.config/lvgl-editor 下，删除后就需要重新登录和选择 License</p>
+<h3 id="启动界面">
+  启动界面
+  <a class="heading-link" href="#%e5%90%af%e5%8a%a8%e7%95%8c%e9%9d%a2">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p><img src="/lvgl/lvgl-pro%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%9701-xml%E7%BC%96%E8%BE%91%E5%99%A8/start_hu_1168f30f3c3a18a1.webp"
+       srcset="/lvgl/lvgl-pro%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%9701-xml%E7%BC%96%E8%BE%91%E5%99%A8/start_hu_7a1fe8c6d46225da.webp 480w, /lvgl/lvgl-pro%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%9701-xml%E7%BC%96%E8%BE%91%E5%99%A8/start_hu_1168f30f3c3a18a1.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="540"
+       alt="start"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>每次启动 XML 编辑器都会呈现该界面，可以</p>
+<ul>
+<li>Open UI Project：打开已有项目</li>
+<li>Create UI Project：创建新项目</li>
+<li>Recent： 打开最近的项目</li>
+</ul>
+<h3 id="项目开发">
+  项目开发
+  <a class="heading-link" href="#%e9%a1%b9%e7%9b%ae%e5%bc%80%e5%8f%91">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>下面是 XML 编辑器做项目开发时的界面</p>
+<p><img src="/lvgl/lvgl-pro%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%9701-xml%E7%BC%96%E8%BE%91%E5%99%A8/editor_hu_cc8ed93791099bbc.webp"
+       srcset="/lvgl/lvgl-pro%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%9701-xml%E7%BC%96%E8%BE%91%E5%99%A8/editor_hu_a7b06d67ad8bcc81.webp 480w, /lvgl/lvgl-pro%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%9701-xml%E7%BC%96%E8%BE%91%E5%99%A8/editor_hu_fc74c1b123a0ef7c.webp 768w, /lvgl/lvgl-pro%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%9701-xml%E7%BC%96%E8%BE%91%E5%99%A8/editor_hu_cc8ed93791099bbc.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="735"
+       alt="editor"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<h4 id="菜单">
+  菜单
+  <a class="heading-link" href="#%e8%8f%9c%e5%8d%95">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>在最顶端具有 File/View/Edit 等应用菜单</p>
+<h4 id="项目文件面板">
+  项目文件面板
+  <a class="heading-link" href="#%e9%a1%b9%e7%9b%ae%e6%96%87%e4%bb%b6%e9%9d%a2%e6%9d%bf">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>左侧面板是经典的项目树导航面板，可以进行创建/打开/重命名等项目文件的管理操作。</p>
+<p>其目录和 UI 组件 (Screen,Widgets,Components,Fonts,Images) 对应</p>
+<h4 id="编辑器窗口">
+  编辑器窗口
+  <a class="heading-link" href="#%e7%bc%96%e8%be%91%e5%99%a8%e7%aa%97%e5%8f%a3">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>中间是编辑器窗口，在此处查看和编辑项目中文件的内容。通过 XML 撰写 UI 或组件库。</p>
+<p>在编辑 XML 时，编辑器提供功能强大且支持​<strong>​自动补全​</strong>​的用户界面，让定义、编辑和验证 UI 组件变得轻松。与其它“智能编辑器”中提供的​<strong>​上下文敏感辅助​</strong>​功能类似，编辑器主工作区在键入的每一步骤都提供自动提示，从而降低使用 XML 编辑器的学习曲线。</p>
+<h4 id="右侧面板">
+  右侧面板
+  <a class="heading-link" href="#%e5%8f%b3%e4%be%a7%e9%9d%a2%e6%9d%bf">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p><strong>右上是预览窗口/检查器 (inspector)</strong></p>
+<p>预览窗口对编辑窗口中正在编辑的 XML 文件进行实时预览，该预览通过真实的 LVGL 渲染引擎驱动，因此其成果将与最终固件所生成的效果完全一致。​
+预览窗口中也可以对 UI 进行交互操作，例如点击按键，拖动滑动条。</p>
+<p>​按住 [Ctrl] 键，预览窗格切换为检查器模式。​ 检查器支持以下操作</p>
+<ul>
+<li>可视化组件边界框 (bounding box)、内边距 (padding)、外边距 (margins) 及点击区域​(click area)
+<img src="/lvgl/lvgl-pro%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%9701-xml%E7%BC%96%E8%BE%91%E5%99%A8/inspector_hu_f47fad3dd0b7e0a9.webp"
+       srcset="/lvgl/lvgl-pro%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%9701-xml%E7%BC%96%E8%BE%91%E5%99%A8/inspector_hu_f47fad3dd0b7e0a9.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="376"
+       alt="inspector"
+       
+       loading="lazy"
+       decoding="async"
+       ></li>
+<li>通过拖拽调整尺寸和位置</li>
+<li>对组件进行精确测量​</li>
+<li>双击可跳转至对应 XML 文件​</li>
+<li>单击可将编辑器焦点切换至匹配的 XML 元素</li>
+</ul>
+<p><strong>右下是输出面板</strong></p>
+<p>输出面板包含多个选项卡，是开发的信息中枢。呈现项目运行结果、内部状态及关键组件列表</p>
+<ul>
+<li><strong>Console Tab</strong> 控制台：提供内部操作及其结果的&quot;日志输出&quot;，例如编译信息等</li>
+<li><strong>Subjects Tab</strong>：数据绑定的列表，XML 源文件中实现的观察者模式（Observer-Pattern）的 subjects 列表</li>
+<li><strong>Translations</strong>: 列出多语言的条目</li>
+</ul>
+<p>目前选项卡还未最终定型，后续将推出其它选项卡：测试、动画</p>
+<h2 id="热键">
+  热键
+  <a class="heading-link" href="#%e7%83%ad%e9%94%ae">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>编辑器中支持下面热键：</p>
+<ul>
+<li>激活自动补全，在编辑器窗口中：
+<ul>
+<li><strong>Ctrl+Space</strong> ：弹出自动补全列表</li>
+</ul>
+</li>
+<li>修改值，光标位于属性的值上时
+<ul>
+<li><strong>Ctrl+Up/Ctrl+Down</strong>: 值改变 1</li>
+<li><strong>Ctrl+Shift+Up/Ctrl+Shift+Down</strong>: 值改变 10</li>
+</ul>
+</li>
+<li>导出和构建
+<ul>
+<li><strong>Ctrl+E:</strong> 只导出代码</li>
+<li><strong>Ctrl+B:</strong> 导出代码和重编译</li>
+<li><strong>Ctrl+Shift+B:</strong> 清除后重编译</li>
+</ul>
+</li>
+<li>预览窗口中
+<ul>
+<li><strong>Ctrl+鼠标滚轮</strong> 放大和缩小</li>
+<li><strong>Ctrl++</strong> 放大</li>
+<li><strong>Ctrl+-</strong> 缩小</li>
+<li><strong>Ctrl+O</strong> 重置大小到默认</li>
+<li><strong>Ctrl+Shift+O</strong> 适合屏幕</li>
+</ul>
+</li>
+</ul>
+<h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://docs.lvgl.io/master/details/xml/editor/index.html"  class="external-link" target="_blank" rel="noopener">https://docs.lvgl.io/master/details/xml/editor/index.html</a></p>
+
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%a6%82%e8%bf%b0">概述</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-安装" aria-label="展开「安装」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%ae%89%e8%a3%85">安装</a>
+    </div>
+    <ul id="toc-安装">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#windows">Windows</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-linux" aria-label="展开「Linux」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#linux">Linux</a>
+    </div>
+    <ul id="toc-linux">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%8e%92%e9%99%a4%e6%95%85%e9%9a%9c">排除故障</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#mac">Mac</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-用户界面" aria-label="展开「用户界面」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e7%94%a8%e6%88%b7%e7%95%8c%e9%9d%a2">用户界面</a>
+    </div>
+    <ul id="toc-用户界面">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%a6%96%e6%ac%a1%e8%bf%90%e8%a1%8c">首次运行</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%99%bb%e5%bd%95">登录</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#license-%e9%80%89%e6%8b%a9">License 选择</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%90%af%e5%8a%a8%e7%95%8c%e9%9d%a2">启动界面</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-项目开发" aria-label="展开「项目开发」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e9%a1%b9%e7%9b%ae%e5%bc%80%e5%8f%91">项目开发</a>
+    </div>
+    <ul id="toc-项目开发">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%8f%9c%e5%8d%95">菜单</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%a1%b9%e7%9b%ae%e6%96%87%e4%bb%b6%e9%9d%a2%e6%9d%bf">项目文件面板</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%bc%96%e8%be%91%e5%99%a8%e7%aa%97%e5%8f%a3">编辑器窗口</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%b3%e4%be%a7%e9%9d%a2%e6%9d%bf">右侧面板</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%83%ad%e9%94%ae">热键</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2025-10-09</span>
+      <a href="/lvgl/lvgl-editor%E5%8D%B3%E5%B0%86%E5%8F%91%E5%B8%83%E5%85%B6%E6%AD%A3%E5%BC%8F%E7%89%88%E6%9C%AClvgl-pro/">LVGL Editor即将发布其正式版本LVGL Pro</a>
+    </li>
+    <li>
+      <span class="date">2021-08-21</span>
+      <a href="/zephyr/zephyr%E4%B8%8B%E4%BD%BF%E7%94%A8lvgl-%E5%A2%9E%E5%8A%A0%E8%BE%93%E5%85%A5%E8%AE%BE%E5%A4%87/">Zephyr下使用LVGL-增加输入设备</a>
+    </li>
+    <li>
+      <span class="date">2021-08-20</span>
+      <a href="/zephyr/zephyr%E4%B8%8B%E4%BD%BF%E7%94%A8lvgl%E6%8C%87%E5%8D%97/">Zephyr下使用LVGL指南</a>
+    </li>
+    <li>
+      <span class="date">2021-08-07</span>
+      <a href="/lvgl/lvgl%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5/">LVGL基本概念</a>
+    </li>
+    <li>
+      <span class="date">2020-07-27</span>
+      <a href="/lvgl/lvgl%E4%BD%BF%E7%94%A8rgb%E6%8E%A5%E5%8F%A3%E5%B1%8F%E5%8A%A8%E7%94%BB%E6%8B%96%E5%B0%BE%E5%99%AA%E5%A3%B0%E8%B0%83%E8%AF%95/">Lvgl使用RGB接口屏动画拖尾噪声调试</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

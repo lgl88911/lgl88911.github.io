@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Ov7725 on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/ov7725/</link>
+    <description>Recent content in Ov7725 on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Fri, 25 Dec 2020 22:12:03 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/ov7725/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr Video驱动之驱动添加</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-video%E9%A9%B1%E5%8A%A8%E4%B9%8B%E9%A9%B1%E5%8A%A8%E6%B7%BB%E5%8A%A0/</link>
+      <pubDate>Fri, 25 Dec 2020 22:12:03 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-video%E9%A9%B1%E5%8A%A8%E4%B9%8B%E9%A9%B1%E5%8A%A8%E6%B7%BB%E5%8A%A0/</guid>
+      <description>&lt;p&gt;本文以摄像头OV7725为例说明如何添加一个新的Video驱动到Zephyr。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

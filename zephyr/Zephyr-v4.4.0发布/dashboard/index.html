@@ -1,0 +1,174 @@
+<!--
+Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+
+SPDX-License-Identifier: Apache-2.0
+-->
+<!DOCTYPE html>
+<!--
+Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+
+SPDX-License-Identifier: Apache-2.0
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- To experiment with new bootstrap functionality, swap our bootstrap-chop
+         with the official CDN. -->
+    <!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous"> -->
+    <!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js" crossorigin="anonymous"></script> -->
+    <link href="static/css/bootstrap-chop.css" rel="stylesheet"/>
+    <script src="static/js/bootstrap-chop.js"></script>
+
+    <!-- To experiment with new icons, swap our icons.css with the bootstrap one. -->
+    <!-- <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"> -->
+    <link href="static/css/icons.css" rel="stylesheet"/>
+
+    <link href="static/css/light.css" rel="stylesheet"/>
+    <link href="static/css/dashboard.css" rel="stylesheet"/>
+
+    <title>Zephyr Dashboard</title>
+    <link rel="icon" href="static/img/favicon.png"/>
+
+
+  </head>
+  <body>
+    <div class="container-fluid">
+      <div class="row">
+
+        <div class="col-auto pt-3 ps-4 pe-4 sticky-top wy-menu-vertical" id="sidebar">
+          <div class="p-2 me-auto ms-auto">
+            <a href="https://docs.zephyrproject.org/latest/index.html"
+            class="d-flex align-items-center mb-0 me-auto text-decoration-none">
+              <img src="static/img/logo.svg" class="logo" alt="Logo">
+            </a>
+          </div>
+          <hr>
+          <p class="caption"><span class="caption-text">Dashboard</span></p>
+          <ul class="nav nav-pills flex-column mb-auto">
+            <li class="nav-item current">
+              <a href="index.html" class="nav-link">Home</a>
+            </li>
+            <li class="nav-item ">
+              <a href="memoryreport.html" class="nav-link">Memory Report</a>
+            </li>
+            <li class="nav-item ">
+              <a href="kconfig.html" class="nav-link">Kconfig</a>
+            </li>
+            <li class="nav-item ">
+              <a href="sysinit.html" class="nav-link">
+                Sys Init
+              </a>
+            </li>
+            <li class="nav-item ">
+              <a href="dts.html" class="nav-link">Device Tree</a>
+            </li>
+            <li class="nav-item ">
+              <a href="elfstats.html" class="nav-link">ELF Stats</a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="col-8 ps-4">
+          <div class="mt-5">
+            <h1 class="section-title">Build Summary</h1>
+          </div>
+
+
+<div class="row mb-4">
+  <div class="col-8">
+
+    <div class="card">
+      <div class="card-header">
+        Build Attributes
+      </div>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item">
+          <div class="bold-lt">Zephyr Version</div>
+          <div>4.4.99</div>
+        </li>
+        <li class="list-group-item">
+          <div class="bold-lt">Board</div>
+          <div><code>esp32c3_devkitm</code></div>
+        </li>
+        <li class="list-group-item">
+          <div class="bold-lt">Application</div>
+          <div><code>samples/subsys/shell/shell_module</code></div>
+        </li>
+        <li class="list-group-item">
+          <div class="bold-lt">Date</div>
+          <div>2026-04-15 21:36:51</div>
+        </li>
+        <li class="list-group-item">
+          <div class="bold-lt">Toolchain</div>
+          <div>GNU 14.3.0</div>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+  <div class="col-4">
+
+    <div class="card">
+      <div class="card-header">
+        Memory Summary
+      </div>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item">
+          <div class="bold-lt">Bin Size</div>
+          <div>143.7 KB</div>
+        </li>
+        <li class="list-group-item">
+          <div class="bold-lt">Text (Code)</div>
+          <div>87.3 KB</div>
+        </li>
+        <li class="list-group-item">
+          <div class="bold-lt">Read-Only Data</div>
+          <div>16.6 KB</div>
+        </li>
+        <li class="list-group-item">
+          <div class="bold-lt">Read/Write Data</div>
+          <div>5.4 KB</div>
+        </li>
+        <li class="list-group-item">
+          <div class="bold-lt">BSS (Zero Init)</div>
+          <div>156 KB</div>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<div class="row">
+  <div class="col">
+
+    <div class="card">
+      <div class="card-header">
+        Build Command
+      </div>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item">
+          <div class="bold-lt">Output Directory</div>
+          <div><code>/home/frank/work/zpro/zephyrproject/build</code></div>
+        </li>
+        <li class="list-group-item">
+          <div class="bold-lt">Command</div>
+          <div><code>west build -b esp32c3_devkitm zephyr/samples/subsys/shell/shell_module/</code></div>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+        </div>
+
+      </div>
+    </div>
+
+  </body>
+  <footer>
+  </footer>
+</html>

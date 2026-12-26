@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Zbus on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/zbus/</link>
+    <description>Recent content in Zbus on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sat, 06 May 2023 10:14:16 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/zbus/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr zbus - 3 使用方法</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-zbus-3-%E4%BD%BF%E7%94%A8%E6%96%B9%E6%B3%95/</link>
+      <pubDate>Sat, 06 May 2023 10:14:16 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-zbus-3-%E4%BD%BF%E7%94%A8%E6%96%B9%E6%B3%95/</guid>
+      <description>&lt;p&gt;本文举例说明zbus的使用方法。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr zbus - 2 API说明</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-zbus-2-api%E8%AF%B4%E6%98%8E/</link>
+      <pubDate>Fri, 05 May 2023 15:42:28 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-zbus-2-api%E8%AF%B4%E6%98%8E/</guid>
+      <description>&lt;p&gt;本文说明zbus API的用途和参数。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr zbus - 1 基本概念</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-zbus-1-%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5/</link>
+      <pubDate>Fri, 05 May 2023 11:03:07 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-zbus-1-%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5/</guid>
+      <description>&lt;p&gt;本文说明zbus基本概念，作为使用和分析zbus的基础。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

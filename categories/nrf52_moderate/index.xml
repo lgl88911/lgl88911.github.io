@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Nrf52_moderate on Half Coder</title>
+    <link>https://lgl88911.github.io/categories/nrf52_moderate/</link>
+    <description>Recent content in Nrf52_moderate on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Fri, 03 Aug 2018 22:17:12 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/categories/nrf52_moderate/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr下为特定Board添加驱动</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E4%B8%8B%E4%B8%BA%E7%89%B9%E5%AE%9Aboard%E6%B7%BB%E5%8A%A0%E9%A9%B1%E5%8A%A8/</link>
+      <pubDate>Fri, 03 Aug 2018 22:17:12 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E4%B8%8B%E4%B8%BA%E7%89%B9%E5%AE%9Aboard%E6%B7%BB%E5%8A%A0%E9%A9%B1%E5%8A%A8/</guid>
+      <description>&lt;p&gt;本文说明如何在不污染Zephyer driver目录的情况下为特定的Board添加driver。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>DAPLink&#43;VSCode调试nrf52_moderate</title>
+      <link>https://lgl88911.github.io/zephyr/daplink-vscode%E8%B0%83%E8%AF%95nrf52-moderate/</link>
+      <pubDate>Wed, 18 Jul 2018 21:19:22 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/daplink-vscode%E8%B0%83%E8%AF%95nrf52-moderate/</guid>
+      <description>&lt;p&gt;本文以CoreBoard为例，基于ubuntu18.04说明如何搭建DAPLink+VSCode环境来调试nrf52_moderate。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr添加nrf52_moderate</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E6%B7%BB%E5%8A%A0nrf52-moderate/</link>
+      <pubDate>Sun, 15 Jul 2018 19:42:40 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E6%B7%BB%E5%8A%A0nrf52-moderate/</guid>
+      <description>&lt;p&gt;本文说明如何在zephyr中添加nrf52_moderate, 并描述如何建立和编译测试app，将编译后的app在CoreBoard上运行。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>nrf52_moderate CoreBoard说明</title>
+      <link>https://lgl88911.github.io/zephyr/nrf52-moderate-coreboard%E8%AF%B4%E6%98%8E/</link>
+      <pubDate>Sun, 15 Jul 2018 13:01:58 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/nrf52-moderate-coreboard%E8%AF%B4%E6%98%8E/</guid>
+      <description>&lt;p&gt;本文说明nrf52_moderate CoreBoard硬件连接&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

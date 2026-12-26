@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Nrf52832 on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/nrf52832/</link>
+    <description>Recent content in Nrf52832 on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Thu, 27 Sep 2018 20:49:27 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/nrf52832/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Diy ble sniffer</title>
+      <link>https://lgl88911.github.io/posts/diy-ble-sniffer/</link>
+      <pubDate>Thu, 27 Sep 2018 20:49:27 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/diy-ble-sniffer/</guid>
+      <description>&lt;p&gt;本文说明利用nrf52832 CoreBoard变为nrf sniffer dongle，并在ubuntu下搭建nrf sniffer环境进行BLE抓包。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

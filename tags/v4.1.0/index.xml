@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>V4.1.0 on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/v4.1.0/</link>
+    <description>Recent content in V4.1.0 on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Mon, 10 Mar 2025 21:11:55 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/v4.1.0/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr V4.1.0 发布</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-v4.1.0%E5%8F%91%E5%B8%83/</link>
+      <pubDate>Mon, 10 Mar 2025 21:11:55 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-v4.1.0%E5%8F%91%E5%B8%83/</guid>
+      <description>&lt;p&gt;Zephyr v4.1.0 如期在 2025.3.7 发布，该版本支持截止日期为 2025.11.14。&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Release 文件&#xA;&lt;a href=&#34;https://github.com/zephyrproject-rtos/zephyr/releases/tag/v4.1.0&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;https://github.com/zephyrproject-rtos/zephyr/releases/tag/v4.1.0&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;Relase Notes&#xA;&lt;a href=&#34;https://docs.zephyrproject.org/latest/releases/release-notes-4.1.html&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;https://docs.zephyrproject.org/latest/releases/release-notes-4.1.html&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;Release Blog&#xA;&lt;a href=&#34;https://zephyrproject.org/zephyr-rtos-4-1-is-available/&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;https://zephyrproject.org/zephyr-rtos-4-1-is-available/&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;迁移指南（从 4.0.0 迁移到 4.1.0)&#xA;&lt;a href=&#34;https://docs.zephyrproject.org/latest/releases/migration-guide-4.1.html&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;https://docs.zephyrproject.org/latest/releases/migration-guide-4.1.html&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;配套视频&#xA;&lt;a href=&#34;https://youtu.be/TOIwI9XrHZM&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;https://youtu.be/TOIwI9XrHZM&lt;/a&gt;&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;官方 Release 博客详细概述 v4.1.0 新功能和亮点的摘要，Release note 可以找到细节，视频对新功能进行了 demo 演示，本文一二级标题列出主要更新内容，正文文字列出个人关注的内容。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

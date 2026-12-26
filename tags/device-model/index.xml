@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Device Model on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/device-model/</link>
+    <description>Recent content in Device Model on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Fri, 21 Nov 2025 22:42:34 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/device-model/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr 堆栈回溯</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-%E5%A0%86%E6%A0%88%E5%9B%9E%E6%BA%AF/</link>
+      <pubDate>Fri, 21 Nov 2025 22:42:34 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-%E5%A0%86%E6%A0%88%E5%9B%9E%E6%BA%AF/</guid>
+      <description>&lt;p&gt;堆栈回溯（Stack Trace 或 Stack Backtrace）是程序在运行时，当发生异常、错误或主动调试时，打印出的当前调用栈（Call Stack）信息。它能够帮助开发者了解程序在特定时刻的执行状态，对于调试和诊断程序问题非常有用。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr 设备初始化顺序</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E8%AE%BE%E5%A4%87%E5%88%9D%E5%A7%8B%E5%8C%96%E7%AD%89%E7%BA%A7/</link>
+      <pubDate>Fri, 07 Mar 2025 12:15:46 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E8%AE%BE%E5%A4%87%E5%88%9D%E5%A7%8B%E5%8C%96%E7%AD%89%E7%BA%A7/</guid>
+      <description>&lt;p&gt;在一个主板上会有众多的设备，而这些设备的初始化顺序是有要求的，例如在一个 esp32 上有一个 i2c 设备，在初始化的时候需要先初始化 i2c 设备，然后再初始化其他依赖 i2c 的设备。在 Zephyr 中就通过设备初始化等级和优先级和设备树来控制设备的初始化顺序。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr 设备驱动与设备驱动实现</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E4%B8%8E%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E5%AE%9E%E7%8E%B0/</link>
+      <pubDate>Wed, 05 Feb 2025 22:40:45 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E4%B8%8E%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E5%AE%9E%E7%8E%B0/</guid>
+      <description>&lt;h2 id=&#34;标准驱动程序&#34;&gt;&#xA;  标准驱动程序&#xA;  &lt;a class=&#34;heading-link&#34; href=&#34;#%e6%a0%87%e5%87%86%e9%a9%b1%e5%8a%a8%e7%a8%8b%e5%ba%8f&#34;&gt;&#xA;    &lt;i class=&#34;fa fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;链接到标题&#34;&gt;&lt;/i&gt;&#xA;    &lt;span class=&#34;sr-only&#34;&gt;链接到标题&lt;/span&gt;&#xA;  &lt;/a&gt;&#xA;&lt;/h2&gt;&#xA;&lt;p&gt;在 Zephyr 的文档中提到无论那种主板都需要实现下面 4 种驱动&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;strong&gt;Interrupt controller&lt;/strong&gt;：内核中断管理子系统需要该驱动&lt;/li&gt;&#xA;&lt;li&gt;&lt;strong&gt;Timer&lt;/strong&gt;: 内核系统时钟与硬件时钟子系统需要该驱动&lt;/li&gt;&#xA;&lt;li&gt;&lt;strong&gt;Serial communication&lt;/strong&gt;: 内核系统控制台 (console) 需要该驱动&lt;/li&gt;&#xA;&lt;li&gt;&lt;strong&gt;Entropy&lt;/strong&gt;: 为随机数子系统提供熵数源&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;但从实践上来看** Entropy **驱动并不是必须。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr 设备模型与驱动 API</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-%E8%AE%BE%E5%A4%87%E6%A8%A1%E5%9E%8B%E4%B8%8E%E9%A9%B1%E5%8A%A8api/</link>
+      <pubDate>Tue, 04 Feb 2025 19:51:41 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-%E8%AE%BE%E5%A4%87%E6%A8%A1%E5%9E%8B%E4%B8%8E%E9%A9%B1%E5%8A%A8api/</guid>
+      <description>&lt;p&gt;Zephyr 设备驱动模型是一种用于定义通用 API（应用程序接口）与设备驱动实现之间的关联关系的架构。如下图所示，该模型可分为三个不同的组成部分。&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;https://lgl88911.github.io/zephyr/zephyr-%E8%AE%BE%E5%A4%87%E6%A8%A1%E5%9E%8B%E4%B8%8E%E9%A9%B1%E5%8A%A8api/zdm_hu_14a8bc8c5fd2cd67.webp&#34;&#xA;       srcset=&#34;https://lgl88911.github.io/zephyr/zephyr-%E8%AE%BE%E5%A4%87%E6%A8%A1%E5%9E%8B%E4%B8%8E%E9%A9%B1%E5%8A%A8api/zdm_hu_6bbc30b0147e941.webp 480w, https://lgl88911.github.io/zephyr/zephyr-%E8%AE%BE%E5%A4%87%E6%A8%A1%E5%9E%8B%E4%B8%8E%E9%A9%B1%E5%8A%A8api/zdm_hu_50afa6e9fad591b8.webp 768w, https://lgl88911.github.io/zephyr/zephyr-%E8%AE%BE%E5%A4%87%E6%A8%A1%E5%9E%8B%E4%B8%8E%E9%A9%B1%E5%8A%A8api/zdm_hu_14a8bc8c5fd2cd67.webp 1200w&#34;&#xA;       sizes=&#34;(max-width: 768px) 100vw, 860px&#34;&#xA;       width=&#34;1200&#34; height=&#34;338&#34;&#xA;       alt=&#34;zdm&#34;&#xA;       &#xA;       loading=&#34;eager&#34;&#xA;       decoding=&#34;async&#34;&#xA;       fetchpriority=&#34;high&#34;&gt;&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

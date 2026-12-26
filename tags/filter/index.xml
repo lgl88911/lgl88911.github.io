@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Filter on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/filter/</link>
+    <description>Recent content in Filter on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Tue, 03 May 2022 20:18:24 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/filter/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr日志使用指南-运行时日志过滤</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E6%97%A5%E5%BF%97%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97-%E8%BF%90%E8%A1%8C%E6%97%B6%E6%97%A5%E5%BF%97%E8%BF%87%E6%BB%A4/</link>
+      <pubDate>Tue, 03 May 2022 20:18:24 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E6%97%A5%E5%BF%97%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97-%E8%BF%90%E8%A1%8C%E6%97%B6%E6%97%A5%E5%BF%97%E8%BF%87%E6%BB%A4/</guid>
+      <description>&lt;p&gt;本文说明如何进行运行时日志消息过滤。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr日志使用指南-编译时日志过滤</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E6%97%A5%E5%BF%97%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97-%E6%97%A5%E5%BF%97%E8%BF%87%E6%BB%A4/</link>
+      <pubDate>Tue, 03 May 2022 11:50:17 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E6%97%A5%E5%BF%97%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97-%E6%97%A5%E5%BF%97%E8%BF%87%E6%BB%A4/</guid>
+      <description>&lt;p&gt;本文说明如何进行编译时日志消息过滤。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr log系统原理之filter</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-log%E7%B3%BB%E7%BB%9F%E5%8E%9F%E7%90%86%E4%B9%8Bfilter/</link>
+      <pubDate>Sun, 07 Apr 2019 09:16:32 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-log%E7%B3%BB%E7%BB%9F%E5%8E%9F%E7%90%86%E4%B9%8Bfilter/</guid>
+      <description>&lt;p&gt;本文说明Zephyr log系统如何执行log过滤显示。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

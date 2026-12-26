@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr 硬件模型 v2 介绍 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文介绍说明Zephyr hwmv2">
+<meta name="keywords" content="Zephyr">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr 硬件模型 v2 介绍">
+  <meta name="twitter:description" content="本文介绍说明Zephyr hwmv2">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E7%A1%AC%E4%BB%B6%E6%A8%A1%E5%9E%8Bv2%E4%BB%8B%E7%BB%8D/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr 硬件模型 v2 介绍">
+  <meta property="og:description" content="本文介绍说明Zephyr hwmv2">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2024-03-24T15:35:47+08:00">
+    <meta property="article:modified_time" content="2024-03-24T15:35:47+08:00">
+    <meta property="article:tag" content="Zephyr">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E7%A1%AC%E4%BB%B6%E6%A8%A1%E5%9E%8Bv2%E4%BB%8B%E7%BB%8D/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2024-03-24T07:35:47" data-pagefind-meta="date:2024-03-24"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E7%A1%AC%E4%BB%B6%E6%A8%A1%E5%9E%8Bv2%E4%BB%8B%E7%BB%8D/">
+              Zephyr 硬件模型 v2 介绍
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2024-03-24T15:35:47&#43;08:00">
+                  2024-03-24
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：7 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/zephyr/">Zephyr</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>Zephyr v3.6.0 发布后将硬件模型切换到 v2 版本，并且计划 v3.7.0 后只支持新的硬件模型。</p>
+<h2 id="原因">
+  原因
+  <a class="heading-link" href="#%e5%8e%9f%e5%9b%a0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>原来的硬件模型如下</p>
+<pre tabindex="0"><code>&lt;SOC_ROOT&gt;/soc/&lt;ARCH&gt;/&lt;SOC_FAMILY&gt;/...
+&lt;BOARD_ROOT&gt;/boards/&lt;ARCH&gt;/&lt;BOARD_NAME&gt;/...
+</code></pre><p>这种硬件模型主要用于单个 CPU 或单个 SMP cluster 的简单微控制器，而随着嵌入式行业的发展异构 AMP SoC 越来越多，这种硬件模型会遇到下面问题：</p>
+<ul>
+<li>不支持一块主板有多个 SoC</li>
+<li>多核异构的 SoC(虽然目前支持 AMP，无法为具有不同架构 CPU 的 AMP SoC 定义单个板目录或 SoC 目录)</li>
+<li>不支持主板SoC变体</li>
+<li>不支持主板选择 SoC</li>
+</ul>
+<p>因此Zephyr在 2022 年 11 月提出改善对 AMP Soc 支持的计划 <a href="https://github.com/zephyrproject-rtos/zephyr/issues/51833"  class="external-link" target="_blank" rel="noopener">https://github.com/zephyrproject-rtos/zephyr/issues/51833</a>，其中一项就是修改硬件模型 <a href="https://github.com/zephyrproject-rtos/zephyr/issues/51831"  class="external-link" target="_blank" rel="noopener">https://github.com/zephyrproject-rtos/zephyr/issues/51831</a></p>
+<h2 id="现状">
+  现状
+  <a class="heading-link" href="#%e7%8e%b0%e7%8a%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>切换到新的硬件模型是一项改动范围非常大的工作，从 2022.11 月开始一直到现在(2024.3) 都在逐步进行中， 目前 v2 模型已经进入主线。</p>
+<p>详细细节可以参考：
+<a href="https://github.com/zephyrproject-rtos/zephyr/issues/51831"  class="external-link" target="_blank" rel="noopener">https://github.com/zephyrproject-rtos/zephyr/issues/51831</a></p>
+<p>提交记录可以参考：
+<a href="https://github.com/zephyrproject-rtos/zephyr/commit/8dc3f856229ce083c956aa301c31a23e65bd8cd8"  class="external-link" target="_blank" rel="noopener">https://github.com/zephyrproject-rtos/zephyr/commit/8dc3f856229ce083c956aa301c31a23e65bd8cd8</a></p>
+<h2 id="硬件模型-v2">
+  硬件模型 v2
+  <a class="heading-link" href="#%e7%a1%ac%e4%bb%b6%e6%a8%a1%e5%9e%8b-v2">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>v2 模型的目录结构被调整为如下，主要思想就是改以体系结构划分为供应商划分，这样异构 SoC 就不会因为含有多种体系结构的内核而不知道放那个目录合适。</p>
+<pre tabindex="0"><code>&lt;SOC_ROOT&gt;/soc/&lt;VENDOR&gt;/&lt;SOC_FAMILY&gt;/...
+&lt;BOARD_ROOT&gt;/&lt;VENDOR&gt;/&lt;BOARD_NAME&gt;/...
+</code></pre><p>为方便说明后续将&quot;硬件模型 v2&quot;简称为&quot;hwmv2&quot;。本文后续的说明会涉及到主板目录的文件，但本文主旨不是说明如何建立 hwmv2 下的主板。</p>
+<h3 id="soc">
+  SOC
+  <a class="heading-link" href="#soc">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="基本概念">
+  基本概念
+  <a class="heading-link" href="#%e5%9f%ba%e6%9c%ac%e6%a6%82%e5%bf%b5">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>对于一个供应商 SoC 在逻辑上的划分如下：</p>
+<ul>
+<li>Vendor: SoC 供应商</li>
+<li>SoC family：许多不同的 SoC 具有相似的特性和功能，并且供应商通常将它们一起命名和销售，例如 nxp 的 imx-rt 家族</li>
+<li>SoC series：一个或多个 SoC 或 SoC 系列具有足够的共同点，可以将它们视为相关且属于单一系列名称，例如 rt10xx 系列</li>
+<li>SoC: 片上系统，即包含至少一个 CPU 集群(又至少有一个 CPU 核心) 以及外设和内存的集成电路，例如 rt1062</li>
+</ul>
+<p>对于一颗 SoC，其处理器的物理划分如下：</p>
+<ul>
+<li>CPU cluster: 一组一个或多个 CPU 核心，全部在同一地址空间内以对称(SMP) 配置执行同一映像。只有相同架构的 CPU 核心才能位于单个集群中。多个 CPU 集群(每个核心一个或多个) 可以共存于同一个 SoC 中。</li>
+<li>CPU core：具有自己的程序计数器的单个处理单元，顺序执行程序指令。 CPU 核心是 CPU 集群的一部分，CPU 集群可以包含一个或多个核心。</li>
+</ul>
+<p>以上从 Vendor 到 SoC，是芯片供应商根据 SOC 的特点进行逻辑划分，从 SoC 到 core 是实际的物理构成关系，如下图：</p>
+<p><img src="/zephyr/zephyr%E7%A1%AC%E4%BB%B6%E6%A8%A1%E5%9E%8Bv2%E4%BB%8B%E7%BB%8D/hwm2_hu_2f4fc2514ae2db1f.webp"
+       srcset="/zephyr/zephyr%E7%A1%AC%E4%BB%B6%E6%A8%A1%E5%9E%8Bv2%E4%BB%8B%E7%BB%8D/hwm2_hu_36caf8a26489351f.webp 480w, /zephyr/zephyr%E7%A1%AC%E4%BB%B6%E6%A8%A1%E5%9E%8Bv2%E4%BB%8B%E7%BB%8D/hwm2_hu_d55631a3fce01937.webp 768w, /zephyr/zephyr%E7%A1%AC%E4%BB%B6%E6%A8%A1%E5%9E%8Bv2%E4%BB%8B%E7%BB%8D/hwm2_hu_2f4fc2514ae2db1f.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="561"
+       alt="hwm2"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<p>以 nxp 为例说明 Vendor 到 SoC 的关系</p>
+<p><img src="/zephyr/zephyr%E7%A1%AC%E4%BB%B6%E6%A8%A1%E5%9E%8Bv2%E4%BB%8B%E7%BB%8D/vendor_hu_58dab8badf18b54b.webp"
+       srcset="/zephyr/zephyr%E7%A1%AC%E4%BB%B6%E6%A8%A1%E5%9E%8Bv2%E4%BB%8B%E7%BB%8D/vendor_hu_88e3d47f285c27ad.webp 480w, /zephyr/zephyr%E7%A1%AC%E4%BB%B6%E6%A8%A1%E5%9E%8Bv2%E4%BB%8B%E7%BB%8D/vendor_hu_ae9c34fcf9968ce6.webp 768w, /zephyr/zephyr%E7%A1%AC%E4%BB%B6%E6%A8%A1%E5%9E%8Bv2%E4%BB%8B%E7%BB%8D/vendor_hu_58dab8badf18b54b.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="620"
+       alt="vendor"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>以 rt1060 和 imx8m plus 为例说明 SoC 内部处理器的关系</p>
+<p><img src="/zephyr/zephyr%E7%A1%AC%E4%BB%B6%E6%A8%A1%E5%9E%8Bv2%E4%BB%8B%E7%BB%8D/rt1060_hu_bcbb648348b444c9.webp"
+       srcset="/zephyr/zephyr%E7%A1%AC%E4%BB%B6%E6%A8%A1%E5%9E%8Bv2%E4%BB%8B%E7%BB%8D/rt1060_hu_bcbb648348b444c9.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="186"
+       alt="rt1060"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>rt1060 只有一个 CPU cluster，内部只有一个 CPU core，也就是只有一颗 Cortex-M7</p>
+<p><img src="/zephyr/zephyr%E7%A1%AC%E4%BB%B6%E6%A8%A1%E5%9E%8Bv2%E4%BB%8B%E7%BB%8D/imx8mp_hu_9a9d708e8a79b98d.webp"
+       srcset="/zephyr/zephyr%E7%A1%AC%E4%BB%B6%E6%A8%A1%E5%9E%8Bv2%E4%BB%8B%E7%BB%8D/imx8mp_hu_9a9d708e8a79b98d.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="221"
+       alt="imx8mp"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>imx8m plus 有三个 CPU cluster，其中一个含有 4 颗 Cortex-A53，一个含有个一颗 Cortex-M7，一个含有 1 颗 HiFi 4 的 Audio DSP</p>
+<h4 id="soc-hwmv2">
+  SoC hwmv2
+  <a class="heading-link" href="#soc-hwmv2">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>Zephyr 基于上面的划分制定 hwmv2 的 soc 目录结构为 <code>soc/&lt;vendor&gt;/&lt;familys&gt;/&lt;series&gt;/</code>
+例如:</p>
+<p>对于 nxp 的 rt1062，对应的 soc 目录就是 <code>soc/nxp/imxrt/imrt10xx</code></p>
+<p>对于 nxp 的 mimx8ml8, 对应的 soc 目录就是 <code>soc/nxp/imx/imx8m</code></p>
+<p>当 soc 有多个 CPU cluster 时，且不同的 CPU cluster 下会有不同的架构实现，这时会再建立一层 CPU cluster 目录，例如针对 <code>mimx8ml8</code> 就在 <code>soc/nxp/imx/imx8m</code> 下多三个目录 <code>adsp</code>，<code>a53</code>, <code>m7</code>。</p>
+<p>在 familys 目录下，会放一个 soc.yml，用于描述当前 SoC familys 的组成情况，描述的最小粒度到 clusers，也就是最多到 CPU 架构，例如 <code>zephyr/soc/nxp/imxrt/soc.yml</code></p>
+<pre tabindex="0"><code>family:
+- name: nxp_imxrt
+  series:
+  - name: imxrt10xx
+    socs:
+    - name: mimxrt1011
+    - name: mimxrt1015
+    - name: mimxrt1021
+    - name: mimxrt1024
+    - name: mimxrt1042
+    - name: mimxrt1051
+    - name: mimxrt1052
+    - name: mimxrt1061
+    - name: mimxrt1062
+    - name: mimxrt1064
+  - name: imxrt11xx
+    socs:
+    - name: mimxrt1166
+      cpuclusters:
+      - name: cm7
+      - name: cm4
+    - name: mimxrt1176
+      cpuclusters:
+      - name: cm7
+      - name: cm4
+  - name: imxrt5xx
+    socs:
+    - name: mimxrt595s
+      cpuclusters:
+      - name: cm33
+      - name: f1
+  - name: imxrt6xx
+    socs:
+    - name: mimxrt685s
+</code></pre><p>nxp_imxrt 家族下含有 imxrt10xx, imxrt11xx, imxrt5xx, imxrt6xx 四个系列。imxrt10xx 系列下有 mimxrt1011~mimxrt1064 共计 10 种 SoC, imxrt11xx 系列下有 mimxrt1166 和 mimxrt1176 两种 SoC, mimxrt1166 这种 SoC 下有 cortex-m7 和 cortex-m4 两种架构的 CPU cluser。
+soc.yml 的</p>
+<h3 id="主板">
+  主板
+  <a class="heading-link" href="#%e4%b8%bb%e6%9d%bf">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>主板(board) ，是一个具有一组已定义的设备和功能的目标系统，可以加载并执行应用程序映像。它可以是实际的硬件系统，也可以是在 QEMU 下运行的模拟系统。一个电路板可以包含一个或多个 SoC。</p>
+<p>Zephyr 基于vendor的划分制定 hwmv2 的 board 目录结构为 <code>boards/&lt;vendor&gt;/&lt;board_name&gt;/</code>, 这里的 vendor 是指主板的供应商，例如:
+对于 madmachine 制造的 mm_feather，其目录就是 <code>boards/madmachine/mm_feather</code>。</p>
+<p>在 hwmv2 下每个 board 下都会有一个 borad.yml 用于描述主板的高级元数据(例如板名称、其 SoC 和变体) 的 YAML 文件。例如下面示例就描述了 mm_feather 的供应商为 madmachine, 使用的 soc 是 mimxrt1062</p>
+<pre tabindex="0"><code>board:
+  name: mm_feather
+  vendor: madmachine
+  socs:
+    - name: mimxrt1062
+</code></pre><p>board.yml 的框架如下，可以针对 board 的情况进行描述</p>
+<pre tabindex="0"><code>board:
+  name: &lt;board-name&gt;
+  vendor: &lt;board-vendor&gt;
+  revision:
+    format: &lt;major.minor.patch|letter|number|custom&gt;
+    default: &lt;default-revision-value&gt;
+    exact: &lt;true|false&gt;
+    revisions:
+    - name: &lt;revA&gt;
+    - name: &lt;revB&gt;
+      ...
+  socs:
+  - name: &lt;soc-1&gt;
+    variants:
+    - name: &lt;variant-1&gt;
+    - name: &lt;variant-2&gt;
+      variants:
+      - name: &lt;sub-variant-2-1&gt;
+        ...
+  - name: &lt;soc-2&gt;
+    ...
+</code></pre><p>以上的含义如下</p>
+<ul>
+<li>
+<p>board</p>
+<ul>
+<li>name: 主板名</li>
+<li>vendor：主板供应商</li>
+<li>revision：主板修订版本信息，一个主板会有多个修订版本</li>
+<li>socs：主板上的 soc，一个主板上可能会有多个 soc</li>
+</ul>
+</li>
+<li>
+<p>revision</p>
+<ul>
+<li>format: 描述修订版 revisions 的格式，下面三种参数
+<ul>
+<li>major.minor.patch: 位数的修订版本，例如 1.2.3</li>
+<li>number ：整数修订版本， 例如 12</li>
+<li>letter: A 到 Z 单个字母修订版本，例如 A</li>
+</ul>
+</li>
+<li>exact：精确匹配修订版本，ture 表示精确匹配，false 或者无该元素时为模糊匹配</li>
+<li>default：默认使用的修订版值</li>
+<li>revisions：下面是支持的修订版号，一个 name 对应一个版本号</li>
+</ul>
+</li>
+<li>
+<p>socs</p>
+<ul>
+<li>name：主板上 soc 的名称，可以有多个</li>
+<li>variants：一个 soc 支持多个变体，每个变体下面又支持多个子变体</li>
+</ul>
+</li>
+</ul>
+<h4 id="多核支持">
+  多核支持
+  <a class="heading-link" href="#%e5%a4%9a%e6%a0%b8%e6%94%af%e6%8c%81">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>在 hwmv2 下通过 board.yml 来定义主板，使主板具有更高的灵活性。多核 SoC 的 cpu cluster，会从 soc.yml 继承，因此不需要特别列出 cpucluster，只有在多核变体需要指定使用其中cpucluster才需要列出。</p>
+<p>下面以 <code>zephyr/boards/nxp/imx8mp_evk/</code> 举例说明，<code>board.yml</code> 内容如下</p>
+<pre tabindex="0"><code>board:
+  name: imx8mp_evk
+  vendor: nxp
+  socs:
+  - name: mimx8ml8
+    variants:
+    - name: smp
+      cpucluster: a53
+    - name: ddr
+      cpucluster: m7
+</code></pre><p>主板名为 imx8mp_evk，制造商为 nxp， 上面有一颗 mimx8nl8 的多核 soc, soc 有两个变体，一个变体叫 smp，使用 a53，另一个变体为 ddr 使用 m7。</p>
+<p>主板的多核识别符可以用 <code>board-name[@revision][/SoC[/CPU cluster][/variant]]</code> 来表示。</p>
+<p>如果不使用变体，主板多核的识别符为</p>
+<ul>
+<li>imx8mp_evk/mimx8ml8/adsp</li>
+<li>imx8mp_evk/mimx8ml8/a53</li>
+</ul>
+<p>主板多核变体的识别符：</p>
+<ul>
+<li>imx8mp_evk/mimx8ml8/m7/ddr</li>
+<li>imx8mp_evk/mimx8ml8/a53/smp</li>
+</ul>
+<p>同一 board 下要为多核进行不同的构建，还需要创建对应的 dts/配置文件/yaml 文件，按照如下方式进行命名</p>
+<pre tabindex="0"><code>&lt;board&gt;_&lt;soc&gt;_&lt;cpu_cluster&gt;_&lt;variants&gt;_&lt;revision&gt;.yaml
+&lt;board&gt;_&lt;soc&gt;_&lt;cpu_cluster&gt;_&lt;variants&gt;_&lt;revision&gt;.dts
+&lt;board&gt;_&lt;soc&gt;_&lt;cpu_cluster&gt;_&lt;variants&gt;_&lt;revision&gt;_defconfig
+</code></pre><p>例如 imx8mp_evk/mimx8ml8/m7/ddr 的如下</p>
+<pre tabindex="0"><code>imx8mp_evk_mimx8ml8_m7_ddr.yaml
+imx8mp_evk_mimx8ml8_m7_ddr.dts
+imx8mp_evk_mimx8ml8_m7_ddr_defconfig
+</code></pre><p>dts/配置文件根据多核使用硬件需求进行配置，细节不在本文的说明范围内，yaml 文件里面要指明主板的识别符，例如 imx8mp_evk_mimx8ml8_m7_ddr.yaml 的内容</p>
+<pre tabindex="0"><code>identifier: imx8mp_evk/mimx8ml8/m7/ddr
+name: NXP i.MX8M Plus EVK(DDR)
+type: mcu
+arch: arm
+ram: 2048
+flash: 2048
+toolchain:
+  - zephyr
+  - gnuarmemb
+  - xtools
+testing:
+  ignore_tags:
+    - net
+    - bluetooth
+supported:
+  - uart
+vendor: nxp
+</code></pre><p>为 ddr 多核变体构建时，执行编译 <code>west build -b imx8mp_evk/mimx8ml8/m7/ddr sample/hello_wrold</code> 就会使用 <code>imx8mp_evk_mimx8ml8_m7_ddr.dts</code> 和 <code>imx8mp_evk_mimx8ml8_m7_ddr_defconfig</code> 进行构建。</p>
+<h4 id="单核支持">
+  单核支持
+  <a class="heading-link" href="#%e5%8d%95%e6%a0%b8%e6%94%af%e6%8c%81">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>hwmv2 也能很好的兼容使用单核的 SoC，以 mm_feater 为例 <code>zephyr/boards/madmachine/mm_feather/board.yml</code></p>
+<pre tabindex="0"><code>board:
+  name: mm_feather
+  vendor: madmachine
+  socs:
+    - name: mimxrt1062
+</code></pre><p>主板名为 mm_feather，制造商为 madmachine， 上面有一颗 mimxrt1062 的单核 soc。
+对应的单核 <code>zephyr/boards/madmachine/mm_feather/mm_feather.yaml</code></p>
+<pre tabindex="0"><code>identifier: mm_feather
+name: MM MM-FEATHER
+type: mcu
+arch: arm
+toolchain:
+  - zephyr
+  - gnuarmemb
+  - xtools
+ram: 32768
+flash: 8192
+supported:
+  - counter
+  - sdhc
+  - gpio
+  - i2c
+  - dma
+  - uart
+  - pwm
+  - spi
+vendor: nxp
+</code></pre><p>可以看到其标识符号为 mm_feather，和原来的硬件模型兼容，仍然可以做 <code>west build -b mm_feather sample/hello_world</code></p>
+<h4 id="多-soc-支持">
+  多 SoC 支持
+  <a class="heading-link" href="#%e5%a4%9a-soc-%e6%94%af%e6%8c%81">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>hwmv2 也引入了对一个主板上多个 SoC 的支持，以 Carbon 为例 <code>zephyr/boards/96boards/carbon/board.yml</code></p>
+<pre tabindex="0"><code>board:
+  name: 96b_carbon
+  vendor: 96boards
+  socs:
+  - name: stm32f401xe
+  - name: nrf51822
+</code></pre><p>主板名为 96b_carbon，制造商为 96boards， 上面有两颗 soc，一颗为 stm32f401xe，另一颗为 nrf51822。
+stm32f401xe 对应到 <code>zephyr/boards/96boards/carbon/96b_carbon_stm32f401xe.yaml</code> 内容为</p>
+<pre tabindex="0"><code>identifier: 96b_carbon/stm32f401xe
+name: 96Boards Carbon
+type: mcu
+arch: arm
+toolchain:
+  - zephyr
+  - gnuarmemb
+  - xtools
+supported:
+  - gpio
+  - ble
+  - i2c
+  - counter
+  - spi
+  - usb_device
+ram: 96
+flash: 512
+vendor: 96boards
+</code></pre><p>nrf51822 对应到 <code>zephyr/boards/96boards/carbon/96b_carbon_nrf51822.yaml</code> 内容为</p>
+<pre tabindex="0"><code>identifier: 96b_carbon/nrf51822
+name: 96Boards Carbon(nRF51)
+type: mcu
+arch: arm
+ram: 32
+flash: 256
+toolchain:
+  - zephyr
+  - gnuarmemb
+  - xtools
+supported:
+  - ble
+vendor: seeed
+</code></pre><p>做 <code>west build -b 96b_carbon/stm32f401xe app_main/</code> 可以编译出 stm32f401xe 需要的镜像。</p>
+<p>做 <code>west build -b 96b_carbon/nrf51822 app_cp/</code> 可以编译出 nrf51822 需要的镜像。</p>
+<h4 id="对修订版的支持">
+  对修订版的支持
+  <a class="heading-link" href="#%e5%af%b9%e4%bf%ae%e8%ae%a2%e7%89%88%e7%9a%84%e6%94%af%e6%8c%81">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>hwmv2 也兼容对多个主板修订版的支持，以 nucleo_f030r8 为例 <code>zephyr/boards/st/nucleo_f030r8/board.yml</code></p>
+<pre tabindex="0"><code>board:
+  name: nucleo_f030r8
+  vendor: st
+  revision:
+    format: number
+    default: &#34;1&#34;
+    revisions:
+      - name: &#34;1&#34;
+      - name: &#34;2&#34;
+  socs:
+    - name: stm32f030x8
+</code></pre><p>主板名为 nucleo_f030r8，制造商为 st， 上面有一颗 stm32f030x8，主板支持两个版本，版本以数字标识分别为 1 和 2，默认使用版本 1
+版本 1 对应到 <code>zephyr/boards/st/nucleo_f030r8/nucleo_f030r8_1.yaml</code> 内容</p>
+<pre tabindex="0"><code>identifier: nucleo_f030r8
+name: ST Nucleo F030R8
+type: mcu
+arch: arm
+toolchain:
+  - zephyr
+  - gnuarmemb
+  - xtools
+ram: 8
+flash: 64
+supported:
+  - arduino_gpio
+  - arduino_i2c
+  - arduino_spi
+  - i2c
+  - spi
+  - gpio
+  - watchdog
+  - adc
+testing:
+  ignore_tags:
+    - net
+    - bluetooth
+vendor: st
+</code></pre><p>版本 2 对应到 <code>zephyr/boards/st/nucleo_f030r8/nucleo_f030r8_2.yaml</code> 内容为</p>
+<pre tabindex="0"><code>identifier: nucleo_f030r8@2
+name: ST Nucleo F030R8
+type: mcu
+arch: arm
+toolchain:
+  - zephyr
+  - gnuarmemb
+  - xtools
+ram: 8
+flash: 64
+supported:
+  - arduino_gpio
+  - arduino_i2c
+  - arduino_spi
+  - i2c
+  - spi
+  - gpio
+  - watchdog
+  - adc
+testing:
+  ignore_tags:
+    - net
+    - bluetooth
+vendor: st
+</code></pre><p>做 <code>west build -b nucleo_f030r8 sample/hello</code> 可以编译出默认主板版本 1 需要的镜像。</p>
+<p>做 <code>west build -b nucleo_f030r8@2 sample/hello</code> 可以编译出主板版本 2 需要的镜像。</p>
+<h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://docs.zephyrproject.org/latest/hardware/porting/board_porting.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/hardware/porting/board_porting.html</a></p>
+<p><a href="https://github.com/zephyrproject-rtos/zephyr/files/13953224/Zephyr_arch_wg_HWMv2.pptx"  class="external-link" target="_blank" rel="noopener">https://github.com/zephyrproject-rtos/zephyr/files/13953224/Zephyr_arch_wg_HWMv2.pptx</a></p>
+
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8e%9f%e5%9b%a0">原因</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%8e%b0%e7%8a%b6">现状</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-硬件模型-v2" aria-label="展开「硬件模型 v2」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e7%a1%ac%e4%bb%b6%e6%a8%a1%e5%9e%8b-v2">硬件模型 v2</a>
+    </div>
+    <ul id="toc-硬件模型-v2">
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-soc" aria-label="展开「SOC」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#soc">SOC</a>
+    </div>
+    <ul id="toc-soc">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%9f%ba%e6%9c%ac%e6%a6%82%e5%bf%b5">基本概念</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#soc-hwmv2">SoC hwmv2</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-主板" aria-label="展开「主板」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e4%b8%bb%e6%9d%bf">主板</a>
+    </div>
+    <ul id="toc-主板">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%a4%9a%e6%a0%b8%e6%94%af%e6%8c%81">多核支持</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8d%95%e6%a0%b8%e6%94%af%e6%8c%81">单核支持</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%a4%9a-soc-%e6%94%af%e6%8c%81">多 SoC 支持</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%af%b9%e4%bf%ae%e8%ae%a2%e7%89%88%e7%9a%84%e6%94%af%e6%8c%81">对修订版的支持</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2024-03-08</span>
+      <a href="/zephyr/zephyr-settings%E5%AD%90%E7%B3%BB%E7%BB%9F-%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E/">Zephyr Settings 子系统 使用说明</a>
+    </li>
+    <li>
+      <span class="date">2024-02-26</span>
+      <a href="/zephyr/zephyr%E5%9C%A8esp32c3%E4%B8%8A%E7%9A%84%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/">Zephyr 在 esp32c3 上的启动流程</a>
+    </li>
+    <li>
+      <span class="date">2024-02-25</span>
+      <a href="/zephyr/zephyr-v3.6.0-%E5%8F%91%E5%B8%83/">Zephyr V3.6.0 发布</a>
+    </li>
+    <li>
+      <span class="date">2024-01-30</span>
+      <a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E8%B0%83%E8%AF%95%E5%B7%A5%E5%85%B7object-cores%E5%8E%9F%E7%90%86%E7%AE%80%E8%A6%81%E5%8F%8A%E4%BD%BF%E7%94%A8%E7%8A%B6%E6%80%81/">Zephyr 内核调试工具 Object Cores 原理简要及使用状态</a>
+    </li>
+    <li>
+      <span class="date">2024-01-03</span>
+      <a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E8%B0%83%E8%AF%95%E5%B7%A5%E5%85%B7object-cores/">Zephyr 内核调试工具 Object Cores</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

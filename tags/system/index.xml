@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>System on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/system/</link>
+    <description>Recent content in System on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sat, 10 Sep 2022 20:09:07 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/system/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr系统线程</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%B3%BB%E7%BB%9F%E7%BA%BF%E7%A8%8B/</link>
+      <pubDate>Sat, 10 Sep 2022 20:09:07 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%B3%BB%E7%BB%9F%E7%BA%BF%E7%A8%8B/</guid>
+      <description>&lt;p&gt;本文说明Zephyr系统线程和使用配置事项。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

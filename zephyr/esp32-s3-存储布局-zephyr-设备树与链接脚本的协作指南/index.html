@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  ESP32 S3 存储布局：Zephyr 设备树与链接脚本的协作指南 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="理解存储布局对优化 Zephyr 内存有重要意义，本文将详细介绍 ESP32 S3 的存储布局，以及 Zephyr 上设备树与链接脚本是如何协作体现这一布局的，并优化调整Zephyr在esp32 s3上可用的SRAM大小。">
+<meta name="keywords" content="Zephyr">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ESP32 S3 存储布局：Zephyr 设备树与链接脚本的协作指南">
+  <meta name="twitter:description" content="理解存储布局对优化 Zephyr 内存有重要意义，本文将详细介绍 ESP32 S3 的存储布局，以及 Zephyr 上设备树与链接脚本是如何协作体现这一布局的，并优化调整Zephyr在esp32 s3上可用的SRAM大小。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/esp32-s3-%E5%AD%98%E5%82%A8%E5%B8%83%E5%B1%80-zephyr-%E8%AE%BE%E5%A4%87%E6%A0%91%E4%B8%8E%E9%93%BE%E6%8E%A5%E8%84%9A%E6%9C%AC%E7%9A%84%E5%8D%8F%E4%BD%9C%E6%8C%87%E5%8D%97/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="ESP32 S3 存储布局：Zephyr 设备树与链接脚本的协作指南">
+  <meta property="og:description" content="理解存储布局对优化 Zephyr 内存有重要意义，本文将详细介绍 ESP32 S3 的存储布局，以及 Zephyr 上设备树与链接脚本是如何协作体现这一布局的，并优化调整Zephyr在esp32 s3上可用的SRAM大小。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2025-09-06T10:01:16+08:00">
+    <meta property="article:modified_time" content="2025-09-06T10:01:16+08:00">
+    <meta property="article:tag" content="Zephyr">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/esp32-s3-%E5%AD%98%E5%82%A8%E5%B8%83%E5%B1%80-zephyr-%E8%AE%BE%E5%A4%87%E6%A0%91%E4%B8%8E%E9%93%BE%E6%8E%A5%E8%84%9A%E6%9C%AC%E7%9A%84%E5%8D%8F%E4%BD%9C%E6%8C%87%E5%8D%97/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2025-09-06T02:01:16" data-pagefind-meta="date:2025-09-06"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/esp32-s3-%E5%AD%98%E5%82%A8%E5%B8%83%E5%B1%80-zephyr-%E8%AE%BE%E5%A4%87%E6%A0%91%E4%B8%8E%E9%93%BE%E6%8E%A5%E8%84%9A%E6%9C%AC%E7%9A%84%E5%8D%8F%E4%BD%9C%E6%8C%87%E5%8D%97/">
+              ESP32 S3 存储布局：Zephyr 设备树与链接脚本的协作指南
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2025-09-06T10:01:16&#43;08:00">
+                  2025-09-06
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：8 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/zephyr/">Zephyr</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>理解存储布局对优化 Zephyr 内存有重要意义，本文将详细介绍 ESP32 S3 的存储布局，以及 Zephyr 上设备树与链接脚本是如何协作体现这一布局的，并优化调整Zephyr在esp32 s3上可用的SRAM大小。</p>
+<h2 id="esp32-s3-地址空间--存储简介">
+  ESP32 S3 地址空间 &amp; 存储简介
+  <a class="heading-link" href="#esp32-s3-%e5%9c%b0%e5%9d%80%e7%a9%ba%e9%97%b4--%e5%ad%98%e5%82%a8%e7%ae%80%e4%bb%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>ESP32 S3 系统由两个哈佛结构 Xtensa® LX7 CPU 构成，这两个 CPU 能够访问的地址空间范围完全一致。</p>
+<h3 id="地址空间">
+  地址空间
+  <a class="heading-link" href="#%e5%9c%b0%e5%9d%80%e7%a9%ba%e9%97%b4">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>ESP32 S3 有 4GB 的地址空间，地址 0x4000_0000 以下的部分属于数据总线的地址范围，地址 0x4000_0000 ~ 0x4FFF_FFFF 部分为指令总线的地址范围，地址 0x5000_0000 及以上的部分是数据总线与指令总线共用的地址范围。</p>
+<p>下面是系统结构与地址映射结构(图片来源：esp32 s3 技术参考手册)</p>
+<p><img src="/zephyr/esp32-s3-%E5%AD%98%E5%82%A8%E5%B8%83%E5%B1%80-zephyr-%E8%AE%BE%E5%A4%87%E6%A0%91%E4%B8%8E%E9%93%BE%E6%8E%A5%E8%84%9A%E6%9C%AC%E7%9A%84%E5%8D%8F%E4%BD%9C%E6%8C%87%E5%8D%97/esp32_map_hu_a14184abb8417ed0.webp"
+       srcset="/zephyr/esp32-s3-%E5%AD%98%E5%82%A8%E5%B8%83%E5%B1%80-zephyr-%E8%AE%BE%E5%A4%87%E6%A0%91%E4%B8%8E%E9%93%BE%E6%8E%A5%E8%84%9A%E6%9C%AC%E7%9A%84%E5%8D%8F%E4%BD%9C%E6%8C%87%E5%8D%97/esp32_map_hu_747c1461ddaac078.webp 480w, /zephyr/esp32-s3-%E5%AD%98%E5%82%A8%E5%B8%83%E5%B1%80-zephyr-%E8%AE%BE%E5%A4%87%E6%A0%91%E4%B8%8E%E9%93%BE%E6%8E%A5%E8%84%9A%E6%9C%AC%E7%9A%84%E5%8D%8F%E4%BD%9C%E6%8C%87%E5%8D%97/esp32_map_hu_18d2fb4f1eabac70.webp 768w, /zephyr/esp32-s3-%E5%AD%98%E5%82%A8%E5%B8%83%E5%B1%80-zephyr-%E8%AE%BE%E5%A4%87%E6%A0%91%E4%B8%8E%E9%93%BE%E6%8E%A5%E8%84%9A%E6%9C%AC%E7%9A%84%E5%8D%8F%E4%BD%9C%E6%8C%87%E5%8D%97/esp32_map_hu_a14184abb8417ed0.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="863"
+       alt="esp32_map"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<h3 id="内部存储">
+  内部存储
+  <a class="heading-link" href="#%e5%86%85%e9%83%a8%e5%ad%98%e5%82%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>ESP32 S3 有 ROM/SRAM/RTC memory 三种内部存储。</p>
+<h4 id="内部-rom">
+  内部 ROM
+  <a class="heading-link" href="#%e5%86%85%e9%83%a8-rom">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>内部 ROM 有 384K，是只读存储器，不可编程。内部 ROM 中存放一些系统底层软件的 ROM 代码（程序指令和一些只读数据）。
+地址空间的映射关系是：</p>
+<ul>
+<li>ROM0 256K: 只映射到一个地址空间上，只能存储指令
+<ul>
+<li>IBUS: 0x4000_0000~0x4003_FFFF</li>
+</ul>
+</li>
+<li>ROM1 128K: 被映射到两个地址空间上，既能存储指令也能存储数据
+<ul>
+<li>DBUS:0x3FF0_0000~0x3FF1_FFFF</li>
+<li>IBUS:0x4004_0000~0x4005_FFFF</li>
+</ul>
+</li>
+</ul>
+<p>ROM 区域出厂后内容不会变，因此一般情况下并不关注它。</p>
+<h4 id="内部-sram">
+  内部 SRAM
+  <a class="heading-link" href="#%e5%86%85%e9%83%a8-sram">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>内部 SRAM 有 512K，可读写。可以快速响应 CPU 的访问请求（通常一个 CPU 时钟周期）
+地址空间的映射关系是：</p>
+<ul>
+<li>SRAM0 32K: 映射到一个地址空间，只能存储指令。通过配置，这部分存储器中的 16 KB、或全部 32 KB 可以被 ICache 占用，被 ICache 占用后 CPU 无法访问
+<ul>
+<li>IBUS:0x4037_0000-0x4037_7FFF</li>
+</ul>
+</li>
+<li>SRAM1 416K:  被映射到两个地址空间上，既能存储指令也能存储数据
+<ul>
+<li>DBUS:0x3FC8_8000~0x3FCE_FFFF</li>
+<li>IBUS:0x4037_8000~0x403D_FFFF</li>
+</ul>
+</li>
+<li>SRAM2 64K: 映射到一个地址空间，只能存储数据。通过配置，这部分存储器中的 32 KB、或全部 64 KB 可以被 DCache 占用，被 DCache 占用后 CPU 无法访问
+<ul>
+<li>DBUS:0x3FCF_0000~0x3FCF_FFFF</li>
+</ul>
+</li>
+</ul>
+<p><img src="/zephyr/esp32-s3-%E5%AD%98%E5%82%A8%E5%B8%83%E5%B1%80-zephyr-%E8%AE%BE%E5%A4%87%E6%A0%91%E4%B8%8E%E9%93%BE%E6%8E%A5%E8%84%9A%E6%9C%AC%E7%9A%84%E5%8D%8F%E4%BD%9C%E6%8C%87%E5%8D%97/esp32s3_sram_hu_d351c8012ba85d56.webp"
+       srcset="/zephyr/esp32-s3-%E5%AD%98%E5%82%A8%E5%B8%83%E5%B1%80-zephyr-%E8%AE%BE%E5%A4%87%E6%A0%91%E4%B8%8E%E9%93%BE%E6%8E%A5%E8%84%9A%E6%9C%AC%E7%9A%84%E5%8D%8F%E4%BD%9C%E6%8C%87%E5%8D%97/esp32s3_sram_hu_bac8ea20c4a2dea8.webp 480w, /zephyr/esp32-s3-%E5%AD%98%E5%82%A8%E5%B8%83%E5%B1%80-zephyr-%E8%AE%BE%E5%A4%87%E6%A0%91%E4%B8%8E%E9%93%BE%E6%8E%A5%E8%84%9A%E6%9C%AC%E7%9A%84%E5%8D%8F%E4%BD%9C%E6%8C%87%E5%8D%97/esp32s3_sram_hu_d351c8012ba85d56.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="1258"
+       alt="esp32s3_sram"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>从连续性上来说，数据空间可以连续访问 489K(SRAM1+SRAM2)，指令空间可以连续访问 448K(SRAM0+SRAM1), 需要注意的是两个地址空间在映射的实际物理 SRAM 有重叠，这点在后面 Zephyr 链接脚本上的写法是有注意点的。</p>
+<p>另外 SRAM 中的一部分可以被配置为外部存储器的 cache，在这种情况下就无法被 CPU 访问。</p>
+<h4 id="rtc-memory">
+  RTC memory
+  <a class="heading-link" href="#rtc-memory">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>RTC 存储器总计 16K，以 SRAM 方式实现，因此也是易失性存储器。但是，在 deep sleep 模式下，存放在 RTC 存储器中的数据不会丢失。</p>
+<ul>
+<li>RTC FAST Memory 8 KB：只可以被 CPU 访问，不可以被协处理器访问，存放在 Deep Sleep 模式下需保持的程序指令和数据。
+<ul>
+<li>I/DBUS: 0x600F_E000~0x600F_FFFF</li>
+</ul>
+</li>
+<li>RTC SLOW Memory 8 KB：既可以被 CPU 访问，又可以被协处理器访问，存放 CPU 和协处理器需要共享的程序指令和数据。
+<ul>
+<li>I/DBUS: 0x5000_0000~0x5000_1FFF</li>
+</ul>
+</li>
+</ul>
+<h3 id="外部存储">
+  外部存储
+  <a class="heading-link" href="#%e5%a4%96%e9%83%a8%e5%ad%98%e5%82%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>ESP32-S3 支持以 SPI、Dual SPI、Quad SPI、Octal SPI、QPI、OPI 等接口形式连接 flash 和片外 RAM。CPU 借助高速缓存 (Cache) 来访问外部存储器。Cache 根据 MMU 中的信息把 CPU 指令总线或数据总线的地址变换为访问片外 flash 与片外 RAM 的实地址。经过变换的实地址所组成的实地址空间最大支持 1 GB 的片外 flash 与 1 GB 的片外 RAM。但同一时间最多只能支持 32M 的指令地址空间和数字地址空间。</p>
+<ul>
+<li>IBUS 32M: 以 64 KB 为单位映射到片外 flash 或片外 RAM ,4 字节对齐的读访问或取指访问。
+<ul>
+<li>0x4200_0000~0x43FF_FFFF</li>
+</ul>
+</li>
+<li>DBUS 32M: 以 64 KB 为单位映射到片外 RAM，支持单字节、双字节、4 字节、16 字节的读写访问。
+<ul>
+<li>0x3C00_0000~0x3DFF_FFFF</li>
+</ul>
+</li>
+</ul>
+<h2 id="zephyr-上-esp32-s3-设备树对存储布局的体现">
+  Zephyr 上 ESP32 S3 设备树对存储布局的体现
+  <a class="heading-link" href="#zephyr-%e4%b8%8a-esp32-s3-%e8%ae%be%e5%a4%87%e6%a0%91%e5%af%b9%e5%ad%98%e5%82%a8%e5%b8%83%e5%b1%80%e7%9a%84%e4%bd%93%e7%8e%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>ESP32 S3 的存储在 Zephyr 上是通过设备树来体现的。其在设备树中绑定的地址定义了 ESP32 S3 的存储布局，包括内部 SRAM、外部存储等。</p>
+<h3 id="内存存储">
+  内存存储
+  <a class="heading-link" href="#%e5%86%85%e5%ad%98%e5%ad%98%e5%82%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>在设备树中，内存存储被定义为<code>memory</code>节点。该节点包含了 ESP32 S3 的所有内存存储信息，包括内部 SRAM、外部存储等。</p>
+<h4 id="内部-rom-1">
+  内部 ROM
+  <a class="heading-link" href="#%e5%86%85%e9%83%a8-rom-1">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>前面我们说明过出厂后内部 ROM 不会再变化，一般情况下也不会去读内部 ROM，所以在设备树中内部 ROM 的定义是不需要的。</p>
+<h4 id="内部-sram-1">
+  内部 SRAM
+  <a class="heading-link" href="#%e5%86%85%e9%83%a8-sram-1">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>在<code>zephyr/dts/xtensa/espressif/esp32s3/esp32s3_common.dtsi</code>中定义</p>
+<p>SRAM0 从 0x40370000 开始，大小为 32KB。</p>
+<pre tabindex="0"><code>sram0: memory@40370000 {
+			compatible = &#34;zephyr,memory-region&#34;, &#34;mmio-sram&#34;;
+			reg = &lt;0x40370000 DT_SIZE_K(32)&gt;;
+			zephyr,memory-region = &#34;SRAM0&#34;;
+		};
+</code></pre><p>SRAM1 从 0x3fc88000 开始，大小为 416KB。</p>
+<pre tabindex="0"><code>sram1: memory@3fc88000 {
+			compatible = &#34;zephyr,memory-region&#34;, &#34;mmio-sram&#34;;
+			reg = &lt;0x3fc88000 DT_SIZE_K(416)&gt;;
+			zephyr,memory-region = &#34;SRAM1&#34;;
+		};
+</code></pre><p>SRAM2 从 0x3fcf0000 开始，大小为 64KB。</p>
+<pre tabindex="0"><code>sram2: memory@3fcf0000 {
+			compatible = &#34;zephyr,memory-region&#34;, &#34;mmio-sram&#34;;
+			reg = &lt;0x3fcf0000 DT_SIZE_K(64)&gt;;
+			zephyr,memory-region = &#34;SRAM2&#34;;
+		};
+</code></pre><h4 id="rtc-memory-1">
+  RTC memory
+  <a class="heading-link" href="#rtc-memory-1">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>目前的设备树并没有专门对 RTC 的 memory 进行描述，而是直接在链接文件中写死的，这部分后面说明</p>
+<h3 id="外部存储-1">
+  外部存储
+  <a class="heading-link" href="#%e5%a4%96%e9%83%a8%e5%ad%98%e5%82%a8-1">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>在<code>zephyr/dts/xtensa/espressif/esp32s3/esp32s3_common.dtsi</code>中原生定义的外部存储的地址空间分别挂在 icache0 和 dchache0 上。psram0 作为 dcache0 的子节点，用于描述 psram 的地址空间，表示大小的 size 属性并没有指定</p>
+<pre tabindex="0"><code>icache0: memory@42000000 {
+    compatible = &#34;zephyr,memory-region&#34;;
+    reg = &lt;0x42000000 DT_SIZE_M(32)&gt;;
+    zephyr,memory-region = &#34;ICACHE0&#34;;
+};
+
+dcache0: memory@3c000000 {
+    compatible = &#34;zephyr,memory-region&#34;;
+    reg = &lt;0x3c000000 DT_SIZE_M(32)&gt;;
+    zephyr,memory-region = &#34;DCACHE0&#34;;
+
+    psram0: psram0 {
+        compatible = &#34;espressif,esp32-psram&#34;;
+        size = &lt;0x0&gt;;
+    };
+};
+</code></pre><p>在确定的硬件下进行 psram 的大小配置，<code>zephyr/dts/xtensa/espressif/esp32s3/esp32s3_wroom_n16r8.dtsi</code></p>
+<pre tabindex="0"><code>/* 8MB psram */
+&amp;psram0 {
+	size = &lt;DT_SIZE_M(8)&gt;;
+};
+</code></pre><h2 id="zephyr-上链接脚本对存储布局的体现">
+  Zephyr 上链接脚本对存储布局的体现
+  <a class="heading-link" href="#zephyr-%e4%b8%8a%e9%93%be%e6%8e%a5%e8%84%9a%e6%9c%ac%e5%af%b9%e5%ad%98%e5%82%a8%e5%b8%83%e5%b1%80%e7%9a%84%e4%bd%93%e7%8e%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>在<code>zephyr/soc/espressif/esp32s3/default.ld</code>，用于指导 eps32s3 image 的最终链接情况。其中的 MEMORY 完整的描述了存储大小和存储布局，下面是一个简化的版本</p>
+<pre tabindex="0"><code>MEMORY
+{
+  FLASH (R):       org = 0x0, len = FLASH_SIZE - 0x100
+
+  iram0_0_seg(RX): org = procpu_iram_org, len = procpu_iram_len
+  dram0_0_seg(RW): org = procpu_dram_org, len = procpu_dram_len
+
+  irom0_0_seg(RX): org = procpu_irom_org, len = procpu_irom_len
+  drom0_0_seg(R):  org = procpu_drom_org, len = procpu_drom_len
+
+#if defined(CONFIG_ESP_SPIRAM)
+  ext_dram_seg(RW): org = procpu_ext_dram_org, len = procpu_ext_dram_len
+  ext_iram_seg(RX): org = procpu_ext_iram_org, len = procpu_ext_iram_len
+#endif
+
+  rtc_iram_seg(RWX): org = 0x600fe000, len = 0x2000 - CONFIG_RESERVE_RTC_MEM
+  rtc_slow_seg(RW): org = 0x50000000, len = 0x2000
+
+#ifdef CONFIG_GEN_ISR_TABLES
+  IDT_LIST(RW): org = 0x3ebfe010, len = 0x2000
+#endif
+}
+</code></pre><p>MEMORY 中对各 section 的 org 和 len 的具体值，在<code>default.ld</code>和<code>zephyr/soc/espressif/esp32s3/memory.h</code>中定义，一些数据是从设备树中读取的节点地址，例如</p>
+<pre tabindex="0"><code>procpu_iram_org = SRAM_USER_IRAM_START;
+</code></pre><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#define SRAM_USER_IRAM_START (SRAM0_IRAM_START + CONFIG_ESP32S3_INSTRUCTION_CACHE_SIZE)
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define SRAM0_IRAM_START     DT_REG_ADDR(DT_NODELABEL(sram0))
+</span></span></span></code></pre></div><p>这里不展开分析，只给出最后生成的链接文件<code>linker.cmd</code></p>
+<pre tabindex="0"><code>procpu_iram_end = ((0x3fcd7e00 - 0x0) + 0x6f0000) - (0 + 0);
+procpu_dram_end = (0x3fcd7e00 - 0x0) - (0 + 0);
+procpu_iram_org = ((1077346304) + 0x4000);
+procpu_iram_len = procpu_iram_end - procpu_iram_org;
+procpu_dram_org = (1070104576);
+procpu_dram_len = procpu_dram_end - procpu_dram_org;
+procpu_irom_end = (1107296256) + (33554432) - (0 + 0);
+procpu_drom_end = (1006632960) + (33554432) - (0 + 0);
+procpu_irom_org = (1107296256);
+procpu_irom_len = (33554432) - (0 + 0);
+procpu_drom_org = (1006632960);
+procpu_drom_len = (33554432) - (0 + 0);
+procpu_ext_dram_org = procpu_drom_org;
+procpu_ext_dram_len = 8388608;
+procpu_ext_iram_org = procpu_irom_org;
+procpu_ext_iram_len = 8388608;
+MEMORY
+{
+  FLASH (R): org = 0x0, len = 16777216 - 0x100
+  iram0_0_seg(RX): org = procpu_iram_org, len = procpu_iram_len
+  dram0_0_seg(RW): org = procpu_dram_org, len = procpu_dram_len
+  irom0_0_seg(RX): org = procpu_irom_org, len = procpu_irom_len
+  drom0_0_seg(R): org = procpu_drom_org, len = procpu_drom_len
+  ext_dram_seg(RW): org = procpu_ext_dram_org, len = procpu_ext_dram_len
+  ext_iram_seg(RX): org = procpu_ext_iram_org, len = procpu_ext_iram_len
+  rtc_iram_seg(RWX): org = 0x600fe000, len = 0x2000 - 0
+  rtc_slow_seg(RW): org = 0x50000000, len = 0x2000
+  IDT_LIST(RW): org = 0x3ebfe010, len = 0x2000
+}
+</code></pre><p>将值替换后就可以得到</p>
+<pre tabindex="0"><code>  FLASH (R): org = 0x0, len = 0xFFFF00
+  iram0_0_seg(RX): org = 0x40370000 + 0x4000, len = 0x53E00
+  dram0_0_seg(RW): org = 0x3FC88000, len = 0x4FE00
+  irom0_0_seg(RX): org = 0x42000000, len = 0x2000000
+  drom0_0_seg(R): org = 0x3C000000, len = 0x2000000
+  ext_dram_seg(RW): org = 0x3C000000, len = 0x800000
+  ext_iram_seg(RX): org = 0x42000000, len = 0x800000
+  rtc_iram_seg(RWX): org = 0x600fe000, len = 0x2000 - 0
+  rtc_slow_seg(RW): org = 0x50000000, len = 0x2000
+  IDT_LIST(RW): org = 0x3ebfe010, len = 0x2000
+</code></pre><p>对于 FLASH 来说是在链接脚本中用来表明有 FLASH 这个 section，并不涉及到链接的定址，但在链接的时候会参考其大小，避免所放内容超过 FLASH 的大小。实际的执行会在 boot 阶段安装 FLASH 最后 0x100 放的 header，建立 MMU map。</p>
+<p>ESP32S3 的大部分指令都是放在 FLASH 上运行，text 会被映射到 irom0_0_seg，rodata 会被映射到 drom0_0_seg，data/bbs 会被搬运到 dram0_0_seg。
+要求速度和操作 Flash 的代码不能在 FLASH 上运行，需要搬运到 iram0_0_seg 中运行。</p>
+<p>值得注意的是 iram0_0_seg 和 dram0_0_seg 映射到 SRAM 上是有重叠的</p>
+<p><img src="/zephyr/esp32-s3-%E5%AD%98%E5%82%A8%E5%B8%83%E5%B1%80-zephyr-%E8%AE%BE%E5%A4%87%E6%A0%91%E4%B8%8E%E9%93%BE%E6%8E%A5%E8%84%9A%E6%9C%AC%E7%9A%84%E5%8D%8F%E4%BD%9C%E6%8C%87%E5%8D%97/esp32s3_zephyr_hu_d90bb8fc685be8c7.webp"
+       srcset="/zephyr/esp32-s3-%E5%AD%98%E5%82%A8%E5%B8%83%E5%B1%80-zephyr-%E8%AE%BE%E5%A4%87%E6%A0%91%E4%B8%8E%E9%93%BE%E6%8E%A5%E8%84%9A%E6%9C%AC%E7%9A%84%E5%8D%8F%E4%BD%9C%E6%8C%87%E5%8D%97/esp32s3_zephyr_hu_d937f0cd3082f67e.webp 480w, /zephyr/esp32-s3-%E5%AD%98%E5%82%A8%E5%B8%83%E5%B1%80-zephyr-%E8%AE%BE%E5%A4%87%E6%A0%91%E4%B8%8E%E9%93%BE%E6%8E%A5%E8%84%9A%E6%9C%AC%E7%9A%84%E5%8D%8F%E4%BD%9C%E6%8C%87%E5%8D%97/esp32s3_zephyr_hu_7d5de5c65f40db85.webp 768w, /zephyr/esp32-s3-%E5%AD%98%E5%82%A8%E5%B8%83%E5%B1%80-zephyr-%E8%AE%BE%E5%A4%87%E6%A0%91%E4%B8%8E%E9%93%BE%E6%8E%A5%E8%84%9A%E6%9C%AC%E7%9A%84%E5%8D%8F%E4%BD%9C%E6%8C%87%E5%8D%97/esp32s3_zephyr_hu_d90bb8fc685be8c7.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="1154"
+       alt="esp32s3_zephyr.png"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>因此在链接的时候需要将指令和数据错开，在<code>default.ld</code>中 会在 dram0_0_seg 的开始插入<code>.dram0.dummy</code>这个 section，将<code>.iram0.text</code>占用的空间跳过</p>
+<pre tabindex="0"><code>  .dram0.dummy (NOLOAD):
+  {
+    /* Spacer section is required to skip .iram0.text area because
+     * iram0_0_seg and dram0_0_seg reflect the same address space on different buses.
+     */
+    . = ORIGIN(dram0_0_seg) + (MAX(_iram_end, SRAM1_IRAM_START) - SRAM1_IRAM_START);
+    . = ALIGN(16);
+  } GROUP_LINK_IN(RAMABLE_REGION)
+</code></pre><p>这意味者 dram0_0_seg 的使用量中含有 iram0_0_seq 的使用量</p>
+<p>由于 irom0_0_seg 和 drom0_0_seg 映射到相同的 FLASH 区域，因此在链接的时候需要插入。flash.rodata_dummy 将。flash.text 跳过，再放 rodata 避免和 text sections 重叠</p>
+<pre tabindex="0"><code>  /* This dummy section represents the .flash.text section but in default_rodata_seg.
+   * Thus, it must have its alignment and (at least) its size.
+   */
+  .flash.rodata_dummy (NOLOAD):
+  {
+    _flash_rodata_dummy_start = ABSOLUTE(.);
+    . += SIZEOF(.flash.text);
+    . = ALIGN(CACHE_ALIGN);
+  } GROUP_LINK_IN(RODATA_REGION)
+</code></pre><p>这意味者 drom0_0_seg 的使用量中含有 drom0_0_seg 的使用量</p>
+<p>当启用外部 SRAM 时，外部 RAM 也会被映射到 ext_iram_seg 和 ext_dram_seg，和 FLASH 映射的 irom0_0_seg 和 drom0_0_seg 相同，为了不和 FLASH 重叠，会在 ext_dram_seg 的开头插入。ext_ram.dummy 这个 section，将 flash rodata sections 跳过</p>
+<pre tabindex="0"><code>  /* This section is required to skip flash rodata sections, because SPIRAM
+   * and `drom0_0_seg` are on the same bus */
+  .ext_ram.dummy (NOLOAD):
+  {
+    . = ADDR(.flash.rodata_end) - ORIGIN(ext_dram_seg);
+    . = ALIGN (CACHE_ALIGN);
+  } GROUP_LINK_IN(EXT_DRAM_REGION)
+</code></pre><p>这意味者 ext_dram_seg 的使用量中含有 irom0_0_seg 的使用量</p>
+<p>最后 Zephyr esp32s3 image 时会提示每个 section 的大小</p>
+<pre tabindex="0"><code>Memory region         Used Size  Region Size  %age Used
+           FLASH:      699016 B   16776960 B      4.17%
+     iram0_0_seg:       60952 B     343552 B     17.74%
+     dram0_0_seg:      319784 B     327168 B     97.74%
+     irom0_0_seg:      294702 B        32 MB      0.88%
+     drom0_0_seg:      567944 B        32 MB      1.69%
+    rtc_iram_seg:          0 GB         8 KB      0.00%
+    rtc_slow_seg:          0 GB         8 KB      0.00%
+        IDT_LIST:          0 GB         8 KB      0.00%
+</code></pre><ul>
+<li>FLASH 总计用 699016 字节，映射加载完毕后：
+<ul>
+<li>实际加载到 iram0 中的为部分 text：60952</li>
+<li>实际加载到在 dram0 中的为 data+bss: 258832(319784-60952)</li>
+<li>实际在映射到 irom0 中的为部分 text: 294702</li>
+<li>实际在映射到 drom0 中的为 rodata: 273242(567944−294702)</li>
+</ul>
+</li>
+</ul>
+<p>从上面来看 Zephyr 可用 sram 的最大空间为 343552, 与硬件的 512K 不符合。</p>
+<p>RTC的内存空间直接在default.ld中设定, 如果从硬件的定义来说，这两者写到设备树中，再由链接脚本读取，会更符合硬件的定义。</p>
+<pre tabindex="0"><code>  rtc_iram_seg(RWX): org = 0x600fe000, len = 0x2000 - 0
+  rtc_slow_seg(RW): org = 0x50000000, len = 0x2000
+</code></pre><h2 id="外篇zephyr-下可用的-sram-空间">
+  外篇：Zephyr 下可用的 SRAM 空间
+  <a class="heading-link" href="#%e5%a4%96%e7%af%87zephyr-%e4%b8%8b%e5%8f%af%e7%94%a8%e7%9a%84-sram-%e7%a9%ba%e9%97%b4">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>前面提到了链接脚本体现出来的可用SRAM和实际硬件有差距，这里我们探寻差距的来源。</p>
+<p>下面是从 memory.h 和配置文件</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#define SRAM0_IRAM_START     DT_REG_ADDR(DT_NODELABEL(sram0))
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define SRAM0_SIZE           DT_REG_SIZE(DT_NODELABEL(sram0))
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define SRAM1_DRAM_START     DT_REG_ADDR(DT_NODELABEL(sram1))
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define SRAM1_IRAM_START     (SRAM0_IRAM_START + SRAM0_SIZE)
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define SRAM_USER_IRAM_START (SRAM0_IRAM_START + CONFIG_ESP32S3_INSTRUCTION_CACHE_SIZE)
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="cp">#define SRAM2_DRAM_START      DT_REG_ADDR(DT_NODELABEL(sram2))
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define SRAM2_SIZE            DT_REG_SIZE(DT_NODELABEL(sram2))
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define SRAM2_USER_DRAM_START (SRAM2_DRAM_START + CONFIG_ESP32S3_DATA_CACHE_SIZE)
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define SRAM2_USER_DRAM_SIZE  (SRAM2_SIZE - CONFIG_ESP32S3_DATA_CACHE_SIZE)
+</span></span></span></code></pre></div><p>配置信息</p>
+<pre tabindex="0"><code>build/zephyr/.config:CONFIG_ESP32S3_INSTRUCTION_CACHE_SIZE=0x4000
+build/zephyr/.config:CONFIG_ESP32S3_DATA_CACHE_SIZE=0x8000
+</code></pre><p>可以中可以看到 SRAM0 开头有 16K 用来存放指令缓存，而 SRAM2 开头 32K 用来做数据缓存。因此可以用的连续空间是 SRAM0 剩余的 16K 和 SRAM1 的 412K，总计 428K, 也和 343552 不符合。这是因为 Zephyr esp32s3 的链接文件来源于 esp-idf，这部分并没有做优化，将 0x3fcd7e00 做为了可用 SRAM 的结束地址</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cm">/** Simplified memory map for the bootloader.
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *  Make sure the bootloader can load into main memory without overwriting itself.
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *  ESP32-S3 ROM static data usage is as follows:
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *  - 0x3fcd7e00 - 0x3fce9704: Shared buffers, used in UART/USB/SPI download mode only
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *  - 0x3fce9710 - 0x3fceb710: PRO CPU stack, can be reclaimed as heap after RTOS startup
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *  - 0x3fceb710 - 0x3fced710: APP CPU stack, can be reclaimed as heap after RTOS startup
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *  - 0x3fced710 - 0x3fcf0000: ROM .bss and .data (not easily reclaimable)
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *  The 2nd stage bootloader can take space up to the end of ROM shared
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *  buffers area (0x3fce9704). For alignment purpose we shall use value (0x3fce9700).
+</span></span></span><span class="line"><span class="cl"><span class="cm"> */</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="cm">/* The offset between Dbus and Ibus.
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * Used to convert between 0x403xxxxx and 0x3fcxxxxx addresses.
+</span></span></span><span class="line"><span class="cl"><span class="cm"> */</span>
+</span></span><span class="line"><span class="cl"><span class="cp">#define IRAM_DRAM_OFFSET         0x6f0000
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define DRAM_BUFFERS_START       0x3fcd7e00
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define DRAM_BUFFERS_END         0x3fce9704
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define DRAM_PROCPU_STACK_START  0x3fce9710
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define DRAM_STACK_START DRAM_PROCPU_STACK_START
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define DRAM_APPCPU_STACK_START  0x3fceb710
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define DRAM_ROM_BSS_DATA_START  0x3fcf0000
+</span></span></span></code></pre></div><p>其实 shared buffer/pro cpu stack/app cpu stack 在 zephyr 启动后完全不会在用，因此可以将可用 SRAM 的节结尾延长到 sram2 的开头也就是 0x3fcf0000，由于从 sram2 的开头是 32K dcache，因此 sram2 剩余的 32K 无法被连续使用。将上面修改为</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#define IRAM_DRAM_OFFSET         0x6f0000
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define DRAM_BUFFERS_START       0x3fcf0000
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define DRAM_BUFFERS_END         0x3fcf0000
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define DRAM_PROCPU_STACK_START  0x3fcf0000
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define DRAM_STACK_START DRAM_PROCPU_STACK_START
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define DRAM_APPCPU_STACK_START  0x3fcf0000
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define DRAM_ROM_BSS_DATA_START  0x3fcf0000
+</span></span></span></code></pre></div><p>重编译可以得到如下，内部 SRAM 可用多接近 100K</p>
+<pre tabindex="0"><code>Memory region         Used Size  Region Size  %age Used
+           FLASH:      699016 B   16776960 B      4.17%
+     iram0_0_seg:       60952 B       432 KB     13.78%
+     dram0_0_seg:      319784 B       416 KB     75.07%
+     irom0_0_seg:      294702 B        32 MB      0.88%
+     drom0_0_seg:      567944 B        32 MB      1.69%
+    rtc_iram_seg:          0 GB         8 KB      0.00%
+    rtc_slow_seg:          0 GB         8 KB      0.00%
+        IDT_LIST:          0 GB         8 KB      0.00%
+</code></pre><p>如果内存紧张，在 sram2 后还有 32K，可以修改链接文件将这 32K 也利用起来，只是在物理地址上无法和前面的 SRAM 连续。</p>
+<h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://www.espressif.com/sites/default/files/documentation/esp32-s3_technical_reference_manual_cn.pdf"  class="external-link" target="_blank" rel="noopener">https://www.espressif.com/sites/default/files/documentation/esp32-s3_technical_reference_manual_cn.pdf</a></p>
+<p><a href="https://github.com/espressif/esp-idf/blob/2044fba6e71422446986f9ae0909b1ab67e57815/components/bootloader/subproject/main/ld/esp32s3/bootloader.ld#L10"  class="external-link" target="_blank" rel="noopener">https://github.com/espressif/esp-idf/blob/2044fba6e71422446986f9ae0909b1ab67e57815/components/bootloader/subproject/main/ld/esp32s3/bootloader.ld#L10</a></p>
+
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-esp32-s3-地址空间--存储简介" aria-label="展开「ESP32 S3 地址空间 &amp; 存储简介」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#esp32-s3-%e5%9c%b0%e5%9d%80%e7%a9%ba%e9%97%b4--%e5%ad%98%e5%82%a8%e7%ae%80%e4%bb%8b">ESP32 S3 地址空间 &amp; 存储简介</a>
+    </div>
+    <ul id="toc-esp32-s3-地址空间--存储简介">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%9c%b0%e5%9d%80%e7%a9%ba%e9%97%b4">地址空间</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-内部存储" aria-label="展开「内部存储」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%86%85%e9%83%a8%e5%ad%98%e5%82%a8">内部存储</a>
+    </div>
+    <ul id="toc-内部存储">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%86%85%e9%83%a8-rom">内部 ROM</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%86%85%e9%83%a8-sram">内部 SRAM</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#rtc-memory">RTC memory</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%a4%96%e9%83%a8%e5%ad%98%e5%82%a8">外部存储</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-zephyr-上-esp32-s3-设备树对存储布局的体现" aria-label="展开「Zephyr 上 ESP32 S3 设备树对存储布局的体现」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#zephyr-%e4%b8%8a-esp32-s3-%e8%ae%be%e5%a4%87%e6%a0%91%e5%af%b9%e5%ad%98%e5%82%a8%e5%b8%83%e5%b1%80%e7%9a%84%e4%bd%93%e7%8e%b0">Zephyr 上 ESP32 S3 设备树对存储布局的体现</a>
+    </div>
+    <ul id="toc-zephyr-上-esp32-s3-设备树对存储布局的体现">
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-内存存储" aria-label="展开「内存存储」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%86%85%e5%ad%98%e5%ad%98%e5%82%a8">内存存储</a>
+    </div>
+    <ul id="toc-内存存储">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%86%85%e9%83%a8-rom-1">内部 ROM</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%86%85%e9%83%a8-sram-1">内部 SRAM</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#rtc-memory-1">RTC memory</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%a4%96%e9%83%a8%e5%ad%98%e5%82%a8-1">外部存储</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr-%e4%b8%8a%e9%93%be%e6%8e%a5%e8%84%9a%e6%9c%ac%e5%af%b9%e5%ad%98%e5%82%a8%e5%b8%83%e5%b1%80%e7%9a%84%e4%bd%93%e7%8e%b0">Zephyr 上链接脚本对存储布局的体现</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%a4%96%e7%af%87zephyr-%e4%b8%8b%e5%8f%af%e7%94%a8%e7%9a%84-sram-%e7%a9%ba%e9%97%b4">外篇：Zephyr 下可用的 SRAM 空间</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2025-08-30</span>
+      <a href="/zephyr/zephyr2025%E5%BC%80%E5%8F%91%E8%80%85%E5%A4%A7%E4%BC%9A%E6%BC%94%E8%AE%B2%E6%96%87%E6%A1%A3%E6%A6%82%E8%A7%88/">Zephyr2025 开发者大会演讲文档概览</a>
+    </li>
+    <li>
+      <span class="date">2025-08-03</span>
+      <a href="/zephyr/zephyr-display-%E9%A9%B1%E5%8A%A8%E7%BB%93%E6%9E%84/">Zephyr 中 Display 驱动的硬件与软件层级关系</a>
+    </li>
+    <li>
+      <span class="date">2025-07-19</span>
+      <a href="/zephyr/zephyr-v4.2.0%E5%8F%91%E5%B8%83/">Zephyr V4.2.0 发布</a>
+    </li>
+    <li>
+      <span class="date">2025-05-24</span>
+      <a href="/zephyr/%E4%BD%BF%E7%94%A8percepio-view%E8%B7%9F%E8%B8%AAzephyr/">Zephyr tracing 系统--3 使用 Percepio View 跟踪 Zephyr</a>
+    </li>
+    <li>
+      <span class="date">2025-03-10</span>
+      <a href="/zephyr/zephyr-v4.1.0%E5%8F%91%E5%B8%83/">Zephyr V4.1.0 发布</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

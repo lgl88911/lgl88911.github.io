@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr内核对象-数据传递之FIFO/LIFO · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文简要说明Zephyr FIFO/LIFO的使用和实现。">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr内核对象-数据传递之FIFO/LIFO">
+  <meta name="twitter:description" content="本文简要说明Zephyr FIFO/LIFO的使用和实现。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E6%95%B0%E6%8D%AE%E4%BC%A0%E9%80%92%E4%B9%8Bfifo-lifo/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr内核对象-数据传递之FIFO/LIFO">
+  <meta property="og:description" content="本文简要说明Zephyr FIFO/LIFO的使用和实现。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2020-04-06T16:42:05+08:00">
+    <meta property="article:modified_time" content="2020-04-06T16:42:05+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="Fifo">
+    <meta property="article:tag" content="Lifo">
+    <meta property="article:tag" content="Queue">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E6%95%B0%E6%8D%AE%E4%BC%A0%E9%80%92%E4%B9%8Bfifo-lifo/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2020-04-06T08:42:05" data-pagefind-meta="date:2020-04-06"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E6%95%B0%E6%8D%AE%E4%BC%A0%E9%80%92%E4%B9%8Bfifo-lifo/">
+              Zephyr内核对象-数据传递之FIFO/LIFO
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2020-04-06T16:42:05&#43;08:00">
+                  2020-04-06
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：8 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/fifo/">Fifo</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/lifo/">Lifo</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/queue/">Queue</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文简要说明Zephyr FIFO/LIFO的使用和实现。</p>
+<p>在<a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E6%95%B0%E6%8D%AE%E4%BC%A0%E9%80%92%E5%AF%B9%E8%B1%A1%E7%AE%80%E4%BB%8B/" >Zephyr内核对象&ndash;数据传递对象简介</a>一文中已经大概介绍了FIFO/LIFO的特性，从这篇文章也知道FIFO和LIFO都是通过queue实现，这也就是为什么要把FIFO/LIFO放在同一篇文章中分析的原因。本文将继续说明FIFO/LILO的使用和实现。</p>
+<h2 id="使用">
+  使用
+  <a class="heading-link" href="#%e4%bd%bf%e7%94%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="api">
+  API
+  <a class="heading-link" href="#api">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="相似api">
+  相似API
+  <a class="heading-link" href="#%e7%9b%b8%e4%bc%bcapi">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>FIFO和LIFO API都是用宏包装queue的API实现，它们有一组类似的发送接收API，这里放在一起介绍
+**#define k_fifo_init(fifo) **
+**#define k_lifo_init(lifo) **
+作用：初始化一个struct k_fifo/strut k_lifo
+fifo/lifo: struct k_fifo/strut k_lifo</p>
+<p>**#define k_fifo_put(fifo, data) **
+**#define k_lifo_put(lifo, data) **
+作用：将数据放入fifo/lifo
+fifo/lifo：数据要放入的fifo/lifo
+data: 要放入fifo/lifo的数据</p>
+<p>**#define k_fifo_alloc_put(fifo, data) **
+**#define k_lifo_alloc_put(lifo, data) **
+作用：fifo/lifo分配一个空间，将数据放入
+fifo/lifo：数据要放入的fifo/lifo
+data: 要放入fifo/lifo的数据</p>
+<p>**#define k_fifo_get(fifo, timeout) **
+**#define k_lifo_get(lifo, timeout) **
+作用：从fifo/lifo读出数据
+fifo/lifo：要读的fifo/lifo
+data: 读出的数据</p>
+<h4 id="fifo特殊api">
+  FIFO特殊API
+  <a class="heading-link" href="#fifo%e7%89%b9%e6%ae%8aapi">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>FIFO比LIFO多一些API
+**#define k_fifo_cancel_wait(fifo) **
+作用：放弃等待，让第一个等待的fifo的thread退出pending，k_fifo_get的数据将是NULL
+fifo: 操作的fifo</p>
+<p><strong>#define k_fifo_put_list(fifo, head, tail)</strong>
+作用：将一个单链表加入到fifo中
+fifo: 操作的fifo
+head: 单链表的第一个节点
+tail: 单链表的最后一个节点</p>
+<p>**#define k_fifo_put_slist(fifo, list) **
+作用：将一个单链表加入到fifo中，这里单链表对象为sys_slist_t
+fifo: 操作的fifo
+list:  sys_slist_t 单链表</p>
+<p>**#define k_fifo_is_empty(fifo) **
+作用：检查fifo是否为空
+fifo: 要检查的fifo</p>
+<p>**#define k_fifo_peek_head(fifo) **
+作用：peek fifo 头部上的节点(下个将会被read的数据)，但不会将数据从fifo删除
+fifo: 被peek的fifo
+返回：返回peek的数据</p>
+<p>**#define k_fifo_peek_tail(fifo) **
+作用：peek fifo 尾部上的节点(FIFO中最后进入的数据)，但不会将数据从fifo删除
+fifo: 被peek的fifo
+返回：返回peek的数据</p>
+<h3 id="使用说明">
+  使用说明
+  <a class="heading-link" href="#%e4%bd%bf%e7%94%a8%e8%af%b4%e6%98%8e">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>可以在ISR中put fifo/lifo.也可在ISR内get fifo/fifo，但不能等待。
+fifo/lifo不限制数据项的多少。</p>
+<h4 id="初始化">
+  初始化
+  <a class="heading-link" href="#%e5%88%9d%e5%a7%8b%e5%8c%96">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>经过初始化的fifo/lifo才能被使用，下面两种方法是一样的，显示定义</p>
+<pre tabindex="0"><code>struct k_fifo my_fifo;
+struct k_lifo my_lifo;
+
+k_fifo_init(&amp;my_fifo);
+k_lifo_init(&amp;my_lifo);
+</code></pre><p>隐式定义：</p>
+<pre tabindex="0"><code>K_FIFO_DEFINE(my_fifo);
+K_LIFO_DEFINE(my_lifo);
+</code></pre><h4 id="写数据">
+  写数据
+  <a class="heading-link" href="#%e5%86%99%e6%95%b0%e6%8d%ae">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>这里用fifo演示put，用Lifo演示alloc_put</p>
+<pre tabindex="0"><code>//使用put发送数据，最开始的word必须保留，用于存放queue，这也就是为什么要求4对其的原因
+//使用alloc_put没有这个限制
+struct data_item_t {
+    void *fifo_reserved;   /* 1st word reserved for use by fifo */
+    ...
+};
+
+struct data_item_t fifo_tx_data;
+char lifo_tx_data[32];
+
+void producer_thread(int unused1, int unused2, int unused3)
+{
+    while (1) {
+        /* create data item to send */
+        //fifo_tx_data使用的是put，因此最开始的4个字节不能使用
+        fifo_tx_data = ...
+        lifo_tx_data = ...
+
+        /* send data to consumers */
+        k_fifo_put(&amp;my_fifo, &amp;fifo_tx_data);
+        //alloc_put时，queue会从线程池中分配出内存存放lifo，所以不需要保留开始4个字节
+        //在get时，queue会自动将其释放掉
+        k_lifo_alloc_put(&amp;my_lifo, &amp;lifo_tx_data);
+
+        ...
+    }
+}
+</code></pre><h4 id="读数据">
+  读数据
+  <a class="heading-link" href="#%e8%af%bb%e6%95%b0%e6%8d%ae">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<pre tabindex="0"><code>void consumer_fifo_thread(int unused1, int unused2, int unused3)
+{
+    struct data_item_t  *rx_data;
+
+    while (1) {
+        rx_data = k_fifo_get(&amp;my_fifo, K_FOREVER);
+
+        /* process fifo data item */
+        ...
+    }
+}
+
+void consumer_lifo_thread(int unused1, int unused2, int unused3)
+{
+    struct data_item_t  *rx_data;
+
+    while (1) {
+        rx_data = k_lifo_get(&amp;my_lifo, K_FOREVER);
+
+        /* process lifo data item */
+        ...
+    }
+}
+</code></pre><h2 id="实现">
+  实现
+  <a class="heading-link" href="#%e5%ae%9e%e7%8e%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>前面已经提到过fifo/lifo都是使用queue实现，fifo/lifo是直接包queue的API ,每一个fifo/lifo API都对应一个queue的API，可以说fifo/lifo就是queue的使用方法不一样，先看结构体就可以看出使用的就是queue</p>
+<h3 id="fifolifo">
+  FIFO/LIFO
+  <a class="heading-link" href="#fifolifo">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<pre tabindex="0"><code>struct k_fifo {
+	struct k_queue _queue;
+};
+
+struct k_lifo {
+	struct k_queue _queue;
+};
+</code></pre><p>每个fifo/lifo都有一个对应的queue API，这里列出来,更详细的可以看include/kernel.h，下面斜体加粗的就是fifo/lifo区别所在
+k_fifo_init-&gt;k_queue_init
+k_fifo_cancel_wait-&gt;k_queue_cancel_wait
+<em><strong>k_fifo_put-&gt;k_queue_append</strong></em>
+<em><strong>k_fifo_alloc_put-&gt;k_queue_alloc_append</strong></em>
+k_fifo_put_list-&gt;k_queue_append_list
+k_fifo_put_slist-&gt;k_queue_merge_slist
+k_fifo_get-&gt;k_queue_get
+k_fifo_is_empty-&gt;k_queue_is_empty
+k_fifo_peek_head-&gt;k_queue_peek_head
+k_fifo_peek_tail-&gt;k_queue_peek_tail
+k_lifo_init-&gt;k_queue_init
+<em><strong>k_lifo_put-&gt;k_queue_prepend</strong></em>
+<em><strong>k_lifo_alloc_put-&gt;k_queue_alloc_prepend</strong></em>
+k_lifo_get-&gt;k_queue_get</p>
+<h3 id="queue">
+  Queue
+  <a class="heading-link" href="#queue">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>从上一节可以看出FIFO就是用queue实现的，因此我们继续分析queue</p>
+<h4 id="queue初始化">
+  Queue初始化
+  <a class="heading-link" href="#queue%e5%88%9d%e5%a7%8b%e5%8c%96">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>初始化：建立一个wait_q，建立一个单项标志链表</p>
+<h4 id="添加数据到queue">
+  添加数据到queue
+  <a class="heading-link" href="#%e6%b7%bb%e5%8a%a0%e6%95%b0%e6%8d%ae%e5%88%b0queue">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>添加数据到queue基本都是通过queue_insert完成
+k_queue_append-&gt;queue_insert： 在链表尾部插入
+k_queue_insert-&gt;queue_insert: 在指定节点后插入
+k_queue_prepend-&gt;queue_insert：在链表头部插入
+z_impl_k_queue_alloc_append-&gt;queue_insert：从thread pool中分配节点，并插入到尾部
+z_impl_k_queue_alloc_prepend-&gt;queue_insert：从thread pool中分配节点，并插入到头部
+z_impl_k_queue_peek_head -&gt; z_queue_node_peek: 从链表中读取头，但不删除该节点
+z_impl_k_queue_peek_tail -&gt; z_queue_node_peek: 从链表中读取尾，但不删除该节点</p>
+<pre tabindex="0"><code>static s32_t queue_insert(struct k_queue *queue, void *prev, void *data,
+			  bool alloc)
+{
+	k_spinlock_key_t key = k_spin_lock(&amp;queue-&gt;lock);
+#if !defined(CONFIG_POLL)
+	struct k_thread *first_pending_thread;
+
+	//获取等待queue的thread，如果有的话，将数据提供给该thread，引发调度，直接返回
+	first_pending_thread = z_unpend_first_thread(&amp;queue-&gt;wait_q);
+
+	if (first_pending_thread != NULL) {
+		prepare_thread_to_run(first_pending_thread, data);
+		z_reschedule(&amp;queue-&gt;lock, key);
+		return 0;
+	}
+#endif /* !CONFIG_POLL */
+
+	/* Only need to actually allocate if no threads are pending */
+	if (alloc) {
+		//要alloc节点空间
+		struct alloc_node *anode;
+		//从线程池中alloc节点空间
+		//并初始化数据
+		anode = z_thread_malloc(sizeof(*anode));
+		if (anode == NULL) {
+			k_spin_unlock(&amp;queue-&gt;lock, key);
+			return -ENOMEM;
+		}
+		anode-&gt;data = data;
+		//初始化节点的时候，设置标志为1，表示是alloc的，在get的时候就需要释放
+		sys_sfnode_init(&amp;anode-&gt;node, 0x1);
+		data = anode;
+	} else {
+		//如果data中自带节点，则无需alloc
+		sys_sfnode_init(data, 0x0);
+	}
+	//将节点插入到指定节点之后
+	//prev如果为NULL，data节点会被插入到单链表的最开始
+	sys_sflist_insert(&amp;queue-&gt;data_q, prev, data);
+
+	//如果配置了poll，会通知queue条件已经满足
+#if defined(CONFIG_POLL)
+	handle_poll_events(queue, K_POLL_STATE_DATA_AVAILABLE);
+#endif /* CONFIG_POLL */
+
+	//引发调度
+	z_reschedule(&amp;queue-&gt;lock, key);
+	return 0;
+}
+</code></pre><p>当传入参数data是净数据时(没有在data的最开始预留node位置)，那么在insert的使用需要用alloc指定要分配节点</p>
+<h4 id="从queue中读取数据">
+  从Queue中读取数据
+  <a class="heading-link" href="#%e4%bb%8equeue%e4%b8%ad%e8%af%bb%e5%8f%96%e6%95%b0%e6%8d%ae">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>使用k_queue_get-&gt;z_impl_k_queue_get从queue中读取数据，读取数据时数据从queue中删除，实际的删除动作就是从链表中将节点移除</p>
+<pre tabindex="0"><code>void *z_impl_k_queue_get(struct k_queue *queue, s32_t timeout)
+{
+	k_spinlock_key_t key = k_spin_lock(&amp;queue-&gt;lock);
+	void *data;
+
+	if (likely(!sys_sflist_is_empty(&amp;queue-&gt;data_q))) {
+		sys_sfnode_t *node;
+		//如果链表不为空，从链表中取出头节点
+		node = sys_sflist_get_not_empty(&amp;queue-&gt;data_q);
+		//从节点中取出数据，如果node是从线程池中分配的，将其释放
+		data = z_queue_node_peek(node, true);
+		k_spin_unlock(&amp;queue-&gt;lock, key);
+		//取到数据后立即返回
+		return data;
+	}
+
+	if (timeout == K_NO_WAIT) {
+		k_spin_unlock(&amp;queue-&gt;lock, key);
+		return NULL;
+	}
+
+#if defined(CONFIG_POLL)
+	k_spin_unlock(&amp;queue-&gt;lock, key);
+
+	return k_queue_poll(queue, timeout);
+
+#else
+	//没有取到数据，进入等待
+	//可以结合发送看，如果有线程在等待queue数据，那么新进入queue的数据是不会进入链表的
+	int ret = z_pend_curr(&amp;queue-&gt;lock, key, &amp;queue-&gt;wait_q, timeout);
+
+	return (ret != 0) ? NULL : _current-&gt;base.swap_data;
+#endif /* CONFIG_POLL */
+}
+</code></pre><h4 id="从node中提取数据">
+  从node中提取数据
+  <a class="heading-link" href="#%e4%bb%8enode%e4%b8%ad%e6%8f%90%e5%8f%96%e6%95%b0%e6%8d%ae">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>从链表中peek或者移出的node，需要使用下面API从node中提取数据</p>
+<pre tabindex="0"><code>void *z_queue_node_peek(sys_sfnode_t *node, bool needs_free)
+{
+	void *ret;
+
+	if ((node != NULL) &amp;&amp; (sys_sfnode_flags_get(node) != (u8_t)0)) {
+		//检查到flag 不为0，说明加入链表的node是从线程池中分配
+		struct alloc_node *anode;
+
+		//这里取出数据后释放node
+		anode = CONTAINER_OF(node, struct alloc_node, node);
+		ret = anode-&gt;data;
+		if (needs_free) {
+			k_free(anode);
+		}
+	} else {
+		//不是从线程池分配的node，直接返回
+		ret = (void *)node;
+	}
+
+	return ret;
+}
+</code></pre><p>如果是移出的node在Insert的时候是从线程池alloc出来的，那么在这里需要needs_free=true指定要free空间。如果是Peek的node数据时，则只用提取数据，例如：</p>
+<pre tabindex="0"><code>static inline void *z_impl_k_queue_peek_head(struct k_queue *queue)
+{
+	return z_queue_node_peek(sys_sflist_peek_head(&amp;queue-&gt;data_q), false);
+}
+
+static inline void *z_impl_k_queue_peek_tail(struct k_queue *queue)
+{
+	return z_queue_node_peek(sys_sflist_peek_tail(&amp;queue-&gt;data_q), false);
+}
+</code></pre><h4 id="放弃等待数据">
+  放弃等待数据
+  <a class="heading-link" href="#%e6%94%be%e5%bc%83%e7%ad%89%e5%be%85%e6%95%b0%e6%8d%ae">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>k_queue_get的时候如果queue内没有数据，允许进行等待。等待期间可以使用k_queue_cancel_wait放弃等待</p>
+<pre tabindex="0"><code>void z_impl_k_queue_cancel_wait(struct k_queue *queue)
+{
+	k_spinlock_key_t key = k_spin_lock(&amp;queue-&gt;lock);
+#if !defined(CONFIG_POLL)
+	struct k_thread *first_pending_thread;
+	//获取正在等待的第一个线程
+	first_pending_thread = z_unpend_first_thread(&amp;queue-&gt;wait_q);
+
+	//让该线程退出等待
+	if (first_pending_thread != NULL) {
+		prepare_thread_to_run(first_pending_thread, NULL);
+	}
+#else
+	handle_poll_events(queue, K_POLL_STATE_CANCELLED);
+#endif /* !CONFIG_POLL */
+	//重调度
+	z_reschedule(&amp;queue-&gt;lock, key);
+}
+</code></pre><h4 id="关于poll">
+  关于poll
+  <a class="heading-link" href="#%e5%85%b3%e4%ba%8epoll">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>一般情况下queue等待数据是通过让其thread 等待queue的wait_q实现，一旦配置poll后将不再使用该机制，而是通过poll，queue get使用k_queue_poll等待queue有数据，因此可能和其它thread等待poll条件发生冲突</p>
+<pre tabindex="0"><code>static void *k_queue_poll(struct k_queue *queue, s32_t timeout)
+{
+	struct k_poll_event event;
+	int err, elapsed = 0, done = 0;
+	k_spinlock_key_t key;
+	void *val;
+	u32_t start;
+	//初始化要等待的条件
+	k_poll_event_init(&amp;event, K_POLL_TYPE_FIFO_DATA_AVAILABLE,
+			  K_POLL_MODE_NOTIFY_ONLY, queue);
+
+	if (timeout != K_FOREVER) {
+		start = k_uptime_get_32();
+	}
+
+	do {
+		event.state = K_POLL_STATE_NOT_READY;
+			//开始poll
+		err = k_poll(&amp;event, 1, timeout - elapsed);
+
+		if (err &amp;&amp; err != -EAGAIN) {
+			return NULL;
+		}
+		//通知后去链表拿数据
+		key = k_spin_lock(&amp;queue-&gt;lock);
+		val = z_queue_node_peek(sys_sflist_get(&amp;queue-&gt;data_q), true);
+		k_spin_unlock(&amp;queue-&gt;lock, key);
+
+		//如果没拿到数据，说明可能被其它thread将数据拿走，需要重新等待
+		if ((val == NULL) &amp;&amp; (timeout != K_FOREVER)) {
+			elapsed = k_uptime_get_32() - start;
+			done = elapsed &gt; timeout;
+		}
+	} while (!val &amp;&amp; !done);
+
+	return val;
+}
+</code></pre><h4 id="插入链表数据">
+  插入链表数据
+  <a class="heading-link" href="#%e6%8f%92%e5%85%a5%e9%93%be%e8%a1%a8%e6%95%b0%e6%8d%ae">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>queue也提供2个API将数据以链表的形式插入到queue中,区别是k_queue_append_list插入后不会影响被插入链表，而k_queue_merge_slist插入链表后会把链表清空</p>
+<pre tabindex="0"><code>int k_queue_append_list(struct k_queue *queue, void *head, void *tail)
+{
+	/* invalid head or tail of list */
+	CHECKIF(head == NULL || tail == NULL) {
+		return -EINVAL;
+	}
+
+	k_spinlock_key_t key = k_spin_lock(&amp;queue-&gt;lock);
+#if !defined(CONFIG_POLL)
+	struct k_thread *thread = NULL;
+	//有等待的thread全部取出来消化这个链表
+	//注意，消化完后原来的链表还在
+	if (head != NULL) {
+		thread = z_unpend_first_thread(&amp;queue-&gt;wait_q);
+	}
+
+	while ((head != NULL) &amp;&amp; (thread != NULL)) {
+		prepare_thread_to_run(thread, head);
+		head = *(void **)head;
+		thread = z_unpend_first_thread(&amp;queue-&gt;wait_q);
+	}
+
+	//没有消化完的加入到queue中
+	if (head != NULL) {
+		sys_sflist_append_list(&amp;queue-&gt;data_q, head, tail);
+	}
+
+#else
+	sys_sflist_append_list(&amp;queue-&gt;data_q, head, tail);
+	handle_poll_events(queue, K_POLL_STATE_DATA_AVAILABLE);
+#endif /* !CONFIG_POLL */
+
+	z_reschedule(&amp;queue-&gt;lock, key);
+
+	return 0;
+}
+</code></pre><pre tabindex="0"><code>int k_queue_merge_slist(struct k_queue *queue, sys_slist_t *list)
+{
+	int ret;
+
+	/* list must not be empty */
+	CHECKIF(sys_slist_is_empty(list)) {
+		return -EINVAL;
+	}
+
+	 //和k_queue_append_list功能一样
+	ret = k_queue_append_list(queue, list-&gt;head, list-&gt;tail);
+	CHECKIF(ret != 0) {
+		return ret;
+	}
+	//但消化完链表后，原有链表被清空
+	sys_slist_init(list);
+
+	return 0;
+}
+</code></pre><h3 id="图例">
+  图例
+  <a class="heading-link" href="#%e5%9b%be%e4%be%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>下面用一张图简单说明FIFO/LIFO和queue操作之间的关系</p>
+<p><img src="/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E6%95%B0%E6%8D%AE%E4%BC%A0%E9%80%92%E4%B9%8Bfifo-lifo/queue_hu_e4b697b4eb6d7cee.webp"
+       srcset="/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E6%95%B0%E6%8D%AE%E4%BC%A0%E9%80%92%E4%B9%8Bfifo-lifo/queue_hu_ea12ff0cd8d0e801.webp 480w, /zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E6%95%B0%E6%8D%AE%E4%BC%A0%E9%80%92%E4%B9%8Bfifo-lifo/queue_hu_c988a528ca3adf2b.webp 768w, /zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E6%95%B0%E6%8D%AE%E4%BC%A0%E9%80%92%E4%B9%8Bfifo-lifo/queue_hu_e4b697b4eb6d7cee.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="277"
+       alt="QUEUE"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<p>可以看到FIFO是通过k_queue_appen将数据加入到queue的链表尾，LIFO通过k_queue_prepend将数据加入到queue的链表头，而FIFO/LIFO读数据都是用k_queue_get从链表头读数据，所以达到了FIFO先进先出，LIFO后进先出的目的。</p>
+<h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://docs.zephyrproject.org/latest/reference/kernel/data_passing/fifos.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/reference/kernel/data_passing/fifos.html</a></p>
+<p><a href="https://docs.zephyrproject.org/latest/reference/kernel/data_passing/lifos.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/reference/kernel/data_passing/lifos.html</a></p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-使用" aria-label="展开「使用」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e4%bd%bf%e7%94%a8">使用</a>
+    </div>
+    <ul id="toc-使用">
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-api" aria-label="展开「API」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#api">API</a>
+    </div>
+    <ul id="toc-api">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%9b%b8%e4%bc%bcapi">相似API</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#fifo%e7%89%b9%e6%ae%8aapi">FIFO特殊API</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-使用说明" aria-label="展开「使用说明」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e4%bd%bf%e7%94%a8%e8%af%b4%e6%98%8e">使用说明</a>
+    </div>
+    <ul id="toc-使用说明">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%88%9d%e5%a7%8b%e5%8c%96">初始化</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%86%99%e6%95%b0%e6%8d%ae">写数据</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%af%bb%e6%95%b0%e6%8d%ae">读数据</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-实现" aria-label="展开「实现」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%ae%9e%e7%8e%b0">实现</a>
+    </div>
+    <ul id="toc-实现">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#fifolifo">FIFO/LIFO</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-queue" aria-label="展开「Queue」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#queue">Queue</a>
+    </div>
+    <ul id="toc-queue">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#queue%e5%88%9d%e5%a7%8b%e5%8c%96">Queue初始化</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%b7%bb%e5%8a%a0%e6%95%b0%e6%8d%ae%e5%88%b0queue">添加数据到queue</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%bb%8equeue%e4%b8%ad%e8%af%bb%e5%8f%96%e6%95%b0%e6%8d%ae">从Queue中读取数据</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%bb%8enode%e4%b8%ad%e6%8f%90%e5%8f%96%e6%95%b0%e6%8d%ae">从node中提取数据</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%94%be%e5%bc%83%e7%ad%89%e5%be%85%e6%95%b0%e6%8d%ae">放弃等待数据</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%85%b3%e4%ba%8epoll">关于poll</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%8f%92%e5%85%a5%e9%93%be%e8%a1%a8%e6%95%b0%e6%8d%ae">插入链表数据</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%9b%be%e4%be%8b">图例</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2020-04-03</span>
+      <a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E6%95%B0%E6%8D%AE%E4%BC%A0%E9%80%92%E5%AF%B9%E8%B1%A1%E7%AE%80%E4%BB%8B/">Zephyr内核对象--数据传递对象简介</a>
+    </li>
+    <li>
+      <span class="date">2020-03-28</span>
+      <a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E5%90%8C%E6%AD%A5%E4%B9%8B%E8%BD%AE%E8%AF%A2/">Zephyr内核对象--同步之轮询</a>
+    </li>
+    <li>
+      <span class="date">2020-03-27</span>
+      <a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E5%90%8C%E6%AD%A5%E4%B9%8B%E4%BA%92%E6%96%A5%E9%87%8F/">Zephyr内核对象--同步之互斥量</a>
+    </li>
+    <li>
+      <span class="date">2020-03-27</span>
+      <a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E5%90%8C%E6%AD%A5%E4%B9%8B%E4%BF%A1%E5%8F%B7%E9%87%8F/">Zephyr内核对象--同步之信号量</a>
+    </li>
+    <li>
+      <span class="date">2020-03-26</span>
+      <a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E5%90%8C%E6%AD%A5%E5%AF%B9%E8%B1%A1%E7%AE%80%E4%BB%8B/">Zephyr内核对象--同步对象简介</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

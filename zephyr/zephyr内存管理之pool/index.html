@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr内存管理之Pool · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文通过分析代码介绍Zephyr Pool内存管理的实现。">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr内存管理之Pool">
+  <meta name="twitter:description" content="本文通过分析代码介绍Zephyr Pool内存管理的实现。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bpool/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr内存管理之Pool">
+  <meta property="og:description" content="本文通过分析代码介绍Zephyr Pool内存管理的实现。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2020-09-26T22:28:52+08:00">
+    <meta property="article:modified_time" content="2020-09-26T22:28:52+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="Memory">
+    <meta property="article:tag" content="Pool">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bpool/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2020-09-26T14:28:52" data-pagefind-meta="date:2020-09-26"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bpool/">
+              Zephyr内存管理之Pool
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2020-09-26T22:28:52&#43;08:00">
+                  2020-09-26
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：11 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/memory/">Memory</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/pool/">Pool</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文通过分析代码介绍Zephyr Pool内存管理的实现。</p>
+<p><code>sys_pool</code>为Zephyr中Pool的内存分配管理算法，支持创建用户和内核两种模式的Pool，在<a href="/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bheap/" >Zephyr内存管理之Heap</a>一文中已提到过在早期的Zephyr中内核使用Pool进行动态内存管理，<code>k_malloc/k_free</code>等函数都是使用的Pool管理内存。在最新的Zephyr中已经通过默认配置<code>CONFIG_MEM_POOL_HEAP_BACKEND=y</code>，将内核的动态内存管理变为Heap来实现。虽然Pool已经从Zephyr的Kernel中移除，但Zephyr的内置的minimal stdlib动态分配内存和Lvgl的porting依然使用的是Pool，因此分析Pool的内存管理原理还是有实际意义。</p>
+<p>Pool管理的是一片固定大小的连续内存区域，用户可以在Pool管理的内存区域中动态分配指定长度的内存。<code>sys_pool</code>采用伙伴系统内存内存管理算法，<code>sys_pool</code>本身时是线程安全的管理算法。其代码在下列几个位置：</p>
+<ul>
+<li>include/sys/mempool_base.h : <code>sys_pool</code>基础的数据结构，宏和函数</li>
+<li>lib/os/mempool.h ：<code>sys_pool</code>对外的数据结构和函数</li>
+<li>lib/os/mempool.c ：<code>sys_pool</code>实现代码</li>
+</ul>
+<h2 id="block">
+  Block
+  <a class="heading-link" href="#block">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>使用伙伴管理系统的Pool中内存以Block的形式进行管理，从Pool中分配内存就是取出一个可用的Block，在初始化Block时会指定最大的Block和最先的Block，每次分配内存的过程就是从较大的Block向较小的Block进行分割，直到分割出来的大小和分配内存大小一致。从Pool中能够分配最大内存不能超过最大的Block，分配的内存小于最小的Block就会给与最小的Block。在Zephyr中伙伴系统的数量是4，也就是说一次分割会将大的Block分为4个小的Block，然后取出其中一个Block进行分配或者进行下一次分割。</p>
+<p><img src="/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bpool/mem_block_hu_5d1fd8a585d4e8c5.webp"
+       srcset="/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bpool/mem_block_hu_5d1fd8a585d4e8c5.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="165"
+       alt="Pool 中 Block 的组织方式"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<p>在Pool中最大的Block处于level 0，每分割一次level增加1，在每个level中对block依次编号，一个block的位置和大小可以由level和block编号唯一确认。一个Block的数据结构如下：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="k">struct</span> <span class="n">sys_mem_pool_block</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="k">struct</span> <span class="n">sys_mem_pool</span> <span class="o">*</span><span class="n">pool</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">uint32_t</span> <span class="nl">level</span> <span class="p">:</span> <span class="mi">4</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">uint32_t</span> <span class="nl">block</span> <span class="p">:</span> <span class="mi">28</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">};</span>
+</span></span></code></pre></div><p><code>pool</code> 指向block所属的pool控制块。
+<code>level</code> block的level，占4bit，最大为15，最大的block最多可以被分为$4^{15}=65536$个block
+<code>block</code> block的编号，占28bit</p>
+<p>任意一个被分配的block的最开始都会放置一个<code>struct sys_mem_pool_block</code>用于管理该block，从该结构体之后的内存才是分配出的可用内存。Pool中空闲的block会在最开始放置<code>sys_dnode_t</code>，将该Block放入空闲链表。</p>
+<p><img src="/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bpool/mem_block_detail_hu_bf8a0d0554a45379.webp"
+       srcset="/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bpool/mem_block_detail_hu_bf8a0d0554a45379.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="166"
+       alt="已分配 block 头部的 sys_mem_pool_block 结构"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<h2 id="pool管理">
+  Pool管理
+  <a class="heading-link" href="#pool%e7%ae%a1%e7%90%86">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="pool定义">
+  Pool定义
+  <a class="heading-link" href="#pool%e5%ae%9a%e4%b9%89">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>在使用Pool前需要先定义Pool，定义Pool主要是完成Pool内存的分配和Pool管理结构的分配，在mempool.h中提供了下面宏定义一个Pool：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#define SYS_MEM_POOL_DEFINE(name, ignored, minsz, maxsz, nmax, align, section)
+</span></span></span></code></pre></div><p><code>name</code>, pool的名字
+<code>ignored</code>, 忽略字段无意义
+<code>minsz</code>, pool中最小的block size，长度必须是4的倍数且大于0
+<code>maxsz</code>, pool中最大的block size，长度必须是minsz的倍数，且倍数是4的幂(1,4,16,64,&hellip;)
+<code>nmax</code>, 最大block的数量, pool管理的内存空间maxsz*nmax
+<code>align</code>, pool buffer起始地址对齐，必须是2的幂，且必须 要大于等于4
+<code>section</code>, pool放置的section名</p>
+<p>使用<code>SYS_MEM_POOL_DEFINE</code>定义Pool代码如下：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#define SYS_MEM_POOL_DEFINE(name, ignored, minsz, maxsz, nmax, align, section) \
+</span></span></span><span class="line"><span class="cl"><span class="cp">	char __aligned(WB_UP(align)) Z_GENERIC_SECTION(section)		\
+</span></span></span><span class="line"><span class="cl"><span class="cp">		_mpool_buf_##name[WB_UP(maxsz) * nmax			\
+</span></span></span><span class="line"><span class="cl"><span class="cp">				  + _MPOOL_BITS_SIZE(maxsz, minsz, nmax)]; \
+</span></span></span><span class="line"><span class="cl"><span class="cp">	struct sys_mem_pool_lvl Z_GENERIC_SECTION(section)		\
+</span></span></span><span class="line"><span class="cl"><span class="cp">		_mpool_lvls_##name[Z_MPOOL_LVLS(maxsz, minsz)];		\
+</span></span></span><span class="line"><span class="cl"><span class="cp">	Z_GENERIC_SECTION(section) struct sys_mem_pool name = {		\
+</span></span></span><span class="line"><span class="cl"><span class="cp">		.base = {						\
+</span></span></span><span class="line"><span class="cl"><span class="cp">			.buf = _mpool_buf_##name,			\
+</span></span></span><span class="line"><span class="cl"><span class="cp">			.max_sz = WB_UP(maxsz),				\
+</span></span></span><span class="line"><span class="cl"><span class="cp">			.n_max = nmax,					\
+</span></span></span><span class="line"><span class="cl"><span class="cp">			.n_levels = Z_MPOOL_LVLS(maxsz, minsz),		\
+</span></span></span><span class="line"><span class="cl"><span class="cp">			.levels = _mpool_lvls_##name,			\
+</span></span></span><span class="line"><span class="cl"><span class="cp">			.flags = SYS_MEM_POOL_USER			\
+</span></span></span><span class="line"><span class="cl"><span class="cp">		}							\
+</span></span></span><span class="line"><span class="cl"><span class="cp">	};	
+</span></span></span></code></pre></div><ul>
+<li>定义一个<code>align</code>对齐的全局数组作为Pool buffer。该数组前<code>maxsz*nmax</code>字节为Pool内存分配区，的该数组的末尾还有一段bitmap用于标记block是否被使用。</li>
+<li>根据内存分配区的大小计算出block level总数n_levels，定义一个含有n_levels个<code>struct sys_mem_pool_lvl</code>的结构体数组，用于管理不同level的block。</li>
+<li>定义一个结构体变量<code>struct sys_mem_pool</code>，该结构体变量用于管理和存储Pool的信息。</li>
+</ul>
+<h4 id="level">
+  level
+  <a class="heading-link" href="#level">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>一个Pool的level由其定义时的maxsz和minsz决定，maxsz通过4分裂变为minsz的次数就是一个Pool的level数，例如maxsz每次分成等分的4块，连续分裂3次后变为minsz，即maxsz/4/4/4 = minsz，那么level就是3。
+Pool为每个level的block提供一个被名为<code>struct sys_mem_pool_lvl</code>的管理结构，该结构中包含一个free_list和一个bitmap，对应level的空闲的block将加入到free_list，当block被使用时会从free_list中取出，被取出的block在bitmap中对应的bit将被置1表示已经被使用。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="k">struct</span> <span class="n">sys_mem_pool_lvl</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="k">union</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="kt">uint32_t</span> <span class="o">*</span><span class="n">bits_p</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">		<span class="kt">uint32_t</span> <span class="n">bits</span><span class="p">[</span><span class="k">sizeof</span><span class="p">(</span><span class="kt">uint32_t</span> <span class="o">*</span><span class="p">)</span><span class="o">/</span><span class="mi">4</span><span class="p">];</span>
+</span></span><span class="line"><span class="cl">	<span class="p">};</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">sys_dlist_t</span> <span class="n">free_list</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">};</span>
+</span></span></code></pre></div><p><code>bits</code>：block使用情况的bitmap，当level管理的block小于等于32个时使用<code>bits</code>存储bitmap
+<code>bits_p</code>：<code>bits_p</code>和<code>bits</code>共用4字节空间， 当level管理的block大于32个的时候<code>bits</code>已经无法直接存储，因此当作<code>bits_p</code>用，放置一个指针，指向在Pool buffer末尾更大的bitmap。某个level的block bitmap能够在<code>bits</code>中直接存储，这个level被称作inline level。
+<code>free_list</code>：对应level下的空闲block将会加入到该双向链表中进行管理</p>
+<h4 id="pool-buffer管理结构">
+  Pool buffer管理结构
+  <a class="heading-link" href="#pool-buffer%e7%ae%a1%e7%90%86%e7%bb%93%e6%9e%84">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>Pool buffer的管理结构如下，定义的时候将对其中的<code>struct sys_mem_pool_base</code>进行初始化</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="k">struct</span> <span class="n">sys_mem_pool</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="k">struct</span> <span class="n">sys_mem_pool_base</span> <span class="n">base</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="k">struct</span> <span class="n">sys_mutex</span> <span class="n">mutex</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">};</span>
+</span></span></code></pre></div><p><code>base</code>：用于存储和管理Pool的信息
+<code>mutex</code>：内存分配和释放操作时上锁，保证<code>sys_pool</code>操作的线程安全。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="k">struct</span> <span class="n">sys_mem_pool_base</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">void</span> <span class="o">*</span><span class="n">buf</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">size_t</span> <span class="n">max_sz</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">uint16_t</span> <span class="n">n_max</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">uint8_t</span> <span class="n">n_levels</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">int8_t</span> <span class="n">max_inline_level</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="k">struct</span> <span class="n">sys_mem_pool_lvl</span> <span class="o">*</span><span class="n">levels</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">uint8_t</span> <span class="n">flags</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">};</span>
+</span></span></code></pre></div><p><code>buf</code>：指向Pool buffer
+<code>max_sz</code>：最大block的大小
+<code>n_max</code>：最大block的数量，实际管理的pool buffer大小就是<code>n_max*max_sz</code>
+<code>n_levels</code>：Pool的level
+<code>max_inline_level</code>：最大的inline level，超过该<code>max_inline_level</code>的level bitmap存放在pool buffer后面的bitmap。
+<code>levels</code>：指向<code>struct sys_mem_pool_lvl</code>管理结构数组。
+<code>flags</code>：Pool属性，<code>SYS_MEM_POOL_KERNEL</code>和<code>SYS_MEM_POOL_USER</code>可选，当选择kernel时在pool内存管理操作时会锁irq保护。由于目前Pool不再被用于内核，而使用<code>SYS_MEM_POOL_DEFINE</code>定义的pool都将使用<code>SYS_MEM_POOL_USER</code>。</p>
+<h3 id="pool初始化">
+  Pool初始化
+  <a class="heading-link" href="#pool%e5%88%9d%e5%a7%8b%e5%8c%96">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Pool初始化主要是完成free_list的建立和max_inline_level的确认，代码如下：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="k">static</span> <span class="kr">inline</span> <span class="kt">void</span> <span class="nf">sys_mem_pool_init</span><span class="p">(</span><span class="k">struct</span> <span class="n">sys_mem_pool</span> <span class="o">*</span><span class="n">p</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="nf">z_sys_mem_pool_base_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">p</span><span class="o">-&gt;</span><span class="n">base</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kt">void</span> <span class="nf">z_sys_mem_pool_base_init</span><span class="p">(</span><span class="k">struct</span> <span class="n">sys_mem_pool_base</span> <span class="o">*</span><span class="n">p</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">int</span> <span class="n">i</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">size_t</span> <span class="n">buflen</span> <span class="o">=</span> <span class="n">p</span><span class="o">-&gt;</span><span class="n">n_max</span> <span class="o">*</span> <span class="n">p</span><span class="o">-&gt;</span><span class="n">max_sz</span><span class="p">,</span> <span class="n">sz</span> <span class="o">=</span> <span class="n">p</span><span class="o">-&gt;</span><span class="n">max_sz</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">uint32_t</span> <span class="o">*</span><span class="n">bits</span> <span class="o">=</span> <span class="p">(</span><span class="kt">uint32_t</span> <span class="o">*</span><span class="p">)((</span><span class="kt">uint8_t</span> <span class="o">*</span><span class="p">)</span><span class="n">p</span><span class="o">-&gt;</span><span class="n">buf</span> <span class="o">+</span> <span class="n">buflen</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="n">p</span><span class="o">-&gt;</span><span class="n">max_inline_level</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="c1">//为每一级level进行初始化
+</span></span></span><span class="line"><span class="cl">	<span class="k">for</span> <span class="p">(</span><span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">p</span><span class="o">-&gt;</span><span class="n">n_levels</span><span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="c1">//计算当前level的总计block数量
+</span></span></span><span class="line"><span class="cl">		<span class="kt">size_t</span> <span class="n">nblocks</span> <span class="o">=</span> <span class="n">buflen</span> <span class="o">/</span> <span class="n">sz</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">		<span class="c1">//初始化当前level block的链表
+</span></span></span><span class="line"><span class="cl">		<span class="nf">sys_dlist_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">p</span><span class="o">-&gt;</span><span class="n">levels</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">free_list</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">		<span class="c1">//如果当前level的block &lt;= 32，归为在线level管理，否则放入bitmap,一个bit对应一个block
+</span></span></span><span class="line"><span class="cl">		<span class="k">if</span> <span class="p">(</span><span class="n">nblocks</span> <span class="o">&lt;=</span> <span class="k">sizeof</span><span class="p">(</span><span class="n">p</span><span class="o">-&gt;</span><span class="n">levels</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">bits</span><span class="p">)</span><span class="o">*</span><span class="mi">8</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">			<span class="n">p</span><span class="o">-&gt;</span><span class="n">max_inline_level</span> <span class="o">=</span> <span class="n">i</span><span class="p">;</span>    <span class="c1">//更新max_inline_level
+</span></span></span><span class="line"><span class="cl">		<span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">			<span class="c1">//计算levels的bit在bitmap中的位置
+</span></span></span><span class="line"><span class="cl">			<span class="n">p</span><span class="o">-&gt;</span><span class="n">levels</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">bits_p</span> <span class="o">=</span> <span class="n">bits</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">			<span class="n">bits</span> <span class="o">+=</span> <span class="p">(</span><span class="n">nblocks</span> <span class="o">+</span> <span class="mi">31</span><span class="p">)</span><span class="o">/</span><span class="mi">32</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">		<span class="p">}</span>
+</span></span><span class="line"><span class="cl">		
+</span></span><span class="line"><span class="cl">		<span class="c1">//计算下一个level的block size大小
+</span></span></span><span class="line"><span class="cl">		<span class="n">sz</span> <span class="o">=</span> <span class="nf">WB_DN</span><span class="p">(</span><span class="n">sz</span> <span class="o">/</span> <span class="mi">4</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="c1">//如果有多个最大block, 需要加入到free_list内
+</span></span></span><span class="line"><span class="cl">	<span class="k">for</span> <span class="p">(</span><span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">p</span><span class="o">-&gt;</span><span class="n">n_max</span><span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="c1">//计算每个block在pool中的地址
+</span></span></span><span class="line"><span class="cl">		<span class="kt">void</span> <span class="o">*</span><span class="n">block</span> <span class="o">=</span> <span class="nf">block_ptr</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">p</span><span class="o">-&gt;</span><span class="n">max_sz</span><span class="p">,</span> <span class="n">i</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">		<span class="c1">//将顶级的block加入到顶级level list中
+</span></span></span><span class="line"><span class="cl">		<span class="nf">sys_dlist_append</span><span class="p">(</span><span class="o">&amp;</span><span class="n">p</span><span class="o">-&gt;</span><span class="n">levels</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">free_list</span><span class="p">,</span> <span class="n">block</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><h3 id="分配内存">
+  分配内存
+  <a class="heading-link" href="#%e5%88%86%e9%85%8d%e5%86%85%e5%ad%98">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>从Pool中分配内存，就是从Pool中找到和要分配内存大小匹配的Block，如果没有匹配的Block就从大的Block分裂出来匹配的Block，分配内存代码分析如下：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="kt">void</span> <span class="o">*</span><span class="nf">sys_mem_pool_alloc</span><span class="p">(</span><span class="k">struct</span> <span class="n">sys_mem_pool</span> <span class="o">*</span><span class="n">p</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">size</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="k">struct</span> <span class="n">sys_mem_pool_block</span> <span class="o">*</span><span class="n">blk</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">uint32_t</span> <span class="n">level</span><span class="p">,</span> <span class="n">block</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">char</span> <span class="o">*</span><span class="n">ret</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	
+</span></span><span class="line"><span class="cl">	<span class="c1">//多线程保护
+</span></span></span><span class="line"><span class="cl">	<span class="nf">sys_mutex_lock</span><span class="p">(</span><span class="o">&amp;</span><span class="n">p</span><span class="o">-&gt;</span><span class="n">mutex</span><span class="p">,</span> <span class="n">K_FOREVER</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="c1">//分配的内存以block管理，在最开始放置block header信息，后面跟随的是可用内存
+</span></span></span><span class="line"><span class="cl">	<span class="n">size</span> <span class="o">+=</span> <span class="nf">WB_UP</span><span class="p">(</span><span class="k">sizeof</span><span class="p">(</span><span class="k">struct</span> <span class="n">sys_mem_pool_block</span><span class="p">));</span>
+</span></span><span class="line"><span class="cl">	
+</span></span><span class="line"><span class="cl">	<span class="c1">//按照计算的size分配block
+</span></span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">(</span><span class="nf">z_sys_mem_pool_block_alloc</span><span class="p">(</span><span class="o">&amp;</span><span class="n">p</span><span class="o">-&gt;</span><span class="n">base</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">level</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">block</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">				      <span class="p">(</span><span class="kt">void</span> <span class="o">**</span><span class="p">)</span><span class="o">&amp;</span><span class="n">ret</span><span class="p">))</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="n">ret</span> <span class="o">=</span> <span class="nb">NULL</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">		<span class="k">goto</span> <span class="n">out</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="c1">//更新分配的block信息
+</span></span></span><span class="line"><span class="cl">	<span class="n">blk</span> <span class="o">=</span> <span class="p">(</span><span class="k">struct</span> <span class="n">sys_mem_pool_block</span> <span class="o">*</span><span class="p">)</span><span class="n">ret</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="n">blk</span><span class="o">-&gt;</span><span class="n">level</span> <span class="o">=</span> <span class="n">level</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="n">blk</span><span class="o">-&gt;</span><span class="n">block</span> <span class="o">=</span> <span class="n">block</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="n">blk</span><span class="o">-&gt;</span><span class="n">pool</span> <span class="o">=</span> <span class="n">p</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	
+</span></span><span class="line"><span class="cl">	<span class="c1">//刨除block header部分内容，返回实际可用的内存地址
+</span></span></span><span class="line"><span class="cl">	<span class="n">ret</span> <span class="o">+=</span> <span class="nf">WB_UP</span><span class="p">(</span><span class="k">sizeof</span><span class="p">(</span><span class="k">struct</span> <span class="n">sys_mem_pool_block</span><span class="p">));</span>
+</span></span><span class="line"><span class="cl"><span class="nl">out</span><span class="p">:</span>
+</span></span><span class="line"><span class="cl">	<span class="nf">sys_mutex_unlock</span><span class="p">(</span><span class="o">&amp;</span><span class="n">p</span><span class="o">-&gt;</span><span class="n">mutex</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">	<span class="k">return</span> <span class="n">ret</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">z_sys_mem_pool_block_alloc</span><span class="p">(</span><span class="k">struct</span> <span class="n">sys_mem_pool_base</span> <span class="o">*</span><span class="n">p</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">size</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">			      <span class="kt">uint32_t</span> <span class="o">*</span><span class="n">level_p</span><span class="p">,</span> <span class="kt">uint32_t</span> <span class="o">*</span><span class="n">block_p</span><span class="p">,</span> <span class="kt">void</span> <span class="o">**</span><span class="n">data_p</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">int</span> <span class="n">i</span><span class="p">,</span> <span class="n">from_l</span><span class="p">,</span> <span class="n">alloc_l</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">unsigned</span> <span class="kt">int</span> <span class="n">key</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">void</span> <span class="o">*</span><span class="n">data</span> <span class="o">=</span> <span class="nb">NULL</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">size_t</span> <span class="n">lsizes</span><span class="p">[</span><span class="nf">LVL_ARRAY_SZ</span><span class="p">(</span><span class="n">p</span><span class="o">-&gt;</span><span class="n">n_levels</span><span class="p">)];</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="c1">//从level 0开始查找，找出和size大小最匹配的block所在的level
+</span></span></span><span class="line"><span class="cl">	<span class="n">lsizes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">p</span><span class="o">-&gt;</span><span class="n">max_sz</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="k">for</span> <span class="p">(</span><span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">p</span><span class="o">-&gt;</span><span class="n">n_levels</span><span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="k">if</span> <span class="p">(</span><span class="n">i</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">			<span class="n">lsizes</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="nf">WB_DN</span><span class="p">(</span><span class="n">lsizes</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="mi">4</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">		<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">		<span class="k">if</span> <span class="p">(</span><span class="n">lsizes</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">size</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="c1">//找到大小匹配的Block，退出查找,次数alloc_l是匹配Block所在level
+</span></span></span><span class="line"><span class="cl">			<span class="k">break</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">		<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">		<span class="n">alloc_l</span> <span class="o">=</span> <span class="n">i</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="c1">//要分配的size，比最大的block还大，没有匹配上，无法分配内存
+</span></span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">(</span><span class="n">alloc_l</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="o">*</span><span class="n">data_p</span> <span class="o">=</span> <span class="nb">NULL</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">		<span class="k">return</span> <span class="o">-</span><span class="n">ENOMEM</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="n">key</span> <span class="o">=</span> <span class="nf">pool_irq_lock</span><span class="p">(</span><span class="n">p</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">	<span class="c1">//从最适合的level找有没有空闲的block，如果没有，向上一层找，如果上层没有继续再向上找，直到发现有空闲的block
+</span></span></span><span class="line"><span class="cl">	<span class="k">for</span> <span class="p">(</span><span class="n">i</span> <span class="o">=</span> <span class="n">alloc_l</span><span class="p">;</span> <span class="n">i</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span><span class="o">--</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="n">data</span> <span class="o">=</span> <span class="nf">block_alloc</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">lsizes</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">		<span class="c1">//此时找到的block 的level可能会比alloc_l小很多，因此要进行block的分割
+</span></span></span><span class="line"><span class="cl">		<span class="k">if</span> <span class="p">(</span><span class="n">data</span> <span class="o">!=</span> <span class="nb">NULL</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">			<span class="k">for</span> <span class="p">(</span><span class="n">from_l</span> <span class="o">=</span> <span class="n">i</span><span class="p">;</span> <span class="n">from_l</span> <span class="o">&lt;</span> <span class="n">alloc_l</span><span class="p">;</span> <span class="n">from_l</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">				<span class="c1">//分割block，并取出第一个，后面三个加入到分割后所属level的list内
+</span></span></span><span class="line"><span class="cl">				<span class="c1">//会将第一个block一直分割下去直到得到对应level的block
+</span></span></span><span class="line"><span class="cl">				<span class="n">data</span> <span class="o">=</span> <span class="nf">block_break</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">from_l</span><span class="p">,</span> <span class="n">lsizes</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">				<span class="nf">pool_irq_unlock</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">key</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">				<span class="n">key</span> <span class="o">=</span> <span class="nf">pool_irq_lock</span><span class="p">(</span><span class="n">p</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">			<span class="p">}</span>
+</span></span><span class="line"><span class="cl">			<span class="k">break</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">		<span class="p">}</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">	<span class="nf">pool_irq_unlock</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">key</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="c1">//输出block地址
+</span></span></span><span class="line"><span class="cl">	<span class="o">*</span><span class="n">data_p</span> <span class="o">=</span> <span class="n">data</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">(</span><span class="n">data</span> <span class="o">==</span> <span class="nb">NULL</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="k">return</span> <span class="o">-</span><span class="n">ENOMEM</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="c1">//输出block level
+</span></span></span><span class="line"><span class="cl">	<span class="o">*</span><span class="n">level_p</span> <span class="o">=</span> <span class="n">alloc_l</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="c1">//输出block 所处pool中的对应level的number
+</span></span></span><span class="line"><span class="cl">	<span class="o">*</span><span class="n">block_p</span> <span class="o">=</span> <span class="nf">block_num</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">lsizes</span><span class="p">[</span><span class="n">alloc_l</span><span class="p">]);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p>分割block的流程如下：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="k">static</span> <span class="kt">void</span> <span class="o">*</span><span class="nf">block_break</span><span class="p">(</span><span class="k">struct</span> <span class="n">sys_mem_pool_base</span> <span class="o">*</span><span class="n">p</span><span class="p">,</span> <span class="kt">void</span> <span class="o">*</span><span class="n">block</span><span class="p">,</span> <span class="kt">int</span> <span class="n">l</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">				<span class="kt">size_t</span> <span class="o">*</span><span class="n">lsizes</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">int</span> <span class="n">i</span><span class="p">,</span> <span class="n">bn</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">//计算出要分割的block的Block number
+</span></span></span><span class="line"><span class="cl">	<span class="n">bn</span> <span class="o">=</span> <span class="nf">block_num</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">block</span><span class="p">,</span> <span class="n">lsizes</span><span class="p">[</span><span class="n">l</span><span class="p">]);</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">//将该block的在bitmap内的bit置1, 被分割的block就是已被使用的block
+</span></span></span><span class="line"><span class="cl">	<span class="nf">set_alloc_bit</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">l</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="o">*</span><span class="n">bn</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">//只使用分割后的第一个block，后面3个block被放入free_list内备用
+</span></span></span><span class="line"><span class="cl">	<span class="k">for</span> <span class="p">(</span><span class="n">i</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="mi">4</span><span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="kt">int</span> <span class="n">lsz</span> <span class="o">=</span> <span class="n">lsizes</span><span class="p">[</span><span class="n">l</span> <span class="o">+</span> <span class="mi">1</span><span class="p">];</span>
+</span></span><span class="line"><span class="cl">		<span class="kt">void</span> <span class="o">*</span><span class="n">block2</span> <span class="o">=</span> <span class="p">(</span><span class="n">lsz</span> <span class="o">*</span> <span class="n">i</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="kt">char</span> <span class="o">*</span><span class="p">)</span><span class="n">block</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">		<span class="nf">sys_dlist_append</span><span class="p">(</span><span class="o">&amp;</span><span class="n">p</span><span class="o">-&gt;</span><span class="n">levels</span><span class="p">[</span><span class="n">l</span> <span class="o">+</span> <span class="mi">1</span><span class="p">].</span><span class="n">free_list</span><span class="p">,</span> <span class="n">block2</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="k">return</span> <span class="n">block</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><h3 id="释放内存">
+  释放内存
+  <a class="heading-link" href="#%e9%87%8a%e6%94%be%e5%86%85%e5%ad%98">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>释放内存时，即使将Block退回到Pool，如果其伙伴block空闲就进行合并，不空闲就放入free_list，代码如下：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="kt">void</span> <span class="nf">sys_mem_pool_free</span><span class="p">(</span><span class="kt">void</span> <span class="o">*</span><span class="n">ptr</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="k">struct</span> <span class="n">sys_mem_pool_block</span> <span class="o">*</span><span class="n">blk</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="k">struct</span> <span class="n">sys_mem_pool</span> <span class="o">*</span><span class="n">p</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">(</span><span class="n">ptr</span> <span class="o">==</span> <span class="nb">NULL</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="k">return</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="c1">//通过内存计算出block的地址
+</span></span></span><span class="line"><span class="cl">	<span class="n">ptr</span> <span class="o">=</span> <span class="p">(</span><span class="kt">char</span> <span class="o">*</span><span class="p">)</span><span class="n">ptr</span> <span class="o">-</span> <span class="nf">WB_UP</span><span class="p">(</span><span class="k">sizeof</span><span class="p">(</span><span class="k">struct</span> <span class="n">sys_mem_pool_block</span><span class="p">));</span>
+</span></span><span class="line"><span class="cl">	
+</span></span><span class="line"><span class="cl">	<span class="c1">//取block
+</span></span></span><span class="line"><span class="cl">	<span class="n">blk</span> <span class="o">=</span> <span class="p">(</span><span class="k">struct</span> <span class="n">sys_mem_pool_block</span> <span class="o">*</span><span class="p">)</span><span class="n">ptr</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="n">p</span> <span class="o">=</span> <span class="n">blk</span><span class="o">-&gt;</span><span class="n">pool</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="c1">//多线程保护
+</span></span></span><span class="line"><span class="cl">	<span class="nf">sys_mutex_lock</span><span class="p">(</span><span class="o">&amp;</span><span class="n">p</span><span class="o">-&gt;</span><span class="n">mutex</span><span class="p">,</span> <span class="n">K_FOREVER</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">	<span class="c1">//释放对应的block
+</span></span></span><span class="line"><span class="cl">	<span class="nf">z_sys_mem_pool_block_free</span><span class="p">(</span><span class="o">&amp;</span><span class="n">p</span><span class="o">-&gt;</span><span class="n">base</span><span class="p">,</span> <span class="n">blk</span><span class="o">-&gt;</span><span class="n">level</span><span class="p">,</span> <span class="n">blk</span><span class="o">-&gt;</span><span class="n">block</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">	<span class="nf">sys_mutex_unlock</span><span class="p">(</span><span class="o">&amp;</span><span class="n">p</span><span class="o">-&gt;</span><span class="n">mutex</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="kt">void</span> <span class="nf">z_sys_mem_pool_block_free</span><span class="p">(</span><span class="k">struct</span> <span class="n">sys_mem_pool_base</span> <span class="o">*</span><span class="n">p</span><span class="p">,</span> <span class="kt">uint32_t</span> <span class="n">level</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">			      <span class="kt">uint32_t</span> <span class="n">block</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">size_t</span> <span class="n">lsizes</span><span class="p">[</span><span class="nf">LVL_ARRAY_SZ</span><span class="p">(</span><span class="n">p</span><span class="o">-&gt;</span><span class="n">n_levels</span><span class="p">)];</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">uint32_t</span> <span class="n">i</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="c1">//计算每个level的block size
+</span></span></span><span class="line"><span class="cl">	<span class="n">lsizes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">p</span><span class="o">-&gt;</span><span class="n">max_sz</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="k">for</span> <span class="p">(</span><span class="n">i</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;=</span> <span class="n">level</span><span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="n">lsizes</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="nf">WB_DN</span><span class="p">(</span><span class="n">lsizes</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="mi">4</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="c1">//释放block
+</span></span></span><span class="line"><span class="cl">	<span class="nf">block_free</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">level</span><span class="p">,</span> <span class="n">lsizes</span><span class="p">,</span> <span class="n">block</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="k">static</span> <span class="kt">void</span> <span class="o">*</span><span class="nf">block_alloc</span><span class="p">(</span><span class="k">struct</span> <span class="n">sys_mem_pool_base</span> <span class="o">*</span><span class="n">p</span><span class="p">,</span> <span class="kt">int</span> <span class="n">l</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">lsz</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">sys_dnode_t</span> <span class="o">*</span><span class="n">block</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="c1">//检查对应level中是否有空闲的block
+</span></span></span><span class="line"><span class="cl">	<span class="n">block</span> <span class="o">=</span> <span class="nf">sys_dlist_get</span><span class="p">(</span><span class="o">&amp;</span><span class="n">p</span><span class="o">-&gt;</span><span class="n">levels</span><span class="p">[</span><span class="n">l</span><span class="p">].</span><span class="n">free_list</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">(</span><span class="n">block</span> <span class="o">!=</span> <span class="nb">NULL</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="c1">//有空闲的block，在bitmap中将该block mark为被使用
+</span></span></span><span class="line"><span class="cl">		<span class="nf">set_alloc_bit</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">l</span><span class="p">,</span> <span class="nf">block_num</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">block</span><span class="p">,</span> <span class="n">lsz</span><span class="p">));</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">	<span class="k">return</span> <span class="n">block</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="k">static</span> <span class="kt">void</span> <span class="o">*</span><span class="nf">block_break</span><span class="p">(</span><span class="k">struct</span> <span class="n">sys_mem_pool_base</span> <span class="o">*</span><span class="n">p</span><span class="p">,</span> <span class="kt">void</span> <span class="o">*</span><span class="n">block</span><span class="p">,</span> <span class="kt">int</span> <span class="n">l</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">				<span class="kt">size_t</span> <span class="o">*</span><span class="n">lsizes</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">int</span> <span class="n">i</span><span class="p">,</span> <span class="n">bn</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="c1">//计算要分割的block处于的位置
+</span></span></span><span class="line"><span class="cl">	<span class="n">bn</span> <span class="o">=</span> <span class="nf">block_num</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">block</span><span class="p">,</span> <span class="n">lsizes</span><span class="p">[</span><span class="n">l</span><span class="p">]);</span>
+</span></span><span class="line"><span class="cl">	<span class="c1">//将要分割的block标注为已使用
+</span></span></span><span class="line"><span class="cl">	<span class="nf">set_alloc_bit</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">l</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="o">*</span><span class="n">bn</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="c1">//分割后第一个block被返回，剩余的3个block被加入到free_list中，因此i从1开始
+</span></span></span><span class="line"><span class="cl">	<span class="k">for</span> <span class="p">(</span><span class="n">i</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="mi">4</span><span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="kt">int</span> <span class="n">lsz</span> <span class="o">=</span> <span class="n">lsizes</span><span class="p">[</span><span class="n">l</span> <span class="o">+</span> <span class="mi">1</span><span class="p">];</span>
+</span></span><span class="line"><span class="cl">		<span class="kt">void</span> <span class="o">*</span><span class="n">block2</span> <span class="o">=</span> <span class="p">(</span><span class="n">lsz</span> <span class="o">*</span> <span class="n">i</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="kt">char</span> <span class="o">*</span><span class="p">)</span><span class="n">block</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">		<span class="nf">sys_dlist_append</span><span class="p">(</span><span class="o">&amp;</span><span class="n">p</span><span class="o">-&gt;</span><span class="n">levels</span><span class="p">[</span><span class="n">l</span> <span class="o">+</span> <span class="mi">1</span><span class="p">].</span><span class="n">free_list</span><span class="p">,</span> <span class="n">block2</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="k">return</span> <span class="n">block</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="kt">unsigned</span> <span class="kt">int</span> <span class="nf">bfree_recombine</span><span class="p">(</span><span class="k">struct</span> <span class="n">sys_mem_pool_base</span> <span class="o">*</span><span class="n">p</span><span class="p">,</span> <span class="kt">int</span> <span class="n">level</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">				    <span class="kt">size_t</span> <span class="o">*</span><span class="n">lsizes</span><span class="p">,</span> <span class="kt">int</span> <span class="n">bn</span><span class="p">,</span> <span class="kt">unsigned</span> <span class="kt">int</span> <span class="n">key</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="k">while</span> <span class="p">(</span><span class="n">level</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="c1">//计算block的实际地址
+</span></span></span><span class="line"><span class="cl">		<span class="kt">int</span> <span class="n">i</span><span class="p">,</span> <span class="n">lsz</span> <span class="o">=</span> <span class="n">lsizes</span><span class="p">[</span><span class="n">level</span><span class="p">];</span>
+</span></span><span class="line"><span class="cl">		<span class="kt">void</span> <span class="o">*</span><span class="n">block</span> <span class="o">=</span> <span class="nf">block_ptr</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">lsz</span><span class="p">,</span> <span class="n">bn</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">		<span class="cm">/* Detect common double-free occurrences */</span>
+</span></span><span class="line"><span class="cl">		<span class="nf">__ASSERT</span><span class="p">(</span><span class="nf">alloc_bit_is_set</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">level</span><span class="p">,</span> <span class="n">bn</span><span class="p">),</span>
+</span></span><span class="line"><span class="cl">			 <span class="s">&#34;mempool double-free detected at %p&#34;</span><span class="p">,</span> <span class="n">block</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">		<span class="cm">/* Put it back */</span>
+</span></span><span class="line"><span class="cl">		<span class="c1">//将block标注为未使用，并放回到对应level的free_list中
+</span></span></span><span class="line"><span class="cl">		<span class="nf">clear_alloc_bit</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">level</span><span class="p">,</span> <span class="n">bn</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">		<span class="nf">sys_dlist_append</span><span class="p">(</span><span class="o">&amp;</span><span class="n">p</span><span class="o">-&gt;</span><span class="n">levels</span><span class="p">[</span><span class="n">level</span><span class="p">].</span><span class="n">free_list</span><span class="p">,</span> <span class="n">block</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">		<span class="cm">/* Relax the lock (might result in it being taken, which is OK!) */</span>
+</span></span><span class="line"><span class="cl">		<span class="nf">pool_irq_unlock</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">key</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">		<span class="n">key</span> <span class="o">=</span> <span class="nf">pool_irq_lock</span><span class="p">(</span><span class="n">p</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">		<span class="cm">/* Check if we can recombine its superblock, and repeat */</span>
+</span></span><span class="line"><span class="cl">		<span class="c1">//检查当前level已经到顶级说明无法合并
+</span></span></span><span class="line"><span class="cl">		<span class="c1">//检查当前level中其它相邻的block正在被使用，也无法合并
+</span></span></span><span class="line"><span class="cl">		<span class="c1">//无法合并的直接退出
+</span></span></span><span class="line"><span class="cl">		<span class="k">if</span> <span class="p">(</span><span class="n">level</span> <span class="o">==</span> <span class="mi">0</span> <span class="o">||</span> <span class="nf">partner_alloc_bits</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">level</span><span class="p">,</span> <span class="n">bn</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">			<span class="k">return</span> <span class="n">key</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">		<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">		<span class="c1">//可以合并的，将block从free_list中取出，全部取出就是合并
+</span></span></span><span class="line"><span class="cl">		<span class="k">for</span> <span class="p">(</span><span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="mi">4</span><span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">			<span class="kt">int</span> <span class="n">b</span> <span class="o">=</span> <span class="p">(</span><span class="n">bn</span> <span class="o">&amp;</span> <span class="o">~</span><span class="mi">3</span><span class="p">)</span> <span class="o">+</span> <span class="n">i</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">			<span class="nf">sys_dlist_remove</span><span class="p">(</span><span class="nf">block_ptr</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">lsz</span><span class="p">,</span> <span class="n">b</span><span class="p">));</span>
+</span></span><span class="line"><span class="cl">		<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">		<span class="cm">/* Free the larger block */</span>
+</span></span><span class="line"><span class="cl">		<span class="c1">//输出合并互的信息，合并一直会从当前level向顶级level循环，直到顶级或者无法合并才会返回
+</span></span></span><span class="line"><span class="cl">		<span class="n">level</span> <span class="o">=</span> <span class="n">level</span> <span class="o">-</span> <span class="mi">1</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">		<span class="n">bn</span> <span class="o">=</span> <span class="n">bn</span> <span class="o">/</span> <span class="mi">4</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">	<span class="nf">__ASSERT</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s">&#34;out of levels&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">	<span class="k">return</span> <span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><h2 id="pool的使用">
+  Pool的使用
+  <a class="heading-link" href="#pool%e7%9a%84%e4%bd%bf%e7%94%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>本小结简单分析Zephyr的内置的minimal stdlib如何使用Pool，代码参考lib/libc/minimal/source/stdlib/malloc.c, 为了简化分析，本文只分析非用户模式下的情况</p>
+<h3 id="1定义pool">
+  1.定义Pool
+  <a class="heading-link" href="#1%e5%ae%9a%e4%b9%89pool">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>非用户模式下Pool的buffer放到.data段中，管理的内存大小通过<code>CONFIG_MINIMAL_LIBC_MALLOC_ARENA_SIZE</code>配置</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#define POOL_SECTION .data
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nf">SYS_MEM_POOL_DEFINE</span><span class="p">(</span><span class="n">z_malloc_mem_pool</span><span class="p">,</span> <span class="nb">NULL</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">		    <span class="n">CONFIG_MINIMAL_LIBC_MALLOC_ARENA_SIZE</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">POOL_SECTION</span><span class="p">);</span>
+</span></span></code></pre></div><h3 id="2初始化pool">
+  2.初始化Pool
+  <a class="heading-link" href="#2%e5%88%9d%e5%a7%8b%e5%8c%96pool">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>在系统初始化时，通过malloc_prepare初始化Pool，优先顺序属于APPLICATION级别的，这也说明后面的malloc/free也只能在驱动和kernel初始化完成后才能使用</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="k">static</span> <span class="kt">int</span> <span class="nf">malloc_prepare</span><span class="p">(</span><span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">unused</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="nf">ARG_UNUSED</span><span class="p">(</span><span class="n">unused</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="nf">sys_mem_pool_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">z_malloc_mem_pool</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nf">SYS_INIT</span><span class="p">(</span><span class="n">malloc_prepare</span><span class="p">,</span> <span class="n">APPLICATION</span><span class="p">,</span> <span class="n">CONFIG_KERNEL_INIT_PRIORITY_DEFAULT</span><span class="p">);</span>
+</span></span></code></pre></div><h3 id="3-mallocfree">
+  3. malloc/free
+  <a class="heading-link" href="#3-mallocfree">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>malloc/free非常简单，直接封装pool的分配和释放函数</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="kt">void</span> <span class="o">*</span><span class="nf">malloc</span><span class="p">(</span><span class="kt">size_t</span> <span class="n">size</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">void</span> <span class="o">*</span><span class="n">ret</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="n">ret</span> <span class="o">=</span> <span class="nf">sys_mem_pool_alloc</span><span class="p">(</span><span class="o">&amp;</span><span class="n">z_malloc_mem_pool</span><span class="p">,</span> <span class="n">size</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">(</span><span class="n">ret</span> <span class="o">==</span> <span class="nb">NULL</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="n">errno</span> <span class="o">=</span> <span class="n">ENOMEM</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="k">return</span> <span class="n">ret</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kt">void</span> <span class="nf">free</span><span class="p">(</span><span class="kt">void</span> <span class="o">*</span><span class="n">ptr</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="nf">sys_mem_pool_free</span><span class="p">(</span><span class="n">ptr</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://docs.zephyrproject.org/latest/reference/kernel/memory/pools.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/reference/kernel/memory/pools.html</a></p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#block">Block</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-pool管理" aria-label="展开「Pool管理」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#pool%e7%ae%a1%e7%90%86">Pool管理</a>
+    </div>
+    <ul id="toc-pool管理">
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-pool定义" aria-label="展开「Pool定义」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#pool%e5%ae%9a%e4%b9%89">Pool定义</a>
+    </div>
+    <ul id="toc-pool定义">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#level">level</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#pool-buffer%e7%ae%a1%e7%90%86%e7%bb%93%e6%9e%84">Pool buffer管理结构</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#pool%e5%88%9d%e5%a7%8b%e5%8c%96">Pool初始化</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%88%86%e9%85%8d%e5%86%85%e5%ad%98">分配内存</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%87%8a%e6%94%be%e5%86%85%e5%ad%98">释放内存</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-pool的使用" aria-label="展开「Pool的使用」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#pool%e7%9a%84%e4%bd%bf%e7%94%a8">Pool的使用</a>
+    </div>
+    <ul id="toc-pool的使用">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#1%e5%ae%9a%e4%b9%89pool">1.定义Pool</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#2%e5%88%9d%e5%a7%8b%e5%8c%96pool">2.初始化Pool</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#3-mallocfree">3. malloc/free</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2020-09-06</span>
+      <a href="/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bheap/">Zephyr内存管理之Heap</a>
+    </li>
+    <li>
+      <span class="date">2020-08-29</span>
+      <a href="/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bslab/">Zephyr内存管理之slab</a>
+    </li>
+    <li>
+      <span class="date">2020-09-22</span>
+      <a href="/zephyr/zephyr%E5%BA%94%E7%94%A8%E9%93%BE%E6%8E%A5%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93/">Zephyr应用链接第三方库</a>
+    </li>
+    <li>
+      <span class="date">2020-08-25</span>
+      <a href="/zephyr/zephyr%E5%A4%9A%E7%89%88%E6%9C%AC%E5%85%B1%E5%AD%98/">Zephyr多版本共存</a>
+    </li>
+    <li>
+      <span class="date">2020-08-23</span>
+      <a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E8%B0%83%E5%BA%A6%E4%B9%8B%E8%B0%83%E5%BA%A6%E6%96%B9%E5%BC%8F%E4%B8%8E%E6%97%B6%E6%9C%BA/">Zephyr内核调度之调度方式与时机</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

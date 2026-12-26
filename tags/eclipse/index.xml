@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Eclipse on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/eclipse/</link>
+    <description>Recent content in Eclipse on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Wed, 28 Mar 2018 21:59:38 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/eclipse/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>使用eclipse 调试zephyr</title>
+      <link>https://lgl88911.github.io/zephyr/%E4%BD%BF%E7%94%A8eclipse-%E8%B0%83%E8%AF%95zephyr/</link>
+      <pubDate>Wed, 28 Mar 2018 21:59:38 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/%E4%BD%BF%E7%94%A8eclipse-%E8%B0%83%E8%AF%95zephyr/</guid>
+      <description>&lt;p&gt;本文介绍如何在ubuntu 16.04环境下使用eclipse+gdb配置调试zephyr qemu&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

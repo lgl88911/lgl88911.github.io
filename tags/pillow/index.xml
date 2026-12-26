@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Pillow on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/pillow/</link>
+    <description>Recent content in Pillow on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Thu, 04 Jul 2019 11:44:18 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/pillow/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Ubuntu cinnamon桌面setting出错解决</title>
+      <link>https://lgl88911.github.io/posts/ubuntu-cinnamon%E6%A1%8C%E9%9D%A2setting%E5%87%BA%E9%94%99%E8%A7%A3%E5%86%B3/</link>
+      <pubDate>Thu, 04 Jul 2019 11:44:18 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/ubuntu-cinnamon%E6%A1%8C%E9%9D%A2setting%E5%87%BA%E9%94%99%E8%A7%A3%E5%86%B3/</guid>
+      <description>&lt;p&gt;本文说明cinnamon-setting出错的处理。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

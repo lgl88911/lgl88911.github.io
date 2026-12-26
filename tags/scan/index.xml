@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Scan on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/scan/</link>
+    <description>Recent content in Scan on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Wed, 17 Oct 2018 15:26:23 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/scan/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Android BLE Scan</title>
+      <link>https://lgl88911.github.io/posts/android-ble-scan/</link>
+      <pubDate>Wed, 17 Oct 2018 15:26:23 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/android-ble-scan/</guid>
+      <description>&lt;p&gt;本文简要介绍如何在Android中进行BLE device的Scan,实验平台Android 7, 编译SDK 28(android 9).&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

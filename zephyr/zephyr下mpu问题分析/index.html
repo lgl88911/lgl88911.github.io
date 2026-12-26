@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr下MPU问题分析 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文记录在Zephyr下因开启CONFIG_HW_STACK_PROTECTION引起的MPU fault问题的分析调试过程。">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr下MPU问题分析">
+  <meta name="twitter:description" content="本文记录在Zephyr下因开启CONFIG_HW_STACK_PROTECTION引起的MPU fault问题的分析调试过程。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E4%B8%8Bmpu%E9%97%AE%E9%A2%98%E5%88%86%E6%9E%90/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr下MPU问题分析">
+  <meta property="og:description" content="本文记录在Zephyr下因开启CONFIG_HW_STACK_PROTECTION引起的MPU fault问题的分析调试过程。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2020-10-18T15:56:09+08:00">
+    <meta property="article:modified_time" content="2020-10-18T15:56:09+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="Mpu">
+    <meta property="article:tag" content="Cortex-M7">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E4%B8%8Bmpu%E9%97%AE%E9%A2%98%E5%88%86%E6%9E%90/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2020-10-18T07:56:09" data-pagefind-meta="date:2020-10-18"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E4%B8%8Bmpu%E9%97%AE%E9%A2%98%E5%88%86%E6%9E%90/">
+              Zephyr下MPU问题分析
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2020-10-18T15:56:09&#43;08:00">
+                  2020-10-18
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：10 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/mpu/">Mpu</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/cortex-m7/">Cortex-M7</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文记录在Zephyr下因开启CONFIG_HW_STACK_PROTECTION引起的MPU fault问题的分析调试过程。</p>
+<p>最近Zephyr上rt系列的芯片板子默认开启了CONFIG_HW_STACK_PROTECTION，该功能是利用MPU在堆栈顶部加入写保护，防止线程堆栈溢出，基本原理可以参考<a href="/zephyr/zephyr%E4%BD%BF%E7%94%A8%E7%9A%84%E5%A0%86%E6%A0%88%E4%BF%9D%E6%8A%A4%E6%8A%80%E6%9C%AF/" >Zephyr使用的堆栈保护技术</a>中硬件保护小节。在开启该功能后，mm_swiftio板子上就出现了运行不起来，由于分析走了不少弯路花了不少时间，因此这里记录整个分析和和调试问题以帮助总结经验教训。注：本文运行的环境未引入userspace，因此所有分析的代码都移除userspace相关。</p>
+<h2 id="现象描述">
+  现象描述
+  <a class="heading-link" href="#%e7%8e%b0%e8%b1%a1%e6%8f%8f%e8%bf%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>配置CONFIG_HW_STACK_PROTECTION=y后，开机运行bootloader信息显示完后没有任何打印提示信息，串口shell无响应。</p>
+<h2 id="调试过程">
+  调试过程
+  <a class="heading-link" href="#%e8%b0%83%e8%af%95%e8%bf%87%e7%a8%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="1-检查无响应原因">
+  1. 检查无响应原因
+  <a class="heading-link" href="#1-%e6%a3%80%e6%9f%a5%e6%97%a0%e5%93%8d%e5%ba%94%e5%8e%9f%e5%9b%a0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="直线思维的失败">
+  直线思维的失败
+  <a class="heading-link" href="#%e7%9b%b4%e7%ba%bf%e6%80%9d%e7%bb%b4%e7%9a%84%e5%a4%b1%e8%b4%a5">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>因为是开启了CONFIG_HW_STACK_PROTECTION后出的问题，所以基本可以将问题范围缩小在MPU内。但由于串口没有任何提示，只好使用DAPLink直接attached查看是挂在什么地方，方法参考<a href="/zephyr/zephyr%E7%83%A7%E5%86%99%E8%B0%83%E8%AF%95%E7%8E%AF%E5%A2%83%E5%88%87%E6%8D%A2%E5%88%B0windows/" >Zephyr烧写调试环境切换到Windows</a>，attach上后可以看到backtrace:</p>
+<p><img src="/zephyr/zephyr%E4%B8%8Bmpu%E9%97%AE%E9%A2%98%E5%88%86%E6%9E%90/bt_hu_de9735e306efd0f8.webp"
+       srcset="/zephyr/zephyr%E4%B8%8Bmpu%E9%97%AE%E9%A2%98%E5%88%86%E6%9E%90/bt_hu_de9735e306efd0f8.webp 410w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="410" height="233"
+       alt="开启栈保护后崩溃时的 backtrace 输出"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<p>好吧，我承认看了个寂寞，只是一个fault, dump出来原因是0, 完全没帮助啊，何况都大概可以猜到是mpu保护出问题，肯定会进mpu fault。</p>
+<h3 id="2-排除">
+  2. 排除
+  <a class="heading-link" href="#2-%e6%8e%92%e9%99%a4">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>既然知道是配置CONFIG_HW_STACK_PROTECTION导致的，哪就去找对用CONFIG_HW_STACK_PROTECTION做实际保护的代码：mpu保护的两个函数均在arch/arm/core/aarch32/cortex_m/mpu/arm_core_mpu.c中，分别是<code>z_arm_configure_static_mpu_regions</code>和<code>z_arm_configure_dynamic_mpu_regions</code>,由于我的运行环境的配置都不涉及到static region，因此排查重点是<code>z_arm_configure_dynamic_mpu_regions</code>, 先简单的移除了<code>arch_switch_to_main_thread</code>中的<code>z_arm_configure_dynamic_mpu_regions</code>，再运行一次，这次能看到一句log了：</p>
+<blockquote>
+<p>***** delaying boot 50ms (per build configuration) *****
+分析一下<code>z_arm_configure_dynamic_mpu_regions</code>代码，可以看到是对thread的stack进行guard保护</p>
+</blockquote>
+<pre tabindex="0"><code>void z_arm_configure_dynamic_mpu_regions(struct k_thread *thread)
+{
+	struct k_mem_partition *dynamic_regions[_MAX_DYNAMIC_MPU_REGIONS_NUM];
+
+	uint8_t region_num = 0U;
+
+#if defined(CONFIG_MPU_STACK_GUARD)
+	/* Define a stack guard region for either the thread stack or the
+	 * supervisor/privilege mode stack depending on the type of thread
+	 * being mapped.
+	 */
+	struct k_mem_partition guard;
+
+	/* Privileged stack guard */
+	uint32_t guard_start;
+	uint32_t guard_size = MPU_GUARD_ALIGN_AND_SIZE;     //stack guard大小
+
+
+	guard_start = thread-&gt;stack_info.start - guard_size;  //stack guard开始地址
+
+    //创建只读保护region
+	guard = (const struct k_mem_partition)
+	{
+		guard_start,
+		guard_size,
+		K_MEM_PARTITION_P_RO_U_NA
+	};
+	dynamic_regions[region_num] = &amp;guard;
+
+	region_num++;
+#endif /* CONFIG_MPU_STACK_GUARD */
+
+	//配置MPU regin
+	arm_core_mpu_configure_dynamic_mpu_regions(
+		(const struct k_mem_partition **)dynamic_regions,
+		region_num);
+}
+</code></pre><p>既然移除了main thread的保护可以继续向下走，说明还有其它thread设置mpu guard保护导致，于是直接将所有调用<code>z_arm_configure_dynamic_mpu_regions</code>的地方都移除，另外一个地方在arch/arm/core/aarch32/swap_helper.S内z_arm_pendsv中调用，为了方便直接在z_arm_configure_dynamic_mpu_regions内进行return,不做后面的mpu配置，再运行一次，未出现MPU fault，运行正常。这里基本就可以确认是为线程stack guard MPU导致，分析到这里感觉之后比较容易了，只要在z_arm_configure_dynamic_mpu_regions中依次针对thread屏蔽设置MPU的动作，就可以知道是哪个thread导致的，可惜失算了，只要有一个thread在设置guard MPU都会出MPU fault。</p>
+<h4 id="获取thread保护信息">
+  获取thread保护信息
+  <a class="heading-link" href="#%e8%8e%b7%e5%8f%96thread%e4%bf%9d%e6%8a%a4%e4%bf%a1%e6%81%af">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>到这一步就开始怀疑是不是guard设置有问题，超过了实际的保护区域，在代码中添加打印出来对比，将<code>z_arm_configure_dynamic_mpu_regions</code>修改为如下，让其只打印堆栈信息和保护guard信息，不做实际的mpu设置
+void z_arm_configure_dynamic_mpu_regions(struct k_thread *thread)</p>
+<pre tabindex="0"><code>{
+int key = irq_lock();
+	printk(&#34;%s stack %x(%x) protect %x(%x)\r\n&#34;, thread-&gt;name,
+							thread-&gt;stack_info.start,
+							thread-&gt;stack_info.size,
+							guard_start,
+							guard_size);
+	irq_unlock(key);
+	return;
+}
+</code></pre><p>运行时打印出来各个thread的保护信息如下</p>
+<blockquote>
+<p>main stack 805132c0(40000) protect 805132a0(20)
+shell_uart stack 804d32a0(40000) protect 804d3280(20)
+idle 00 stack 805532e0(400) protect 805532c0(20)
+使用下面命令查看zephyr中对应的stack的信息
+nm -n build/zephyr/zephyr.elf
+得到信息如下
+804cf260 B timer_isr_stack
+804d3280 b $d
+804d3280 b shell_uart_stack
+805132a0 b $d
+805132a0 B z_main_stack
+805532c0 b $d
+805532c0 b z_idle_stacks
+805536e0 b $d
+805536e0 B z_interrupt_stacks
+可以看到使用堆栈和保护区域也正常。</p>
+</blockquote>
+<h4 id="加大堆栈">
+  加大堆栈
+  <a class="heading-link" href="#%e5%8a%a0%e5%a4%a7%e5%a0%86%e6%a0%88">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>到这里就怀疑是不是真的堆栈有移除，加大堆栈问题任然存在。</p>
+<h3 id="3-对比">
+  3. 对比
+  <a class="heading-link" href="#3-%e5%af%b9%e6%af%94">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>到上面的几步分析后就没有进一步头绪了，到这里突然想起我的程序是跑在sdram中，因为zephyr master上的配置都是跑flash，那么对比一下跑在flash如何，修改程序配置，让程序以XIP的方式运行，正常！！相同的代码只在SDRAM中运行有问题，哪应该是对sdram和flash的mpu保护导致，查看代码arch/arm/core/aarch32/cortex_m/mpu/arm_mpu.c中的<code>arm_mpu_init</code> 会对sdram/flash进行基本的mpu保护设置</p>
+<pre tabindex="0"><code>static int arm_mpu_init(const struct device *arg)
+{
+    arm_core_mpu_disable();
+    for (r_index = 0U; r_index &lt; mpu_config.num_regions; r_index++) {
+		region_init(r_index, &amp;mpu_config.mpu_regions[r_index]); //按照mpu_config的信息进行保护设置
+	}
+    arm_core_mpu_enable();
+}
+</code></pre><p>在soc/arm/common/cortex_m/arm_mpu_regions.c中有mpu_config的信息</p>
+<pre tabindex="0"><code>static const struct arm_mpu_region mpu_regions[] = {
+	/* Region 0 */
+
+	MPU_REGION_ENTRY(&#34;FLASH_0&#34;,
+			 CONFIG_FLASH_BASE_ADDRESS,
+#if defined(CONFIG_ARMV8_M_BASELINE) || defined(CONFIG_ARMV8_M_MAINLINE)
+			 REGION_FLASH_ATTR(CONFIG_FLASH_BASE_ADDRESS, \
+				 CONFIG_FLASH_SIZE * 1024)),
+#else
+			 REGION_FLASH_ATTR(REGION_FLASH_SIZE)),
+#endif
+
+	/* Region 1 */
+	MPU_REGION_ENTRY(&#34;SRAM_0&#34;,
+			 CONFIG_SRAM_BASE_ADDRESS,
+#if defined(CONFIG_ARMV8_M_BASELINE) || defined(CONFIG_ARMV8_M_MAINLINE)
+			 REGION_RAM_ATTR(CONFIG_SRAM_BASE_ADDRESS, \
+				 CONFIG_SRAM_SIZE * 1024)),
+#else
+			 REGION_RAM_ATTR(REGION_SRAM_SIZE)),
+#endif
+
+};
+</code></pre><p>这里将这些regin信息移除，不做MPU保护，再在sdram中运行，没有问题！在include/arch/arm/aarch32/cortex_m/mpu/arm_mpu_v7m.h中查看REGION_RAM_ATTR定义确实没有可执行权限</p>
+<pre tabindex="0"><code>#define REGION_RAM_ATTR	  {((MPU_REGION_SU_RW) | \
+			   ((UM_READ | UM_WRITE) &lt;&lt; BM3_UM_SHIFT) | \
+			   (BM4_PERMISSIONS))}
+</code></pre><p>但这就诡异了<strong>在没有配置guard mpu保护时，SDRAM虽然没有被给予可执行权限，却可以执行，而一旦配置guard MPU就不行了</strong>这两者会有关联？又陷入无头绪中。</p>
+<h3 id="4-查看所有mpu信息">
+  4. 查看所有MPU信息
+  <a class="heading-link" href="#4-%e6%9f%a5%e7%9c%8b%e6%89%80%e6%9c%89mpu%e4%bf%a1%e6%81%af">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="打印配置">
+  打印配置
+  <a class="heading-link" href="#%e6%89%93%e5%8d%b0%e9%85%8d%e7%bd%ae">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>查看所有MPU信息，可以借助MPU模块本身的log：进行如下配置：</p>
+<pre tabindex="0"><code>CONFIG_MPU_LOG_LEVEL_DBG=y
+CONFIG_LOG_MINIMAL=y
+</code></pre><p><code>CONFIG_MPU_LOG_LEVEL_DBG</code>是开启Mpu本身的log信息，而使用CONFIG_LOG_MINIMAL是让log不通过thread转送，直接送到printk打印。
+由于更关心MPU初始化阶段的情况，而默认情况下MPU的初始化早于console还没有初始化，因此不会有任何输出，在配置文件中做如下修改：</p>
+<pre tabindex="0"><code>CONFIG_EARLY_CONSOLE=y
+CONFIG_UART_CONSOLE_INIT_PRIORITY=39
+</code></pre><p>其中<code>CONFIG_EARLY_CONSOLE</code>是让console在PRE_KERNEL_1阶段初始化，由于mpu的初始化也在该阶段，因此将CONFIG_UART_CONSOLE_INIT_PRIORITY设置为39, 让其小于CONFIG_KERNEL_INIT_PRIORITY_DEFAULT(40),保证能在mpu初始化之前完成</p>
+<pre tabindex="0"><code>SYS_INIT(arm_mpu_init, PRE_KERNEL_1,
+	 CONFIG_KERNEL_INIT_PRIORITY_DEFAULT);
+</code></pre><h4 id="端倪初现">
+  端倪初现
+  <a class="heading-link" href="#%e7%ab%af%e5%80%aa%e5%88%9d%e7%8e%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>配置后未加任何额外打印，运行出的log如下,没什么特别的，就是在设置MPU regin 2的guard后挂掉的</p>
+<blockquote>
+<p>D: total region count: 16
+D: [0] 0x80000000 0x07020032
+D: [1] 0x80000000 0x110b0030
+D: [2] 0x805132e0 0x150b0008
+E: ***** HARD FAULT *****
+E:   Fault escalation (see below)
+E: ***** MPU FAULT *****
+E:   Instruction Access Violation
+E: r0/a1:  0x801d2dd4  r1/a2:  0x00000008  r2/a3:  0x00000000
+E: r3/a4:  0xe000ed90 r12/ip:  0x00000000 r14/lr:  0x8000d0ad
+E:  xpsr:  0x81000000
+E: Faulting instruction address (r15/pc): 0x8001e838
+E: &raquo;&gt; ZEPHYR FATAL ERROR 0: CPU exception on CPU 0
+E: Current thread: 0x8020d0a0 (main)
+E: Halting system
+再仔细的看下诊断原因，是指令访问无效，和前面分析的信息也呼应了，配置guard后SDRAM就被MPU保护起来不允许执行。
+这里就对实际设置MPU regin的过程比较好奇了，从thread guard呼叫流程如下：
+<code>z_arm_configure_dynamic_mpu_regions-&gt;arm_core_mpu_configure_dynamic_mpu_regions-&gt;mpu_configure_dynamic_mpu_regions</code>，最后的函数在arch/arm/core/aarch32/cortex_m/mpu/arm_mpu_v7_internal.h内展开如下：</p>
+</blockquote>
+<pre tabindex="0"><code>static int mpu_configure_dynamic_mpu_regions(const struct k_mem_partition
+	*dynamic_regions[], uint8_t regions_num)
+{
+	int mpu_reg_index = static_regions_num;
+
+	printk(&#34;mpu_reg_index start %d\r\n&#34;, mpu_reg_index);
+
+    //配置实际的mpu regin
+	mpu_reg_index = mpu_configure_regions(dynamic_regions,
+		regions_num, mpu_reg_index, false);
+
+	printk(&#34;mpu_reg_index end %d\r\n&#34;, mpu_reg_index);
+
+    //关闭没有使用的regin
+	if (mpu_reg_index != -EINVAL) {
+		/* Disable the non-programmed MPU regions. */
+		for (int i = mpu_reg_index; i &lt; get_num_regions(); i++) {
+			printk(&#34;clean %d\r\n&#34;, i);
+			ARM_MPU_ClrRegion(i);
+		}
+	}
+
+    printk(&#34;mpu_reg_index clear end %d\r\n&#34;, mpu_reg_index);
+	return mpu_reg_index;
+}
+</code></pre><p>然后允许看打印，结果就有点意思了:</p>
+<blockquote>
+<p>mpu_reg_index start 2
+D: Configure MPU region at index 0x2
+D: Program MPU region at index 0x2
+D: [2] 0x805132e0 0x150b0008
+mpu_reg_index end 3
+clean 3
+clean 4
+clean 5
+clean 6
+clean 7
+E: ***** HARD FAULT *****
+最后一句<strong>mpu_reg_index clear end</strong>没出来，另外regin number总数为16, 清到7就fault了。MPU内的信息肯定有问题，凶手的尾巴已经漏出来了。</p>
+</blockquote>
+<h3 id="5-定位">
+  5. 定位
+  <a class="heading-link" href="#5-%e5%ae%9a%e4%bd%8d">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>要继续分析，需要理解cortex-m7 MPU的一些基础知识：</p>
+<h4 id="mpu相关基础知识">
+  MPU相关基础知识
+  <a class="heading-link" href="#mpu%e7%9b%b8%e5%85%b3%e5%9f%ba%e7%a1%80%e7%9f%a5%e8%af%86">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>这里只介绍和分析本问题相关的基础知识，后文要理解寄存器的值，可以参考&laquo;Arm® Cortex®-M7 Devices
+Generic User Guide&raquo;的<strong>4.6 Optional Memory Protection Unit</strong>.</p>
+<ol>
+<li>MPU以regin对内存进行保护，支持8/16个regin(我用的rt1052有16个)</li>
+<li>通过向MPU regin 寄存器写内存的起始地址，大小和属性，对内存进行保护</li>
+<li>如果设置regin有重叠，regin index大的覆盖小的</li>
+<li>读写某个regin的RBAR和RASR寄存器前，需要先用RNR指向该寄存器</li>
+</ol>
+<h4 id="定位问题点">
+  定位问题点
+  <a class="heading-link" href="#%e5%ae%9a%e4%bd%8d%e9%97%ae%e9%a2%98%e7%82%b9">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>前面知道MPU内的信息有问题，那么肯定要dump出来看一下，因此在mpu初始化前，使用下面代码读出MPU寄存器查看</p>
+<pre tabindex="0"><code>static void dump_mpu(void)
+{
+	#define PRINTF printk
+	PRINTF(&#34;MPU-&gt;TYPE 0x%x\r\n&#34;, MPU-&gt;TYPE);
+	PRINTF(&#34;MPU-&gt;CTRL 0x%x\r\n&#34;, MPU-&gt;CTRL);
+	PRINTF(&#34;MPU-&gt;RNR 0x%x\r\n&#34;, MPU-&gt;RNR);
+	for(int i = 0; i &lt; get_num_regions(); i++){
+		MPU-&gt;RNR = i;
+		PRINTF(&#34;region %d, RBAR 0x%x RASR 0x%x\r\n&#34;,i,
+					MPU-&gt;RBAR, MPU-&gt;RASR);
+	}
+}
+</code></pre><p>查看log果然发现问题, 在zephyr尚未初始化MPU前，前面7个regin都已经被配置了，而且MPU是打开的</p>
+<blockquote>
+<p>MPU-&gt;TYPE 0x1000
+MPU-&gt;CTRL 0x5
+MPU-&gt;RNR 0xf
+region 0, RBAR 0x80000000 RASR 0x3100039
+region 1, RBAR 0x60000001 RASR 0x3100039
+region 2, RBAR 0x60000002 RASR 0x6030033
+region 3, RBAR 0x3 RASR 0x310003b
+region 4, RBAR 0x4 RASR 0x3030021
+region 5, RBAR 0x20000005 RASR 0x3030021
+region 6, RBAR 0x20200006 RASR 0x3030023
+region 7, RBAR 0x80000007 RASR 0x3030031
+region 8, RBAR 0x8 RASR 0x0
+region 9, RBAR 0x9 RASR 0x0
+region 10, RBAR 0xa RASR 0x0
+region 11, RBAR 0xb RASR 0x0
+region 12, RBAR 0xc RASR 0x0
+region 13, RBAR 0xd RASR 0x0
+region 14, RBAR 0xe RASR 0x0
+region 15, RBAR 0xf RASR 0x0
+这里基本就知道原因了，代码是由Bootloader从SD卡加载到SDRAM中再跳转运行的，在跳转前没有将MPU清干净，导致出现诡异问题。</p>
+</blockquote>
+<h4 id="问题现象解释">
+  问题现象解释
+  <a class="heading-link" href="#%e9%97%ae%e9%a2%98%e7%8e%b0%e8%b1%a1%e8%a7%a3%e9%87%8a">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<ol>
+<li>为什么在SDRAM中执行，Zephyr初始化没有给与在SDRAM区域可执行权限，也能执行代码
+因为bootloader残留的regin 7覆盖了regin 1的权限，中给与了SDRAM(0x8000000)了可执行代码的权限。</li>
+<li>为什么设置guard后SDRAM没有可执行代码的权限
+设置guard是在 regin 2，Zephyr将2之后的regin做为不使用regin进行clean，这个动作将regin 7给禁用了，因此SDRAM失去的可执行权限，立马出现MPU Fault。</li>
+</ol>
+<h2 id="解决方法">
+  解决方法
+  <a class="heading-link" href="#%e8%a7%a3%e5%86%b3%e6%96%b9%e6%b3%95">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<ol>
+<li>在bootloader跳转前清除所有的regin信息，并关闭MPU。虽然以目前的配置跳转到zephyr后正确设置MPU也不会由问题，但bootloader跳转前清除现场是最安全的做法，也避免出现类似本文的问题，难以分析。</li>
+<li>在Zephyr以非XIP运行，开启MPU的情况下，对text段进行可执行权限的MPU regin配置。</li>
+</ol>
+<h2 id="总结">
+  总结
+  <a class="heading-link" href="#%e6%80%bb%e7%bb%93">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<ol>
+<li>bootloader跳转前一定要清除所有现场。</li>
+<li>出现MPU问题，第一步先在各个可疑点位dump所有MPU寄存器信息。</li>
+</ol>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%8e%b0%e8%b1%a1%e6%8f%8f%e8%bf%b0">现象描述</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-调试过程" aria-label="展开「调试过程」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e8%b0%83%e8%af%95%e8%bf%87%e7%a8%8b">调试过程</a>
+    </div>
+    <ul id="toc-调试过程">
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-1-检查无响应原因" aria-label="展开「1. 检查无响应原因」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#1-%e6%a3%80%e6%9f%a5%e6%97%a0%e5%93%8d%e5%ba%94%e5%8e%9f%e5%9b%a0">1. 检查无响应原因</a>
+    </div>
+    <ul id="toc-1-检查无响应原因">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%9b%b4%e7%ba%bf%e6%80%9d%e7%bb%b4%e7%9a%84%e5%a4%b1%e8%b4%a5">直线思维的失败</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-2-排除" aria-label="展开「2. 排除」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#2-%e6%8e%92%e9%99%a4">2. 排除</a>
+    </div>
+    <ul id="toc-2-排除">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%8e%b7%e5%8f%96thread%e4%bf%9d%e6%8a%a4%e4%bf%a1%e6%81%af">获取thread保护信息</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8a%a0%e5%a4%a7%e5%a0%86%e6%a0%88">加大堆栈</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#3-%e5%af%b9%e6%af%94">3. 对比</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-4-查看所有mpu信息" aria-label="展开「4. 查看所有MPU信息」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#4-%e6%9f%a5%e7%9c%8b%e6%89%80%e6%9c%89mpu%e4%bf%a1%e6%81%af">4. 查看所有MPU信息</a>
+    </div>
+    <ul id="toc-4-查看所有mpu信息">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%89%93%e5%8d%b0%e9%85%8d%e7%bd%ae">打印配置</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%ab%af%e5%80%aa%e5%88%9d%e7%8e%b0">端倪初现</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-5-定位" aria-label="展开「5. 定位」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#5-%e5%ae%9a%e4%bd%8d">5. 定位</a>
+    </div>
+    <ul id="toc-5-定位">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#mpu%e7%9b%b8%e5%85%b3%e5%9f%ba%e7%a1%80%e7%9f%a5%e8%af%86">MPU相关基础知识</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%ae%9a%e4%bd%8d%e9%97%ae%e9%a2%98%e7%82%b9">定位问题点</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%97%ae%e9%a2%98%e7%8e%b0%e8%b1%a1%e8%a7%a3%e9%87%8a">问题现象解释</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%a7%a3%e5%86%b3%e6%96%b9%e6%b3%95">解决方法</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%80%bb%e7%bb%93">总结</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2019-10-28</span>
+      <a href="/zephyr/zephyr%E7%94%A8%E6%88%B7%E6%A8%A1%E5%BC%8F-%E5%86%85%E5%AD%98%E4%BF%9D%E6%8A%A4/">Zephyr用户模式-内存保护</a>
+    </li>
+    <li>
+      <span class="date">2019-10-02</span>
+      <a href="/zephyr/zephyr%E7%94%A8%E6%88%B7%E6%A8%A1%E5%BC%8F-%E6%8A%80%E6%9C%AF%E5%9F%BA%E7%A1%80/">Zephyr用户模式-技术基础</a>
+    </li>
+    <li>
+      <span class="date">2020-10-17</span>
+      <a href="/zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/">使用gdbgui调试Zephyr</a>
+    </li>
+    <li>
+      <span class="date">2020-09-27</span>
+      <a href="/zephyr/zephyr%E7%9A%84coredump%E6%9C%BA%E5%88%B6/">Zephyr的Coredump机制</a>
+    </li>
+    <li>
+      <span class="date">2020-09-26</span>
+      <a href="/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bpool/">Zephyr内存管理之Pool</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

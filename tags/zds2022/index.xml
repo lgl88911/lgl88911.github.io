@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Zds2022 on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/zds2022/</link>
+    <description>Recent content in Zds2022 on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Fri, 01 Jul 2022 22:31:32 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/zds2022/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr 2022开发者大会演讲文档概览</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-2022%E5%BC%80%E5%8F%91%E8%80%85%E5%A4%A7%E4%BC%9A%E6%BC%94%E8%AE%B2%E6%96%87%E6%A1%A3%E6%A6%82%E8%A7%88/</link>
+      <pubDate>Fri, 01 Jul 2022 22:31:32 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-2022%E5%BC%80%E5%8F%91%E8%80%85%E5%A4%A7%E4%BC%9A%E6%BC%94%E8%AE%B2%E6%96%87%E6%A1%A3%E6%A6%82%E8%A7%88/</guid>
+      <description>&lt;p&gt;本文记录Zephyr 2022开发者大会演讲文档阅读的内容。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

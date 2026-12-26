@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr Video驱动之实现分析 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文通过分析Zephyr已有的Video驱动，了解Video驱动实现原理。">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr Video驱动之实现分析">
+  <meta name="twitter:description" content="本文通过分析Zephyr已有的Video驱动，了解Video驱动实现原理。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr-video%E9%A9%B1%E5%8A%A8%E4%B9%8B%E5%AE%9E%E7%8E%B0%E5%88%86%E6%9E%90/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr Video驱动之实现分析">
+  <meta property="og:description" content="本文通过分析Zephyr已有的Video驱动，了解Video驱动实现原理。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2020-12-17T21:13:36+08:00">
+    <meta property="article:modified_time" content="2020-12-17T21:13:36+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="Video">
+    <meta property="article:tag" content="Driver">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr-video%E9%A9%B1%E5%8A%A8%E4%B9%8B%E5%AE%9E%E7%8E%B0%E5%88%86%E6%9E%90/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2020-12-17T13:13:36" data-pagefind-meta="date:2020-12-17"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr-video%E9%A9%B1%E5%8A%A8%E4%B9%8B%E5%AE%9E%E7%8E%B0%E5%88%86%E6%9E%90/">
+              Zephyr Video驱动之实现分析
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2020-12-17T21:13:36&#43;08:00">
+                  2020-12-17
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：12 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/video/">Video</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/driver/">Driver</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文通过分析Zephyr已有的Video驱动，了解Video驱动实现原理。</p>
+<p>本文着重分析Video驱动实现的模式，不说明实际硬件如何驱动。</p>
+<h2 id="video-buffer管理">
+  Video buffer管理
+  <a class="heading-link" href="#video-buffer%e7%ae%a1%e7%90%86">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="内存定义">
+  内存定义
+  <a class="heading-link" href="#%e5%86%85%e5%ad%98%e5%ae%9a%e4%b9%89">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>在<a href="//zephyr/zephyr-video%E9%A9%B1%E5%8A%A8%E4%B9%8B%E9%A9%B1%E5%8A%A8%E6%A8%A1%E5%9E%8B/" >Zephyr Video驱动之驱动模型</a>一文中已经提到过,Video驱动提供统一的接口实现完成Video buffer的管理。这部分实现的代码在driver/video/video_common.c中
+Video_common内管理的buffer有两部分，一部分是struct video_buffer，一部分是video buffer实际装载数据的Buffer。其中vide_buffer是以结构体数组的形式管理，如下：</p>
+<pre tabindex="0"><code>static struct video_buffer video_buf[CONFIG_VIDEO_BUFFER_POOL_NUM_MAX];
+</code></pre><p>CONFIG_VIDEO_BUFFER_POOL_NUM_MAX在driver/video/Kconfig中默认为2, 实际应用中我们要根据Video driver的caps中规定的最小min_vbuf_count来在prj.conf中对VIDEO_BUFFER_POOL_NUM_MAX进行配置</p>
+<pre tabindex="0"><code>config VIDEO_BUFFER_POOL_NUM_MAX
+	int &#34;Number of maximum sized buffer in the video pool&#34;
+	default 2
+</code></pre><p>再来看struct video_buffer的内容，其实际存放数据的地方是buffer</p>
+<pre tabindex="0"><code>struct video_buffer {
+	void *driver_data;
+	uint8_t *buffer;
+	uint32_t size;
+	uint32_t bytesused;
+	uint32_t timestamp;
+};
+</code></pre><p>因此在分配一个video_buffer的时候需要分配一片连续的内存给buffer指针，在video buffer管理中使用pool来进行分配，因此需要定义buffer用的pool</p>
+<pre tabindex="0"><code>K_MEM_POOL_DEFINE(video_buffer_pool,
+		  CONFIG_VIDEO_BUFFER_POOL_ALIGN,
+		  CONFIG_VIDEO_BUFFER_POOL_SZ_MAX,
+		  CONFIG_VIDEO_BUFFER_POOL_NUM_MAX,
+		  CONFIG_VIDEO_BUFFER_POOL_ALIGN);
+</code></pre><p>其中CONFIG_VIDEO_BUFFER_POOL_ALIGN之地的是从pool的对齐大小，默认是64字节。CONFIG_VIDEO_BUFFER_POOL_SZ_MAX指定的是Pool可分配最大的内存块大小，默认是1M，CONFIG_VIDEO_BUFFER_POOL_NUM_MAX指定的是Pool有多少个最大内存块，默认是2.所有的默认定义都在driver/video/Kconfig中。实际使用需要根据video driver的caps在prj.conf中配置，Pool的相关信息可参考<a href="/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bpool/" >Zephyr内存管理之Pool</a>。
+在实际使用中CONFIG_VIDEO_BUFFER_POOL_SZ_MAX可以配置为最大一张画幅占用内存量，CONFIG_VIDEO_BUFFER_POOL_NUM_MAX前面已经提到了和需要的Video buffer数量一致。CONFIG_VIDEO_BUFFER_POOL_ALIGN是由硬件决定，例如RT的CSI就要求64字节对齐。
+由于从pool内分配出来的memory是以struct k_mem_block管理，每个struct video_buffer要配备一个k_mem_block</p>
+<pre tabindex="0"><code>static struct k_mem_block video_block[CONFIG_VIDEO_BUFFER_POOL_NUM_MAX];
+</code></pre><h3 id="代码分析">
+  代码分析
+  <a class="heading-link" href="#%e4%bb%a3%e7%a0%81%e5%88%86%e6%9e%90">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>有了前面的分析</p>
+<pre tabindex="0"><code>struct video_buffer *video_buffer_alloc(size_t size)
+{
+	struct video_buffer *vbuf = NULL;
+	struct k_mem_block *block;
+	int i;
+
+	/* 在video_buffer数组中查找有效的video buffer */
+	for (i = 0; i &lt; ARRAY_SIZE(video_buf); i++) {
+		if (video_buf[i].buffer == NULL) {
+			vbuf = &amp;video_buf[i];
+			block = &amp;video_block[i];
+			break;
+		}
+	}
+
+	if (vbuf == NULL) {
+		return NULL;
+	}
+
+	/* 从pool中为video_buffer分配数据存放buffer */
+	if (k_mem_pool_alloc(&amp;video_buffer_pool, block, size, K_FOREVER)) {
+		return NULL;
+	}
+
+	/* 为buffer指定数据存放Buffer */
+	vbuf-&gt;buffer = block-&gt;data;
+	vbuf-&gt;size = size;
+	vbuf-&gt;bytesused = 0;
+
+	return vbuf;
+}
+
+void video_buffer_release(struct video_buffer *vbuf)
+{
+	struct k_mem_block *block = NULL;
+	int i;
+
+	/* 查找出要释放video_buffer占用的block */
+	for (i = 0; i &lt; ARRAY_SIZE(video_buf); i++) {
+		if (video_block[i].data == vbuf-&gt;buffer) {
+			block = &amp;video_block[i];
+			break;
+		}
+	}
+	
+	/* 将video buffer中buffer置空，该video buffer又处于可分配状态 */
+	vbuf-&gt;buffer = NULL;
+	/* 将block释放回pool */
+	k_mem_pool_free(block);
+}
+</code></pre><h2 id="接口说明">
+  接口说明
+  <a class="heading-link" href="#%e6%8e%a5%e5%8f%a3%e8%af%b4%e6%98%8e">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>视频驱动实现下面接口后注册到Device即可，并不是所有接口都要实现，分为必须实现和可选实现，实际要根据驱动的硬件来决定</p>
+<pre tabindex="0"><code>struct video_driver_api {
+	/* 必须实现 */
+	video_api_set_format_t set_format;
+	video_api_get_format_t get_format;
+	video_api_stream_start_t stream_start;
+	video_api_stream_stop_t stream_stop;
+	video_api_get_caps_t get_caps;
+	/* 可选实现 */
+	video_api_enqueue_t enqueue;
+	video_api_dequeue_t dequeue;
+	video_api_flush_t flush;
+	video_api_set_ctrl_t set_ctrl;
+	video_api_set_ctrl_t get_ctrl;
+	video_api_set_signal_t set_signal;
+};
+</code></pre><h2 id="彩条生成器">
+  彩条生成器
+  <a class="heading-link" href="#%e5%bd%a9%e6%9d%a1%e7%94%9f%e6%88%90%e5%99%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>彩条生成器是Video驱动下一个软件生成器，通过分析这个驱动的实现，可以比较清晰的理解如何实现一个Video驱动。
+从<a href="/zephyr/zephyr-video%E9%A9%B1%E5%8A%A8%E4%B9%8B%E9%A9%B1%E5%8A%A8%E6%A8%A1%E5%9E%8B/" >Zephyr-Video驱动之驱动模型</a>一文中我们已经知道要实现一个Video驱动只需要实现下面一组API即可</p>
+<pre tabindex="0"><code>static const struct video_driver_api video_sw_generator_driver_api = {
+	.set_format = video_sw_generator_set_fmt,
+	.get_format = video_sw_generator_get_fmt,
+	.stream_start = video_sw_generator_stream_start,
+	.stream_stop = video_sw_generator_stream_stop,
+	.flush = video_sw_generator_flush,
+	.enqueue = video_sw_generator_enqueue,
+	.dequeue = video_sw_generator_dequeue,
+	.get_caps = video_sw_generator_get_caps,
+	.set_ctrl = video_sw_generator_set_ctrl,
+#ifdef CONFIG_POLL
+	.set_signal = video_sw_generator_set_signal,
+#endif
+};
+</code></pre><p>这组API实现后被注册到Device，应用层就可以通过设备名&quot;VIDEO_SW_GENERATOR&quot;使用该驱动了</p>
+<pre tabindex="0"><code>DEVICE_AND_API_INIT(video_sw_generator, &#34;VIDEO_SW_GENERATOR&#34;,
+		    &amp;video_sw_generator_init, &amp;video_sw_generator_data_0, NULL,
+		    POST_KERNEL, CONFIG_VIDEO_INIT_PRIORITY,
+		    &amp;video_sw_generator_driver_api);
+</code></pre><p>本节内容含有fifo和work的使用，fifo在<a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E6%95%B0%E6%8D%AE%E4%BC%A0%E9%80%92%E4%B9%8Bfifo-lifo/" >Zephyr内核对象-数据传递之FIFO-LIFO</a>一文中可以找到详细说明，work本文中会附带简单说明如何工作。</p>
+<h3 id="设备初始化">
+  设备初始化
+  <a class="heading-link" href="#%e8%ae%be%e5%a4%87%e5%88%9d%e5%a7%8b%e5%8c%96">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>无论哪种Video驱动都有fifo的初始化动作，再根据不同的驱动特性做一些特殊的初始化
+设备初始化时初始化video_buffer queue和定期产生数据delay work</p>
+<pre tabindex="0"><code>static int video_sw_generator_init(const struct device *dev)
+{
+	struct video_sw_generator_data *data = dev-&gt;data;
+
+	data-&gt;dev = dev;
+	k_fifo_init(&amp;data-&gt;fifo_in);	//fifo_in是空闲video buffer的队列
+	k_fifo_init(&amp;data-&gt;fifo_out);	//fifo_out是有数据video buffer的队列
+	k_delayed_work_init(&amp;data-&gt;buf_work, __buffer_work);	//buf_work是定期产生Video数据的Work
+
+	return 0;
+}
+</code></pre><h3 id="设置通知信号">
+  设置通知信号
+  <a class="heading-link" href="#%e8%ae%be%e7%bd%ae%e9%80%9a%e7%9f%a5%e4%bf%a1%e5%8f%b7">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>驱动是否要实现可选，无论哪种Video驱动基本都是一样的模式
+通过video_sw_generator_set_signal将通知信号保存到driver内，当有数据事件发生时通知注册者</p>
+<pre tabindex="0"><code>static int video_sw_generator_set_signal(const struct device *dev,
+					 enum video_endpoint_id ep,
+					 struct k_poll_signal *signal)
+{
+	struct video_sw_generator_data *data = dev-&gt;data;
+
+	if (data-&gt;signal &amp;&amp; signal != NULL) {
+		return -EALREADY;
+	}
+
+	data-&gt;signal = signal;
+
+	return 0;
+}
+</code></pre><h3 id="数据产生">
+  数据产生
+  <a class="heading-link" href="#%e6%95%b0%e6%8d%ae%e4%ba%a7%e7%94%9f">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>驱动必须实现，数据产生的API在每个Video驱动都存在，但每种驱动都不一样，例如摄像头的数据产生是CMOS感光抓取，然后有硬件提供，而这里的彩条生成器是由软件生成。
+在初始化的时候注册了一个delayed work, 当定时到后会调用__buffer_work函数。
+video_sw_generator_stream_start会启动这个work而video_sw_generator_stream_stop停止这个work</p>
+<pre tabindex="0"><code>static int video_sw_generator_stream_start(const struct device *dev)
+{
+	struct video_sw_generator_data *data = dev-&gt;data;
+
+	/* delay work在启动后33ms会执行_buffer_work */
+	return k_delayed_work_submit(&amp;data-&gt;buf_work, K_MSEC(33));
+}
+
+static int video_sw_generator_stream_stop(const struct device *dev)
+{
+	struct video_sw_generator_data *data = dev-&gt;data;
+
+	k_delayed_work_cancel(&amp;data-&gt;buf_work);
+
+	return 0;
+}
+</code></pre><p>在__buffer_work执行过程中会触发下一个33ms执行自己这个work，这样执行一次触发一次，每次间隔33ms，也就是30fps</p>
+<pre tabindex="0"><code>static void __buffer_work(struct k_work *work)
+{
+	struct video_sw_generator_data *data;
+	struct video_buffer *vbuf;
+
+	data = CONTAINER_OF(work, struct video_sw_generator_data, buf_work);
+	/* 触发33ms后再执行一次buf_work */
+	k_delayed_work_submit(&amp;data-&gt;buf_work,
+			      K_MSEC(1000 / VIDEO_PATTERN_FPS));
+
+	/* 取得空闲的Video buffer */
+	vbuf = k_fifo_get(&amp;data-&gt;fifo_in, K_NO_WAIT);
+	if (vbuf == NULL) {
+		return;
+	}
+
+	/* 将彩条数据填入video buffer */
+	switch (data-&gt;pattern) {
+	case VIDEO_PATTERN_COLOR_BAR:
+		__fill_buffer_colorbar(data, vbuf);
+		break;
+	}
+
+	/* 将填好数据的video buffer放入fifo out */
+	k_fifo_put(&amp;data-&gt;fifo_out, vbuf);
+
+	/* 如果使能了signal机制，则使用注册的信号通知目前有数据了 */
+	if (IS_ENABLED(CONFIG_POLL) &amp;&amp; data-&gt;signal) {
+		k_poll_signal_raise(data-&gt;signal, VIDEO_BUF_DONE);
+	}
+
+	k_yield();
+}
+</code></pre><h3 id="video-buffer的流转">
+  Video buffer的流转
+  <a class="heading-link" href="#video-buffer%e7%9a%84%e6%b5%81%e8%bd%ac">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>驱动是否要实现可选，无论哪种Video驱动基本都是一样的模式，根据ep进行处理
+使用video_sw_generator_enqueue将空闲的video buffer加入到fifo_in中</p>
+<pre tabindex="0"><code>static int video_sw_generator_enqueue(const struct device *dev,
+				      enum video_endpoint_id ep,
+				      struct video_buffer *vbuf)
+{
+	struct video_sw_generator_data *data = dev-&gt;data;
+
+	if (ep != VIDEO_EP_OUT) {
+		return -EINVAL;
+	}
+
+	k_fifo_put(&amp;data-&gt;fifo_in, vbuf);
+
+	return 0;
+}
+</code></pre><p>使用video_sw_generator_dequeue从fifo_out取出带有数据的Video buffer</p>
+<pre tabindex="0"><code>static int video_sw_generator_dequeue(const struct device *dev,
+				      enum video_endpoint_id ep,
+				      struct video_buffer **vbuf,
+				      k_timeout_t timeout)
+{
+	struct video_sw_generator_data *data = dev-&gt;data;
+
+	if (ep != VIDEO_EP_OUT) {
+		return -EINVAL;
+	}
+
+	*vbuf = k_fifo_get(&amp;data-&gt;fifo_out, timeout);
+	if (*vbuf == NULL) {
+		return -EAGAIN;
+	}
+
+	return 0;
+}
+</code></pre><p>使用video_sw_generator_flush清空fifo，将所有传入的空闲buffer都转移到fifo_out中，该动作是要取消视频功能的前奏，让用户可以通过video_sw_generator_dequeue拿到所有的buffer。</p>
+<pre tabindex="0"><code>static int video_sw_generator_flush(const struct device *dev,
+				    enum video_endpoint_id ep,
+				    bool cancel)
+{
+	struct video_sw_generator_data *data = dev-&gt;data;
+	struct video_buffer *vbuf;
+
+	
+	if (!cancel) {
+		/* cancel为0，表示要让所有空闲的Video buffer被使用，没有其它办法只有等待，靠数据来吧fifo_in内的Video bufer占用掉 */
+		do {
+			k_sleep(K_MSEC(1));
+		} while (!k_fifo_is_empty(&amp;data-&gt;fifo_in));
+	} else {
+		/* cancel为1，将空闲的buffer直接转移到传出的fifo_out*/
+		while ((vbuf = k_fifo_get(&amp;data-&gt;fifo_in, K_NO_WAIT))) {
+			k_fifo_put(&amp;data-&gt;fifo_out, vbuf);
+			if (IS_ENABLED(CONFIG_POLL) &amp;&amp; data-&gt;signal) {
+				// flush完成后，通过信号VIDEO_BUF_ABORTED通知用户数据已经ABORTED
+				k_poll_signal_raise(data-&gt;signal,
+						    VIDEO_BUF_ABORTED);
+			}
+		}
+	}
+
+	return 0;
+}
+</code></pre><h3 id="格式和能力">
+  格式和能力
+  <a class="heading-link" href="#%e6%a0%bc%e5%bc%8f%e5%92%8c%e8%83%bd%e5%8a%9b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>驱动必须实现，不同的驱动会有不同的实现方法。
+彩条生成器提供video_sw_generator_set_fmt和video_sw_generator_get_fmt，在彩条生成器中set只是简单的保存格式到驱动内，获取就是将保存的格式送出，这里就不列出代码。实际格式生效的地方是在__fill_buffer_colorbar内填充的时候根据格式内容进行填充：</p>
+<pre tabindex="0"><code>static void __fill_buffer_colorbar(struct video_sw_generator_data *data,
+				   struct video_buffer *vbuf)
+{
+	int bw = data-&gt;fmt.width / 8;
+	int h, w, i = 0;
+	//根据格式的宽高进行填充
+	for (h = 0; h &lt; data-&gt;fmt.height; h++) {
+		for (w = 0; w &lt; data-&gt;fmt.width; w++) {
+			int color_idx =  data-&gt;ctrl_vflip ? 7 - w / bw : w / bw;	//根据CID的设置对填充进行翻转
+			if (data-&gt;fmt.pixelformat == VIDEO_PIX_FMT_RGB565) {	//检查是否符合格式内色彩空间的要求
+				uint16_t *pixel = (uint16_t *)&amp;vbuf-&gt;buffer[i];
+				*pixel = rgb565_colorbar_value[color_idx];
+				i += 2;
+			}
+		}
+	}
+
+	vbuf-&gt;timestamp = k_uptime_get_32();
+	vbuf-&gt;bytesused = i;
+}
+</code></pre><p>彩条生成器能力完全是由软件决定，被预设如下video_sw_generator_get_caps会直接将其送出,具体代码很简单就不再列出了</p>
+<pre tabindex="0"><code>static const struct video_format_cap fmts[] = {
+	{
+		.pixelformat = VIDEO_PIX_FMT_RGB565,
+		.width_min = 64,
+		.width_max = 1920,
+		.height_min = 64,
+		.height_max = 1080,
+		.width_step = 1,
+		.height_step = 1,
+	},
+	{ 0 }
+};
+</code></pre><h3 id="控制">
+  控制
+  <a class="heading-link" href="#%e6%8e%a7%e5%88%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>驱动是否要实现可选，不同的视频驱动有不同的控制内容，需要不同的实现方法
+彩条生成器只实现了设置视频翻转，是通用类别中的一种，代码非常简单，就是将释放翻转保存在驱动内，实际在软件填充彩条的时候</p>
+<pre tabindex="0"><code>static inline int video_sw_generator_set_ctrl(const struct device *dev,
+					      unsigned int cid,
+					      void *value)
+{
+	struct video_sw_generator_data *data = dev-&gt;data;
+
+	switch (cid) {
+	case VIDEO_CID_VFLIP:
+		data-&gt;ctrl_vflip = (bool)value;
+		break;
+	default:
+		return -ENOTSUP;
+	}
+
+	return 0;
+}
+</code></pre><h2 id="摄像头驱动">
+  摄像头驱动
+  <a class="heading-link" href="#%e6%91%84%e5%83%8f%e5%a4%b4%e9%a9%b1%e5%8a%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>在<a href="" ></a>一文中已经提到过Zephyr目前实现的是RT CSI + MT9M114 Sensor的模式，大体和彩条生成器的情况一样，这里主要分析不同的地方</p>
+<h3 id="sensor">
+  Sensor
+  <a class="heading-link" href="#sensor">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Sensor被抽象为一个只控制不提供数据的Video设备，MT9M114进行如下实现</p>
+<pre tabindex="0"><code>static const struct video_driver_api mt9m114_driver_api = {
+	.set_format = mt9m114_set_fmt,
+	.get_format = mt9m114_get_fmt,
+	.get_caps = mt9m114_get_caps,
+	.stream_start = mt9m114_stream_start,
+	.stream_stop = mt9m114_stream_stop,
+};
+</code></pre><p>mt9m114_set_fmt是对实际的硬件操作，同I2C将格式配置给mt9m114，而mt9m114_get_fmt是将设置格式送出。mt9m114_stream_start和mt9m114_stream_stop也是写响应的寄存器让mt9m114启动或者停止工作。相关的细节代码不在本文介绍范围内。
+mt9m114_get_caps是将mt9m114支持的format提供出去，这取决于mt9m114的硬件特性和驱动的实现程度，目前只提供了下面一种格式</p>
+<pre tabindex="0"><code>static const struct video_format_cap fmts[] = {
+	{
+		.pixelformat = VIDEO_PIX_FMT_RGB565,
+		.width_min = 640,
+		.width_max = 640,
+		.height_min = 480,
+		.height_max = 480,
+		.width_step = 0,
+		.height_step = 0,
+	},
+	{ 0 }
+};
+</code></pre><p>由于mt9m114本身的数据需要通过CSI来读取，所以Sensor驱动无法直接提供数据，因此没有实现数据流转相关的API，而Sensor也作为CSI视频驱动的插件被使用。
+mt9m114硬件本身是支持控制的，但由于驱动实现的程度不足，因此代码中并未去实现set_ctrl/get_ctrl</p>
+<h3 id="csi">
+  CSI
+  <a class="heading-link" href="#csi">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>CSI是实现了比较完整视频设备驱动：</p>
+<pre tabindex="0"><code>static const struct video_driver_api video_mcux_csi_driver_api = {
+	.set_format = video_mcux_csi_set_fmt,
+	.get_format = video_mcux_csi_get_fmt,
+	.stream_start = video_mcux_csi_stream_start,
+	.stream_stop = video_mcux_csi_stream_stop,
+	.flush = video_mcux_csi_flush,
+	.enqueue = video_mcux_csi_enqueue,
+	.dequeue = video_mcux_csi_dequeue,
+	.set_ctrl = video_mcux_csi_set_ctrl,
+	.get_ctrl = video_mcux_csi_get_ctrl,
+	.get_caps = video_mcux_csi_get_caps,
+#ifdef CONFIG_POLL
+	.set_signal = video_mcux_csi_set_signal,
+#endif
+};
+</code></pre><p>CSI主要是完成对数据的搬移处理，因此在视频设备控制上是直接使用Sensor的，我们可以理解为Sensor+CSI才构成一个完整的CSI视频设备
+在CSI初始化时，会初始化ep的fifo，同时获取sensor的binding</p>
+<pre tabindex="0"><code>static int video_mcux_csi_init(const struct device *dev)
+{
+	const struct video_mcux_csi_config *config = dev-&gt;config;
+	struct video_mcux_csi_data *data = dev-&gt;data;
+	/* 初始化ep fifo */
+	k_fifo_init(&amp;data-&gt;fifo_in);
+	k_fifo_init(&amp;data-&gt;fifo_out);
+
+	CSI_GetDefaultConfig(&amp;data-&gt;csi_config);
+
+	/* 获取sensor的binding */
+	if (config-&gt;sensor_label) {
+		data-&gt;sensor_dev = device_get_binding(config-&gt;sensor_label);
+		if (data-&gt;sensor_dev == NULL) {
+			return -ENODEV;
+		}
+	}
+
+	return 0;
+}
+</code></pre><p>在video_mcux_csi_set_fmt的时候会根据格式对CSI的硬件配置，再通过视频驱动配置sensor</p>
+<pre tabindex="0"><code>static int video_mcux_csi_set_fmt(const struct device *dev,
+				  enum video_endpoint_id ep,
+				  struct video_format *fmt)
+{
+	const struct video_mcux_csi_config *config = dev-&gt;config;
+	struct video_mcux_csi_data *data = dev-&gt;data;
+	unsigned int bpp = video_pix_fmt_bpp(fmt-&gt;pixelformat);
+	status_t ret;
+
+	if (!bpp || ep != VIDEO_EP_OUT) {
+		return -EINVAL;
+	}
+
+	//配置CSI
+	data-&gt;pixelformat = fmt-&gt;pixelformat;
+	data-&gt;csi_config.bytesPerPixel = bpp;
+	data-&gt;csi_config.linePitch_Bytes = fmt-&gt;pitch;
+	data-&gt;csi_config.polarityFlags = kCSI_HsyncActiveHigh | kCSI_DataLatchOnRisingEdge;
+	data-&gt;csi_config.workMode = kCSI_GatedClockMode; /* use VSYNC, HSYNC, and PIXCLK */
+	data-&gt;csi_config.dataBus = kCSI_DataBus8Bit;
+	data-&gt;csi_config.useExtVsync = true;
+	data-&gt;csi_config.height = fmt-&gt;height;
+	data-&gt;csi_config.width = fmt-&gt;width;
+
+	ret = CSI_Init(config-&gt;base, &amp;data-&gt;csi_config);
+	if (ret != kStatus_Success) {
+		return -EIO;
+	}
+
+	ret = CSI_TransferCreateHandle(config-&gt;base, &amp;data-&gt;csi_handle,
+				       __frame_done_cb, data);
+	if (ret != kStatus_Success) {
+		return -EIO;
+	}
+
+	//配置Sensor，这里最后会呼叫到mt9m114_set_fmt
+	if (data-&gt;sensor_dev &amp;&amp; video_set_format(data-&gt;sensor_dev, ep, fmt)) {
+		return -EIO;
+	}
+
+	return 0;
+}
+</code></pre><p>video_mcux_csi_get_fmt或以sensor的格式为主重新改写CSI的格式，如果没有sensor的格式才返回CSI的格式</p>
+<pre tabindex="0"><code>static int video_mcux_csi_get_fmt(const struct device *dev,
+				  enum video_endpoint_id ep,
+				  struct video_format *fmt)
+{
+	struct video_mcux_csi_data *data = dev-&gt;data;
+
+	if (fmt == NULL || ep != VIDEO_EP_OUT) {
+		return -EINVAL;
+	}
+
+	//如果Sensor存在，使用Sensor的格式
+	if (data-&gt;sensor_dev &amp;&amp; !video_get_format(data-&gt;sensor_dev, ep, fmt)) {
+		/* align CSI with sensor fmt */
+		return video_mcux_csi_set_fmt(dev, ep, fmt);
+	}
+	
+	//Sensor不存在返回CSI的格式
+	fmt-&gt;pixelformat = data-&gt;pixelformat;
+	fmt-&gt;height = data-&gt;csi_config.height;
+	fmt-&gt;width = data-&gt;csi_config.width;
+	fmt-&gt;pitch = data-&gt;csi_config.linePitch_Bytes;
+
+	return 0;
+}
+</code></pre><p>video_mcux_csi_stream_start和video_mcux_csi_stream_stop也是同时要对CSI和sensor进行操作，代码如下</p>
+<pre tabindex="0"><code>static int video_mcux_csi_stream_start(const struct device *dev)
+{
+	const struct video_mcux_csi_config *config = dev-&gt;config;
+	struct video_mcux_csi_data *data = dev-&gt;data;
+	status_t ret;
+
+	ret = CSI_TransferStart(config-&gt;base, &amp;data-&gt;csi_handle);
+	if (ret != kStatus_Success) {
+		return -EIO;
+	}
+
+	if (data-&gt;sensor_dev &amp;&amp; video_stream_start(data-&gt;sensor_dev)) {
+		return -EIO;
+	}
+
+	return 0;
+}
+
+static int video_mcux_csi_stream_stop(const struct device *dev)
+{
+	const struct video_mcux_csi_config *config = dev-&gt;config;
+	struct video_mcux_csi_data *data = dev-&gt;data;
+	status_t ret;
+
+	if (data-&gt;sensor_dev &amp;&amp; video_stream_stop(data-&gt;sensor_dev)) {
+		return -EIO;
+	}
+
+	ret = CSI_TransferStop(config-&gt;base, &amp;data-&gt;csi_handle);
+	if (ret != kStatus_Success) {
+		return -EIO;
+	}
+
+	return 0;
+}
+</code></pre><p>数据流转上video_mcux_csi_enqueue/video_mcux_csi_dequeue/video_mcux_csi_flush的操作除了和彩条生成器一样的处理fifo外，还会操控CSI硬件这里不再贴出代码，可以直接去代码中看。
+video_mcux_csi_set_ctrl/video_mcux_csi_get_ctrl/video_mcux_csi_get_caps 是直接包装对sensor_dev驱动的使用，可以直接去代码中看。
+对于CSI的数据处理其它没写出的部分都是和操作CSI硬件，涉及到NXP HAL API的使用以及中断的处理，和驱动实现的模式精密度不高，这里就不做详细说明了，这里附件说明下和数据信号通知相关的内容。
+video_mcux_csi_set_signal设置通知信号和彩条生成器的写法一样，在通知的时候有下面几种情况：</p>
+<ul>
+<li>CSI收完一帧数据在终端中回调__frame_done_cb，该函数会发送VIDEO_BUF_DONE信号通知应用取数据。</li>
+<li>在CSI中断发生时回调__frame_done_cb，如果接收到的数据是错误的会发送VIDEO_BUF_ERROR信号通知应用。</li>
+<li>Flush的时候使用VIDEO_BUF_ABORTED通知数据已经ABORTE，这和彩条生成器一致。</li>
+</ul>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-video-buffer管理" aria-label="展开「Video buffer管理」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#video-buffer%e7%ae%a1%e7%90%86">Video buffer管理</a>
+    </div>
+    <ul id="toc-video-buffer管理">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%86%85%e5%ad%98%e5%ae%9a%e4%b9%89">内存定义</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%bb%a3%e7%a0%81%e5%88%86%e6%9e%90">代码分析</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%8e%a5%e5%8f%a3%e8%af%b4%e6%98%8e">接口说明</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-彩条生成器" aria-label="展开「彩条生成器」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%bd%a9%e6%9d%a1%e7%94%9f%e6%88%90%e5%99%a8">彩条生成器</a>
+    </div>
+    <ul id="toc-彩条生成器">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%ae%be%e5%a4%87%e5%88%9d%e5%a7%8b%e5%8c%96">设备初始化</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%ae%be%e7%bd%ae%e9%80%9a%e7%9f%a5%e4%bf%a1%e5%8f%b7">设置通知信号</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%95%b0%e6%8d%ae%e4%ba%a7%e7%94%9f">数据产生</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#video-buffer%e7%9a%84%e6%b5%81%e8%bd%ac">Video buffer的流转</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%a0%bc%e5%bc%8f%e5%92%8c%e8%83%bd%e5%8a%9b">格式和能力</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%8e%a7%e5%88%b6">控制</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-摄像头驱动" aria-label="展开「摄像头驱动」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e6%91%84%e5%83%8f%e5%a4%b4%e9%a9%b1%e5%8a%a8">摄像头驱动</a>
+    </div>
+    <ul id="toc-摄像头驱动">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#sensor">Sensor</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#csi">CSI</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2020-12-15</span>
+      <a href="/zephyr/zephyr-video%E9%A9%B1%E5%8A%A8%E4%B9%8B%E9%A9%B1%E5%8A%A8%E6%A8%A1%E5%9E%8B/">Zephyr Video驱动之驱动模型</a>
+    </li>
+    <li>
+      <span class="date">2020-12-16</span>
+      <a href="/zephyr/zephyr-video%E9%A9%B1%E5%8A%A8%E4%B9%8B%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E/">Zephyr Video驱动之使用说明</a>
+    </li>
+    <li>
+      <span class="date">2020-11-01</span>
+      <a href="/zephyr/zephyr%E4%B8%8B%E4%BD%BF%E7%94%A8hal%E9%A9%B1%E5%8A%A8%E6%96%B9%E6%B3%95/">Zephyr下SOC驱动修改方法</a>
+    </li>
+    <li>
+      <span class="date">2020-05-20</span>
+      <a href="/zephyr/zephyr%E4%B8%8A%E6%B7%BB%E5%8A%A0rgb%E6%8E%A5%E5%8F%A3%E5%B1%8F%E5%92%8C%E8%B0%83%E8%AF%95%E6%96%B9%E6%B3%95/">Zephyr上添加RGB接口屏和调试方法</a>
+    </li>
+    <li>
+      <span class="date">2018-08-03</span>
+      <a href="/zephyr/zephyr%E9%A9%B1%E5%8A%A8%E6%A8%A1%E5%9E%8B%E5%AE%9E%E7%8E%B0%E6%96%B9%E5%BC%8F/">Zephyr驱动模型实现方式</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>旋转编码器 on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/%E6%97%8B%E8%BD%AC%E7%BC%96%E7%A0%81%E5%99%A8/</link>
+    <description>Recent content in 旋转编码器 on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sun, 04 Jul 2021 10:45:46 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/%E6%97%8B%E8%BD%AC%E7%BC%96%E7%A0%81%E5%99%A8/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr添加旋转编码器驱动</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E6%B7%BB%E5%8A%A0%E6%97%8B%E8%BD%AC%E7%BC%96%E7%A0%81%E5%99%A8%E9%A9%B1%E5%8A%A8/</link>
+      <pubDate>Sun, 04 Jul 2021 10:45:46 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E6%B7%BB%E5%8A%A0%E6%97%8B%E8%BD%AC%E7%BC%96%E7%A0%81%E5%99%A8%E9%A9%B1%E5%8A%A8/</guid>
+      <description>&lt;p&gt;本文说明如何为Zephyr添加增量型旋转编码器的驱动。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

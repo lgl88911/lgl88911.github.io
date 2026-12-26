@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Socket on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/socket/</link>
+    <description>Recent content in Socket on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Thu, 27 Oct 2022 09:28:53 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/socket/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr网络使用-socket使用</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BD%BF%E7%94%A8-socket%E4%BD%BF%E7%94%A8/</link>
+      <pubDate>Thu, 27 Oct 2022 09:28:53 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BD%BF%E7%94%A8-socket%E4%BD%BF%E7%94%A8/</guid>
+      <description>&lt;p&gt;本文通过实现一个简单的http get演示在Zephyr下应用网络.并附带说明如何手动配置DNS server.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr网络传输Offloading--offload socket</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BC%A0%E8%BE%93offloading-offload-socket/</link>
+      <pubDate>Thu, 18 Mar 2021 21:40:41 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BC%A0%E8%BE%93offloading-offload-socket/</guid>
+      <description>&lt;p&gt;本文说明第三方socket offload如何注册到zephyr并被调用。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr网络传输Offloading--添加offload socket</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BC%A0%E8%BE%93offloading-%E6%B7%BB%E5%8A%A0offload-socket/</link>
+      <pubDate>Wed, 17 Mar 2021 22:06:24 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BC%A0%E8%BE%93offloading-%E6%B7%BB%E5%8A%A0offload-socket/</guid>
+      <description>&lt;p&gt;本文说明如何将第三方的socket以offload的方式添加到zephyr内。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  ESP32-C3 DevKiM 上手体验 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="ESP32-C3 DevKiM 上手体验和一些坑">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ESP32-C3 DevKiM 上手体验">
+  <meta name="twitter:description" content="ESP32-C3 DevKiM 上手体验和一些坑">
+
+<meta property="og:url" content="https://lgl88911.github.io/embedded/esp32-c3-devkim-%E4%B8%8A%E6%89%8B%E4%BD%93%E9%AA%8C/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="ESP32-C3 DevKiM 上手体验">
+  <meta property="og:description" content="ESP32-C3 DevKiM 上手体验和一些坑">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="embedded">
+    <meta property="article:published_time" content="2021-02-10T23:17:23+08:00">
+    <meta property="article:modified_time" content="2021-02-10T23:17:23+08:00">
+    <meta property="article:tag" content="Esp32-C3">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/embedded/esp32-c3-devkim-%E4%B8%8A%E6%89%8B%E4%BD%93%E9%AA%8C/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2021-02-10T15:17:23" data-pagefind-meta="date:2021-02-10"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/embedded/esp32-c3-devkim-%E4%B8%8A%E6%89%8B%E4%BD%93%E9%AA%8C/">
+              ESP32-C3 DevKiM 上手体验
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2021-02-10T23:17:23&#43;08:00">
+                  2021-02-10
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：3 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/esp32-c3/">Esp32-C3</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>ESP32-C3 DevKiM 上手体验和一些坑</p>
+<p>在农历年前收到乐鑫送的ESP32-C3，非常小巧漂亮。感谢乐鑫提供试用机会。</p>
+<p><img src="/embedded/esp32-c3-devkim-%E4%B8%8A%E6%89%8B%E4%BD%93%E9%AA%8C/full_hu_f3f6e03a1a510e28.webp"
+       srcset="/embedded/esp32-c3-devkim-%E4%B8%8A%E6%89%8B%E4%BD%93%E9%AA%8C/full_hu_f3f6e03a1a510e28.webp 460w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="460" height="615"
+       alt="ESP32-C3-DevKitM-1 开发板正面全貌"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high">
+<img src="/embedded/esp32-c3-devkim-%E4%B8%8A%E6%89%8B%E4%BD%93%E9%AA%8C/top_hu_a762b00b02a4f413.webp"
+       srcset="/embedded/esp32-c3-devkim-%E4%B8%8A%E6%89%8B%E4%BD%93%E9%AA%8C/top_hu_a762b00b02a4f413.webp 381w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="381" height="608"
+       alt="开发板顶面布局，可见模组与 Type-C 接口"
+       
+       loading="lazy"
+       decoding="async"
+       >
+<img src="/embedded/esp32-c3-devkim-%E4%B8%8A%E6%89%8B%E4%BD%93%E9%AA%8C/buttom_hu_c3f4d0449d31c71c.webp"
+       srcset="/embedded/esp32-c3-devkim-%E4%B8%8A%E6%89%8B%E4%BD%93%E9%AA%8C/buttom_hu_c3f4d0449d31c71c.webp 455w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="455" height="612"
+       alt="开发板底面走线与排针"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<h2 id="快速bring-up">
+  快速Bring-up
+  <a class="heading-link" href="#%e5%bf%ab%e9%80%9fbring-up">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>主机环境： Windows 10 WSL Ubuntu 18.04
+所有按照按照Linux进行既可：</p>
+<h3 id="测试步骤">
+  测试步骤
+  <a class="heading-link" href="#%e6%b5%8b%e8%af%95%e6%ad%a5%e9%aa%a4">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="1安装依赖环境">
+  1.安装依赖环境
+  <a class="heading-link" href="#1%e5%ae%89%e8%a3%85%e4%be%9d%e8%b5%96%e7%8e%af%e5%a2%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<blockquote>
+<p>sudo apt-get install git wget flex bison gperf python3 python3-pip python3-setuptools cmake ninja-build ccache libffi-dev libssl-dev dfu-util libusb-1.0-0
+pip config set global.index-url <a href="https://mirrors.aliyun.com/pypi/simple/"  class="external-link" target="_blank" rel="noopener">https://mirrors.aliyun.com/pypi/simple/</a></p>
+</blockquote>
+<p>pip config是设置阿里源，加速之后pip的安装。</p>
+<h4 id="2-下载安装esp-idf">
+  2. 下载安装esp-idf
+  <a class="heading-link" href="#2-%e4%b8%8b%e8%bd%bd%e5%ae%89%e8%a3%85esp-idf">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<blockquote>
+<p>mkdir ~/esp
+cd ~/esp
+git clone &ndash;recursive <a href="https://github.com/espressif/esp-idf.git"  class="external-link" target="_blank" rel="noopener">https://github.com/espressif/esp-idf.git</a>
+cd esp-idf
+export IDF_PATH=$(pwd)
+./install.sh
+. ./export.sh</p>
+</blockquote>
+<h4 id="3-编译blink示例">
+  3. 编译blink示例
+  <a class="heading-link" href="#3-%e7%bc%96%e8%af%91blink%e7%a4%ba%e4%be%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<blockquote>
+<p>cd examples/get-started/blink
+idf.py &ndash;preview set-target esp32c3
+idf.py menuconfig</p>
+</blockquote>
+<p>将Example Configuration-&gt;Blink GPIO number配置为8</p>
+<h4 id="4-下载运行">
+  4. 下载运行
+  <a class="heading-link" href="#4-%e4%b8%8b%e8%bd%bd%e8%bf%90%e8%a1%8c">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<blockquote>
+<p>idf.py flash -p /dev/ttyS13 -b 115200 monitor</p>
+</blockquote>
+<p>说明，ESP32-C3 DevKim插入Windows后，对应串口为COM13，在WSL中使用node /dev/ttys13.
+idf.py flash会事先检查是否有编译，没有编译会先自动编译，下载前工具会先检查是否有device, 然后再进行下载</p>
+<pre tabindex="0"><code>esptool.py v3.1-dev
+Serial port /dev/ttyS13
+Connecting....
+Chip is ESP32-C3
+Features: Wi-Fi
+Crystal is 40MHz
+MAC: 7c:df:a1:43:10:b8
+Uploading stub...
+Running stub...
+Stub running...
+Configuring flash size...
+Compressed 3072 bytes to 103...
+Writing at 0x00008000... (100 %)
+Wrote 3072 bytes (103 compressed) at 0x00008000 in 0.1 seconds (effective 327.9 kbit/s)...
+Hash of data verified.
+Compressed 19472 bytes to 11676...
+Writing at 0x00000000... (100 %)
+Wrote 19472 bytes (11676 compressed) at 0x00000000 in 1.4 seconds (effective 113.7 kbit/s)...
+Hash of data verified.
+Compressed 154736 bytes to 78131...
+Writing at 0x00010000... (20 %)
+Writing at 0x00019091... (40 %)
+Writing at 0x0001fd5a... (60 %)
+Writing at 0x00026f38... (80 %)
+Writing at 0x0002fc10... (100 %)
+Wrote 154736 bytes (78131 compressed) at 0x00010000 in 7.3 seconds (effective 168.9 kbit/s)...
+Hash of data verified.
+
+Leaving...
+Hard resetting via RTS pin...
+</code></pre><p>运行后idf.py会开启串口monitor串口输出，log如下，同时会看到LED等闪烁</p>
+<pre tabindex="0"><code>ESP-ROM:esp32c3-20200918
+Build:Sep 18 2020
+rst:0x1 (POWERON),boot:0xc (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fcd6100,len:0x14
+load:0x3fcd6114,len:0x1730
+load:0x403ce000,len:0x894
+load:0x403d0000,len:0x2bd8
+entry 0x403ce000
+I (56) boot: ESP-IDF v4.3-dev-2940-g6e776946d 2nd stage bootloader
+I (57) boot: compile time 20:22:11
+I (57) boot: chip revision: 0
+I (60) boot.esp32c3: SPI Speed      : 80MHz
+I (65) boot.esp32c3: SPI Mode       : DIO
+I (69) boot.esp32c3: SPI Flash Size : 2MB
+I (74) boot: Enabling RNG early entropy source...
+I (80) boot: Partition Table:
+I (83) boot: ## Label            Usage          Type ST Offset   Length
+I (90) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (98) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (105) boot:  2 factory          factory app      00 00 00010000 00100000
+I (113) boot: End of partition table
+I (117) esp_image: segment 0: paddr=00010020 vaddr=3c020020 size=053d8h ( 21464) map
+I (129) esp_image: segment 1: paddr=00015400 vaddr=3fc89e00 size=019d8h (  6616) load
+I (135) esp_image: segment 2: paddr=00016de0 vaddr=40380000 size=09238h ( 37432) load
+I (149) esp_image: segment 3: paddr=00020020 vaddr=42000020 size=15230h ( 86576) map
+I (164) esp_image: segment 4: paddr=00035258 vaddr=40389238 size=009f0h (  2544) load
+I (168) boot: Loaded app from partition at offset 0x10000
+I (168) boot: Disabling RNG early entropy source...
+I (184) cpu_start: Pro cpu up.
+I (241) cpu_start: Pro cpu start user code
+I (241) cpu_start: cpu freq: 160000000
+I (241) cpu_start: Application information:
+I (244) cpu_start: Project name:     blink
+I (248) cpu_start: App version:      v4.3-dev-2940-g6e776946d
+I (255) cpu_start: Compile time:     Feb 10 2021 20:30:26
+I (261) cpu_start: ELF file SHA256:  00beef0503c4aada...
+I (267) cpu_start: ESP-IDF:          v4.3-dev-2940-g6e776946d
+I (273) heap_init: Initializing. RAM available for dynamic allocation:
+I (281) heap_init: At 3FC8C620 len 000339E0 (206 KiB): DRAM
+I (287) heap_init: At 3FCC0000 len 0001F260 (124 KiB): STACK/DRAM
+I (294) heap_init: At 50000000 len 00002000 (8 KiB): FAKEDRAM
+I (300) spi_flash: detected chip: generic
+I (305) spi_flash: flash io: dio
+W (309) spi_flash: Detected size(4096k) larger than the size in the binary image header(2048k). Using the size in the binary image header.
+I (322) cpu_start: Starting scheduler.
+I (327) gpio: GPIO[8]| InputEn: 0| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0
+Turning off the LED
+Turning on the LED
+Turning off the LED
+Turning on the LED
+Turning off the LED
+Turning on the LED
+</code></pre><h4 id="5-退出monitor">
+  5. 退出monitor
+  <a class="heading-link" href="#5-%e9%80%80%e5%87%bamonitor">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<blockquote>
+<p>Ctrl+]</p>
+</blockquote>
+<h2 id="踩坑记录">
+  踩坑记录
+  <a class="heading-link" href="#%e8%b8%a9%e5%9d%91%e8%ae%b0%e5%bd%95">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="下载运行命令">
+  下载运行命令
+  <a class="heading-link" href="#%e4%b8%8b%e8%bd%bd%e8%bf%90%e8%a1%8c%e5%91%bd%e4%bb%a4">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>文档原本给出的是</p>
+<blockquote>
+<p>idf.py flash monitor</p>
+</blockquote>
+<p>idf.py会每个串口查找，最后能在/dev/ttyS13上正常检测到ESP32-C3存在，但下载的时候会提示</p>
+<pre tabindex="0"><code>A fatal error occurred: Timed out waiting for packet header
+</code></pre><p>原因是默认的UART波特率是460800，降低到115200就正常了</p>
+<h3 id="led损坏">
+  LED损坏
+  <a class="heading-link" href="#led%e6%8d%9f%e5%9d%8f">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>最开始跑起来后只能看到Log有输出，LED不闪烁。后来发现LED已经损坏(红框)，IO8上接的限流电阻为0欧(黄框)，不知道是上件错误还是电阻被烧坏了，在并上一个白光LED后可以看到闪烁(蓝框)</p>
+<p><img src="/embedded/esp32-c3-devkim-%E4%B8%8A%E6%89%8B%E4%BD%93%E9%AA%8C/bad_hu_12675552596533db.webp"
+       srcset="/embedded/esp32-c3-devkim-%E4%B8%8A%E6%89%8B%E4%BD%93%E9%AA%8C/bad_hu_12675552596533db.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="339"
+       alt="LED 损坏位置（红框标注）"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<h2 id="后记">
+  后记
+  <a class="heading-link" href="#%e5%90%8e%e8%ae%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>其实手上已经有ESP8266和ESP32,ESP32-S2的板子，申请ESP32-C3主要是因为它使用的risc-v的内核，打算抽时间尝试将Zephyr移植上去试试。不过目前ESP32-C3的参考手册还没有release，没法看到详细的信息。另外从乐鑫目前开源的内容来看都只是希望用户专注在应用，所以即使参考手册有了也不定会有ESP32-C3 RISC-V的详细信息。目前从ESP-IDF能看到一些信息，但还缺中断机制等信息，希望ESP32-C3的参考手册包含有其使用的RISC-V内核详细资料。</p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-快速bring-up" aria-label="展开「快速Bring-up」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%bf%ab%e9%80%9fbring-up">快速Bring-up</a>
+    </div>
+    <ul id="toc-快速bring-up">
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-测试步骤" aria-label="展开「测试步骤」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e6%b5%8b%e8%af%95%e6%ad%a5%e9%aa%a4">测试步骤</a>
+    </div>
+    <ul id="toc-测试步骤">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#1%e5%ae%89%e8%a3%85%e4%be%9d%e8%b5%96%e7%8e%af%e5%a2%83">1.安装依赖环境</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#2-%e4%b8%8b%e8%bd%bd%e5%ae%89%e8%a3%85esp-idf">2. 下载安装esp-idf</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#3-%e7%bc%96%e8%af%91blink%e7%a4%ba%e4%be%8b">3. 编译blink示例</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#4-%e4%b8%8b%e8%bd%bd%e8%bf%90%e8%a1%8c">4. 下载运行</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#5-%e9%80%80%e5%87%bamonitor">5. 退出monitor</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-踩坑记录" aria-label="展开「踩坑记录」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e8%b8%a9%e5%9d%91%e8%ae%b0%e5%bd%95">踩坑记录</a>
+    </div>
+    <ul id="toc-踩坑记录">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%b8%8b%e8%bd%bd%e8%bf%90%e8%a1%8c%e5%91%bd%e4%bb%a4">下载运行命令</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#led%e6%8d%9f%e5%9d%8f">LED损坏</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%90%8e%e8%ae%b0">后记</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2024-02-22</span>
+      <a href="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%94%9F%E6%88%90%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/">HID 报告描述符生成工具说明</a>
+    </li>
+    <li>
+      <span class="date">2024-02-20</span>
+      <a href="/embedded/hid%E6%8A%A5%E5%91%8A%E6%8F%8F%E8%BF%B0%E7%AC%A6/">HID 报告描述符</a>
+    </li>
+    <li>
+      <span class="date">2023-08-17</span>
+      <a href="/embedded/milk-v-duo%E4%B8%8A%E6%89%8B%E4%BD%93%E9%AA%8C/">Milk-v duo上手体验</a>
+    </li>
+    <li>
+      <span class="date">2022-10-04</span>
+      <a href="/embedded/%E4%B8%BAesp-hosted%E6%B7%BB%E5%8A%A0%E7%A7%81%E6%9C%89%E5%91%BD%E4%BB%A4/">为esp-hosted添加私有命令</a>
+    </li>
+    <li>
+      <span class="date">2022-02-11</span>
+      <a href="/embedded/%E7%94%B1%E7%BC%96%E8%AF%91%E4%BC%98%E5%8C%96%E5%B8%A6%E6%9D%A5%E7%9A%84boot%E8%B7%B3%E8%BD%AC%E9%97%AE%E9%A2%98/">由编译优化带来的boot跳转问题</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Git on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/git/</link>
+    <description>Recent content in Git on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sat, 19 Dec 2020 20:18:59 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/git/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>git后悔药</title>
+      <link>https://lgl88911.github.io/posts/git%E5%90%8E%E6%82%94%E8%8D%AF/</link>
+      <pubDate>Sat, 19 Dec 2020 20:18:59 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/git%E5%90%8E%E6%82%94%E8%8D%AF/</guid>
+      <description>&lt;p&gt;本文记录一些git下的撤销和修改历史操作。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>如何在代码中引用git版本</title>
+      <link>https://lgl88911.github.io/posts/%E5%A6%82%E4%BD%95%E5%9C%A8%E4%BB%A3%E7%A0%81%E4%B8%AD%E5%BC%95%E7%94%A8git%E7%89%88%E6%9C%AC/</link>
+      <pubDate>Tue, 25 Feb 2020 21:04:01 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/%E5%A6%82%E4%BD%95%E5%9C%A8%E4%BB%A3%E7%A0%81%E4%B8%AD%E5%BC%95%E7%94%A8git%E7%89%88%E6%9C%AC/</guid>
+      <description>&lt;p&gt;本文说明如何将git版本号编译入C代码&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Github提交代码及冲突处理</title>
+      <link>https://lgl88911.github.io/posts/github%E6%8F%90%E4%BA%A4%E4%BB%A3%E7%A0%81%E5%8F%8A%E5%86%B2%E7%AA%81%E5%A4%84%E7%90%86/</link>
+      <pubDate>Sat, 04 Jan 2020 16:18:25 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/github%E6%8F%90%E4%BA%A4%E4%BB%A3%E7%A0%81%E5%8F%8A%E5%86%B2%E7%AA%81%E5%A4%84%E7%90%86/</guid>
+      <description>&lt;p&gt;本文简要说明如何对github上的项目进行代码提交&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>git使用杂记</title>
+      <link>https://lgl88911.github.io/posts/git%E4%BD%BF%E7%94%A8%E6%9D%82%E8%AE%B0/</link>
+      <pubDate>Wed, 29 Aug 2018 23:29:16 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/git%E4%BD%BF%E7%94%A8%E6%9D%82%E8%AE%B0/</guid>
+      <description>&lt;p&gt;本文记录git使用过程中的一些操作&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Aliyun on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/aliyun/</link>
+    <description>Recent content in Aliyun on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sun, 07 Jul 2019 20:10:51 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/aliyun/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr连入阿里云物联网平台--概览</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E6%A6%82%E8%A7%88/</link>
+      <pubDate>Sun, 07 Jul 2019 20:10:51 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E6%A6%82%E8%A7%88/</guid>
+      <description>&lt;p&gt;本文概览zephyr使用aliyun SDK连入阿里云物联网平台。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

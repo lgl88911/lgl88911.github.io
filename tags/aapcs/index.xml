@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Aapcs on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/aapcs/</link>
+    <description>Recent content in Aapcs on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sat, 16 Apr 2022 16:56:26 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/aapcs/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>C变参函数实现原理</title>
+      <link>https://lgl88911.github.io/posts/c%E5%8F%98%E5%8F%82%E5%87%BD%E6%95%B0%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86/</link>
+      <pubDate>Sat, 16 Apr 2022 16:56:26 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/c%E5%8F%98%E5%8F%82%E5%87%BD%E6%95%B0%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86/</guid>
+      <description>&lt;p&gt;本文基于arm 32bit说明C变参函数的实现原理。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

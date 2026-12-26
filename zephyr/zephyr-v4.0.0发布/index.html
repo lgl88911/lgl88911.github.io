@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr V4.0.0发布 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="Zephyr v4.0.0 正式发布。">
+<meta name="keywords" content="Zephyr">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr V4.0.0发布">
+  <meta name="twitter:description" content="Zephyr v4.0.0 正式发布。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr-v4.0.0%E5%8F%91%E5%B8%83/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr V4.0.0发布">
+  <meta property="og:description" content="Zephyr v4.0.0 正式发布。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2024-11-16T21:04:02+08:00">
+    <meta property="article:modified_time" content="2024-11-16T21:04:02+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="V4.0.0">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr-v4.0.0%E5%8F%91%E5%B8%83/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2024-11-16T13:04:02" data-pagefind-meta="date:2024-11-16"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr-v4.0.0%E5%8F%91%E5%B8%83/">
+              Zephyr V4.0.0发布
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2024-11-16T21:04:02&#43;08:00">
+                  2024-11-16
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：12 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/zephyr/">Zephyr</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/v4.0.0/">V4.0.0</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>Zephyr v4.0.0 计划在 2024.11.15 发布，晚一天在2024.11.16正式发布。该版本支持截止日期为 2025.7.18。</p>
+<ul>
+<li>Release 文件
+<a href="https://github.com/zephyrproject-rtos/zephyr/releases/tag/v4.0.0"  class="external-link" target="_blank" rel="noopener">https://github.com/zephyrproject-rtos/zephyr/releases/tag/v4.0.0</a></li>
+<li>Relase Notes
+<a href="https://docs.zephyrproject.org/latest/releases/release-notes-4.0.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/releases/release-notes-4.0.html</a></li>
+<li>Release Blog
+<a href="https://www.zephyrproject.org/zephyr-4-0-is-generally-available/"  class="external-link" target="_blank" rel="noopener">https://www.zephyrproject.org/zephyr-4-0-is-generally-available/</a></li>
+<li>迁移指南(从3.7.0迁移到4.0.0)
+<a href="https://docs.zephyrproject.org/latest/releases/migration-guide-4.0.html#migration-4-0"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/releases/migration-guide-4.0.html#migration-4-0</a></li>
+<li>配套视频
+<a href="https://www.youtube.com/watch?v=uEdZCWPftxQ"  class="external-link" target="_blank" rel="noopener">https://www.youtube.com/watch?v=uEdZCWPftxQ</a></li>
+</ul>
+<p>官方 Release 博客详细概述 v4.0.0 新功能和亮点的摘要，Release note 可以找到细节，视频对新功能进行了demo演示，本文一二级标题列出主要更新内容，正文文字列出个人关注的内容。</p>
+<p>这次大版本的更新，导入了步进电机， 触觉驱动，强化视频驱动，可以推断Zephyr将会在机器人领域，AR/VR领域有所发展和应用。</p>
+<h2 id="主要增加改变的功能">
+  主要增加/改变的功能
+  <a class="heading-link" href="#%e4%b8%bb%e8%a6%81%e5%a2%9e%e5%8a%a0%e6%94%b9%e5%8f%98%e7%9a%84%e5%8a%9f%e8%83%bd">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<ul>
+<li>安全存储子系统：secure_storage，提供通用的PSA API 来与安全存储交互</li>
+<li>ZMS子系统：Zephyr Memory Storage,将经典的NOR（先擦后写）和新技术RRAM/MRAM(无需写入前擦除)</li>
+<li>模拟比较器（Analog Comparators）设备驱动</li>
+<li>触觉（Haptics）设备驱动</li>
+<li>多媒体功能：扩展音视频功能，支持新的图像传感器、视频接口、音频接口和编解码器</li>
+<li>Prometheus 库：集成Prometheus&ndash;用于监控和警报的开源工具</li>
+<li>文档改进</li>
+<li>新增60+主板和扩展板</li>
+</ul>
+<h2 id="内容摘要">
+  内容摘要
+  <a class="heading-link" href="#%e5%86%85%e5%ae%b9%e6%91%98%e8%a6%81">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="修补漏洞">
+  修补漏洞
+  <a class="heading-link" href="#%e4%bf%ae%e8%a1%a5%e6%bc%8f%e6%b4%9e">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<ul>
+<li>CVE 2024-8798: 解禁日期 2024-11-22</li>
+<li>CVE 2024-10395: 解禁日期 2025-01-23</li>
+<li>CVE 2024-11263: <a href="https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-jjf3-7x72-pqm9"  class="external-link" target="_blank" rel="noopener">https://github.com/zephyrproject-rtos/zephyr/security/advisories/GHSA-jjf3-7x72-pqm9</a></li>
+</ul>
+<h3 id="api变化">
+  API变化
+  <a class="heading-link" href="#api%e5%8f%98%e5%8c%96">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>删除</p>
+<ul>
+<li><code>K_THREAD_STACK_MEMBER</code>：使用<code>K_KERNEL_STACK_MEMBER</code>替代</li>
+<li><code>CBPRINTF_PACKAGE_COPY_</code></li>
+<li><code>_ENUM_TOKEN</code>和<code>_ENUM_UPPER_TOKEN</code></li>
+<li>移除<code>include/zephyr/arch/arm/cortex_a_r/cmsis.h</code>和<code>include/zephyr/arch/arm/cortex_a_r/cmsis.h</code>，现在直接使用<code>cmsis_core.h</code></li>
+<li><code>ceiling_fraction</code>：使用<code>DIV_ROUND_UP</code>替代</li>
+<li>移除<code>include/zephyr/random/rand32.h</code>使用<code>random.h</code>替代</li>
+<li>移除已弃用的<code>EARLY</code> 、 <code>APPLICATION</code>和<code>SMP</code>初始化级别</li>
+<li><code>net_pkt</code></li>
+</ul>
+<p>弃用</p>
+<ul>
+<li>弃用了<code>net_buf_put()</code>和<code>net_buf_get()</code>，使用<code>k_fifo_put()</code>和<code>k_fifo_get()</code>替代</li>
+<li>键盘扫描子系统标记为弃用</li>
+<li>弃用 TinyCrypt shim 驱动程序<code>CONFIG_CRYPTO_TINYCRYPT_SHIM</code></li>
+<li>弃用 native_posix，使用native_sim替代</li>
+<li><code>include/zephyr/net/buf.h</code>，使用<code>include/zephyr/net_buf.h</code>替代</li>
+<li>弃用<code>net_buf_put()</code>和<code>net_buf_get()</code></li>
+</ul>
+<h3 id="架构">
+  架构
+  <a class="heading-link" href="#%e6%9e%b6%e6%9e%84">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<ul>
+<li>添加对 Cortex-M (arm_mpu_v8) 上设备内存属性的支持</li>
+<li>ARM64
+<ul>
+<li>添加对<code>arch_stack_walk()</code>的初始支持，仅支持通过 esf 展开</li>
+<li>添加对 ARM64 的 sys_arch_reboot() 支持</li>
+<li>添加对请求分页的支持。</li>
+<li>添加对动态模块 (LLEXT) 的支持。</li>
+</ul>
+</li>
+<li>RISC-V
+<ul>
+<li>异常时支持打印堆栈指针 (sp) 或帧指针 (fp) 的地址</li>
+<li>异常堆栈帧 (arch_esf) 支持csf</li>
+</ul>
+</li>
+<li>x86添加对<code>arch_stack_walk()</code>的初始支持，仅支持通过 esf 展开</li>
+</ul>
+<h3 id="内核">
+  内核
+  <a class="heading-link" href="#%e5%86%85%e6%a0%b8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Devicetree中的设备可以作为动态模块加载</p>
+<h3 id="蓝牙">
+  蓝牙
+  <a class="heading-link" href="#%e8%93%9d%e7%89%99">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>涉及蓝牙音频，Host, Controller，HCI Driver，Mesh.</p>
+<ul>
+<li>添加对周期广告同步传输 (PAST) 支持，支持发送和接收角色</li>
+<li>增加mesh专用队列，提高mesh消息的传输的可靠性</li>
+</ul>
+<h3 id="主板和-soc-支持">
+  主板和 SoC 支持
+  <a class="heading-link" href="#%e4%b8%bb%e6%9d%bf%e5%92%8c-soc-%e6%94%af%e6%8c%81">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>增加的SOC</p>
+<ul>
+<li>ESP32-C2 和 ESP8684 SoC</li>
+<li>STM32U0系列</li>
+<li>STM32WB0系列</li>
+<li>STM32U545xx系列</li>
+<li>NXP i.MX93的 Cortex-M33 core</li>
+<li>NXP MCXW71, MCXC242, MCXA156, MCXN236, MCXC444, RT1180</li>
+</ul>
+<p>对一些SOC进行了修改，详情查看release note, 下面仅列出我关注的</p>
+<ul>
+<li>添加 ESP32 WROVER-E-N16R4 变体</li>
+<li>STM32H5：通过 STMicroelectronics OpenOCD 分支添加对 OpenOCD 的支持</li>
+<li>NXP IMXRT：修复由于闪存配置 Kconfig 导致的 flexspi 启动问题</li>
+<li>NXP RT11xx：启用 FlexIO</li>
+</ul>
+<p>新增60+主板和扩展板，对部分主板进行了修改，详情查看release note.</p>
+<h3 id="构建系统和基础设施">
+  构建系统和基础设施
+  <a class="heading-link" href="#%e6%9e%84%e5%bb%ba%e7%b3%bb%e7%bb%9f%e5%92%8c%e5%9f%ba%e7%a1%80%e8%ae%be%e6%96%bd">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<ul>
+<li>jlink、pyocd 和 linkserver 的 west flash 命令支持 .elf 文件</li>
+<li>pickled EDT 生成从 gen_defines.py 移到 gen_edt.py 中</li>
+<li>在构建系统中直接使用使用 imgtool 对image签名</li>
+<li>通过<code>SB_CONFIG_MCUBOOT_MODE</code>选择MCUboot的操作模式</li>
+<li>构建系统添加对 RAM-load MCUboot 操作模式的支持</li>
+<li>Twister 添加脚本参数以启用硬件特定参数</li>
+</ul>
+<h3 id="文档">
+  文档
+  <a class="heading-link" href="#%e6%96%87%e6%a1%a3">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<ul>
+<li>用户能够按名称、架构、供应商或 SoC 等标准搜索主板</li>
+<li>可以根据名称和描述快速查找代码示例</li>
+<li>在Devicetree 绑定文档中添加与绑定兼容字符串匹配的驱动程序源代码的链接</li>
+<li>代码示例自述文件页面中增加一个按键，允许直接浏览 GitHub 上的示例源代码</li>
+<li>Zephyr C API 文档移出了主文档</li>
+<li>添加了两个新的构建命令<code>make html-live和make html-live-fast</code></li>
+</ul>
+<h3 id="驱动">
+  驱动
+  <a class="heading-link" href="#%e9%a9%b1%e5%8a%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>涉及ADC，DAC, CAN，Clock control ，Audio Codec, Comparator, Counter，Crypto, Disk，Display，DMA，EPROM，Entropy，Ethernet，Flash，GPIO，Haptics，I2C，I2S，I3C，Input，Interrupt，LED，LED 灯带，Mailbox，MDIO，MEMC，Modem，MIPI-DBI，MSPI-CSI，Pin control，PWM，Regulators，RTC，SDHC，Sensors，Serial，SPI，Steppers，Timer，USB，Video，W1，Watchdog，Wi-Fi 详情查看release note, 下面仅列出我关注的</p>
+<ul>
+<li>
+<p>ADC</p>
+<ul>
+<li>ESP32 中添加了合适的 ADC2 校准项</li>
+<li>修复了 ESP32-S3 ADC的校准方案</li>
+<li>增加瑞萨 RA8 /ADI MAX32 SoC系列/NXP S32 /Ambiq Apollo3 系列 ADC驱动</li>
+</ul>
+</li>
+<li>
+<p>CAN</p>
+<ul>
+<li>增加瑞萨 RA CANFD /NXP S32Z27x Flexcan驱动</li>
+</ul>
+</li>
+<li>
+<p>时钟控制</p>
+<ul>
+<li>STM32 MCO可通过Devicetree配置时钟控制</li>
+<li>增加瑞萨 RA 时钟控制驱动</li>
+<li>添加Silabs Series 2+时钟管理单元</li>
+<li>增加nRF54H 系列时钟控制驱动</li>
+</ul>
+</li>
+<li>
+<p>音频</p>
+<ul>
+<li>增加 Wolfson WM8904 音频编解码器驱动</li>
+</ul>
+</li>
+<li>
+<p>Comparator</p>
+<ul>
+<li>新增比较器驱动<code>CONFIG_COMPARATOR</code></li>
+<li>新增比较器shell命令<code>CONFIG_COMPARATOR_SHELL</code></li>
+<li>增加 nRF COMP/nRF LPCOMP/NXP Kinetis ACMP设备驱动</li>
+</ul>
+</li>
+<li>
+<p>Counter</p>
+<ul>
+<li>增加瑞萨 RA8 AGT/ADI MAX32 SoC counter驱动</li>
+<li>更新NXP counter_mcux_lptmr/nxp_sys_timer驱动</li>
+</ul>
+</li>
+<li>
+<p>Crypto</p>
+<ul>
+<li>增加对 STM32L4 AES 的支持</li>
+</ul>
+</li>
+<li>
+<p>DAC</p>
+<ul>
+<li>DAC API支持指定使用内部通道, STM32的DAC驱动以实现</li>
+</ul>
+</li>
+<li>
+<p>Disk</p>
+<ul>
+<li>STM32F7 SDMMC 驱动支持使用 DMA</li>
+<li>SDMMC 在磁盘去初始化时将关闭 SD 卡电源</li>
+</ul>
+</li>
+<li>
+<p>Display</p>
+<ul>
+<li>NXP LCDIF 驱动支持使用 PXP 沿水平或垂直轴翻转图像</li>
+<li>ST7789V 支持BGR565</li>
+<li>增加SSD1327/SSD1322/IST3931 驱动</li>
+</ul>
+</li>
+<li>
+<p>DMA</p>
+<ul>
+<li>增加ADI MAX32 SoC 系列</li>
+<li>NXP EDMA开始支持eDMAv5 和循环模式</li>
+<li>NXP PXP DMA支持翻转模式</li>
+</ul>
+</li>
+<li>
+<p>EEPROM</p>
+<ul>
+<li>嵌入式 C 标准库可直接使用EEPROM 模拟器</li>
+</ul>
+</li>
+<li>
+<p>Entropy</p>
+<ul>
+<li>增加瑞萨 RA8 /ADI MAX32 SoC 系列 的Entropy驱动</li>
+</ul>
+</li>
+<li>
+<p>Ethernet</p>
+<ul>
+<li>增加返回接口物理设备的API <code>get_phy ()</code></li>
+<li>Ethernet capabilities api 增加2.5G和5G的链接速度</li>
+<li>增加synopsis dwc_xgmac/NXP iMX NETC 驱动</li>
+<li>各网卡驱动的bug修复</li>
+<li>增加和修改部分PHY Driver</li>
+</ul>
+</li>
+<li>
+<p>Flash</p>
+<ul>
+<li>修复了 SPI NOR 驱动启用 SFDP 时，Devicetree初始化WP、HOLD 和 RESET 引脚不正确的问题</li>
+<li>更新Espressif SoC 初始化驱动，支持新芯片组和八进制闪存</li>
+<li>允许选择 SPI NOR 驱动程序初始化优先级</li>
+<li>添加 flash_copy () 函数，可在两个闪存设备之间执行直接数据复制</li>
+<li>STM32 OSPI 驱动程序以支持 QUAL、DUAL 和 SPI 模式，支持自定义写入和SFDP:BFP opcodes</li>
+<li>STM32F7 SoC 实现读出保护处理（RDP 级别）</li>
+<li>增加瑞萨 RA8/ADI MAX32 SoC Flash驱动</li>
+<li>NXP MCUX Flexspi增加支持W25Q512JV 和 W25Q512NW - IQ/IN</li>
+</ul>
+</li>
+<li>
+<p>Haptics</p>
+<ul>
+<li>新增触觉驱动<code>CONFIG_HAPTICS</code></li>
+<li>增加TI DRV2605驱动和示例</li>
+</ul>
+</li>
+<li>
+<p>I2C</p>
+<ul>
+<li>加了瑞萨 RA8 I2C 驱动</li>
+</ul>
+</li>
+<li>
+<p>I2S</p>
+<ul>
+<li>增加 ESP32 - S3 和 ESP32 - C3 I2S驱动</li>
+</ul>
+</li>
+<li>
+<p>Input I2S驱动</p>
+<ul>
+<li>增加新特性zephyr,input-double-tap</li>
+<li>增加新驱动ilitek,ili2132a</li>
+<li>增加矩阵键盘驱动的电源管理</li>
+<li>添加新的触摸屏框架</li>
+<li>修复ESP32触摸驱动</li>
+<li>修复GT911驱动</li>
+</ul>
+</li>
+<li>
+<p>中断</p>
+<ul>
+<li>更新ESP32系列中断分配器</li>
+<li>提供函数为Arm GIC设置pending interrupts</li>
+<li>为多OS共享GIC增加配置项</li>
+</ul>
+</li>
+<li>
+<p>mailbox</p>
+<ul>
+<li>增加ESP32和ESP32-S3 mailbox驱动</li>
+</ul>
+</li>
+<li>
+<p>MDIO</p>
+<ul>
+<li>添加 LiteX MDIO 驱动</li>
+</ul>
+</li>
+<li>
+<p>MEMC</p>
+<ul>
+<li>基于NXP FLEXSPI增加APS6404L PSRAM驱动</li>
+</ul>
+</li>
+<li>
+<p>Modem</p>
+<ul>
+<li>增加 U-Blox LARA-R6 modem</li>
+<li>初始化期间可设置modem的UART波特率</li>
+</ul>
+</li>
+<li>
+<p>MIPI-DBI</p>
+<ul>
+<li>增加 bitbang MIPI-DBI驱动，支持8080和6800模式</li>
+<li>支持STM32 FMC内存控制器</li>
+<li>支持NXP LCDIC控制器8080模式</li>
+</ul>
+</li>
+<li>
+<p>MIPI-CSI</p>
+<ul>
+<li>NXP CSI/MIPI_CSI2Rx支持可变帧率</li>
+</ul>
+</li>
+<li>
+<p>pin-ctrl</p>
+<ul>
+<li>增加Microchip MEC5/NXP i.MX SCMI/i.MX93 M33/ESP32C2支持</li>
+</ul>
+</li>
+<li>
+<p>PWM</p>
+<ul>
+<li>rpi_pico自适配置分频比</li>
+<li>增加瑞萨 RA8 /ADI MAX32 SoC PWM驱动</li>
+</ul>
+</li>
+<li>
+<p>Regulators</p>
+<ul>
+<li>更新CP9314驱动</li>
+<li>增加MPS MPM54304驱动</li>
+</ul>
+</li>
+<li>
+<p>RTC</p>
+<ul>
+<li>新增NXP IRTC驱动</li>
+</ul>
+</li>
+<li>
+<p>SDHC</p>
+<ul>
+<li>添加ESP32-S3 SDHC驱动</li>
+</ul>
+</li>
+<li>
+<p>传感器：详见release note</p>
+</li>
+<li>
+<p>Serial</p>
+<ul>
+<li>增加支持 Synopsys Designware 8250 UART</li>
+<li>增加瑞萨SCI UART驱动</li>
+<li>增加Ganymed SY1XX UART驱动</li>
+</ul>
+</li>
+<li>
+<p>SPI</p>
+<ul>
+<li>增加 Renesas RA8 SPI驱动</li>
+<li>Analog Devices MAX32 SPI驱动增加RTIO支持</li>
+<li>增加Silabs EUSART支持</li>
+</ul>
+</li>
+<li>
+<p>步进电机</p>
+<ul>
+<li>增加步进电机驱动<code>CONFIG_STEPPER</code></li>
+<li>增加步进电机驱动控制shell<code>CONFIG_STEPPER_SHELL</code></li>
+<li>增加ADI TMC5041 驱动</li>
+<li>增加<code>gpio-stepper-controller</code>支持</li>
+<li>添加stepper相关测试套件</li>
+</ul>
+</li>
+<li>
+<p>Timer</p>
+<ul>
+<li>添加对Silabs Sleeptimer支持</li>
+</ul>
+</li>
+<li>
+<p>USB</p>
+<ul>
+<li>STM32U59x/STM32U5Ax SoC 变体支持 USB HS</li>
+<li>添加用于 Smartbond、NuMaker USBD 和 RP2040 设备控制器的 UDC 驱动</li>
+<li>在 NXP USB 驱动程序 (UDC) 中启用 SoF</li>
+<li>在 NXP EHCI USB 驱动程序中启用缓存维护</li>
+</ul>
+</li>
+<li>
+<p>Video</p>
+<ul>
+<li>增加控制帧率的API</li>
+<li>增加传输部分帧的API</li>
+<li>增加用于多堆视频缓冲区分配的 API</li>
+<li>video-interfaces.yaml中引入了常见视频链接属性的绑定</li>
+<li>增加GalaxyCore GC2145/ESP32-S3 LCD-CAM/NXP MCUX SMARTDMA /OV2640/OV5640支持</li>
+<li>STM32：实现video_get_ctrl()和video_set_ctrl()</li>
+<li>增加NXP smartdma视频驱动</li>
+<li>添加帧间隔 API 以支持可变帧速率</li>
+</ul>
+</li>
+<li>
+<p>Watchdog</p>
+<ul>
+<li>添加 Analog Devices MAX32 SoC 系列驱动</li>
+</ul>
+</li>
+<li>
+<p>WIFI</p>
+<ul>
+<li>支持Wi-Fi Easy Connect (DPP)</li>
+<li>支持Wi-Fi 凭证库</li>
+<li>station企业级支持</li>
+<li>Wi-Fi shell 支持regulatory domain/WPS/802.11r连接命令/显示 RTS 阈值</li>
+<li>hostap 状态消息含有当前PYH速率</li>
+<li>允许通过Wi-Fi shell 重置 Wi-Fi 统计数据</li>
+<li>添加 ESP32-C2 Wi-Fi/NXP RW612 /nRF70 Wi-Fi 支持</li>
+<li>添加 ESP32 驱动程序 APSTA 支持</li>
+</ul>
+</li>
+</ul>
+<h3 id="网络">
+  网络
+  <a class="heading-link" href="#%e7%bd%91%e7%bb%9c">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>涉及以下增加的内容和很多未列出细节修改以及 bug 修复</p>
+<ul>
+<li>802.15.4
+<ul>
+<li>实现beacons的无关联Bit</li>
+<li>支持beacons的playload</li>
+<li>修复问题&amp;改进日志</li>
+</ul>
+</li>
+<li>Coap
+<ul>
+<li>Client中未知查询使用 CoAP RST 响应进行回复</li>
+<li>运行时可配置ACK随机因子参数</li>
+<li>添加对无相应CoAP选项支持</li>
+<li>修复问题&amp;改进</li>
+</ul>
+</li>
+<li>DHCPv4
+<ul>
+<li>支持解析从 DHCP 服务器接收到的多个 DNS 服务器</li>
+<li>DHCPv4 服务器中添加对 DNS 服务器选项的支持</li>
+<li>添加对 DHCPv4 服务器中的路由器选项的支持</li>
+<li>允许在 DHCPv4 服务器中分配自定义地址</li>
+<li>修复问题</li>
+</ul>
+</li>
+<li>ARP/DHCPv6/gPTP/PTP/IPv4修复问题</li>
+<li>DNS/mDNS/LLMNR
+<ul>
+<li>支持收集 DNS 统计信息</li>
+<li>修复问题</li>
+</ul>
+</li>
+<li>HTTP
+<ul>
+<li>支持对应用程序指定响应标头和响应代码</li>
+<li>在 HTTP 服务器示例中添加对 netusb 的支持</li>
+<li>支持从应用程序回调访问 HTTP 请求标头</li>
+<li>支持在 HTTP 服务器中处理通过 IPv6 套接字的 IPv4 连接</li>
+<li>支持不指定本地主机的情况下创建 HTTP 服务器实例</li>
+<li>支持HTTP 服务器中静态文件系统资源</li>
+<li>修复问题&amp;重构</li>
+</ul>
+</li>
+<li>IPv6
+<ul>
+<li>支持多播侦听器发现 API 的公共标头</li>
+<li>新增<code>net_ipv6_addr_prefix_mask()</code></li>
+<li>可配置IPv6 路由器请求超时</li>
+<li>修复问题</li>
+</ul>
+</li>
+<li>LwM2M
+<ul>
+<li>Location object现在允许可选使用高度、半径和速度等资源</li>
+<li>将 TLS_ECDHE_ECDSA_WITH_AES_128_CCM_8 添加到 DTLS 密码列表</li>
+<li>LwM2M shell 添加列出资源/观察结果的命令</li>
+<li>接受解码为整数的 SenML-CBOR 浮点数</li>
+<li>支持对 X509 主机名验证</li>
+<li>修复问题&amp;改进</li>
+</ul>
+</li>
+<li>其它
+<ul>
+<li>支持网络数据包分配统计</li>
+<li>添加库支持Prometheus 监控</li>
+<li>支持捕获接口的丢包统计信息</li>
+</ul>
+</li>
+<li>OpenThread
+<ul>
+<li>支持NAT64 发送和接收回调</li>
+<li>添加Kconfig配置项</li>
+<li>修复问题</li>
+</ul>
+</li>
+<li>Shell
+<ul>
+<li>支持使用 Kconfig 启用/禁用单个网络 shell 命令</li>
+<li>添加用于 DHCPv4/6 客户端管理net dhcpv4/6 client命令</li>
+<li>添加用于虚拟接口管理的新net virtual命令</li>
+<li>添加net cm命令用于连接管理</li>
+<li>修复问题和改进</li>
+</ul>
+</li>
+<li>socket
+<ul>
+<li>添加专用的net_socket_service_handler_t回调函数类型</li>
+<li>支持 TLS 1.3</li>
+<li>修复和改进</li>
+</ul>
+</li>
+<li>Wi-Fi
+<ul>
+<li>将 80211R 快速 BSS 转换参数用法添加到 wifi shell 的连接命令</li>
+</ul>
+</li>
+<li>zperf
+<ul>
+<li>zperf 示例中添加对 USB CDC NCM 的支持</li>
+</ul>
+</li>
+</ul>
+<h3 id="usb">
+  USB
+  <a class="heading-link" href="#usb">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<ul>
+<li>添加 USB CDC 网络控制模型实现</li>
+<li>实现Enhanced USB Audio class 2</li>
+<li>USB 设备堆栈具有高带宽感知能力</li>
+<li>实现Enhanced CDC ACM 和 HID class</li>
+</ul>
+<h3 id="devicetree">
+  Devicetree
+  <a class="heading-link" href="#devicetree">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<ul>
+<li>支持符串数组和数组类型属性为枚举</li>
+<li>增加了一些宏</li>
+</ul>
+<h3 id="库子系统">
+  库/子系统
+  <a class="heading-link" href="#%e5%ba%93%e5%ad%90%e7%b3%bb%e7%bb%9f">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<ul>
+<li>调试
+<ul>
+<li>Rust的嵌入式工具包probe-rs添加到west runner中</li>
+</ul>
+</li>
+<li>Demand Paging
+<ul>
+<li>添加 LRU（最近最少使用）驱逐算法</li>
+<li>添加 on-demand内存映射支持 ( <code>CONFIG_DEMAND_MAPPING</code> )</li>
+</ul>
+</li>
+<li>Management
+<ul>
+<li>支持Enumeration Management Group</li>
+<li>支持img mgmt slot info 命令，列出设备上的image和slot的信息</li>
+<li>系统现在可以通过通知钩子的方式，支持自定义的操作系统管理引导加载程序信息响应</li>
+<li>支持LoRaWAN MCUmgr 传输</li>
+</ul>
+</li>
+</ul>
+<h3 id="电源管理">
+  电源管理
+  <a class="heading-link" href="#%e7%94%b5%e6%ba%90%e7%ae%a1%e7%90%86">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<ul>
+<li>支持ESP32-C6 电源管理，有浅睡眠和深度睡眠功能</li>
+</ul>
+<h3 id="crypto">
+  Crypto
+  <a class="heading-link" href="#crypto">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<ul>
+<li>Mbed TLS 更新至版本 3.6.2</li>
+<li>修改部分Kconfig项</li>
+</ul>
+<h3 id="shell">
+  Shell
+  <a class="heading-link" href="#shell">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<ul>
+<li>重组织命令kernel thread list和kernel thread stacks</li>
+<li>添加多个 shell 命令配置 CPU 亲和力/在运行时绑定线程</li>
+</ul>
+<h3 id="storage">
+  Storage
+  <a class="heading-link" href="#storage">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<ul>
+<li>LittleFS更新至2.9.3</li>
+<li>FAT FS增加配置选项（<code>CONFIG_FILE_SYSTEM_LIB_LINK</code>），允许在不启用完整的文件系统子系统的情况下，直接链接和使用文件系统支持库</li>
+<li>FAT FS启用对 64 位 LBA 和 GPT 的支持</li>
+<li>FAT FS启用对使用 GPT 或 MBR 分区的设备的支持</li>
+<li>FAT FS上文件时间戳可使用RTC时间</li>
+<li>新增ZMS,涵盖所有的非易失性存储，经典的NOR Flash和RRAM,MRAM</li>
+</ul>
+<h3 id="tracing">
+  Tracing
+  <a class="heading-link" href="#tracing">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<ul>
+<li>支持用户event</li>
+</ul>
+<h3 id="posix">
+  POSIX
+  <a class="heading-link" href="#posix">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<ul>
+<li>支持POSIX_DEVICE_IO &amp; POSIX_SIGNALS</li>
+<li>支持_POSIX_SYNCHRONIZED_IO &amp; _POSIX_THREAD_PRIO_PROTECT</li>
+<li>支持open()中的O_TRUNC标志</li>
+<li>支持rmdir()和remove()</li>
+<li>支持asctime_r() 、 ctime_r()和localtime_r()</li>
+<li>pool synchronization 使用用户空间信号量</li>
+</ul>
+<h3 id="jwt-json-web-token">
+  JWT (JSON Web Token)
+  <a class="heading-link" href="#jwt-json-web-token">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<ul>
+<li>增加Kconfig项指定签名算法和加密库</li>
+</ul>
+<h3 id="firmware">
+  Firmware
+  <a class="heading-link" href="#firmware">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>引入对 ARM 系统控制和管理接口的基本支持,包括</p>
+<ul>
+<li>时钟管理协议命令子集</li>
+<li>引脚控制协议命令的子集</li>
+<li>共享内存和基于邮箱的传输</li>
+</ul>
+<h3 id="hal">
+  HAL
+  <a class="heading-link" href="#hal">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<ul>
+<li>nrfx更新至3.7.0</li>
+<li>STM32不同soc更新到不同的cube，详见release note</li>
+<li>Espressif更新至v5.1.4</li>
+<li>NXP MCUX HAL SDK更新至2.16.000</li>
+<li>Silabs Series 2更新为 Simplicity SDK 2024.6</li>
+</ul>
+<h3 id="mcuboot">
+  MCUboot
+  <a class="heading-link" href="#mcuboot">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>增加和修复若干小的功能，详见release note</p>
+<h3 id="trusted-firmware-m-tf-m">
+  Trusted Firmware-M (TF-M)
+  <a class="heading-link" href="#trusted-firmware-m-tf-m">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>TF-M 更新至版本 2.1.1</p>
+<h3 id="nanopb">
+  Nanopb
+  <a class="heading-link" href="#nanopb">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>nanopb模块更新到版本0.4.9</p>
+<h3 id="lvgl">
+  LVGL
+  <a class="heading-link" href="#lvgl">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<ul>
+<li>添加<code>LV_ATTRIBUTE_MEM_ALIGN</code>，以便库内部数据结构可以与特定边界对齐</li>
+<li>提供对齐定义以适应某些 GPU 的对齐要求</li>
+</ul>
+<h3 id="zcbor">
+  zcbor
+  <a class="heading-link" href="#zcbor">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>zcbor 库更新至版本 0.9.0</p>
+<h3 id="tests-and-samples">
+  Tests and Samples
+  <a class="heading-link" href="#tests-and-samples">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<ul>
+<li>fatfs API 测试中添加对测试 SDMMC 设备的支持</li>
+<li>通过添加颜色条以实现自动化，增强相机夹具测试</li>
+<li>使用 NXP ADSP 板的优化库添加数字运算（数学，例如 FFT、回声消除）示例</li>
+<li>启用视频示例以运行视频捕获</li>
+<li>演示如何将状态机框架与 LVGL 结合使用来创建简单的计算器应用程序</li>
+<li>其它详见release note</li>
+</ul>
+
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%b8%bb%e8%a6%81%e5%a2%9e%e5%8a%a0%e6%94%b9%e5%8f%98%e7%9a%84%e5%8a%9f%e8%83%bd">主要增加/改变的功能</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-内容摘要" aria-label="展开「内容摘要」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%86%85%e5%ae%b9%e6%91%98%e8%a6%81">内容摘要</a>
+    </div>
+    <ul id="toc-内容摘要">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%bf%ae%e8%a1%a5%e6%bc%8f%e6%b4%9e">修补漏洞</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#api%e5%8f%98%e5%8c%96">API变化</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%9e%b6%e6%9e%84">架构</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%86%85%e6%a0%b8">内核</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%93%9d%e7%89%99">蓝牙</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%b8%bb%e6%9d%bf%e5%92%8c-soc-%e6%94%af%e6%8c%81">主板和 SoC 支持</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%9e%84%e5%bb%ba%e7%b3%bb%e7%bb%9f%e5%92%8c%e5%9f%ba%e7%a1%80%e8%ae%be%e6%96%bd">构建系统和基础设施</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%96%87%e6%a1%a3">文档</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%a9%b1%e5%8a%a8">驱动</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%bd%91%e7%bb%9c">网络</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#usb">USB</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#devicetree">Devicetree</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%ba%93%e5%ad%90%e7%b3%bb%e7%bb%9f">库/子系统</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%94%b5%e6%ba%90%e7%ae%a1%e7%90%86">电源管理</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#crypto">Crypto</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#shell">Shell</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#storage">Storage</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#tracing">Tracing</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#posix">POSIX</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#jwt-json-web-token">JWT (JSON Web Token)</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#firmware">Firmware</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#hal">HAL</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#mcuboot">MCUboot</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#trusted-firmware-m-tf-m">Trusted Firmware-M (TF-M)</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#nanopb">Nanopb</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#lvgl">LVGL</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zcbor">zcbor</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#tests-and-samples">Tests and Samples</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2024-08-15</span>
+      <a href="/zephyr/zephyr-devicetree%E8%AF%A6%E8%A7%A3-%E5%A6%82%E4%BD%95%E5%86%99devicetree/">Zephyr Devicetree 详解-如何写 Devicetree</a>
+    </li>
+    <li>
+      <span class="date">2024-08-06</span>
+      <a href="/zephyr/zephyr-devicetree%E8%AF%A6%E8%A7%A3-devicetree%E8%A6%86%E7%9B%96/">Zephyr Devicetree 详解 Devicetree 覆盖</a>
+    </li>
+    <li>
+      <span class="date">2024-08-02</span>
+      <a href="/zephyr/zephyr-devicetree%E8%AF%A6%E8%A7%A3-%E9%87%8D%E8%A6%81%E5%B1%9E%E6%80%A7%E5%92%8C%E8%8A%82%E7%82%B9/">Zephyr Devicetree详解-重要属性和节点</a>
+    </li>
+    <li>
+      <span class="date">2024-08-01</span>
+      <a href="/zephyr/zephyr-devicetree%E8%AF%A6%E8%A7%A3-%E5%A6%82%E4%BD%95%E8%AF%BB%E6%87%82devicetree/">Zephyr Devicetree 详解-如何读懂 Devicetree</a>
+    </li>
+    <li>
+      <span class="date">2024-07-27</span>
+      <a href="/zephyr/zephyr3.7.0-lts3%E6%AD%A3%E5%BC%8F%E5%8F%91%E5%B8%83/">Zephyr V3.7.0-LTS3 正式发布</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

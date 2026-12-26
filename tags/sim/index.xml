@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Sim on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/sim/</link>
+    <description>Recent content in Sim on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Mon, 04 May 2020 21:14:40 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/sim/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>RISC-V开发环境搭建</title>
+      <link>https://lgl88911.github.io/embedded/risc-v%E5%BC%80%E5%8F%91%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA/</link>
+      <pubDate>Mon, 04 May 2020 21:14:40 +0800</pubDate>
+      <guid>https://lgl88911.github.io/embedded/risc-v%E5%BC%80%E5%8F%91%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA/</guid>
+      <description>&lt;p&gt;本文记录ubuntu下RISC-V开发环境的搭建过程，主要针对嵌入式系统。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

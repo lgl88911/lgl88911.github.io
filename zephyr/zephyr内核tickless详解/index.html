@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr内核Tickless详解 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文分析 Zephyr 内核 Tickless 的实现：配置项、systick 定时器设置、elapsed 计算、硬件定时长度对唤醒的影响，以及 Tickless 与时间片的配合。">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr内核Tickless详解">
+  <meta name="twitter:description" content="本文分析 Zephyr 内核 Tickless 的实现：配置项、systick 定时器设置、elapsed 计算、硬件定时长度对唤醒的影响，以及 Tickless 与时间片的配合。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8tickless%E8%AF%A6%E8%A7%A3/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr内核Tickless详解">
+  <meta property="og:description" content="本文分析 Zephyr 内核 Tickless 的实现：配置项、systick 定时器设置、elapsed 计算、硬件定时长度对唤醒的影响，以及 Tickless 与时间片的配合。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2021-11-13T13:25:01+08:00">
+    <meta property="article:modified_time" content="2021-11-13T13:25:01+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="Tickless">
+    <meta property="article:tag" content="Timeslice">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8tickless%E8%AF%A6%E8%A7%A3/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2021-11-13T05:25:01" data-pagefind-meta="date:2021-11-13"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8tickless%E8%AF%A6%E8%A7%A3/">
+              Zephyr内核Tickless详解
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2021-11-13T13:25:01&#43;08:00">
+                  2021-11-13
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：12 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/tickless/">Tickless</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/timeslice/">Timeslice</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文分析说明Zephyr内核Tickless的实现。</p>
+<p>前文参考
+[1] <a href="/zephyr/zephyr-tick-clock%E7%AE%80%E4%BB%8B/" >Zephyr Tick Clock简介</a>
+[2] <a href="/zephyr/zephyr%E5%86%85%E6%A0%B8timeout%E6%A8%A1%E5%9D%97%E7%AE%80%E4%BB%8B/" >Zephyr内核Timeout模块简介</a>
+[3] <a href="/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-tickless-idle/" >Zephyr电源管理-Tickless Idle</a></p>
+<p>先看wiki上对Tickless kernel的描述&quot;A tickless kernel is an operating system kernel in which timer interrupts do not occur at regular intervals, but are only delivered as required&quot;
+操作系统内核Timer中断不是周期性的产生，只在需要的时候产生。当内核不是Tickless的情况下，每个Tick都会产生一次中断，内核在中断内进行Timeout和调度的相关处理。但实际上Timeout并不会频繁到每个Tick都需要处理，每个Tick都中断一次都做的是无用功，中断时产生的上下文切换就是无必要的开销。由于内核会管理所有的Timeout，因此内核自己知道下一次Timeout是什么时候，通过设置timer过期时间可以让Timer在下一次Timeout的时候再产生中断，这就叫需要的时候产生，避免了不必要的Tick中断，也就是我们说的Tickless。
+Zephyr内核支援Tickless， 并基于Tickless提供以下两个功能</p>
+<ul>
+<li>运行时：减少不必要的Tick中断</li>
+<li>idle时：SOC进入idle，需要运行时从idle中唤醒</li>
+</ul>
+<p>Tickless的实现依赖于硬件Timer，本文以Cortex-M的systick timer为基础进行分析。</p>
+<h2 id="配置">
+  配置
+  <a class="heading-link" href="#%e9%85%8d%e7%bd%ae">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>系统要支持Tickless，必须要有硬件timer支持sys clock，通过下面配置项进行配置：
+<code>CONFIG_SYS_CLOCK_EXISTS=y</code> 配置启用系统时钟，kernel/Kconfig中是默认选中该项的
+<code>CONFIG_CORTEX_M_SYSTICK=y</code> 选择系统时钟Timer为systick，不同的平台会用不同的Timer，可以参考文件drivers/timer/Kconfig，里面包含<code>select TICKLESS_CAPABLE</code>的timer就是支持Tickless的。
+<code>CONFIG_TICKLESS_KERNEL=y</code> 配置启用Tickless，实际上只要配置的Timer支持TICKLESS_CAPABLE，kernel/Kconfig检查到有TICKLESS_CAPABLE就会将CONFIG_TICKLESS_KERNEL配置起来
+因此只要配置了<code>CONFIG_CORTEX_M_SYSTICK=y</code> Zephyr就会以Tickless工作。
+<code>CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC=600000000</code> 配置硬件时钟，这里为600M, CPU的工作频率，也是systick的时钟频率
+<code>CONFIG_SYS_CLOCK_TICKS_PER_SEC=10000</code> 配置内核每秒有多少个Tick，一般情况下我们无需配置，在kernel/Kconfig对其有默认设置，非Tickless为100，Tickless情况下为10000，非Tickless的单个tick时间更短，原因后面会做说明。
+在Tickless启用的情况下，600M的clock，一个tick有60000个硬件clock，对于精简指令系统来说一个tick可以执行60000条指令。</p>
+<h2 id="tickless">
+  Tickless
+  <a class="heading-link" href="#tickless">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>Tickless就是在需要的时候产生中断，要实现这个目标需要以下两个支撑：</p>
+<ul>
+<li>Timer允许设置指定的时间产生中断</li>
+<li>内核能够计算出何时需要产生中断</li>
+</ul>
+<p>在Zephyr中是以tick为单位计算时间，在Tickless下硬件Timer的过期时间会跨多个Tick，因此更短的Tick可以提高精度，由于是多个Tick才会产生一次中断也不用担心Tick太短导致Timer中断变多。</p>
+<h3 id="计算何时需要产生中断">
+  计算何时需要产生中断
+  <a class="heading-link" href="#%e8%ae%a1%e7%ae%97%e4%bd%95%e6%97%b6%e9%9c%80%e8%a6%81%e4%ba%a7%e7%94%9f%e4%b8%ad%e6%96%ad">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="运行时">
+  运行时
+  <a class="heading-link" href="#%e8%bf%90%e8%a1%8c%e6%97%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>Zephyr在运行时，只有在处理内核对象注册Timeout的情况下才需要产生中断，从[2]中我们知道所有的timeout都被timeout list管理，因此通过timeout list就可以得到最近一次需要产生中断的时间。[2]中说明了这一流程：
+内核对象通过<code>z_add_timeout</code>将timeout加入到timeout list， <code>sys_clock_announce90</code>中通过<code>next_timeout()</code>获取到最近一次需要中断的时间再通过<code>sys_clock_set_timeout90</code>设置下一次中断时间</p>
+<pre tabindex="0"><code>static int32_t next_timeout(void)
+{
+	struct _timeout *to = first();	//从timeout list中取出最近一个要到期的timeout，timeout list的管理可以参考[2]
+	int32_t ticks_elapsed = elapsed();
+
+	//如果没有timeout要处理就按照最大时间设置产生Timer中断
+	int32_t ret = to == NULL ? MAX_WAIT
+		: CLAMP(to-&gt;dticks - ticks_elapsed, 0, MAX_WAIT);
+
+	return ret;
+}
+</code></pre><h4 id="idle时">
+  Idle时
+  <a class="heading-link" href="#idle%e6%97%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>当idle线程运行时，说明现在系统无其它线程运行可以进入idle，在Tickless电源管理配置打开后，会通过下面流程设置下一次中断时间，并在设置好中断Timer后让CPU进入idle状态，详细可以参考价[3]
+<code>pm_save_idle</code>-&gt;<code>pm_system_suspend</code>-&gt;<code>z_set_timeout_expiry</code>-&gt;<code>sys_clock_set_timeout</code></p>
+<pre tabindex="0"><code>static void pm_save_idle(void)
+{
+#ifdef CONFIG_PM
+	//获取下一次中断产生的时间，z_get_next_timeout_expiry就是直接调用的next_timeout
+	int32_t ticks = z_get_next_timeout_expiry();
+	_kernel.idle = ticks;
+
+	if (pm_system_suspend(ticks) == PM_STATE_ACTIVE) {
+		k_cpu_idle();
+	}
+#endif
+}
+</code></pre><p>下面只列出<code>pm_system_suspend</code>中与Tickless相关的代码</p>
+<pre tabindex="0"><code>enum pm_state pm_system_suspend(int32_t ticks)
+{
+	...
+
+	if (ticks != K_TICKS_FOREVER) {
+
+		__ASSERT(z_power_state.min_residency_us &gt;=
+			z_power_state.exit_latency_us,
+			&#34;min_residency_us &lt; exit_latency_us&#34;);
+
+		//这里的ticks就是下一次中断的时间，因为从idle状态唤醒需要时间，所以设置到timer的时间要将唤醒的延迟时间扣除
+		//z_set_timeout_expiry调用的就是sys_clock_set_timeout，设置下一次中断时间
+		z_set_timeout_expiry(ticks -
+		     k_us_to_ticks_ceil32(z_power_state.exit_latency_us), true);
+	}
+
+	...
+}
+</code></pre><h3 id="systick设置中断时间">
+  Systick设置中断时间
+  <a class="heading-link" href="#systick%e8%ae%be%e7%bd%ae%e4%b8%ad%e6%96%ad%e6%97%b6%e9%97%b4">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>在非Tickless的情况下systick每个tick产生一次中断，在Ticless下Zephyr对systick进行了设计，让其可以支持在指定Tick数后产生中断，这就是前文提到的<code>sys_clock_set_timeout</code>。
+由于systick只有24bit,可计数clock为0xFFFFFF，一个tick有60000个硬件clock，因此systick一轮最多可以定时0xFFFFFF/60000 = 279 tick，在cortex_m_systick.c中取的是278</p>
+<pre tabindex="0"><code>#define COUNTER_MAX 0x00ffffff
+#define MAX_TICKS ((COUNTER_MAX / CYC_PER_TICK) - 1)
+</code></pre><p>Systick到期时会自动加载LOAD寄存器进行下一轮计时产生中断<code>sys_clock_isr</code></p>
+<h4 id="sys_clock_set_timeout">
+  sys_clock_set_timeout
+  <a class="heading-link" href="#sys_clock_set_timeout">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>sys_clock_set_timeout有下面特性：</p>
+<ul>
+<li>idle情况，ticks为K_TICKS_FOREVER时，将停止systick timer</li>
+<li>非idle情况下，当ticks大于MAX_TICKS时systick按MAX_TICKS定时</li>
+</ul>
+<pre tabindex="0"><code>void sys_clock_set_timeout(int32_t ticks, bool idle)
+{
+	//Tickless下，无需Timer中断(K_TICKS_FOREVER)，且要进入idle时，会将SysTick Timer停止
+	if (IS_ENABLED(CONFIG_TICKLESS_KERNEL) &amp;&amp; idle &amp;&amp; ticks == K_TICKS_FOREVER) {
+		SysTick-&gt;CTRL &amp;= ~SysTick_CTRL_ENABLE_Msk;
+		last_load = TIMER_STOPPED;
+		return;
+	}
+
+//SysTick按指定时间产生中断只在Tickless下有小
+#if defined(CONFIG_TICKLESS_KERNEL)
+	uint32_t delay;
+	uint32_t val1, val2;
+	uint32_t last_load_ = last_load;
+
+	//systick只有24bit, 当定时的Tick超过24bit可计时，以最大24bit计时产生中断
+	ticks = (ticks == K_TICKS_FOREVER) ? MAX_TICKS : ticks;
+	ticks = CLAMP(ticks - 1, 0, (int32_t)MAX_TICKS);
+
+	k_spinlock_key_t key = k_spin_lock(&amp;lock);
+
+	//从上一次中断到当前走过多少clock
+	uint32_t pending = elapsed();
+
+	val1 = SysTick-&gt;VAL;
+
+	//计算总计走了多少个clock，cycle_count只有32bit，因此也会发生溢出循环
+	cycle_count += pending;
+	overflow_cyc = 0U;
+
+	//从上一次中断到当前走了多少个tick，本来就是前面的pending，这样做是为了检查cycle_count溢出循环
+	uint32_t unannounced = cycle_count - announced_cycles;
+
+	if ((int32_t)unannounced &lt; 0) {
+		//如果发生了溢出cycle_count比announced_cycles小，设置定时器定时一小段时间，让announced_cycles也溢出循环，方便计算
+		last_load = MIN_DELAY;
+	} else {
+		//因为每次中断都是按tick处理，而unannounced可能不是tick对齐的，所以这里加入unannounced进行对齐就算
+		delay = ticks * CYC_PER_TICK;
+		delay += unannounced;
+		delay =
+		 ((delay + CYC_PER_TICK - 1) / CYC_PER_TICK) * CYC_PER_TICK;
+		delay -= unannounced;
+
+		//delay时间不能比MIN_DELAY小
+		delay = MAX(delay, MIN_DELAY);
+
+		//delay时间不能比MAX_CYCLES大
+		if (delay &gt; MAX_CYCLES) {
+			last_load = MAX_CYCLES;
+		} else {
+			last_load = delay;
+		}
+	}
+
+	val2 = SysTick-&gt;VAL;
+
+	//重新装载LOAD
+	SysTick-&gt;LOAD = last_load - 1;
+	SysTick-&gt;VAL = 0; /* resets timer to last_load */
+
+	//在重新设置期间，systick任然在计数，要将这部分流逝的tick加到cycle_count总数中。
+	if (val1 &lt; val2) {
+		cycle_count += (val1 + (last_load_ - val2));
+	} else {
+		cycle_count += (val1 - val2);
+	}
+	k_spin_unlock(&amp;lock, key);
+#endif
+}
+</code></pre><p>在没有调用<code>sys_clock_set_timeout</code>的情况下，每次中断时更新<code>cycle_count</code>和<code>announced_cycles</code>，每次中断后<code>announced_cycles</code>和<code>cycle_count</code>是相等的，在调用<code>sys_clock_set_timeout</code>后<code>cycle_count</code>被重新设置，以上流程如下图：</p>
+<p><img src="/zephyr/zephyr%E5%86%85%E6%A0%B8tickless%E8%AF%A6%E8%A7%A3/settimeout_hu_5c8051859eabb10a.webp"
+       srcset="/zephyr/zephyr%E5%86%85%E6%A0%B8tickless%E8%AF%A6%E8%A7%A3/settimeout_hu_5c8051859eabb10a.webp 472w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="472" height="218"
+       alt="未调用 sys_clock_set_timeout 时的中断时序"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<ol>
+<li>进入函数时，记录下当前systick值为val1</li>
+<li>计算从最近一次中断到现在执行了多少个clock</li>
+<li>根据设置的tick数计算下一次中断的时间</li>
+<li>下一次中断的时间要做tick对齐得到delay</li>
+<li>获取当前systick值val2, val2-val1就是函数执行时间</li>
+<li>将delay设置到systick的load中开始计时</li>
+<li>将cycle_count更新</li>
+</ol>
+<h4 id="关于elapsed">
+  关于elapsed
+  <a class="heading-link" href="#%e5%85%b3%e4%ba%8eelapsed">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>elapsed用于获取最近一次设置LOAD寄存器到当前执行了的clock数量</p>
+<pre tabindex="0"><code>static uint32_t elapsed(void)
+{
+	uint32_t val1 = SysTick-&gt;VAL;	/* A */
+	uint32_t ctrl = SysTick-&gt;CTRL;	/* B */
+	uint32_t val2 = SysTick-&gt;VAL;	/* C */
+
+	//判断Timer在elapsed中到期，如果发生到期，需要将上一次的计时last_load加入到overflow_cyc中
+	if ((ctrl &amp; SysTick_CTRL_COUNTFLAG_Msk)
+	    || (val1 &lt; val2)) {
+		overflow_cyc += last_load;
+
+		/* We know there was a wrap, but we might not have
+		 * seen it in CTRL, so clear it. */
+		(void)SysTick-&gt;CTRL;
+	}
+
+	return (last_load - val2) + overflow_cyc;
+}
+</code></pre><p>执行elapsed有两种情况：</p>
+<ol>
+<li>在isr中执行，此时是timer到期，因此必定有COUNTFLAG标记</li>
+<li>在thread中执行，在执行elapsed前都会锁中断，执行过程中及时timer到期也不会进入isr，timer到期有几种情况：</li>
+</ol>
+<ul>
+<li>在A前到期：必定有COUNTFLAG标记</li>
+<li>在A和B之间到期：必定有COUNTFLAG标记，且val1&lt;val2</li>
+<li>在B和C之间到期：没有COUNTFLAG标记，但val1&lt;val2</li>
+<li>在C之后到期：没有COUNTFLAG标记，但val1&gt;val2，到期将在下一次执行时判断</li>
+</ul>
+<h2 id="硬件timer定时长短的影响">
+  硬件Timer定时长短的影响
+  <a class="heading-link" href="#%e7%a1%ac%e4%bb%b6timer%e5%ae%9a%e6%97%b6%e9%95%bf%e7%9f%ad%e7%9a%84%e5%bd%b1%e5%93%8d">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>通过sys_clock_set_timeout来设置期望的ticks后产生中断，从前文知道systick可以定时的最大长度为MAX_TICKS也就是MAX_TICKS=278tick。但如果需要的tickless的ticks数超过MAX_TICKS会怎么处理呢？
+我们假设线程tickless要求的ticks为1000, 该情况下systick会以278tick最大定时长度定时产生中断，会每278tick产生一次tick中断，直到1000个tick执行完毕。</p>
+<pre tabindex="0"><code>sys_clock_isr()
+{
+	if (TICKLESS) {
+		dticks = (cycle_count - announced_cycles) / CYC_PER_TICK;
+		announced_cycles += dticks * CYC_PER_TICK;
+
+		//此处中断传入278tick
+		sys_clock_announce(dticks);
+	}
+}
+
+void sys_clock_announce(int32_t ticks)
+{
+	k_spinlock_key_t key = k_spin_lock(&amp;timeout_lock);
+
+	announce_remaining = ticks;
+	//第一次announce_remaining为278
+	//第二次announce_remaining为278
+	//第三次announce_remaining为278
+	//第四次announce_remaining为166
+
+	//第一次时first()-&gt;dticks为1000, 不会进入循环
+	//第二次时first()-&gt;dticks为722, 不会进入循环
+	//第三次时first()-&gt;dticks为444, 不会进入循环
+	//第四次时first()-&gt;dticks为166, 进入循环
+	while (first() != NULL &amp;&amp; first()-&gt;dticks &lt;= announce_remaining) {
+		struct _timeout *t = first();
+		int dt = t-&gt;dticks;
+
+		//达到Tickless要求
+		curr_tick += dt;
+		announce_remaining -= dt;
+		t-&gt;dticks = 0;
+		remove_timeout(t);
+
+		k_spin_unlock(&amp;timeout_lock, key);
+		t-&gt;fn(t);
+		key = k_spin_lock(&amp;timeout_lock);
+	}
+
+	//第一次时first()-&gt;dticks 1000扣除278,剩余为722
+	//第二次时first()-&gt;dticks 722扣除278,剩余为444
+	//第三次时first()-&gt;dticks 444扣除278,剩余为166
+	if (first() != NULL) {
+		first()-&gt;dticks -= announce_remaining;
+	}
+
+	//更新系统累计执行的tick数
+	curr_tick += announce_remaining;
+	announce_remaining = 0;
+
+	//第一次next_timeout()拿到的是722，被设置下去，大于278, 因此任然按278tick定时
+	//第二次next_timeout()拿到的是444，被设置下去，大于278, 因此任然按278tick定时
+	//第三次next_timeout()拿到的是166，小于于278, 按166tick定时
+	sys_clock_set_timeout(next_timeout(), false);
+
+	k_spin_unlock(&amp;timeout_lock, key);
+}
+</code></pre><p>对于idle也类似，CPU每278个tick会从idle状态下唤醒，idle thread又重新设置systick，再进入idle。
+由此可以看出当tick timer的定时长度比较小时，在Tickless过程中任然会产生中断有额外开销，而对于idle来说再期望的idle期间设备也会被多次唤醒。
+为了解决该问题可以选择计数位数更多的硬件Timer或者降低硬件Timer的时钟，例如目前zephyr正在对rt系列的soc进行这方面的修改，将tick Timer换为32bit的GPT, 时钟将为32786Hz，最长的定时时间可以达到36小时。</p>
+<h2 id="时间片和tickless">
+  时间片和Tickless
+  <a class="heading-link" href="#%e6%97%b6%e9%97%b4%e7%89%87%e5%92%8ctickless">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>我们知道在没有Tickless的情况下，每个Tick都会产生中断，时间片会在每个中断中进行更新。但Tickless下只会在预定的tick到来后才会产生中断，此时可能已经超过了当前线程允许的时间片大小，因此在计算下一次tickless的tick时需要考虑当前时间片：</p>
+<pre tabindex="0"><code>static int32_t next_timeout(void)
+{
+	struct _timeout *to = first();
+	int32_t ticks_elapsed = elapsed();
+	int32_t ret = to == NULL ? MAX_WAIT
+		: CLAMP(to-&gt;dticks - ticks_elapsed, 0, MAX_WAIT);
+
+#ifdef CONFIG_TIMESLICING
+	//当有时间片存在时，且剩余的时间片小于下一次tickless的tick数，则以较小的slice_ticks作为timer定时设置
+	if (_current_cpu-&gt;slice_ticks &amp;&amp; _current_cpu-&gt;slice_ticks &lt; ret) {
+		ret = _current_cpu-&gt;slice_ticks;
+	}
+#endif
+	return ret;
+}
+</code></pre><p>非时间片到引发调度时需要为下一个线程重设时间片, 设置时间片时会加上从上一次中断到现在经过的tick数</p>
+<pre tabindex="0"><code>void z_reset_time_slice(void)
+{
+	if (slice_time != 0) {
+		_current_cpu-&gt;slice_ticks = slice_time + sys_clock_elapsed();
+		z_set_timeout_expiry(slice_time, false);
+	}
+}
+</code></pre><p>通过下图分析原因：</p>
+<p><img src="/zephyr/zephyr%E5%86%85%E6%A0%B8tickless%E8%AF%A6%E8%A7%A3/timeslice_hu_522a059c371a8641.webp"
+       srcset="/zephyr/zephyr%E5%86%85%E6%A0%B8tickless%E8%AF%A6%E8%A7%A3/timeslice_hu_522a059c371a8641.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="176"
+       alt="时间片与 Tickless 的中断开销对比"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>假设一个时间片4个tick</p>
+<ol>
+<li>A线程执行3个tick后，在a时刻切换到线程B运行，使用z_reset_time_slice重设thread B的时间片</li>
+<li>由于重设时间片，原本再b要发生的时间片tickless中断不再发生</li>
+<li>在c处发生其它tickless中断，此时线程B只执行了3个tick还不到一个时间片</li>
+<li>在c处，送到sys_clock_announce的是dticks=6(包含了A执行了的3个时间片)，</li>
+<li>如果B第一次的_current_cpu-&gt;slice_ticks被设置为slice_time=4，那么此时z_time_slice会判断到dticks&gt;_current_cpu-&gt;slice_ticks完成一个时间片，但实际线程B还没有执行完一个时间片</li>
+</ol>
+<p>基于以上分析我们可知道：在时间片执行过程中切换线程后，下一次tick中断计算的tick数会包含上一个线程已经执行了的时间片，计算切换后线程运行的时间片应该扣出这一部分。在代码实现上为了简洁，就在current_cpu-&gt;slice_ticks中直接加上了这一部分来达到相同的效果。</p>
+<!--
+## systick中的溢出处理
+为了理解Tickless的一些特殊情况，对systick用到的全局变量和函数进行意义上的总结：
+* cycle_count：最近一次设置LOAD寄存器时系统执行了的clock总数
+* announced_cycles: 最近一次中断时系统执行了的clock总数
+* last_load：最近一次设置到LOAD寄存器中的值
+* overflow_cyc：用于累加历次Timer到期，又没有计入到cycle_count的clock
+* elapsed()：最近次设置LOAD寄存器到现在执行了的clock数量
+* sys_clock_cycle_get_32()： 系统执行了的clock数
+* sys_clock_elapsed()：最近一次设置LOAD寄存器到当前执行了的clock数
+
+从当前时刻看以上几者之间的关系如下图
+
+![当前时刻与各时间基准之间的关系](sysclk.png)
+
+在Tickless下会对systick进行定时长度的改变和设置，systick在处理这些操作的时候如果遇到overflow会有一些特定的操作，以下内容主要systick本身的溢出处理和cycle_count的溢出处理，该部分不影响对Tickless的理解。
+
+### overflow_cyc的叠加
+**overflow_cyc叠加分两种情况**
+**1 overflow_cyc叠加后清0**
+elapsed()中会对overflow_cyc进行累加，在sys_clock_isr和sys_clock_set_timeout中调用elapsed()后会将overflow_cyc累计入cycle_count后再将其清0，代码片段如下
+```
+void sys_clock_isr(void *arg)
+{
+	ARG_UNUSED(arg);
+	uint32_t dticks;
+
+	//在中断中，必定有overflow_cyc=last_load
+	elapsed();
+
+	//累加入cycle_count后清0
+	cycle_count += overflow_cyc;
+	overflow_cyc = 0;
+}
+```
+sys_clock_isr中overflow图示如下
+
+![sys_clock_isr 中的 overflow 处理图示](overflow1.png)
+```
+void sys_clock_set_timeout(int32_t ticks, bool idle)
+{
+	k_spinlock_key_t key = k_spin_lock(&lock);
+
+	//未在中断中，由于被锁中断，执行elapsed()时systick到期不会执行sys_clock_isr，elapsed()其返回值中已经包含了overflow_cyc
+	uint32_t pending = elapsed();
+
+	val1 = SysTick->VAL;
+
+	//累加入cycle_count后清0
+	cycle_count += pending;
+	overflow_cyc = 0U;
+
+	....
+	k_spin_unlock(&lock, key);
+}
+```
+sys_clock_set_timeout中overflow图示如下
+
+![sys_clock_set_timeout 中的 overflow 处理图示](overflow2.png)
+
+**2. overflow_cyc一直叠加**
+elapsed()中会对overflow_cyc进行累加，在sys_clock_elapsed和sys_clock_cycle_get_32中调用elapsed()时已经锁中断，如果此时systick过期发生，会将last_load叠加进入overflow_cyc，而这两个函数不会对cycle_count进行更新操作，因此overflow_cyc不会被清0，如果刚好每次过期都发生在这两个函数中，就会一直叠加上去，直到下一次发生sys_clock_isr或者sys_clock_set_timeout时被累加入cycle_count，再清0。
+```
+uint32_t sys_clock_elapsed(void)
+{
+	if (!TICKLESS) {
+		return 0;
+	}
+
+	k_spinlock_key_t key = k_spin_lock(&lock);
+	//未在中断中，由于被锁中断，执行elapsed()时systick到期不会执行sys_clock_isr，elapsed()将last_load累加入overflow_cyc
+	//overflow_cyc并不会清0，下一次发生sys_clock_isr或者sys_clock_set_timeout时被累加入cycle_count，再清0
+	uint32_t cyc = elapsed() + cycle_count - announced_cycles;
+
+	k_spin_unlock(&lock, key);
+	return cyc / CYC_PER_TICK;
+}
+
+uint32_t sys_clock_cycle_get_32(void)
+{
+	k_spinlock_key_t key = k_spin_lock(&lock);
+	//未在中断中，由于被锁中断，执行elapsed()时systick到期不会执行sys_clock_isr，elapsed()将last_load累加入overflow_cyc
+	//overflow_cyc并不会清0，下一次发生sys_clock_isr或者sys_clock_set_timeout时被累加入cycle_count，再清0
+	uint32_t ret = elapsed() + cycle_count;
+
+	k_spin_unlock(&lock, key);
+	return ret;
+}
+```
+图示如下
+
+![overflow_cyc 叠加的计算图示](overflow3.png)
+
+### cycle_count和announced_cycles的溢出
+在sys_clock_isr中由于中断后马上就会重新启动systick，cycle_count和announced_cycles是同步更新的，不存在差异问题。但在sys_clock_set_timeout中只会更新cycle_count，二者不同步，由于cycle_count只有32bit，对于600M clock，最多7秒就会溢出，当cycle_count溢出转圈时announced_cycles尚未更新会影响tick的计算，因此在sys_clock_set_timeout中对二者进行判断, 发现cycle_count溢出转圈，就让systick计时一小段时间MIN_DELAY，产生中断更新announced_cycles后，两者都溢出匹配。
+```
+uint32_t unannounced = cycle_count - announced_cycles;
+
+	if ((int32_t)unannounced < 0) {
+		last_load = MIN_DELAY;
+	}
+
+	SysTick->LOAD = last_load - 1;
+	SysTick->VAL = 0;
+```
+由于`#define MIN_DELAY MAX(1024, (CYC_PER_TICK/16))` 最大就是1/16个tick，因此不会影响到tickless计算tick.
+-->
+
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%85%8d%e7%bd%ae">配置</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-tickless" aria-label="展开「Tickless」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#tickless">Tickless</a>
+    </div>
+    <ul id="toc-tickless">
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-计算何时需要产生中断" aria-label="展开「计算何时需要产生中断」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e8%ae%a1%e7%ae%97%e4%bd%95%e6%97%b6%e9%9c%80%e8%a6%81%e4%ba%a7%e7%94%9f%e4%b8%ad%e6%96%ad">计算何时需要产生中断</a>
+    </div>
+    <ul id="toc-计算何时需要产生中断">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%bf%90%e8%a1%8c%e6%97%b6">运行时</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#idle%e6%97%b6">Idle时</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-systick设置中断时间" aria-label="展开「Systick设置中断时间」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#systick%e8%ae%be%e7%bd%ae%e4%b8%ad%e6%96%ad%e6%97%b6%e9%97%b4">Systick设置中断时间</a>
+    </div>
+    <ul id="toc-systick设置中断时间">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#sys_clock_set_timeout">sys_clock_set_timeout</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%85%b3%e4%ba%8eelapsed">关于elapsed</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%a1%ac%e4%bb%b6timer%e5%ae%9a%e6%97%b6%e9%95%bf%e7%9f%ad%e7%9a%84%e5%bd%b1%e5%93%8d">硬件Timer定时长短的影响</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%97%b6%e9%97%b4%e7%89%87%e5%92%8ctickless">时间片和Tickless</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2019-12-07</span>
+      <a href="/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-tickless-idle/">Zephyr电源管理-Tickless Idle</a>
+    </li>
+    <li>
+      <span class="date">2021-10-23</span>
+      <a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E8%B0%83%E5%BA%A6%E4%B9%8B%E4%BB%A3%E7%A0%81%E5%88%86%E6%9E%907-%E6%97%B6%E9%97%B4%E7%89%87-timer%E5%92%8C%E8%B0%83%E5%BA%A6%E9%94%81/">Zephyr内核调度之代码分析7---时间片,Timer和调度锁</a>
+    </li>
+    <li>
+      <span class="date">2021-10-22</span>
+      <a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-k-timer%E7%AE%80%E4%BB%8B/">Zephyr内核对象--k_timer简介</a>
+    </li>
+    <li>
+      <span class="date">2021-10-17</span>
+      <a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E8%B0%83%E5%BA%A6%E4%B9%8B%E4%BB%A3%E7%A0%81%E5%88%86%E6%9E%906-%E5%90%8C%E6%AD%A5%E5%92%8C%E6%95%B0%E6%8D%AE%E4%BC%A0%E9%80%92/">Zephyr内核调度之代码分析6--同步和数据传递</a>
+    </li>
+    <li>
+      <span class="date">2021-10-17</span>
+      <a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E8%B0%83%E5%BA%A6%E4%B9%8B%E4%BB%A3%E7%A0%81%E5%88%86%E6%9E%905-%E8%AE%BE%E7%BD%AE%E4%BC%98%E5%85%88%E7%BA%A7/">Zephyr内核调度之代码分析5--设置优先级</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

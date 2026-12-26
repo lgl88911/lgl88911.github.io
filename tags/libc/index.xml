@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Libc on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/libc/</link>
+    <description>Recent content in Libc on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Wed, 01 Nov 2023 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/libc/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr C标准库-Picolibc</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E6%A0%87%E5%87%86c%E5%BA%93-picolibc/</link>
+      <pubDate>Wed, 01 Nov 2023 00:00:00 +0000</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E6%A0%87%E5%87%86c%E5%BA%93-picolibc/</guid>
+      <description>&lt;p&gt;Picolibc 是一种适用于小型微控制器嵌入式系统的 C 标准库，该库的 API 甚至允许在低内存 ( RAM ) 设备中运行。picolibc 是「newlib-nano」的升级版本，它没有成熟的 stdio lib，使用的是 avrlibc 的轻量级 stdio lib，更适合低内存嵌入式设备。&#xA;Zephyr 在 v3.3.0 引入 Picolibc,从 v3.5.0 开始将 Picolibc 做为默认的标准 C 库。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr C 标准库简介</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-c%E6%A0%87%E5%87%86%E5%BA%93%E7%AE%80%E4%BB%8B/</link>
+      <pubDate>Mon, 30 Oct 2023 00:00:00 +0000</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-c%E6%A0%87%E5%87%86%E5%BA%93%E7%AE%80%E4%BB%8B/</guid>
+      <description>&lt;h2 id=&#34;c-标准库&#34;&gt;&#xA;  C 标准库&#xA;  &lt;a class=&#34;heading-link&#34; href=&#34;#c-%e6%a0%87%e5%87%86%e5%ba%93&#34;&gt;&#xA;    &lt;i class=&#34;fa fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;链接到标题&#34;&gt;&lt;/i&gt;&#xA;    &lt;span class=&#34;sr-only&#34;&gt;链接到标题&lt;/span&gt;&#xA;  &lt;/a&gt;&#xA;&lt;/h2&gt;&#xA;&lt;p&gt;Zephyr 提供了几种 C 标准库供用户使用：&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;通用 C 库&lt;/li&gt;&#xA;&lt;li&gt;Minimal libc&lt;/li&gt;&#xA;&lt;li&gt;Newlib&lt;/li&gt;&#xA;&lt;li&gt;Picolib&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h3 id=&#34;通用-c-库&#34;&gt;&#xA;  通用 C 库&#xA;  &lt;a class=&#34;heading-link&#34; href=&#34;#%e9%80%9a%e7%94%a8-c-%e5%ba%93&#34;&gt;&#xA;    &lt;i class=&#34;fa fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;链接到标题&#34;&gt;&lt;/i&gt;&#xA;    &lt;span class=&#34;sr-only&#34;&gt;链接到标题&lt;/span&gt;&#xA;  &lt;/a&gt;&#xA;&lt;/h3&gt;&#xA;&lt;p&gt;通用 C 库并不是完整的 C 标准库，它提供一些 C 库函数与其它 C 标准库结合使用，主要是为了应对：&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Android native service 死锁分析方法</title>
+      <link>https://lgl88911.github.io/posts/android-native-service-%E6%AD%BB%E9%94%81%E5%88%86%E6%9E%90%E6%96%B9%E6%B3%95/</link>
+      <pubDate>Sun, 20 Feb 2022 13:39:07 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/android-native-service-%E6%AD%BB%E9%94%81%E5%88%86%E6%9E%90%E6%96%B9%E6%B3%95/</guid>
+      <description>&lt;p&gt;本文简要说明如何分析Android Native Service 死锁的方法，并说明bionic和glibc在mutex上的实现差异。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr libc简介和malloc分析</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-libc%E7%AE%80%E4%BB%8B%E5%92%8Cmalloc%E5%88%86%E6%9E%90/</link>
+      <pubDate>Tue, 29 Oct 2019 14:51:56 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-libc%E7%AE%80%E4%BB%8B%E5%92%8Cmalloc%E5%88%86%E6%9E%90/</guid>
+      <description>&lt;p&gt;本文简要介绍Zephyr的标准C库，并基于nrf52832分析malloc的heap来源。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

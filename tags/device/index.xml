@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Device on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/device/</link>
+    <description>Recent content in Device on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Thu, 13 Jul 2023 13:58:37 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/device/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr输入子系统-3输入设备和KSCAN兼容</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E8%BE%93%E5%85%A5%E5%AD%90%E7%B3%BB%E7%BB%9F-3%E8%BE%93%E5%85%A5%E8%AE%BE%E5%A4%87%E5%92%8Ckscan%E5%85%BC%E5%AE%B9/</link>
+      <pubDate>Thu, 13 Jul 2023 13:58:37 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E8%BE%93%E5%85%A5%E5%AD%90%E7%B3%BB%E7%BB%9F-3%E8%BE%93%E5%85%A5%E8%AE%BE%E5%A4%87%E5%92%8Ckscan%E5%85%BC%E5%AE%B9/</guid>
+      <description>&lt;p&gt;本文简要介绍输入设备的实现情况和对Kscan的兼容。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr网络数据流</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E6%95%B0%E6%8D%AE%E6%B5%81/</link>
+      <pubDate>Wed, 12 Sep 2018 21:06:13 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E6%95%B0%E6%8D%AE%E6%B5%81/</guid>
+      <description>&lt;p&gt;本文简要分析Zephyr网络部分从应用层到驱动层的纵向数据流,以作为分析了解Zephyr网络协议栈的基础。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>zephyr驱动模型</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E9%A9%B1%E5%8A%A8%E6%A8%A1%E5%9E%8B/</link>
+      <pubDate>Tue, 10 Apr 2018 21:11:56 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E9%A9%B1%E5%8A%A8%E6%A8%A1%E5%9E%8B/</guid>
+      <description>&lt;p&gt;本文介绍zephyr驱动模型,分析zephyr驱动架构，原理和使用方法。本文只分析了无user mode和无电源管理情况下Zephyr的驱动模型。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

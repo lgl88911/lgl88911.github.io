@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Boot on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/boot/</link>
+    <description>Recent content in Boot on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Tue, 22 Feb 2022 23:31:00 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/boot/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr镜像存储区域配置-基于RT1062的实例</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E9%95%9C%E5%83%8F%E5%AD%98%E5%82%A8%E5%8C%BA%E5%9F%9F%E9%85%8D%E7%BD%AE-%E5%9F%BA%E4%BA%8Ert1062%E7%9A%84%E5%AE%9E%E4%BE%8B/</link>
+      <pubDate>Tue, 22 Feb 2022 23:31:00 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E9%95%9C%E5%83%8F%E5%AD%98%E5%82%A8%E5%8C%BA%E5%9F%9F%E9%85%8D%E7%BD%AE-%E5%9F%BA%E4%BA%8Ert1062%E7%9A%84%E5%AE%9E%E4%BE%8B/</guid>
+      <description>&lt;p&gt;本文举例说明如何配置Zephyr可执行程序中代码和数据的存储区域。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

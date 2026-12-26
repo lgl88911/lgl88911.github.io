@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr west简介 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文简要介绍zephyr west的安装和使用。">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr west简介">
+  <meta name="twitter:description" content="本文简要介绍zephyr west的安装和使用。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr-west%E7%AE%80%E4%BB%8B/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr west简介">
+  <meta property="og:description" content="本文简要介绍zephyr west的安装和使用。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2019-06-12T17:36:49+08:00">
+    <meta property="article:modified_time" content="2019-06-12T17:36:49+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="West">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr-west%E7%AE%80%E4%BB%8B/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2019-06-12T09:36:49" data-pagefind-meta="date:2019-06-12"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr-west%E7%AE%80%E4%BB%8B/">
+              Zephyr west简介
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2019-06-12T17:36:49&#43;08:00">
+                  2019-06-12
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：5 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/west/">West</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文简要介绍zephyr west的安装和使用。</p>
+<p>west是zephyr提供&quot;meta-tool&quot;,一直以来我都是使用git clone+cmake的方式进行编译，直到现在越来越多的ext module从zephyr的仓库独立出来，不得不完全切换到west上。
+zephyr的官网将west叫做瑞士军刀，但从目前使用的状况来west提供下面几种功能:</p>
+<ol>
+<li>多仓库管理，类似于google的repo</li>
+<li>Zephyr编译环境的配置： 相当于之前设置ZEPHYR BASE的环境变量等</li>
+<li>提供编译，烧写，调试功能： 相当于之前的make, make flash, make debug等</li>
+<li>提供image签名功能： 将mucboot的签名工具集成
+以上的2~3都可以认为是west提供的集成功能，通过python程序调用相关的命令，和之前的命令相比较有west tool这样一个统一的入口，其它并没有发现什么额外的好处。
+west提供了可扩展命令的添加接口，用户可以将自己的一些命令或者tool以插件的形式加入的west内。以此看来zephyr对west的打算可能是做成一个工具集。
+本文基于ubuntu18.04说明west的安装和使用。</li>
+</ol>
+<h2 id="west安装">
+  west安装
+  <a class="heading-link" href="#west%e5%ae%89%e8%a3%85">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="安装">
+  安装
+  <a class="heading-link" href="#%e5%ae%89%e8%a3%85">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>执行下面命令安装west</p>
+<pre tabindex="0"><code>pip3 install --user -U west
+</code></pre><p>安装完后执行下面命令可以看到west的版本信息说明已经安装完成</p>
+<pre tabindex="0"><code>west -V
+</code></pre><h3 id="命令自动补全">
+  命令自动补全
+  <a class="heading-link" href="#%e5%91%bd%e4%bb%a4%e8%87%aa%e5%8a%a8%e8%a1%a5%e5%85%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>west有一些子命令，安装后需要通过配置才能用tab建自动补全,执行下面命令生成补全脚本</p>
+<pre tabindex="0"><code>west completion bash &gt; west-completion.bash
+</code></pre><p>将补全脚west-completion.bash 放到 /etc/bash_completion.d/</p>
+<h2 id="代码管理">
+  代码管理
+  <a class="heading-link" href="#%e4%bb%a3%e7%a0%81%e7%ae%a1%e7%90%86">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="初始化工作仓库">
+  初始化工作仓库
+  <a class="heading-link" href="#%e5%88%9d%e5%a7%8b%e5%8c%96%e5%b7%a5%e4%bd%9c%e4%bb%93%e5%ba%93">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>使用下面命令将初始化一个工作仓库westz</p>
+<pre tabindex="0"><code>west init ~/work/project/westz
+</code></pre><p>初始化完成后westz下面有zephyr的完整代码和west的配置信息</p>
+<pre tabindex="0"><code>zephyrproject
+├── .west
+│   ├── config
+│   └── west
+├── zephyr
+    ├── west.yml
+    └── [... other files ...]
+</code></pre><p>west init默认使用https://github.com/zephyrproject-rtos/zephy 作为提货单地址，可以在west init时用-m指定提货单地址,-mr指定提取的版本，例如</p>
+<pre tabindex="0"><code>west init -m https://github.com/zephyrproject-rtos/zephyr --mr v1.15.0
+</code></pre><h3 id="刷新工作仓库">
+  刷新工作仓库
+  <a class="heading-link" href="#%e5%88%b7%e6%96%b0%e5%b7%a5%e4%bd%9c%e4%bb%93%e5%ba%93">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>使用下面命令会将提货单的内的其它仓库代码都下载下来</p>
+<pre tabindex="0"><code>west update
+</code></pre><p>在westz目录下就会看到</p>
+<pre tabindex="0"><code>.
+├── modules
+├── net-tools
+└── zephyr
+</code></pre><p>west会为除zephyr外其它所有仓库建立manifest-rev分支</p>
+<h3 id="其它命令">
+  其它命令
+  <a class="heading-link" href="#%e5%85%b6%e5%ae%83%e5%91%bd%e4%bb%a4">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>west list: 列出提货单内仓库信息,如下</p>
+<pre tabindex="0"><code>zephyr         zephyr             (not set)     (not set) (cloned)
+net-tools      net-tools          30b7efa827b04d2e47840716b0372737fe7d6c92 https://github.com/zephyrproject-rtos/net-tools (cloned)
+tinycbor       modules/lib/tinycbor 31ae89e4b768612722620cb6cb173a0de4a19cc9 https://github.com/zephyrproject-rtos/tinycbor (cloned)
+hal_qmsi       modules/hal/qmsi   9195fe6f97e4f7f25a3fc9e5a515f1b7af13762c https://github.com/zephyrproject-rtos/hal_qmsi (cloned)
+esp-idf        modules/hal/esp-idf 6835bfc741bf15e98fb7971293913f770df6081f https://github.com/zephyrproject-rtos/esp-idf (cloned)
+fatfs          modules/fs/fatfs   df96914dd989907f3a5de4cb95b116c2f305820d https://github.com/zephyrproject-rtos/fatfs (cloned)
+hal_cypress    modules/hal/cypress a12d92816a53a521d79cefcf5c38b9dc8a4fed6e https://github.com/zephyrproject-rtos/hal_cypress (cloned)
+hal_silabs     modules/hal/silabs 9151e614c23997074acd1096a3e8a9e5c255d5b9 https://github.com/zephyrproject-rtos/hal_silabs (cloned)
+libmetal       modules/hal/libmetal 45e630d6152824f807d3f919958605c4626cbdff https://github.com/zephyrproject-rtos/libmetal (cloned)
+mcumgr         modules/lib/mcumgr 84934959d2d1722a23b7e7e200191ae4a6f96168 https://github.com/zephyrproject-rtos/mcumgr (cloned)
+nffs           modules/fs/nffs    bc62a2fa9d98ddb5d633c932ea199bc68e10f194 https://github.com/zephyrproject-rtos/nffs (cloned)
+open-amp       modules/lib/open-amp 893b2a57e629cccb81282cec04b0385f3d49d871 https://github.com/zephyrproject-rtos/open-amp (cloned)
+segger         modules/debug/segger 6fcf61606d6012d2c44129edc033f59331e268bc https://github.com/zephyrproject-rtos/segger (cloned)
+</code></pre><p>west manifest &ndash;freeze [-o outfile]: 冻结当前各仓库信息，可以用该命令创建&quot;定版&quot;的提货单
+west diff [PROJECT &hellip;]: 相当于在对各个仓库执行git diff
+west status [PROJECT &hellip;]: 相当于在对各仓库执行git status
+west forall -c COMMAND [PROJECT &hellip;]: 对各仓库执行shel命令，没实际用过，详见官方文档
+west selfupdate: 更新west自己</p>
+<h3 id="提货单简介">
+  提货单简介
+  <a class="heading-link" href="#%e6%8f%90%e8%b4%a7%e5%8d%95%e7%ae%80%e4%bb%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>west init使用的提货单就是zephyr/west.yml截取一段进行说明</p>
+<pre tabindex="0"><code>west:
+  url: https://github.com/zephyrproject-rtos/west
+  revision: v0.5.7
+
+manifest:
+  defaults:
+    remote: upstream
+
+  remotes:
+    - name: upstream
+      url-base: https://github.com/zephyrproject-rtos
+
+  projects:
+    - name: net-tools
+      revision: 30b7efa827b04d2e47840716b0372737fe7d6c92
+    - name: tinycbor
+      path: modules/lib/tinycbor
+      revision: 31ae89e4b768612722620cb6cb173a0de4a19cc9
+    - name: hal_qmsi
+      revision: 9195fe6f97e4f7f25a3fc9e5a515f1b7af13762c
+      path: modules/hal/qmsi
+    - name: mcumgr
+      revision: 84934959d2d1722a23b7e7e200191ae4a6f96168
+      path: modules/lib/mcumgr      
+  self:
+    path: zephyr
+    west-commands: scripts/west-commands.yml
+</code></pre><p>一个west提货单是由west和manifest两个section组成</p>
+<h4 id="west-section">
+  west section
+  <a class="heading-link" href="#west-section">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>west section的 url和revision分别指明要下载使用的west远程地址和版本</p>
+<h4 id="manifest-section">
+  manifest section
+  <a class="heading-link" href="#manifest-section">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>manifest section指明要下载各代码仓库的名称，路径，版本。
+manifest有四个sub-section: default, remotes, projects, self。
+其中remotes和projects是强制必须要的，remote指定远端地址, projects指定仓库地址和版本，以上面mcumgr为例，west下载时会已remotes的url-base+projects mcumgr的name结合为https://github.com/zephyrproject-rtos/mcumgr 下载版本为84934959d2d1722a23b7e7e200191ae4a6f96168的代码到modules/lib/mcumgr下
+manifest可以在remotes里面指定多个url-base, 在projects中被不同的project引用，例如：</p>
+<pre tabindex="0"><code>manifest:
+  # [...]
+  remotes:
+    - name: remote1
+      url-base: https://example.com/base1
+    - name: remote2
+      url-base: https://example.com/base2
+  projects:
+    - name: proj1
+      remote: remote1
+      path: extra/project-1
+    - name: proj2
+      remote: remote1
+      revision: v1.3
+    - name: proj3
+      remote: remote2
+      revision: abcde413a111
+</code></pre><p>上面示例下载三个仓库的代码
+proj1: <a href="https://example.com/base1/proj1"  class="external-link" target="_blank" rel="noopener">https://example.com/base1/proj1</a>
+proj2: <a href="https://example.com/base1/proj2"  class="external-link" target="_blank" rel="noopener">https://example.com/base1/proj2</a> v1.3
+proj3: <a href="https://example.com/base2/proj3"  class="external-link" target="_blank" rel="noopener">https://example.com/base2/proj3</a> abcde413a111
+下载完后的组织形式是</p>
+<pre tabindex="0"><code>.
+├── extra
+│   └── project-1
+├── proj2
+└── proj3
+</code></pre><h3 id="提交代码到github">
+  提交代码到github
+  <a class="heading-link" href="#%e6%8f%90%e4%ba%a4%e4%bb%a3%e7%a0%81%e5%88%b0github">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>使用west后各仓库都被head分离manifest-rev，如果我们有代码修改，如何贡献到github的远端仓库呢？这里以mcumgr为例说明</p>
+<ol>
+<li>fork <a href="https://github.com/zephyrproject-rtos/mcumgr"  class="external-link" target="_blank" rel="noopener">https://github.com/zephyrproject-rtos/mcumgr</a></li>
+<li>进入到west下载的mcumgr目录</li>
+</ol>
+<pre tabindex="0"><code>cd ~/work/project/westz/modules/lib/mcumgr
+</code></pre><ol start="3">
+<li>将origin修改为upstream</li>
+</ol>
+<pre tabindex="0"><code>git remote rename origin upstream
+</code></pre><ol start="4">
+<li>将fork地址修改为origin</li>
+</ol>
+<pre tabindex="0"><code>git remote add origin https://github.com/lgl88911/zephyr
+</code></pre><ol start="5">
+<li>使用git remote -v如果看到下面信息说明已经修改成功</li>
+</ol>
+<pre tabindex="0"><code>origin	https://github.com/lgl88911/mcumgr (fetch)
+origin	https://github.com/lgl88911/mcumgr (push)
+upstream	https://github.com/zephyrproject-rtos/mcumgr (fetch)
+upstream	https://github.com/zephyrproject-rtos/mcumgr (push)
+</code></pre><ol start="6">
+<li>基于origin建立分支修，修改代码，push到远端，提交PR.这里是一般的github的流程，不再做详述。</li>
+</ol>
+<h2 id="命令功能">
+  命令功能
+  <a class="heading-link" href="#%e5%91%bd%e4%bb%a4%e5%8a%9f%e8%83%bd">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>west提供build,flash,debug,debugserver，达到cmake, make, make flash, make debug, make debugserver相同的功能，由于并没有发现能有更多的好处，可以通过&quot;west help&quot; 和&quot;west &lt;subcmd&gt; help&quot;查看使用方法
+这里简单介绍一下常用的：</p>
+<h3 id="编译代码">
+  编译代码
+  <a class="heading-link" href="#%e7%bc%96%e8%af%91%e4%bb%a3%e7%a0%81">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<pre tabindex="0"><code>west build -b nrf52_mother -d apps/basetest/build/ -s apps/basetest/ -- -G&#39;Unix Makefiles&#39; -DBOARD_ROOT=/home/frank/work/project/nrf52_moderate
+</code></pre><p>等同于</p>
+<pre tabindex="0"><code>cd apps/basetest
+mkdir build
+cd build
+cmake -DBOARD=nrf52_mother -DBOARD_ROOT=/home/frank/work/project/nrf52_moderate ..
+make -j
+</code></pre><h3 id="烧写调试">
+  烧写&amp;调试
+  <a class="heading-link" href="#%e7%83%a7%e5%86%99%e8%b0%83%e8%af%95">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<pre tabindex="0"><code>west flash
+west debug
+west debugserver
+</code></pre><p>等同于</p>
+<pre tabindex="0"><code>make flash
+make debug
+make debugserver
+</code></pre><h3 id="信息查看">
+  信息查看
+  <a class="heading-link" href="#%e4%bf%a1%e6%81%af%e6%9f%a5%e7%9c%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<pre tabindex="0"><code>west build -t rom_report
+west build -t ram_report
+</code></pre><p>等同于</p>
+<pre tabindex="0"><code>make rom_report
+make ram_report
+</code></pre><h3 id="查看支援的板子">
+  查看支援的板子
+  <a class="heading-link" href="#%e6%9f%a5%e7%9c%8b%e6%94%af%e6%8f%b4%e7%9a%84%e6%9d%bf%e5%ad%90">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<pre tabindex="0"><code>west boards
+</code></pre><p>未找到等同命令，但如果cmake -DBOARD=XXX 的板子未发现的话，会直接提示支援那些板子</p>
+<h2 id="west扩展命令">
+  west扩展命令
+  <a class="heading-link" href="#west%e6%89%a9%e5%b1%95%e5%91%bd%e4%bb%a4">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>west可以让用户按照规定的模式自己加入扩展命令，这部分目前无需求，有兴趣的同学可以参考https://docs.zephyrproject.org/latest/guides/west/extensions.html</p>
+<h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://docs.zephyrproject.org/latest/guides/west/index.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/guides/west/index.html</a></p>
+<p><a href="https://docs.zephyrproject.org/latest/contribute/index.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/contribute/index.html</a></p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-west安装" aria-label="展开「west安装」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#west%e5%ae%89%e8%a3%85">west安装</a>
+    </div>
+    <ul id="toc-west安装">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%ae%89%e8%a3%85">安装</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%91%bd%e4%bb%a4%e8%87%aa%e5%8a%a8%e8%a1%a5%e5%85%a8">命令自动补全</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-代码管理" aria-label="展开「代码管理」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e4%bb%a3%e7%a0%81%e7%ae%a1%e7%90%86">代码管理</a>
+    </div>
+    <ul id="toc-代码管理">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%88%9d%e5%a7%8b%e5%8c%96%e5%b7%a5%e4%bd%9c%e4%bb%93%e5%ba%93">初始化工作仓库</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%88%b7%e6%96%b0%e5%b7%a5%e4%bd%9c%e4%bb%93%e5%ba%93">刷新工作仓库</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%85%b6%e5%ae%83%e5%91%bd%e4%bb%a4">其它命令</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-提货单简介" aria-label="展开「提货单简介」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e6%8f%90%e8%b4%a7%e5%8d%95%e7%ae%80%e4%bb%8b">提货单简介</a>
+    </div>
+    <ul id="toc-提货单简介">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#west-section">west section</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#manifest-section">manifest section</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%8f%90%e4%ba%a4%e4%bb%a3%e7%a0%81%e5%88%b0github">提交代码到github</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-命令功能" aria-label="展开「命令功能」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%91%bd%e4%bb%a4%e5%8a%9f%e8%83%bd">命令功能</a>
+    </div>
+    <ul id="toc-命令功能">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%bc%96%e8%af%91%e4%bb%a3%e7%a0%81">编译代码</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%83%a7%e5%86%99%e8%b0%83%e8%af%95">烧写&amp;调试</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%bf%a1%e6%81%af%e6%9f%a5%e7%9c%8b">信息查看</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%9f%a5%e7%9c%8b%e6%94%af%e6%8f%b4%e7%9a%84%e6%9d%bf%e5%ad%90">查看支援的板子</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#west%e6%89%a9%e5%b1%95%e5%91%bd%e4%bb%a4">west扩展命令</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2019-03-17</span>
+      <a href="/zephyr/zephyr%E4%B8%8D%E4%BD%BF%E7%94%A8west/">Zephyr不使用West</a>
+    </li>
+    <li>
+      <span class="date">2019-05-06</span>
+      <a href="/zephyr/%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8zephyr%E6%96%87%E4%BB%B6%E7%B3%BB%E7%BB%9F/">如何使用Zephyr文件系统</a>
+    </li>
+    <li>
+      <span class="date">2019-05-03</span>
+      <a href="/zephyr/zephyr%E6%96%87%E4%BB%B6%E7%B3%BB%E7%BB%9F/">Zephyr文件系统</a>
+    </li>
+    <li>
+      <span class="date">2019-04-17</span>
+      <a href="/zephyr/zephyr%E5%8D%B3%E5%B0%86%E8%BF%8E%E6%9D%A5lts/">Zephyr即将迎来LTS</a>
+    </li>
+    <li>
+      <span class="date">2019-04-07</span>
+      <a href="/zephyr/%E4%BD%BF%E7%94%A8docker%E9%95%9C%E5%83%8F%E7%BC%96%E8%AF%91zephyr/">使用docker镜像编译Zephyr</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

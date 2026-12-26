@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>I2c on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/i2c/</link>
+    <description>Recent content in I2c on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sat, 12 Dec 2020 21:25:58 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/i2c/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr驱动SCCB设备</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E9%A9%B1%E5%8A%A8sccb%E8%AE%BE%E5%A4%87/</link>
+      <pubDate>Sat, 12 Dec 2020 21:25:58 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E9%A9%B1%E5%8A%A8sccb%E8%AE%BE%E5%A4%87/</guid>
+      <description>&lt;p&gt;本文简要介绍I2C和SCCB的关系，并说明如何使用Zephyr的i2c驱动SCCB设备。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>ssd1306驱动要点</title>
+      <link>https://lgl88911.github.io/zephyr/ssd1306%E9%A9%B1%E5%8A%A8%E8%A6%81%E7%82%B9/</link>
+      <pubDate>Sun, 01 Sep 2019 19:30:56 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/ssd1306%E9%A9%B1%E5%8A%A8%E8%A6%81%E7%82%B9/</guid>
+      <description>&lt;p&gt;本文说明i2c的ssd1306驱动要点，帮助理解zephyr的ssd3306驱动。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

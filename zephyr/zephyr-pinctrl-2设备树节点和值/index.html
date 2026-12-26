@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr Pinctrl -- 2设备树节点属性和值 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文说明如何查找pinctrl设备树的配置属性和值。">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr Pinctrl -- 2设备树节点属性和值">
+  <meta name="twitter:description" content="本文说明如何查找pinctrl设备树的配置属性和值。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr-pinctrl-2%E8%AE%BE%E5%A4%87%E6%A0%91%E8%8A%82%E7%82%B9%E5%92%8C%E5%80%BC/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr Pinctrl -- 2设备树节点属性和值">
+  <meta property="og:description" content="本文说明如何查找pinctrl设备树的配置属性和值。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2023-04-04T16:41:15+08:00">
+    <meta property="article:modified_time" content="2023-04-04T16:41:15+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="Pinctrl">
+    <meta property="article:tag" content="V3.3.0">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr-pinctrl-2%E8%AE%BE%E5%A4%87%E6%A0%91%E8%8A%82%E7%82%B9%E5%92%8C%E5%80%BC/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2023-04-04T08:41:15" data-pagefind-meta="date:2023-04-04"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr-pinctrl-2%E8%AE%BE%E5%A4%87%E6%A0%91%E8%8A%82%E7%82%B9%E5%92%8C%E5%80%BC/">
+              Zephyr Pinctrl -- 2设备树节点属性和值
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2023-04-04T16:41:15&#43;08:00">
+                  2023-04-04
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：6 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/pinctrl/">Pinctrl</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/v3.3.0/">V3.3.0</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文说明如何查找pinctrl设备树的配置属性和值。</p>
+<p>在<a href="/zephyr/zephyr-pinctrl%E7%AE%80%E4%BB%8B/" >Zephyr Pinctrl &ndash; 1基础配置使用</a>一文中说明了如何通过pinctrl设备树对soc片上设备进行引脚复用和配置，本文继续说明这些复用和配置项的来源，也就是我们从哪里去找到这些节点和值。</p>
+<h2 id="节点和值的查找方法">
+  节点和值的查找方法
+  <a class="heading-link" href="#%e8%8a%82%e7%82%b9%e5%92%8c%e5%80%bc%e7%9a%84%e6%9f%a5%e6%89%be%e6%96%b9%e6%b3%95">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="zephyr文档">
+  Zephyr文档
+  <a class="heading-link" href="#zephyr%e6%96%87%e6%a1%a3">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Zephyr的所有设备树绑定的节点都在https://docs.zephyrproject.org/3.3.0/build/dts/api/bindings.html中可以找到
+以nxp的rt1062为例：</p>
+<ol>
+<li>通过ctrl+f在该网页内查找nxp,找到soc的vendor商</li>
+<li>在NXP Semiconductors (nxp)下面的列表中找到rt的pinctrl链接&quot;nxp,mcux-rt-pinctrl&quot;</li>
+<li>在Description章节中可以看到概述性的介绍并示例如何使用</li>
+<li>在Properties章节就可以看到有那些属性和可配置的值，对于属性通常只关注Grandchild node properties小节</li>
+</ol>
+<h3 id="绑定文件">
+  绑定文件
+  <a class="heading-link" href="#%e7%bb%91%e5%ae%9a%e6%96%87%e4%bb%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Zephyr设备属性和值可以全部在绑定文件中找到，路径为<code>zephyr/dts/bindings/pinctrl</code>
+以nxp的rt1062为例
+对应的文件为<code>nxp,mcux-rt-pinctrl.yaml</code>
+最开始部分是对该系列芯片pinctrl的描述，概述性的介绍如何使用</p>
+<pre tabindex="0"><code>description: |
+  The node has the &#39;pinctrl&#39; node label set in MCUX RT SoC&#39;s devicetree. These
+  nodes can be autogenerated using the MCUXpresso config tools combined with
+  the rt_dts_gen.py script in NXP&#39;s HAL. The mux, mode, input, daisy, and cfg
+  fields in a group select the pins to be configured, and the remaining
+  devicetree properties set configuration values for those pins
+  for example, here is an group configuring LPUART1 pins:
+...
+</code></pre><p>接下来是compatible, 设备树引用时会指定该compatible</p>
+<pre tabindex="0"><code>compatible: &#34;nxp,mcux-rt-pinctrl&#34;
+</code></pre><p>在<code>child-binding:</code>中对pinctrl支持的属性进行描述</p>
+<pre tabindex="0"><code>child-binding:
+  description: MCUX RT pin controller pin group
+  child-binding:
+    description: |
+      MCUX RT pin controller pin configuration node.
+# 指定可以使用pincfg-node.yaml中的那些属性
+    include:
+      - name: pincfg-node.yaml
+        property-allowlist:
+          - input-schmitt-enable
+          - drive-open-drain
+          - input-enable
+          - bias-disable
+          - bias-pull-down
+          - bias-pull-up
+# properties中描述了该soc特定的属性，可以
+    properties:
+
+# 引脚复用属性，每个soc都会有，但值不一样，后面会详细说明
+      pinmux:
+        required: true
+        type: phandles
+        description: |
+          Pin mux selections for this group. See the soc level iomuxc DTSI file
+          for a defined list of these options.
+# 覆盖pincfg-node.yaml中定义的属性，但值是该soc特有的，例如drive-strength
+      drive-strength:
+        required: true
+        type: string
+        enum:
+          - &#34;disabled&#34;
+          - &#34;r0&#34;
+          - &#34;r0-2&#34;
+          - &#34;r0-3&#34;
+          - &#34;r0-4&#34;
+          - &#34;r0-5&#34;
+          - &#34;r0-6&#34;
+          - &#34;r0-7&#34;
+# 该soc特有的属性，其它soc不具备，例如`nxp,speed`
+      nxp,speed:
+        type: string
+        enum:
+          - &#34;50-mhz&#34;
+          - &#34;100-mhz&#34;
+          - &#34;150-mhz&#34;
+          - &#34;200-mhz&#34;
+        description: |
+          Sets pin speed. Corresponds to SPEED field in IOMUXC peripheral
+          00 SPEED_0_low_50MHz_ — low(50MHz)
+          01 SPEED_1_medium_100MHz_ — medium(100MHz)
+          10 SPEED_2_medium_150MHz_ — medium(150MHz)
+          11 SPEED_3_max_200MHz_ — max(200MHz)
+</code></pre><h2 id="引脚复用">
+  引脚复用
+  <a class="heading-link" href="#%e5%bc%95%e8%84%9a%e5%a4%8d%e7%94%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>引脚复用使用pinmux属性描述，不同的soc会使用不同的值，这里以rt1062和esp32c3为例进行说明</p>
+<h3 id="rt1062-pinmux">
+  rt1062 pinmux
+  <a class="heading-link" href="#rt1062-pinmux">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>在<code>nxp,mcux-rt-pinctrl.yaml</code>中定义如下</p>
+<pre tabindex="0"><code>      pinmux:
+        required: true
+        type: phandles
+        description: |
+          Pin mux selections for this group. See the soc level iomuxc DTSI file
+          for a defined list of these option
+</code></pre><p>pinmux的type为phandles，要参考soc level的iomuxc dtsi文件，对于rt1062的dtsi放置在外部hal模块中，路径为<code>modules/hal/nxp/nxp_imx/rt/</code>, 不同soc型号需要选择不同的文件，例如这里选择<code>mimxrt1062dvl6a-pinctrl.dtsi</code>, 打开后就可以看到rt1062dv16a pimux的备选值, 摘取如下：</p>
+<pre tabindex="0"><code>	/omit-if-no-ref/ iomuxc_gpio_ad_b1_01_lpi2c1_sda: IOMUXC_GPIO_AD_B1_01_LPI2C1_SDA {
+		pinmux = &lt;0x401f8100 3 0x401f84d0 1 0x401f82f0&gt;;
+	};
+	/omit-if-no-ref/ iomuxc_gpio_ad_b1_01_lpuart2_rts_b: IOMUXC_GPIO_AD_B1_01_LPUART2_RTS_B {
+		pinmux = &lt;0x401f8100 2 0x0 0 0x401f82f0&gt;;
+	};
+</code></pre><p>在配置rt1062 pinmux的时候就会看到如下内容对其进行引用</p>
+<pre tabindex="0"><code>pinmux = &lt;&amp;iomuxc_gpio_ad_b1_01_lpi2c1_sda&gt;,
+				&lt;&amp;iomuxc_gpio_ad_b1_00_lpi2c1_scl&gt;;
+</code></pre><h3 id="esp32c3-pinmux">
+  esp32c3 pinmux
+  <a class="heading-link" href="#esp32c3-pinmux">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>在<code>espressif,esp32-pinctrl.yaml</code>中定义如下</p>
+<pre tabindex="0"><code>    properties:
+      pinmux:
+        required: true
+        type: array
+        description: |
+          Each array element represents pin muxing information of an individual
+          pin. The array elements are pre-declared macros taken from Espressif&#39;s
+          HAL.
+</code></pre><p>pinmux的type为array，要参考对于espressuf定义在外部hal模块中宏，路径为<code>modules/hal/espressif/include/dt-bindings/pinctrl/esp32-pinctrl.h</code>, 打开后就可以看到pimux的备选值, 摘取如下：</p>
+<pre tabindex="0"><code>#define SPIM2_MISO_GPIO1 \
+	ESP32_PINMUX(1, ESP_HSPIQ_IN, ESP_NOSIG)
+
+#define SPIM2_MISO_GPIO2 \
+	ESP32_PINMUX(2, ESP_HSPIQ_IN, ESP_NOSIG)
+
+#define SPIM2_MISO_GPIO3 \
+	ESP32_PINMUX(3, ESP_HSPIQ_IN, ESP_NOSIG)
+</code></pre><p>在配置rt1062 pinmux的时候就会看到如下内容对其进行引用</p>
+<pre tabindex="0"><code>			pinmux = &lt;SPIM2_MISO_GPIO2&gt;,
+				 &lt;SPIM2_SCLK_GPIO6&gt;,
+				 &lt;SPIM2_CSEL_GPIO10&gt;;
+</code></pre><h2 id="引脚配置">
+  引脚配置
+  <a class="heading-link" href="#%e5%bc%95%e8%84%9a%e9%85%8d%e7%bd%ae">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>在zephyr/dts/bindings/pinctrl/pincfg-node.yaml中定义了一个&quot;pincfg&quot;节点的绑定规范。该节点用于描述单个管脚的配置。
+- 这些属性并不是所有的硬件都支持
+- 不同的硬件可能会支持部分或者全部属性
+- 不同的硬件会根据自生的情况进行扩展，前面已经提到了这点</p>
+<p>下面将pincfg-node.yaml抽象出来的引脚配置属性罗列如下
+<strong>偏置</strong></p>
+<pre tabindex="0"><code>bias-disable	禁用偏置，为了延长电池寿命，可以禁用某些不必要的偏置电压
+bias-high-#define SPIM2_MISO_GPIO1 \
+	ESP32_PINMUX(1, ESP_HSPIQ_IN, ESP_NOSIG)
+#define SPIM2_MISO_GPIO2 \
+	ESP32_PINMUX(2, ESP_HSPIQ_IN, ESP_NOSIG)
+#define SPIM2_MISO_GPIO3 \
+	ESP32_PINMUX(3, ESP_HSPIQ_IN, ESP_NOSIG)impedance 高阻抗(附加禁用偏置)，在某些需要保证模拟电路精度的应用场景下使用，例如在传感器测量或音频处理中
+bias-bus-hold 总线保持，相应的引脚会被设置为bus hold状态，并加入偏置电压。输入和输出间有正反馈
+bias-pull-up 上拉，防止引脚处于浮动状态，从而避免电路的电位不稳定，输入控制信号、I2C总线、SPI总线
+bias-pull-down 下拉 ，防止引脚处于浮动状态，从而避免电路的电位不稳定
+bias-pull-pin-default 开机默认偏置状态
+</code></pre><p><strong>驱动</strong></p>
+<pre tabindex="0"><code>drive-push-pull 推挽输出，用于驱动电阻性负载或者需要驱动高电平信号的场合
+drive-open-drain 开漏输出，低接地，高高阻态
+drive-open-source 开源输出 低高阻态，高接电源
+drive-strength 驱动能力mA
+drive-strength-microamp 驱动能力uA
+</code></pre><p><strong>输入</strong></p>
+<pre tabindex="0"><code>input-enable 启用输入功能
+input-disable 禁用输入功能
+input-schmitt-enable 启用斯密特触发器
+input-schmitt-disable 禁用斯密特触发器
+input-debounce 去抖动时间us，0表示禁用
+</code></pre><p><strong>供电</strong></p>
+<pre tabindex="0"><code>power-source 供电电源选择
+low-power-enable 启用低功耗
+low-power-disable 禁用低功耗
+sleep-hardware-state 系统进入低功耗时引脚状态
+</code></pre><p><strong>输出</strong></p>
+<pre tabindex="0"><code>output-disable 禁用输出
+output-enable  启用输出
+output-low 默认输出低
+output-high 默认输出高
+</code></pre><p><strong>响应</strong></p>
+<pre tabindex="0"><code>slew-rate 控制引脚信号的上升和下降速率
+skew-delay 控制引脚信号的延迟时间，可以调整信号时序的对齐
+</code></pre><p>对于不同soc有不同的配置属性和值这里列举rt1062和esp32c3的</p>
+<h3 id="rt1062-pin配置属性和值">
+  rt1062 pin配置属性和值
+  <a class="heading-link" href="#rt1062-pin%e9%85%8d%e7%bd%ae%e5%b1%9e%e6%80%a7%e5%92%8c%e5%80%bc">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>rt1062使用了pincfg-node.yaml包含的属性</p>
+<ul>
+<li>input-schmitt-enable</li>
+<li>drive-open-drain</li>
+<li>input-enable</li>
+<li>bias-disable</li>
+<li>bias-pull-down</li>
+<li>bias-pull-up</li>
+</ul>
+<p>此外还覆盖和自定义了属性和值：</p>
+<ul>
+<li>
+<p>drive-strength  驱动能力</p>
+<ul>
+<li>&ldquo;disabled&rdquo;	输出驱动禁用</li>
+<li>&ldquo;r0&rdquo;			157 Ohm impedance @3.3V, 260 Ohm impedance @1.8V</li>
+<li>&ldquo;r0-2&rdquo;		78 Ohm @3.3V, 130 Ohm @1.8V</li>
+<li>&ldquo;r0-3&rdquo;		53 Ohm @3.3V, 88 Ohm @1.8V</li>
+<li>&ldquo;r0-4&rdquo;		39 Ohm @3.3V, 65 Ohm @1.8V</li>
+<li>&ldquo;r0-5&rdquo;		32 Ohm @3.3V, 52 Ohm @1.8V</li>
+<li>&ldquo;r0-6&rdquo;		32 Ohm @3.3V, 43 Ohm @1.8V</li>
+<li>&ldquo;r0-7&rdquo;		26 Ohm @3.3V, 37 Ohm @1.8V</li>
+</ul>
+</li>
+<li>
+<p>bias-pull-up-value 上拉电阻，不设置默认47k</p>
+<ul>
+<li>&ldquo;unused&rdquo;	不使用上拉</li>
+<li>&ldquo;47k&rdquo;</li>
+<li>&ldquo;100k&rdquo;</li>
+<li>&ldquo;22k&rdquo;</li>
+</ul>
+</li>
+<li>
+<p>bias-pull-down-value 下拉电阻，只支持100k</p>
+</li>
+<li>
+<p>slew-rate 反转速率</p>
+<ul>
+<li>&ldquo;slow&rdquo;	慢</li>
+<li>&ldquo;fast&rdquo;	快</li>
+</ul>
+</li>
+<li>
+<p>nxp,speed 引脚速度</p>
+<ul>
+<li>&ldquo;50-mhz&rdquo;</li>
+<li>&ldquo;100-mhz&rdquo;</li>
+<li>&ldquo;150-mhz&rdquo;</li>
+<li>&ldquo;200-mhz&rdquo;</li>
+</ul>
+</li>
+</ul>
+<h3 id="esp32c3-pin配置属性和值">
+  esp32c3 pin配置属性和值
+  <a class="heading-link" href="#esp32c3-pin%e9%85%8d%e7%bd%ae%e5%b1%9e%e6%80%a7%e5%92%8c%e5%80%bc">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>esp32c3 pin的配置硬件特性使用下面内容，已被pincfg-node.yaml包含，因此没有自定义属性和值</p>
+<ul>
+<li>bias-disable</li>
+<li>bias-pull-down</li>
+<li>bias-pull-up</li>
+<li>drive-push-pull</li>
+<li>drive-open-drain</li>
+<li>input-enable</li>
+<li>output-enable</li>
+<li>output-high</li>
+<li>output-low</li>
+</ul>
+<h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://docs.zephyrproject.org/3.3.0/hardware/pinctrl/index.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/3.3.0/hardware/pinctrl/index.html</a></p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-节点和值的查找方法" aria-label="展开「节点和值的查找方法」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e8%8a%82%e7%82%b9%e5%92%8c%e5%80%bc%e7%9a%84%e6%9f%a5%e6%89%be%e6%96%b9%e6%b3%95">节点和值的查找方法</a>
+    </div>
+    <ul id="toc-节点和值的查找方法">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr%e6%96%87%e6%a1%a3">Zephyr文档</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%bb%91%e5%ae%9a%e6%96%87%e4%bb%b6">绑定文件</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-引脚复用" aria-label="展开「引脚复用」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%bc%95%e8%84%9a%e5%a4%8d%e7%94%a8">引脚复用</a>
+    </div>
+    <ul id="toc-引脚复用">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#rt1062-pinmux">rt1062 pinmux</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#esp32c3-pinmux">esp32c3 pinmux</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-引脚配置" aria-label="展开「引脚配置」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%bc%95%e8%84%9a%e9%85%8d%e7%bd%ae">引脚配置</a>
+    </div>
+    <ul id="toc-引脚配置">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#rt1062-pin%e9%85%8d%e7%bd%ae%e5%b1%9e%e6%80%a7%e5%92%8c%e5%80%bc">rt1062 pin配置属性和值</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#esp32c3-pin%e9%85%8d%e7%bd%ae%e5%b1%9e%e6%80%a7%e5%92%8c%e5%80%bc">esp32c3 pin配置属性和值</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2023-03-31</span>
+      <a href="/zephyr/zephyr-pinctrl%E7%AE%80%E4%BB%8B/">Zephyr Pinctrl -- 1基础配置使用</a>
+    </li>
+    <li>
+      <span class="date">2023-03-14</span>
+      <a href="/zephyr/zephyr-i2s%E9%A9%B1%E5%8A%A8%E6%A8%A1%E5%9E%8B/">Zephyr I2S驱动模型</a>
+    </li>
+    <li>
+      <span class="date">2023-03-07</span>
+      <a href="/zephyr/zephyr%E6%94%AF%E6%8C%81%E9%9D%99%E6%80%81%E4%BB%A3%E7%A0%81%E5%88%86%E6%9E%90%E5%B7%A5%E5%85%B7/">Zephyr支持静态代码分析工具</a>
+    </li>
+    <li>
+      <span class="date">2023-02-21</span>
+      <a href="/zephyr/zephyr-v3-3-0-release/">Zephyr v3.3.0 release</a>
+    </li>
+    <li>
+      <span class="date">2023-03-05</span>
+      <a href="/zephyr/%E5%85%B3%E4%BA%8Ezephyr-v3-4-0%E5%8F%AF%E8%83%BD%E7%9A%84%E5%8F%98%E5%8C%96/">Zephyr v3.4.0可能的变化</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr V4.2.0 发布 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="Zephyr v4.2.0 如期在 2025.7.18 发布，该版本支持截止日期为 2026.3.18。">
+<meta name="keywords" content="Zephyr">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr V4.2.0 发布">
+  <meta name="twitter:description" content="Zephyr v4.2.0 如期在 2025.7.18 发布，该版本支持截止日期为 2026.3.18。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr-v4.2.0%E5%8F%91%E5%B8%83/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr V4.2.0 发布">
+  <meta property="og:description" content="Zephyr v4.2.0 如期在 2025.7.18 发布，该版本支持截止日期为 2026.3.18。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2025-07-19T10:37:08+08:00">
+    <meta property="article:modified_time" content="2025-07-19T10:37:08+08:00">
+    <meta property="article:tag" content="Zephyr">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr-v4.2.0%E5%8F%91%E5%B8%83/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2025-07-19T02:37:08" data-pagefind-meta="date:2025-07-19"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr-v4.2.0%E5%8F%91%E5%B8%83/">
+              Zephyr V4.2.0 发布
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2025-07-19T10:37:08&#43;08:00">
+                  2025-07-19
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：3 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/zephyr/">Zephyr</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>Zephyr v4.2.0 如期在 2025.7.18 发布，该版本支持截止日期为 2026.3.18。</p>
+<ul>
+<li>Release 文件
+<a href="https://github.com/zephyrproject-rtos/zephyr/releases/tag/v4.2.0"  class="external-link" target="_blank" rel="noopener">https://github.com/zephyrproject-rtos/zephyr/releases/tag/v4.2.0</a></li>
+<li>Relase Notes
+<a href="https://docs.zephyrproject.org/latest/releases/release-notes-4.2.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/releases/release-notes-4.2.html</a></li>
+<li>Release Blog
+<a href="https://www.zephyrproject.org/zephyr-rtos-4-2-now-available-introduces-renesas-rx-support-usb-video-class-and-more/"  class="external-link" target="_blank" rel="noopener">https://www.zephyrproject.org/zephyr-rtos-4-2-now-available-introduces-renesas-rx-support-usb-video-class-and-more/</a></li>
+<li>迁移指南（从 4.1.0 迁移到 4.2.0)
+<a href="https://docs.zephyrproject.org/latest/releases/migration-guide-4.2.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/releases/migration-guide-4.2.html</a></li>
+<li>配套视频
+<a href="https://www.youtube.com/watch?v=25xrHzeaw5w"  class="external-link" target="_blank" rel="noopener">https://www.youtube.com/watch?v=25xrHzeaw5w</a></li>
+</ul>
+<p>官方 Release 博客详细概述 v4.2.0 新功能和亮点的摘要，Release note 可以找到细节，视频对重大变化进行说明和新功能演示，本文一二级标题列出主要更新内容，正文文字列出个人关注的内容。</p>
+<h2 id="重大变化">
+  重大变化
+  <a class="heading-link" href="#%e9%87%8d%e5%a4%a7%e5%8f%98%e5%8c%96">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<ul>
+<li>加入 Renesas RX 架构支持</li>
+<li>新增 USB Video Class 驱动</li>
+<li>在 Twister 中引入 Power Harness 测试，使用硬件电源监视器执行自动数据收集和分析，用于电流检测与结果验证</li>
+<li>全面支持 MQTT 5.0</li>
+<li>蓝牙协议栈中新增加 HFP/AG/HF</li>
+<li>zbus API 到 1.0.0，API 状态已稳定</li>
+<li>新增 96 个主板和 22 个扩展板</li>
+</ul>
+<h2 id="内容摘要">
+  内容摘要
+  <a class="heading-link" href="#%e5%86%85%e5%ae%b9%e6%91%98%e8%a6%81">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="修补漏洞">
+  修补漏洞
+  <a class="heading-link" href="#%e4%bf%ae%e8%a1%a5%e6%bc%8f%e6%b4%9e">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>详细的说明可以在 <a href="https://docs.zephyrproject.org/latest/security/vulnerabilities.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/security/vulnerabilities.html</a> 找到</p>
+<ul>
+<li>CVE 2025-27809 TLS 客户端可能会无意中跳过服务器身份验证</li>
+<li>CVE 2025-27810 TLS 握手过程中潜在的身份验证绕过</li>
+<li>CVE 2025-2962 <code>dns_copy_qname</code> 中有无限循环</li>
+<li>CVE 2025-52496 AESNI 中有竞争发生</li>
+<li>CVE 2025-52497 解析 PEM encrypted 资料时堆读取不足</li>
+<li>CVE 2025-49600 LMS 验证中未检查返回值可导致绕过签名</li>
+<li>CVE 2025-49601 <code>mbedtls_lms_import_public_key()</code>读取越界</li>
+<li>CVE 2025-49087 Timing side-channel in block cipher decryption with PKCS#7 padding</li>
+<li>CVE 2025-48965 使用 mbedtls_asn1_store_named_data() 后出现空指针取消引用</li>
+<li>CVE 2025-47917 Misleading memory management in mbedtls_x509_string_to_names()</li>
+<li>CVE 2025-7403: 2025-09-05 解禁</li>
+</ul>
+<h3 id="api-变化">
+  API 变化
+  <a class="heading-link" href="#api-%e5%8f%98%e5%8c%96">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>删除</p>
+<ul>
+<li>删除已弃用的 net_buf_put() 和 net_buf_get() API 函数</li>
+<li>删除已弃用的 include/zephyr/net/buf.h 头文件</li>
+<li>移除 &ndash;disable-unrecognized-section-test Twister 选项。该选项已成为默认行为</li>
+<li>删除已弃用的 kscan 子系统</li>
+<li>删除 meas,ms5837 并替换为 meas,ms5837-30ba 和 meas,ms5837-02ba</li>
+<li>从 video_driver_api 中删除 get_ctrl 驱动程序 API</li>
+<li>删除 CONFIG_I3C_USE_GROUP_ADDR 和对 I3C 设备组地址的支持</li>
+</ul>
+<p>弃用</p>
+<ul>
+<li>CONFIG_SCHED_DUMB 和 CONFIG_WAITQ_DUMB 弃用。请用 CONFIG_SCHED_SIMPLE 和 CONFIG_WAITQ_SIMPLE 替代</li>
+<li>CONFIG_LWM2M_ENGINE_MESSAGE_HEADER_SIZE 弃用。 标头大小应包含在消息大小中，使用 CONFIG_LWM2M_COAP_MAX_MSG_SIZE</li>
+<li>TLS 凭证类型 TLS_CREDENTIAL_SERVER_CERTIFICATE 弃用，用 TLS_CREDENTIAL_PUBLIC_CERTIFICATE 替代</li>
+<li>arduino_uno_r4_minima 和 arduino_uno_r4_wifi 开发板弃用，用 arduino_uno_r4 开发板替代</li>
+<li>esp32c6_devkitc 板目标弃用，替换为 esp32c6_devkitc/esp32c6/hpcore</li>
+<li>xiao_esp32c6 板目标已被弃，替换为 xiao_esp32c6/esp32c6/hpcore</li>
+<li>CONFIG_HAWKBIT_DDI_NO_SECURITY 弃用，hawkBit 服务器已不再支持匿名身份验证</li>
+<li>CONFIG_BT_CONN_TX_MAX 弃用。与 CONFIG_BT_BUF_ACL_TX_COUNT 选项保持一致</li>
+<li>已弃用的 CONFIG_CRYPTO_TINYCRYPT_SHIM 被移除</li>
+<li>已弃用项 CONFIG_BT_MESH_USES_TINYCRYPT 被删除。使用 CONFIG_BT_MESH_USES_MBEDTLS_PSA 或 CONFIG_BT_MESH_USES_TFM_PSA</li>
+</ul>
+<p>稳定版本 API 变更</p>
+<ul>
+<li>net_mgmt_request_handler_t 从 uint32_t 更改为 uint64_t</li>
+</ul>
+<p>新增加</p>
+<ul>
+<li>架构
+<ul>
+<li>移除 NIOS2 架构</li>
+<li><code>ARCH_HAS_VECTOR_TABLE_RELOCATION</code></li>
+</ul>
+</li>
+<li>蓝牙：涉及音频，Host</li>
+<li>构建系统
+<ul>
+<li>SB_CONFIG_MCUBOOT_MODE_SINGLE_APP_RAM_LOAD 单应用程序 RAM 加载</li>
+<li>支持 load image 设置和选择</li>
+</ul>
+</li>
+<li>Counter: 新增 counter_reset()</li>
+<li>调试
+<ul>
+<li>coredump
+<ul>
+<li>当选择 CONFIG_DEBUG_COREDUMP_MEMORY_DUMP_MIN 时，默认情况下为 ARM Cortex M 启用 CONFIG_DEBUG_COREDUMP_THREAD_STACK_TOP</li>
+<li>CONFIG_DEBUG_COREDUMP_BACKEND_IN_MEMORY</li>
+<li>CONFIG_DEBUG_COREDUMP_BACKEND_IN_MEMORY_SIZE</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>Display
+<ul>
+<li>标准化清除显示内容 API:display_clear()</li>
+<li>CFB 可通过 cfb_draw_circle() 绘制圆圈</li>
+</ul>
+</li>
+<li>I2C
+<ul>
+<li>i2c_configure_dt().</li>
+<li>i2c_configure_dt()</li>
+<li>I2C_DEVICE_DT_DEINIT_DEFINE</li>
+<li>I2C_DEVICE_DT_INST_DEINIT_DEFINE</li>
+</ul>
+</li>
+<li>I3C
+<ul>
+<li>CONFIG_I3C_MODE</li>
+<li>CONFIG_I3C_CONTROLLER_ROLE_ONLY</li>
+<li>CONFIG_I3C_TARGET_ROLE_ONLY</li>
+<li>CONFIG_I3C_DUAL_ROLE</li>
+</ul>
+</li>
+<li>Kernel
+<ul>
+<li>K_TIMEOUT_ABS_SEC</li>
+<li>timespec_add()</li>
+<li>timespec_compare()</li>
+<li>timespec_equal()</li>
+<li>timespec_is_valid()</li>
+<li>timespec_negate()</li>
+<li>timespec_normalize()</li>
+<li>timespec_from_timeout()</li>
+<li>timespec_to_timeout()</li>
+<li>k_heap_array_get()</li>
+</ul>
+</li>
+<li>LVGL
+<ul>
+<li>更新到 v9.3</li>
+<li>支持多屏同时显示，支持输入设备和显示器绑定</li>
+<li>SSD1327、SSD1320、SSD1322 和 ST75256 等显示器添加 L8/Y8 像素格式支持</li>
+<li>CONFIG_LV_Z_COLOR_MONO_HW_INVERSION</li>
+</ul>
+</li>
+<li>LoRaWAN： lorawan_request_link_check()</li>
+<li>Management
+<ul>
+<li>CONFIG_MCUBOOT_BOOTLOADER_MODE_FIRMWARE_UPDATER</li>
+<li>CONFIG_MCUMGR_GRP_OS_RESET_BOOT_MODE</li>
+</ul>
+</li>
+<li>网络：涉及 Coap，DHCPv4，DNS，HTTP，IPv4，LwM2M，MQTT，OpenThread，SNTP, Sockets, WiFi,zperf</li>
+<li>PCIe:CONFIG_NVME_PRP_PAGE_SIZE</li>
+<li>电源管理</li>
+<li>传感器
+<ul>
+<li>sensor_value_to_deci()</li>
+<li>sensor_value_to_centi()</li>
+</ul>
+</li>
+<li>步进电机：stepper_stop()</li>
+<li>Storage：flash_area_copy()</li>
+<li>Sys
+<ul>
+<li>util_eq()</li>
+<li>util_memeq()</li>
+<li>sys_clock_gettime()</li>
+<li>sys_clock_settime()</li>
+<li>sys_clock_nanosleep()</li>
+</ul>
+</li>
+<li>USB:uvc_set_video_dev()</li>
+<li>UpdateHub:updatehub_report_error()</li>
+<li>Video: 改动了 API 和结构体，添加了软件视频生成器</li>
+<li>ZBus
+<ul>
+<li>API 发布 1.0.0 版本，已稳定</li>
+<li>runtime 观察者可以静态/动态分配内存</li>
+<li>增加一些配置项</li>
+</ul>
+</li>
+</ul>
+<h3 id="主板--扩展板">
+  主板 &amp; 扩展板
+  <a class="heading-link" href="#%e4%b8%bb%e6%9d%bf--%e6%89%a9%e5%b1%95%e6%9d%bf">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>新增 96 个主板和 22 个扩展板，详见 release note。
+国产芯片的有：</p>
+<ul>
+<li>
+<p>乐鑫 ESP32x:</p>
+<ul>
+<li>Adafruit x6
+<ul>
+<li>adafruit_feather_esp32s2</li>
+<li>adafruit_feather_esp32s2_tft</li>
+<li>adafruit_feather_esp32s2_tft_reverse</li>
+<li>adafruit_feather_esp32s3</li>
+<li>adafruit_feather_esp32s3_tft</li>
+<li>adafruit_feather_esp32s3_tft_reverse</li>
+</ul>
+</li>
+<li>乐鑫 x1  esp32_devkitc</li>
+<li>Lilygo x4
+<ul>
+<li>tdongle_s3</li>
+<li>ttgo_tbeam</li>
+<li>ttgo_toiplus</li>
+<li>twatch_s3</li>
+</ul>
+</li>
+<li>M5Stack x1 m5stack_fire</li>
+<li>微雪 x1  esp32s3_matrix</li>
+</ul>
+</li>
+<li>
+<p>博流 BL60X</p>
+<ul>
+<li>安信可 x1  ai_wb2_12f</li>
+<li>博流 x1  bl604e_iot_dvk</li>
+<li>四博智联 x1  dt_bl10_devkit</li>
+</ul>
+</li>
+<li>
+<p>沁恒 CH32V</p>
+<ul>
+<li>WeAct Studio x1  bluepillplus_ch32v203</li>
+<li>沁恒 x4
+<ul>
+<li>ch32v003f4p6_dev_board</li>
+<li>ch32v006evt</li>
+<li>ch32v303vct6_evt</li>
+<li>linkw</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3 id="驱动">
+  驱动
+  <a class="heading-link" href="#%e9%a9%b1%e5%8a%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>涉及多个驱动，详见 release note。</p>
+<h3 id="实例">
+  实例
+  <a class="heading-link" href="#%e5%ae%9e%e4%be%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>新增 34 个实例，详见 release note。</p>
+<h3 id="其它显著的变化">
+  其它显著的变化
+  <a class="heading-link" href="#%e5%85%b6%e5%ae%83%e6%98%be%e8%91%97%e7%9a%84%e5%8f%98%e5%8c%96">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<ul>
+<li>添加对 Armv8.1-M MPU 的 PXN（Privileged Execute Never）属性的支持</li>
+<li>Mbed TLS 从 3.6.2 更新至 3.6.4</li>
+<li>TF-M 从 2.1.1 更新至 2.1.2</li>
+<li>更新所有带有外部 I2C 连接器（Qwiic、Stemma、Grove 等）的开发板，可以使用 zephyr_i2c 标签</li>
+</ul>
+
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%87%8d%e5%a4%a7%e5%8f%98%e5%8c%96">重大变化</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-内容摘要" aria-label="展开「内容摘要」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%86%85%e5%ae%b9%e6%91%98%e8%a6%81">内容摘要</a>
+    </div>
+    <ul id="toc-内容摘要">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%bf%ae%e8%a1%a5%e6%bc%8f%e6%b4%9e">修补漏洞</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#api-%e5%8f%98%e5%8c%96">API 变化</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%b8%bb%e6%9d%bf--%e6%89%a9%e5%b1%95%e6%9d%bf">主板 &amp; 扩展板</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%a9%b1%e5%8a%a8">驱动</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%ae%9e%e4%be%8b">实例</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%85%b6%e5%ae%83%e6%98%be%e8%91%97%e7%9a%84%e5%8f%98%e5%8c%96">其它显著的变化</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2025-05-24</span>
+      <a href="/zephyr/%E4%BD%BF%E7%94%A8percepio-view%E8%B7%9F%E8%B8%AAzephyr/">Zephyr tracing 系统--3 使用 Percepio View 跟踪 Zephyr</a>
+    </li>
+    <li>
+      <span class="date">2025-03-10</span>
+      <a href="/zephyr/zephyr-v4.1.0%E5%8F%91%E5%B8%83/">Zephyr V4.1.0 发布</a>
+    </li>
+    <li>
+      <span class="date">2025-03-07</span>
+      <a href="/zephyr/zephyr%E8%AE%BE%E5%A4%87%E5%88%9D%E5%A7%8B%E5%8C%96%E7%AD%89%E7%BA%A7/">Zephyr 设备初始化顺序</a>
+    </li>
+    <li>
+      <span class="date">2025-02-09</span>
+      <a href="/zephyr/zephyr-%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E4%B8%8E%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E5%AE%9E%E4%BE%8B/">Zephyr 设备驱动与设备驱动实例</a>
+    </li>
+    <li>
+      <span class="date">2025-02-05</span>
+      <a href="/zephyr/zephyr-%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E4%B8%8E%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E5%AE%9E%E7%8E%B0/">Zephyr 设备驱动与设备驱动实现</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

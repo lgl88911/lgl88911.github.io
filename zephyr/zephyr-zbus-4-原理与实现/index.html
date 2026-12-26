@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr zbus - 4 原理与实现 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="- zephyr">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr zbus - 4 原理与实现">
+  <meta name="twitter:description" content="- zephyr">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr-zbus-4-%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E7%8E%B0/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr zbus - 4 原理与实现">
+  <meta property="og:description" content="- zephyr">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2023-05-12T16:44:10+08:00">
+    <meta property="article:modified_time" content="2023-05-12T16:44:10+08:00">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr-zbus-4-%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E7%8E%B0/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2023-05-12T08:44:10" data-pagefind-meta="date:2023-05-12"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr-zbus-4-%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E7%8E%B0/">
+              Zephyr zbus - 4 原理与实现
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2023-05-12T16:44:10&#43;08:00">
+                  2023-05-12
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：9 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            
+          </div>
+        
+      </header>
+
+      <ul>
+<li>zephyr
+<ul>
+<li>zbus</li>
+<li>v3.3.0</li>
+</ul>
+</li>
+</ul>
+<p>本文分析说明zbus实现原理。</p>
+<h2 id="架构说明">
+  架构说明
+  <a class="heading-link" href="#%e6%9e%b6%e6%9e%84%e8%af%b4%e6%98%8e">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>从逻辑架构上看zbus包括下面三个部分：</p>
+<ul>
+<li>通道：由唯一标识符、控制数据和消息三者组成</li>
+<li>VDED(Virtual Distributed Event Dispatcher)虚拟分布式事件调度器: 负责向观察者发送通知.VDED的执行逻辑在发布者的线程中，这可以看作是总线在分布式执行。当线程发布消息到通道时，也会通知观察者。</li>
+<li>订阅者线程和监听者回调接收来自总线的通知。
+下图是官方提供的zbus的内部细节图如下：</li>
+</ul>
+<p><img src="/zephyr/zephyr-zbus-4-%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E7%8E%B0/zbus_arch_hu_5a53064e5a8a2d62.webp"
+       srcset="/zephyr/zephyr-zbus-4-%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E7%8E%B0/zbus_arch_hu_1a87dd09c6818daf.webp 480w, /zephyr/zephyr-zbus-4-%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E7%8E%B0/zbus_arch_hu_5a53064e5a8a2d62.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="396"
+       alt="zbus 内部实现细节图"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<p>发布者将消息丢到zbus的通道内，监听者的callback在发布者线程中执行，同时通知订阅者线程通道内有消息。
+订阅者线程在字节的上下文接收消息，并处理。</p>
+<p>zbus的代码在<code>zephyr/subsys/zbus/</code>下， 头文件和管理结构在<code>zephyr/include/zephyr/zbus/zbus.h</code></p>
+<pre tabindex="0"><code>.
+├── CMakeLists.txt
+├── Kconfig
+├── zbus.c          //zbus基本功能/架构实现
+├── zbus.ld
+├── zbus_iterable_sections.c    //zbus遍历器实现
+└── zbus_runtime_observers.c    //zbus运行时观察者实现
+</code></pre><h2 id="实现分析">
+  实现分析
+  <a class="heading-link" href="#%e5%ae%9e%e7%8e%b0%e5%88%86%e6%9e%90">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="观察者">
+  观察者
+  <a class="heading-link" href="#%e8%a7%82%e5%af%9f%e8%80%85">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>struct zbus_observer {
+#if defined(CONFIG_ZBUS_OBSERVER_NAME) || defined(<strong>DOXYGEN</strong>)
+/** 观察者名称. <em>/
+const char <em>const name;
+#endif
+/</em></em> 观察者启用标记. <em>/
+bool enabled;
+/</em>* 观察者消息队列. 发布者通过该队列通知订阅者*/
+struct k_msgq *const queue;</p>
+<pre><code>/** 观察者回调. 发布者调用该监听者callback. */
+void (*const callback)(const struct zbus_channel *chan);
+</code></pre>
+<p>};
+观察者有订阅者和监听者两种：</p>
+<h4 id="订阅者">
+  订阅者
+  <a class="heading-link" href="#%e8%ae%a2%e9%98%85%e8%80%85">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>订阅者由下面宏进行定义，静态定义了一个消息队列和一个<code>struct zbus_obsserver</code>结构体变量，并用消息队列初始化该<code>struct zbus_obsserver</code>，对于订阅者来说不需要<code>callback</code></p>
+<pre tabindex="0"><code>#define ZBUS_SUBSCRIBER_DEFINE(_name, _queue_size)                                                 \
+    //定义定义订阅者用的消息列的
+	K_MSGQ_DEFINE(_zbus_observer_queue_##_name, sizeof(const struct zbus_channel *),           \
+		      _queue_size, sizeof(const struct zbus_channel *));                           \
+    //定义struct zbus_observer结构体变量，并对齐进行初始化
+	_ZBUS_STRUCT_DECLARE(zbus_observer,                                                        \
+			     _name) = {ZBUS_OBSERVER_NAME_INIT(_name) /* Name field */             \
+					       .enabled = true,                                    \
+				       .queue = &amp;_zbus_observer_queue_##_name, .callback = NULL}
+</code></pre><p>因此当定义如下一个订阅者时</p>
+<pre tabindex="0"><code>ZBUS_SUBSCRIBER_DEFINE(test_obs, 4);
+</code></pre><p>得到的是如下结构体，它有一个大小为4的消息队列</p>
+<pre tabindex="0"><code>struct zbus_observer test_obs = {
+    .name = &#34;test_obs&#34;,
+    .enable = true
+    .queue = &amp;_zbus_observer_queue_test_name,
+    .callback = NULL
+}
+</code></pre><h4 id="监听者">
+  监听者
+  <a class="heading-link" href="#%e7%9b%91%e5%90%ac%e8%80%85">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>监听者由下面宏定义, 它也是一个<code>struct zbus_observer</code>结构体变量，相反的是它没有消息队列，只有一个<code>callback</code></p>
+<pre tabindex="0"><code>#define ZBUS_LISTENER_DEFINE(_name, _cb)                                                           \
+	_ZBUS_STRUCT_DECLARE(zbus_observer,                                                        \
+			     _name) = {ZBUS_OBSERVER_NAME_INIT(_name) /* Name field */             \
+					       .enabled = true,                                    \
+				       .queue = NULL, .callback = (_cb)}
+</code></pre><p>因此当定义如下一个监听者时</p>
+<pre tabindex="0"><code>ZBUS_LISTENER_DEFINE(test_lis, test_listener_cb);
+</code></pre><p>得到的是</p>
+<pre tabindex="0"><code>struct zbus_observer test_lis = {
+    .name = &#34;test_lis&#34;,
+    .enable = true
+    .queue = NULL,
+    .callback = test_listener_cb
+}
+</code></pre><p>从上面分析可以看到，订阅者和监听者同属于订阅者，使用相同的数据结构，因此在定义是不等使用相同的名称。</p>
+<h3 id="通道">
+  通道
+  <a class="heading-link" href="#%e9%80%9a%e9%81%93">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>通道的的定义如下</p>
+<pre tabindex="0"><code>struct zbus_channel {
+#if defined(CONFIG_ZBUS_CHANNEL_NAME) || defined(__DOXYGEN__)
+	/** 通道名. */
+	const char *const name;
+#endif
+	/** 通道的消息大小，和消息结构体一致. */
+	const uint16_t message_size;
+
+	/** 用户自定义数据*/
+	void *const user_data;
+
+	/** 消息引用，指向实际贡献内存区域的消息 */
+	void *const message;
+
+	/** 消息验证器函数，返回false表示验证失败，如果为NULL表示不需要验证 */
+	bool (*const validator)(const void *msg, size_t msg_size);
+
+	/**	通道访问锁 */
+	struct k_mutex *mutex;
+#if (CONFIG_ZBUS_RUNTIME_OBSERVERS_POOL_SIZE &gt; 0) || defined(__DOXYGEN__)
+	/** 运行时订阅者链表*/
+	sys_slist_t *runtime_observers;
+#endif /* CONFIG_ZBUS_RUNTIME_OBSERVERS_POOL_SIZE  */
+
+	/** 静态定义订阅者数组指针/
+	const struct zbus_observer *const *observers;
+};
+</code></pre><p>定义通道使用下面宏</p>
+<pre tabindex="0"><code>#define ZBUS_CHAN_DEFINE(_name, _type, _validator, _user_data, _observers, _init_val)        \
+	static _type _CONCAT(_zbus_message_, _name) = _init_val;       //定义消息共享内存                      \
+	static K_MUTEX_DEFINE(_CONCAT(_zbus_mutex_, _name)); //定义通道锁                                \
+	ZBUS_RUNTIME_OBSERVERS_LIST_DECL(_CONCAT(_runtime_observers_, _name));     //定义运行时订阅者链表          \
+	FOR_EACH_NONEMPTY_TERM(_ZBUS_OBS_EXTERN, (;), _observers)  //订阅者可能和通道不在同一个文件定义，因此外部引用订阅者                       \
+    //定义一个订阅者数组，将所有订阅者加入到数组中
+	static const struct zbus_observer *const _CONCAT(_zbus_observers_, _name)[] = {      \
+	FOR_EACH_NONEMPTY_TERM(ZBUS_REF, (,), _observers) NULL};                             \
+
+    //定义通道结构体变量`struct zbus_channel`
+	const _ZBUS_STRUCT_DECLARE(zbus_channel, _name) = {                                  \
+		ZBUS_CHANNEL_NAME_INIT(_name)		       /* 通道名称 */                    \
+		.message_size = sizeof(_type),	               /* 通道消息大小 */            \
+		.user_data = _user_data,		       /* 用户数据 */               \
+		.message = &amp;_CONCAT(_zbus_message_, _name),    /* 指向消息共享内存 */\
+		.validator = (_validator),		       /* 验证器函数 */      \
+		.mutex = &amp;_CONCAT(_zbus_mutex_, _name),	       /* 初始化通道锁 */         \
+		ZBUS_RUNTIME_OBSERVERS_LIST_INIT(                                            \
+			_CONCAT(_runtime_observers_, _name))   /* 初始化运行时订阅者链表 */   \
+		.observers = _CONCAT(_zbus_observers_, _name)} /* 静态订阅者数组 */
+</code></pre><p>当定义如下一个通道时</p>
+<pre tabindex="0"><code>struct test_msg{
+	int x,
+	int y
+};
+
+static bool test_chan_validator(const void *msg, size_t msg_size)
+{
+	return true;
+}
+ZBUS_CHAN_DEFINE(test_chan,
+                struct test_msg,
+				test_chan_validator,
+				test_user_data,
+				ZBUS_OBSERVERS(test_obs, test_lis),
+				{.x=0, .y=0}
+				);
+</code></pre><p>得到的是</p>
+<pre tabindex="0"><code>static struct test_msg _zbus_message_test_chan = {.x=0, .y=0};
+static K_MUTEX_DEFINE(_zbus_mutex_test_chan);
+static sys_slist_t _runtime_observers_test_chan;
+extern struct zbus_observer test_obs;
+extern struct zbus_observer test_lis;
+static const struct zbus_observer *const _zbus_observers_test_chan[]={
+	&amp;test_obs,
+	&amp;test_lis,
+	NULL
+};
+struct zbus_channel test_chan = {
+		.name = &#34;test_chan&#34;
+		.message_size = sizeof(struct test_msg),
+		.user_data = test_user_data,
+		.message = &amp;_zbus_message_test_chan,
+		.validator = (test_chan_validator),
+		.mutex = &amp;_zbus_mutex_test_chan,
+		.runtime_observers = &amp;_runtime_observers_test_chan,
+		.observers = _zbus_observers_test_chan}
+}
+</code></pre><h3 id="发布消息">
+  发布消息
+  <a class="heading-link" href="#%e5%8f%91%e5%b8%83%e6%b6%88%e6%81%af">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>使用<code>zbus_chan_pub</code>发布消息，具体流程如下分析</p>
+<pre tabindex="0"><code>int zbus_chan_pub(const struct zbus_channel *chan, const void *msg, k_timeout_t timeout)
+{
+	int err;
+	uint64_t end_ticks = sys_clock_timeout_end_calc(timeout);
+
+	//不能在ISR中执行
+	_ZBUS_ASSERT(!k_is_in_isr(), &#34;zbus cannot be used inside ISRs&#34;);
+	_ZBUS_ASSERT(chan != NULL, &#34;chan is required&#34;);
+	_ZBUS_ASSERT(msg != NULL, &#34;msg is required&#34;);
+
+	//执行验证器，验证消息
+	if (chan-&gt;validator != NULL &amp;&amp; !chan-&gt;validator(msg, chan-&gt;message_size)) {
+		return -ENOMSG;
+	}
+
+	//通道上锁
+	err = k_mutex_lock(chan-&gt;mutex, timeout);
+	if (err) {
+		return err;
+	}
+
+	//将消息拷贝到共享消息内存中
+	memcpy(chan-&gt;message, msg, chan-&gt;message_size);
+
+	//通知观察者处理
+	err = _zbus_notify_observers(chan, end_ticks);
+
+	//通道解锁
+	k_mutex_unlock(chan-&gt;mutex);
+
+	return err;
+}
+
+static int _zbus_notify_observers(const struct zbus_channel *chan, uint64_t end_ticks)
+{
+	int last_error = 0, err;
+	//遍历静态观察者列表，如果是监听者，调用监听者回调
+	for (const struct zbus_observer *const *obs = chan-&gt;observers; *obs != NULL; ++obs) {
+		//订阅者没有被禁用的情况下，进行回调
+		if ((*obs)-&gt;enabled &amp;&amp; ((*obs)-&gt;callback != NULL)) {
+			(*obs)-&gt;callback(chan);
+		}
+	}
+
+//处理动态监听者，后文说明
+#if CONFIG_ZBUS_RUNTIME_OBSERVERS_POOL_SIZE &gt; 0
+	_zbus_notify_runtime_listeners(chan);
+#endif /* CONFIG_ZBUS_RUNTIME_OBSERVERS_POOL_SIZE */
+
+	//遍历静态观察者列表，通知订阅者
+	for (const struct zbus_observer *const *obs = chan-&gt;observers; *obs != NULL; ++obs) {
+		//订阅者没有被禁用的情况下，进行通知
+		if ((*obs)-&gt;enabled &amp;&amp; ((*obs)-&gt;queue != NULL)) {
+			//通过订阅者的消息列队将通道结构发送过去
+			err = k_msgq_put((*obs)-&gt;queue, &amp;chan, _zbus_timeout_remainder(end_ticks));
+			_ZBUS_ASSERT(err == 0, &#34;could not deliver notification to observer %s.&#34;,
+				     _ZBUS_OBS_NAME(*obs));
+			if (err) {
+				LOG_ERR(&#34;Observer %s at %p could not be notified. Error code %d&#34;,
+					_ZBUS_OBS_NAME(*obs), *obs, err);
+				last_error = err;
+			}
+		}
+	}
+
+//处理动态订阅者，后文说明
+#if CONFIG_ZBUS_RUNTIME_OBSERVERS_POOL_SIZE &gt; 0
+	err = _zbus_notify_runtime_subscribers(chan, end_ticks);
+	if (err) {
+		last_error = err;
+	}
+#endif /* CONFIG_ZBUS_RUNTIME_OBSERVERS_POOL_SIZE */
+	return last_error;
+}
+</code></pre><p>发布消息总结如下：</p>
+<ol>
+<li>不能在ISR中执行，因为使用了<code>k_mutex_lock</code></li>
+<li>消息会被拷贝到通道的共享内存中</li>
+<li>通道上监听器处理时通道被上锁，其它发布者只能等待</li>
+<li>一个消息的处理顺序是：静态监听者处理-&gt;通知静态订阅者-&gt;动态监听者处理-&gt;通知动态订阅者</li>
+<li>在发布消息的线程中执行监听者的回调函数</li>
+</ol>
+<h3 id="订阅消息">
+  订阅消息
+  <a class="heading-link" href="#%e8%ae%a2%e9%98%85%e6%b6%88%e6%81%af">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>订阅者使用<code>zbus_sub_wait</code>等待发布者通知</p>
+<pre tabindex="0"><code>int zbus_sub_wait(const struct zbus_observer *sub, const struct zbus_channel **chan,
+		  k_timeout_t timeout)
+{
+	//ISR中不能等待消息
+	_ZBUS_ASSERT(!k_is_in_isr(), &#34;zbus cannot be used inside ISRs&#34;);
+	_ZBUS_ASSERT(sub != NULL, &#34;sub is required&#34;);
+	_ZBUS_ASSERT(chan != NULL, &#34;chan is required&#34;);
+
+	if (sub-&gt;queue == NULL) {
+		return -EINVAL;
+	}
+
+	//通过订阅者的消息队列等待
+	return k_msgq_get(sub-&gt;queue, chan, timeout);
+}
+</code></pre><p>当订阅者的消息队列中通知时使用<code>zbus_chan_read</code>读消息</p>
+<pre tabindex="0"><code>int zbus_chan_read(const struct zbus_channel *chan, void *msg, k_timeout_t timeout)
+{
+	int err;
+	//ISR中不能读消息
+	_ZBUS_ASSERT(!k_is_in_isr(), &#34;zbus cannot be used inside ISRs&#34;);
+	_ZBUS_ASSERT(chan != NULL, &#34;chan is required&#34;);
+	_ZBUS_ASSERT(msg != NULL, &#34;msg is required&#34;);
+
+	//通道上锁
+	err = k_mutex_lock(chan-&gt;mutex, timeout);
+	if (err) {
+		return err;
+	}
+	//从通道内的消息共享内存中将消息拷贝出来
+	memcpy(msg, chan-&gt;message, chan-&gt;message_size);
+
+	//通道解锁
+	return k_mutex_unlock(chan-&gt;mutex);
+}
+</code></pre><p>订阅收消息总结如下：</p>
+<ul>
+<li>不能在ISR中等待和读取消息，因为这二者的实现分别使用了<code>k_msgq_get</code>和<code>k_mutex_lock</code>进行等待</li>
+<li>在<code>zbus_chan_read</code>读取通道时，通道会被上锁</li>
+</ul>
+<h3 id="动态观察者">
+  动态观察者
+  <a class="heading-link" href="#%e5%8a%a8%e6%80%81%e8%a7%82%e5%af%9f%e8%80%85">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>在配置了<code>CONFIG_ZBUS_RUNTIME_OBSERVERS_POOL_SIZE</code>后zbus允许将观察者动态的加入到通道内，该部分具体的实现代码在<code>zephyr/subsys/zbus/zbus_runtime_observers.c</code>，首先定义一个slab内存池<code>_zbus_runtime_obs_pool</code>，其大小决定了同时允许多少个动态观察者加入到通道中</p>
+<pre tabindex="0"><code>K_MEM_SLAB_DEFINE_STATIC(_zbus_runtime_obs_pool, sizeof(struct zbus_observer_node),
+			 CONFIG_ZBUS_RUNTIME_OBSERVERS_POOL_SIZE, 4);
+</code></pre><h4 id="添加观察者到通道">
+  添加观察者到通道
+  <a class="heading-link" href="#%e6%b7%bb%e5%8a%a0%e8%a7%82%e5%af%9f%e8%80%85%e5%88%b0%e9%80%9a%e9%81%93">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>使用<code>zbus_chan_add_obs</code>将观察者加入到通道中</p>
+<pre tabindex="0"><code>int zbus_chan_add_obs(const struct zbus_channel *chan, const struct zbus_observer *obs,
+		      k_timeout_t timeout)
+{
+	int err;
+	struct zbus_observer_node *obs_nd, *tmp;
+	uint64_t end_ticks = sys_clock_timeout_end_calc(timeout);
+
+	//不能再ISR中添加
+	_ZBUS_ASSERT(!k_is_in_isr(), &#34;ISR blocked&#34;);
+	_ZBUS_ASSERT(chan != NULL, &#34;chan is required&#34;);
+	_ZBUS_ASSERT(obs != NULL, &#34;obs is required&#34;);
+
+	//如果被添加观察者已经是静态观察者，就不能再添加
+	for (const struct zbus_observer *const *static_obs = chan-&gt;observers; *static_obs != NULL;
+	     ++static_obs) {
+		if (*static_obs == obs) {
+			return -EEXIST;
+		}
+	}
+
+	//通道上锁
+	err = k_mutex_lock(chan-&gt;mutex, timeout);
+	if (err) {
+		return err;
+	}
+
+	//如果该观察者已经被加入到该通道，就不能再添加
+	SYS_SLIST_FOR_EACH_CONTAINER_SAFE(chan-&gt;runtime_observers, obs_nd, tmp, node) {
+		if (obs_nd-&gt;obs == obs) {
+			k_mutex_unlock(chan-&gt;mutex);
+
+			return -EALREADY;
+		}
+	}
+
+	//从观察者节点池中分配一个节点`struct zbus_observer_node`用于保存观察者信息
+	err = k_mem_slab_alloc(&amp;_zbus_runtime_obs_pool, (void **)&amp;obs_nd,
+			       _zbus_timeout_remainder(end_ticks));
+
+	if (err) {
+		LOG_ERR(&#34;Could not allocate memory on runtime observers pool\n&#34;);
+
+		k_mutex_unlock(chan-&gt;mutex);
+
+		return err;
+	}
+
+	obs_nd-&gt;obs = obs;
+
+	//将观察者节点加入到运行时观察者动态链表
+	sys_slist_append(chan-&gt;runtime_observers, &amp;obs_nd-&gt;node);
+
+	//通道解锁
+	k_mutex_unlock(chan-&gt;mutex);
+
+	return 0;
+}
+</code></pre><h4 id="从通道移除观察者">
+  从通道移除观察者
+  <a class="heading-link" href="#%e4%bb%8e%e9%80%9a%e9%81%93%e7%a7%bb%e9%99%a4%e8%a7%82%e5%af%9f%e8%80%85">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>使用<code>zbus_chan_rm_obs</code>将观察者从通道中移除</p>
+<pre tabindex="0"><code>int zbus_chan_rm_obs(const struct zbus_channel *chan, const struct zbus_observer *obs,
+		     k_timeout_t timeout)
+{
+	int err;
+	struct zbus_observer_node *obs_nd, *tmp;
+	struct zbus_observer_node *prev_obs_nd = NULL;
+	//不能再ISR中删除
+	_ZBUS_ASSERT(!k_is_in_isr(), &#34;ISR blocked&#34;);
+	_ZBUS_ASSERT(chan != NULL, &#34;chan is required&#34;);
+	_ZBUS_ASSERT(obs != NULL, &#34;obs is required&#34;);
+
+	//通道上锁
+	err = k_mutex_lock(chan-&gt;mutex, timeout);
+	if (err) {
+		return err;
+	}
+
+	//遍历通道的运行时观察者链表，如果有匹配到观察者，从链表中删除，并释放节点内存
+	SYS_SLIST_FOR_EACH_CONTAINER_SAFE(chan-&gt;runtime_observers, obs_nd, tmp, node) {
+		if (obs_nd-&gt;obs == obs) {
+			sys_slist_remove(chan-&gt;runtime_observers, &amp;prev_obs_nd-&gt;node,
+					 &amp;obs_nd-&gt;node);
+
+			k_mem_slab_free(&amp;_zbus_runtime_obs_pool, (void **)&amp;obs_nd);
+
+			k_mutex_unlock(chan-&gt;mutex);
+
+			return 0;
+		}
+
+		prev_obs_nd = obs_nd;
+	}
+	//通道解锁
+	k_mutex_unlock(chan-&gt;mutex);
+
+	return -ENODATA;
+}
+</code></pre><h4 id="动态观察者消息处理">
+  动态观察者消息处理
+  <a class="heading-link" href="#%e5%8a%a8%e6%80%81%e8%a7%82%e5%af%9f%e8%80%85%e6%b6%88%e6%81%af%e5%a4%84%e7%90%86">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>动态观察者的消息处理分别是：</p>
+<ul>
+<li>发布者的线程中处理动态监听者,<code>_zbus_notify_runtime_listeners</code></li>
+<li>发布者的线程中通过消息队列通知订阅者, <code>_zbus_notify_runtime_subscribers</code>
+二者的实现都是遍历动态观察者的链表取出观察者分别调用callback或是发送消息，具体代码不再列出。</li>
+</ul>
+<h2 id="弱点分析">
+  弱点分析
+  <a class="heading-link" href="#%e5%bc%b1%e7%82%b9%e5%88%86%e6%9e%90">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>下面借用Zephyr官方文档说明VDED的图例进行说明：</p>
+<p><img src="/zephyr/zephyr-zbus-4-%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E7%8E%B0/vded_module_hu_b78a5f350e153839.webp"
+       srcset="/zephyr/zephyr-zbus-4-%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E7%8E%B0/vded_module_hu_b78a5f350e153839.webp 429w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="429" height="257"
+       alt="VDED 中各模块的从属关系"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>为了说明VDED执行，上图例子中有四个线程，按优先级升序排列：T1，T2，T3和T4（最高优先级）；两个监听器L1和L2；以及通道A。L1、L2、T2、T3和T4观察通道A。</p>
+<p><img src="/zephyr/zephyr-zbus-4-%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E7%8E%B0/vded_flow_hu_5f4365dc1afecd4.webp"
+       srcset="/zephyr/zephyr-zbus-4-%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E7%8E%B0/vded_flow_hu_3534f2f4294c785e.webp 480w, /zephyr/zephyr-zbus-4-%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E7%8E%B0/vded_flow_hu_5f4365dc1afecd4.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="578"
+       alt="VDED 四个线程的执行时序"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>上图中a-i字母表示与VDED执行相关操作。X轴表示时间，Y轴表示线程的优先级。通道A的消息共享内存用对话框表示，每个通道只有一份。当T1发布消息到通道A时会按a-i的顺序发生下面动作：
+a. T1发布消息到通道A
+b. VDED过程开始，VDED对通道A进行上锁
+c. VDED将消息拷贝到通道A的消息共享内存中
+d,e. VDED执行L1和L2，回调中可以通过<code>zbus_chan_const_msg</code>对通道 A 的消息共享内存的直接常量引用
+f,g,h. VDED依次将通知消息推送到T2、T3和T4的队列中。线程在接收到通知后立即准备执行。由于T1还拿到通道锁T2,T3,T4将进入待处理状态。此时，T1线程会因为T4的等待发生优先级翻转，T1的优先级被升到和T4一样，这确保了T1将尽快完成VDED执行。
+i. VDED结束消息发布，解锁通道
+j,k 当通道A未被锁定时，最后优先级T4获取通道锁，进入CPU并开始执行，从通道A拷贝出消息，解锁，处理，并释放CPU。
+l,m,n 结合T3和T2按优先级依次从通道A读取数据，过程同T4
+对于上面的过程可以看出，通道中只有一个消息的共享内容，在<code>zbus_chan_pub</code>发布完后，通道的锁已经被释放，此时订阅者的线程并不一定会马上被调度，如果此时有更高优先级的线程向通道发布消息，原来通道中的消息将会被覆盖，这将导致老的消息丢失，而新的消息被收到两次。例如图中T5在此刻也发布了消息 共享内存中原来T1的消息将被覆盖，对此官方文档也有如下说明：</p>
+<blockquote>
+<p>Zbus always delivers the messages to the listeners. However, there are no message delivery guarantees for subscribers because zbus only sends the notification, but the message reading depends on the subscriber’s implementation. This is because channels have a mutex protected singleton objects for which message transfer is used. In other words, it can be seen as a single size queue where publishers always overwrite if queue is full.</p>
+</blockquote>
+<p>并给出了建议：</p>
+<ul>
+<li>Keep the listeners quick-as-possible (deal with them as ISRs). If some processing is needed, consider submitting a work to a work-queue;</li>
+<li>Try to give producers a high priority to avoid losses;</li>
+<li>Leave spare CPU for observers to consume data produced;</li>
+<li>Consider using message queues or pipes for intensive byte transfers.</li>
+</ul>
+<p>但这并不能解决前面提到T5这种更高优先级发布产生的问题，这只能要求消费者的优先级高于生产者才能避免。总结目前zbus的这种实现可能会导致的问题：</p>
+<ol>
+<li>发布者的消息丢失</li>
+<li>订阅者可能多次收到相同的消息内容</li>
+<li>订阅者和监听者观察到的消息不一致</li>
+<li>消息被覆盖时发布者不知道
+zbus的用户需要在一开始的设计就要关注单消息共享内存的限制，在流程或优先级上做仔细的设计，以上问题可能造成zbus的使用者困扰，也不利于zbus模块的封闭性，增加模块间解耦过程中额外的考虑。
+如果将通道中的单消息共享内存修改为FIFO，允许通道保留多个消息，在FIFO满的情况下允许发布进行超时等待，如果等待失败发布者也能知道本次消息发布失败。</li>
+</ol>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%9e%b6%e6%9e%84%e8%af%b4%e6%98%8e">架构说明</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-实现分析" aria-label="展开「实现分析」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%ae%9e%e7%8e%b0%e5%88%86%e6%9e%90">实现分析</a>
+    </div>
+    <ul id="toc-实现分析">
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-观察者" aria-label="展开「观察者」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e8%a7%82%e5%af%9f%e8%80%85">观察者</a>
+    </div>
+    <ul id="toc-观察者">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%ae%a2%e9%98%85%e8%80%85">订阅者</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%9b%91%e5%90%ac%e8%80%85">监听者</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%80%9a%e9%81%93">通道</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%91%e5%b8%83%e6%b6%88%e6%81%af">发布消息</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%ae%a2%e9%98%85%e6%b6%88%e6%81%af">订阅消息</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-动态观察者" aria-label="展开「动态观察者」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%8a%a8%e6%80%81%e8%a7%82%e5%af%9f%e8%80%85">动态观察者</a>
+    </div>
+    <ul id="toc-动态观察者">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%b7%bb%e5%8a%a0%e8%a7%82%e5%af%9f%e8%80%85%e5%88%b0%e9%80%9a%e9%81%93">添加观察者到通道</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%bb%8e%e9%80%9a%e9%81%93%e7%a7%bb%e9%99%a4%e8%a7%82%e5%af%9f%e8%80%85">从通道移除观察者</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8a%a8%e6%80%81%e8%a7%82%e5%af%9f%e8%80%85%e6%b6%88%e6%81%af%e5%a4%84%e7%90%86">动态观察者消息处理</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%bc%b1%e7%82%b9%e5%88%86%e6%9e%90">弱点分析</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2026-12-26</span>
+      <a href="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-24-%E6%9C%9F/">Zephyr 爱好者月刊第 24 期</a>
+    </li>
+    <li>
+      <span class="date">2026-11-26</span>
+      <a href="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-23-%E6%9C%9F/">Zephyr 爱好者月刊第 23 期</a>
+    </li>
+    <li>
+      <span class="date">2026-10-29</span>
+      <a href="/zephyr/zephyr-v4.5.0%E5%8F%91%E5%B8%83/">Zephyr V4.5.0发布</a>
+    </li>
+    <li>
+      <span class="date">2026-10-27</span>
+      <a href="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-22-%E6%9C%9F/">Zephyr 爱好者月刊第 22 期</a>
+    </li>
+    <li>
+      <span class="date">2026-10-17</span>
+      <a href="/zephyr/zephyr2026%E5%BC%80%E5%8F%91%E8%80%85%E5%A4%A7%E4%BC%9A%E6%BC%94%E8%AE%B2%E6%96%87%E6%A1%A3%E6%A6%82%E8%A7%88/">Zephyr 2026 开发者大会演讲文档概览</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

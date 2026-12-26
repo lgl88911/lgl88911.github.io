@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Net on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/net/</link>
+    <description>Recent content in Net on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Thu, 27 Oct 2022 09:28:53 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/net/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr网络使用-socket使用</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BD%BF%E7%94%A8-socket%E4%BD%BF%E7%94%A8/</link>
+      <pubDate>Thu, 27 Oct 2022 09:28:53 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BD%BF%E7%94%A8-socket%E4%BD%BF%E7%94%A8/</guid>
+      <description>&lt;p&gt;本文通过实现一个简单的http get演示在Zephyr下应用网络.并附带说明如何手动配置DNS server.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr网络使用-IP配置</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BD%BF%E7%94%A8-ip%E9%85%8D%E7%BD%AE/</link>
+      <pubDate>Wed, 26 Oct 2022 17:10:54 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BD%BF%E7%94%A8-ip%E9%85%8D%E7%BD%AE/</guid>
+      <description>&lt;p&gt;本文说明如何为Zephyr配置ip.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr网络使用-Wifi控制</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BD%BF%E7%94%A8-wifi%E6%8E%A7%E5%88%B6/</link>
+      <pubDate>Tue, 25 Oct 2022 16:46:50 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BD%BF%E7%94%A8-wifi%E6%8E%A7%E5%88%B6/</guid>
+      <description>&lt;p&gt;本文基于esp32c3说明如何配置使用wifi. 可以使用zephyr自带的esp32c3_devkitm进行验证.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr网络分析-软件分层架构</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E5%88%86%E6%9E%90-%E8%BD%AF%E4%BB%B6%E5%88%86%E5%B1%82%E6%9E%B6%E6%9E%84/</link>
+      <pubDate>Thu, 13 Oct 2022 19:54:10 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E5%88%86%E6%9E%90-%E8%BD%AF%E4%BB%B6%E5%88%86%E5%B1%82%E6%9E%B6%E6%9E%84/</guid>
+      <description>&lt;p&gt;本文介绍Zephyr网络的分层架构&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr网络分析-功能概述</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E5%88%86%E6%9E%90-%E5%8A%9F%E8%83%BD%E6%A6%82%E8%BF%B0/</link>
+      <pubDate>Wed, 12 Oct 2022 21:17:22 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E5%88%86%E6%9E%90-%E5%8A%9F%E8%83%BD%E6%A6%82%E8%BF%B0/</guid>
+      <description>&lt;p&gt;Zephyr网络功能介绍说明.&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

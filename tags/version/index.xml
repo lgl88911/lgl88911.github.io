@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Version on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/version/</link>
+    <description>Recent content in Version on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Mon, 11 Sep 2023 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/version/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr软件版本号引用</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E8%BD%AF%E4%BB%B6%E7%89%88%E6%9C%AC%E5%8F%B7%E5%BC%95%E7%94%A8/</link>
+      <pubDate>Mon, 11 Sep 2023 00:00:00 +0000</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E8%BD%AF%E4%BB%B6%E7%89%88%E6%9C%AC%E5%8F%B7%E5%BC%95%E7%94%A8/</guid>
+      <description>&lt;p&gt;版本号管理是软件开发中至关重要的一环，它有助于标识和跟踪软件的发布历史、功能改进和修复。在本篇博客中，我们将探索Zephyr的版本号的管理和引用。&#xA;Zephyr支持两种版本号，一种是标识Zephyr内核的版本，内核版本随着Zephyr的发布而修改，另一种是应用版本号，Zephyr提供应用版本号的生成机制，通过该机制应用开发者设定的应用版本号可以被Zephyr识别并引用。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>如何在代码中引用git版本</title>
+      <link>https://lgl88911.github.io/posts/%E5%A6%82%E4%BD%95%E5%9C%A8%E4%BB%A3%E7%A0%81%E4%B8%AD%E5%BC%95%E7%94%A8git%E7%89%88%E6%9C%AC/</link>
+      <pubDate>Tue, 25 Feb 2020 21:04:01 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/%E5%A6%82%E4%BD%95%E5%9C%A8%E4%BB%A3%E7%A0%81%E4%B8%AD%E5%BC%95%E7%94%A8git%E7%89%88%E6%9C%AC/</guid>
+      <description>&lt;p&gt;本文说明如何将git版本号编译入C代码&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

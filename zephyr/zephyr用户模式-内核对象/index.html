@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr用户模式-内核对象 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文简要说明zephyr内核对象原理">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr用户模式-内核对象">
+  <meta name="twitter:description" content="本文简要说明zephyr内核对象原理">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E7%94%A8%E6%88%B7%E6%A8%A1%E5%BC%8F-%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr用户模式-内核对象">
+  <meta property="og:description" content="本文简要说明zephyr内核对象原理">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2019-10-26T20:03:56+08:00">
+    <meta property="article:modified_time" content="2019-10-26T20:03:56+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="Kernel">
+    <meta property="article:tag" content="Object">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E7%94%A8%E6%88%B7%E6%A8%A1%E5%BC%8F-%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2019-10-26T12:03:56" data-pagefind-meta="date:2019-10-26"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E7%94%A8%E6%88%B7%E6%A8%A1%E5%BC%8F-%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1/">
+              Zephyr用户模式-内核对象
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2019-10-26T20:03:56&#43;08:00">
+                  2019-10-26
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：5 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/kernel/">Kernel</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/object/">Object</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文简要说明zephyr内核对象原理</p>
+<p>为了系统的安全性，Zephyr的用户模式线程只能在被授权后通过系统调用访问内核对象，本文通过分析代码来看zephyr如何实现这些功能。</p>
+<h2 id="内核对象简介">
+  内核对象简介
+  <a class="heading-link" href="#%e5%86%85%e6%a0%b8%e5%af%b9%e8%b1%a1%e7%ae%80%e4%bb%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>zephyr的内核对象可以分为以下三种：</p>
+<ul>
+<li>核心内核对象，例如信号量，线程，PIPE等</li>
+<li>线程堆栈（由K_THREAD_STACK_DEFINE定义）</li>
+<li>subsystem中的设备驱动（struct device）实例
+详细的可以在gen_kobject_list.py中找到</li>
+</ul>
+<pre tabindex="0"><code>kobjects = OrderedDict([
+    (&#34;k_mem_slab&#34;, (None, False)),
+    (&#34;k_msgq&#34;, (None, False)),
+    (&#34;k_mutex&#34;, (None, False)),
+    (&#34;k_pipe&#34;, (None, False)),
+    (&#34;k_queue&#34;, (None, False)),
+    (&#34;k_poll_signal&#34;, (None, False)),
+    (&#34;k_sem&#34;, (None, False)),
+    (&#34;k_stack&#34;, (None, False)),
+    (&#34;k_thread&#34;, (None, False)),
+    (&#34;k_timer&#34;, (None, False)),
+    (&#34;_k_thread_stack_element&#34;, (None, False)),
+    (&#34;device&#34;, (None, False)),
+    (&#34;sys_mutex&#34;, (None, True)),
+    (&#34;k_futex&#34;, (None, True))
+])
+
+subsystems = [
+    &#34;adc_driver_api&#34;,
+    &#34;aio_cmp_driver_api&#34;,
+    &#34;counter_driver_api&#34;,
+    &#34;crypto_driver_api&#34;,
+    &#34;dma_driver_api&#34;,
+    &#34;flash_driver_api&#34;,
+    &#34;gpio_driver_api&#34;,
+    &#34;i2c_driver_api&#34;,
+    &#34;i2s_driver_api&#34;,
+    &#34;ipm_driver_api&#34;,
+    &#34;led_driver_api&#34;,
+    &#34;pinmux_driver_api&#34;,
+    &#34;pwm_driver_api&#34;,
+    &#34;entropy_driver_api&#34;,
+    &#34;sensor_driver_api&#34;,
+    &#34;spi_driver_api&#34;,
+    &#34;uart_driver_api&#34;,
+    &#34;can_driver_api&#34;,
+    &#34;ptp_clock_driver_api&#34;,
+]
+</code></pre><h2 id="内核对象的产生">
+  内核对象的产生
+  <a class="heading-link" href="#%e5%86%85%e6%a0%b8%e5%af%b9%e8%b1%a1%e7%9a%84%e4%ba%a7%e7%94%9f">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>内核对象分为静态和动态两种，由于动态内核对象在目前的zephyr代码中没有使用，因此不做详细说明。</p>
+<h3 id="静态内核对象">
+  静态内核对象
+  <a class="heading-link" href="#%e9%9d%99%e6%80%81%e5%86%85%e6%a0%b8%e5%af%b9%e8%b1%a1">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="过程">
+  过程
+  <a class="heading-link" href="#%e8%bf%87%e7%a8%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>静态内核对象struct _k_object是隐式生成，当定义的内核对象变量被编译入elf后，gen_kobject_list.py脚本会扫描elf文件，生成kobject_hash.gperf文件，然后由gperf工具生成kobject_hash.c，目标是建立一个内核对象hash查询函数。对于某个内核对象来说，这个过程是在elf中查找内核对象，并将它们的内存地址放在内核对象元hash表中，达到生成struct _k_object的目的。以dht驱动为例
+在代码中的定义：</p>
+<pre tabindex="0"><code>DEVICE_AND_API_INIT(dht_dev, CONFIG_DHT_NAME, &amp;dht_init, &amp;dht_data,
+		    NULL, POST_KERNEL, CONFIG_SENSOR_INIT_PRIORITY, &amp;dht_api);
+</code></pre><p>展开后相当于是定义了一个全局的struct device</p>
+<pre tabindex="0"><code>struct device __device_dht_dev = {};
+</code></pre><p>在__device_dht_dev编译进elf后，gen_kobject_list.py对elf中的struct device的符号进行扫描，获取到__device_dht_dev和其内存地址0x2000c1b0</p>
+<pre tabindex="0"><code>gen_kobject_list.py: symbol &#39;__device_dht_dev&#39; at 0x2000c1b0 contains 1 object(s)
+</code></pre><p>然后在kobject_hash.c中产生的hash表中就生成了对应的struct _k_object</p>
+<pre tabindex="0"><code>static struct _k_object wordlist[] =
+{
+    ...
+     {(char *)0x2000c1b0, {}, K_OBJ_DRIVER_SENSOR, 0 | K_OBJ_FLAG_DRIVER, 0},
+     ...
+}
+</code></pre><h4 id="限制条件">
+  限制条件
+  <a class="heading-link" href="#%e9%99%90%e5%88%b6%e6%9d%a1%e4%bb%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<ul>
+<li>内核对象必须位于内核保留内存中(不会被用户线程通过内存地址直接访问)</li>
+<li>内核对象必须是全局变量（才能出现在elf符号表中，而被脚本扫描到）</li>
+</ul>
+<h3 id="动态内核对象">
+  动态内核对象
+  <a class="heading-link" href="#%e5%8a%a8%e6%80%81%e5%86%85%e6%a0%b8%e5%af%b9%e8%b1%a1">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>CONFIG_DYNAMIC_OBJECTS配置后可在运行时分配内核对象，用下面几个API进行操作</p>
+<ul>
+<li>void *k_object_alloc(enum k_objects otype) 从被调用的线程池中分配内核对象</li>
+<li>void k_object_free(void *obj) 特权线程使用该API强制释放内核对象</li>
+<li>void k_object_release(void *object) 用户线程使用该API放弃内核对象的权限，当动态内核对象不再被引用时将会自动释放</li>
+<li>void k_object_access_revoke(void *object, struct k_thread *thread) 特权线程使用该API撤销用户线程对内核对象的权限
+和静态对象使用hash表不一样，动态内核对象使用红黑树管理</li>
+</ul>
+<h2 id="内核对象的使用">
+  内核对象的使用
+  <a class="heading-link" href="#%e5%86%85%e6%a0%b8%e5%af%b9%e8%b1%a1%e7%9a%84%e4%bd%bf%e7%94%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>本节以一个实例说明用户线程如何使用内核对象</p>
+<pre tabindex="0"><code>// use_space_test是在特权线程下面执行的代码
+void use_space_test(void)
+{
+    //创建一个用户线程tPT，该用户线程希望访问dht11驱动
+    tPT = k_thread_create(&amp;pt_thread, pt_stack, STACKSIZE,
+			(k_thread_entry_t)pt, NULL, NULL, NULL,
+			-1, K_USER,
+			K_FOREVER);
+     //获取dht11内核对象       
+	struct device *dev = device_get_binding(&#34;DHT11&#34;); 
+    //在特权线程中给予用户tPT访问dht11的权限
+	k_thread_access_grant(tPT, dev);
+}
+
+// pt是在用户空间中执行
+void pt(void)
+{
+    while(1)
+    {
+        struct sensor_value temp, humidity;
+        struct device *dev1 = device_get_binding(&#34;DHT11&#34;); 
+        //由于在特权线程中，给tPT赋予了dht11的权限，因此这里可以访问dht11
+        sensor_sample_fetch(dev1);								  
+        sensor_channel_get(dev1, SENSOR_CHAN_AMBIENT_TEMP, &amp;temp);
+        sensor_channel_get(dev1, SENSOR_CHAN_HUMIDITY, &amp;humidity);
+        printk(&#34;temp: %d.%06d; humidity: %d.%06d\n&#34;,
+		   temp.val1, temp.val2, humidity.val1, humidity.val2);
+
+           k_sleep(5000);
+    }
+}
+</code></pre><p>如果在特权线程中没有使用**k_thread_access_grant(tPT, dev)**给予tPT权限，运行sensor_sample_fetch的时候将看到下面exception发生</p>
+<pre tabindex="0"><code>thread 0x2000076c (1) does not have permission on sensor driver 0x2000c1b0 [0000]
+syscall z_vrfy_sensor_sample_fetch failed check: access denied
+[00:00:02.037,139] &lt;err&gt; os: r0/a1:  0x00000000  r1/a2:  0x00000000  r2/a3:  0x00000000
+[00:00:02.037,139] &lt;err&gt; os: r3/a4:  0x00000000 r12/ip:  0x00000000 r14/lr:  0x00000000
+[00:00:02.037,139] &lt;err&gt; os:  xpsr:  0x00000000
+[00:00:02.037,139] &lt;err&gt; os: Faulting instruction address (r15/pc): 0x00000000
+[00:00:02.037,170] &lt;err&gt; os: &gt;&gt;&gt; ZEPHYR FATAL ERROR 3: Kernel oops
+[00:00:02.037,170] &lt;err&gt; os: Current thread: 0x2000076c (unknown)
+[00:00:02.110,748] &lt;err&gt; os: Halting system
+</code></pre><h2 id="内核对象控制原理">
+  内核对象控制原理
+  <a class="heading-link" href="#%e5%86%85%e6%a0%b8%e5%af%b9%e8%b1%a1%e6%8e%a7%e5%88%b6%e5%8e%9f%e7%90%86">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>本节来看一下前面说的权限控制是如何实现的。</p>
+<h3 id="权限存放位置">
+  权限存放位置
+  <a class="heading-link" href="#%e6%9d%83%e9%99%90%e5%ad%98%e6%94%be%e4%bd%8d%e7%bd%ae">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>从上一节的使用可以看到，内核对象会判断每个用户线程对它的使用权限，这个权限的标志就放在内核对象结构体中的perms</p>
+<pre tabindex="0"><code>struct _k_object {
+	char *name;
+	u8_t perms[CONFIG_MAX_THREAD_BYTES];
+	u8_t type;
+	u8_t flags;
+	u32_t data;
+} __packed __aligned(4);
+</code></pre><p>在perms中一个用户线程占用一个bit，当某个用户线程拥有操作该内核对象的权限时，对应的bit就被置1。</p>
+<h3 id="权限设置原理">
+  权限设置原理
+  <a class="heading-link" href="#%e6%9d%83%e9%99%90%e8%ae%be%e7%bd%ae%e5%8e%9f%e7%90%86">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>可以在特权线程下使用k_thread_access_grant让用户线程获取内核对象的权限
+k_thread_access_grant -&gt; z_impl_k_object_access_grant</p>
+<pre tabindex="0"><code>void z_impl_k_object_access_grant(void *object, struct k_thread *thread)
+{
+	struct _k_object *ko = z_object_find(object);       //查找object对应的_k_object，也就是前面说的放在kobject_hash.c的内核对象元
+
+	if (ko != NULL) {
+		z_thread_perms_set(ko, thread);  //设置thread对该对象的权限
+	}
+}
+
+void z_thread_perms_set(struct _k_object *ko, struct k_thread *thread)
+{
+	int index = thread_index_get(thread);       //获取thread的index
+
+	if (index != -1) {
+		sys_bitfield_set_bit((mem_addr_t)&amp;ko-&gt;perms, index);    //将perms对应的bit置1
+	}
+}
+</code></pre><p>要想内核对象能支援用户线程的数量由CONFIG_MAX_THREAD_BYTES决定，可以根据你系统使用用户线程的情况来设置CONFIG_MAX_THREAD_BYTES的大小</p>
+<h3 id="权限判断原理">
+  权限判断原理
+  <a class="heading-link" href="#%e6%9d%83%e9%99%90%e5%88%a4%e6%96%ad%e5%8e%9f%e7%90%86">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>用户线程使用内核对象时必须通过系统调用，在系统调用时会首先对执行系统调用的线程进行内核对象权限的检查，对不同的内核对象检查的宏不太一样，例如：</p>
+<pre tabindex="0"><code>Z_OOPS(Z_SYSCALL_OBJ(q, K_OBJ_MSGQ));
+Z_OOPS(Z_SYSCALL_DRIVER_ADC(dev, channel_setup));
+Z_OOPS(Z_SYSCALL_DRIVER_SENSOR(dev, sample_fetch));
+</code></pre><p>但最后都包装到宏Z_SYSCALL_OBJ：</p>
+<pre tabindex="0"><code>Z_OOPS(Z_SYSCALL_OBJ(obj, type));
+</code></pre><p>Z_SYSCALL_OBJ按照如下展开
+Z_SYSCALL_OBJ-&gt;Z_SYSCALL_IS_OBJ-&gt;Z_SYSCALL_VERIFY_MSG(z_obj_validation_check(z_object_find((void *)ptr), (void *)ptr, type, init) == 0, &ldquo;access denied&rdquo;), 因此最后是z_obj_validation_check进行检：</p>
+<pre tabindex="0"><code>static inline int z_obj_validation_check(struct _k_object *ko,
+					void *obj,
+					enum k_objects otype,
+					enum _obj_init_check init)
+{
+	int ret;
+    //检查当前thread对ko是否由访问权限
+	ret = z_object_validate(ko, otype, init);
+
+#ifdef CONFIG_PRINTK
+	if (ret != 0) {
+        //如果检查没有权限(EPERM)，将通过这里打印出来原因(dump_permission_error)
+		z_dump_object_error(ret, obj, ko, otype);
+	}
+#else
+	ARG_UNUSED(obj);
+#endif
+
+	return ret;
+}
+
+//z_object_validate检查权限就是调用thread_perms_test完成，这里对thread_perms_test进行分析
+
+static int thread_perms_test(struct _k_object *ko)
+{
+	int index;
+
+	if ((ko-&gt;flags &amp; K_OBJ_FLAG_PUBLIC) != 0U) {
+		return 1;
+	}
+    //获取当前thrad index
+	index = thread_index_get(_current);
+	if (index != -1) {
+        //检查perms对应的bit是否为1
+		return sys_bitfield_test_bit((mem_addr_t)&amp;ko-&gt;perms, index);
+	}
+	return 0;
+}
+</code></pre><p>Z_SYSCALL_OBJ检查完毕后，系统调用会通过Z_OOPS来判断Z_SYSCALL_OBJ的检查结果，如果结果不过Z_OOPS就会抛出exception</p>
+<pre tabindex="0"><code>#define Z_OOPS(expr) \
+	do { \
+		if (expr) { \
+			z_arch_syscall_oops(_current_cpu-&gt;syscall_frame); \
+		} \
+	} while (false)
+</code></pre><h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://docs.zephyrproject.org/latest/reference/usermode/kernelobjects.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/reference/usermode/kernelobjects.html</a></p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%86%85%e6%a0%b8%e5%af%b9%e8%b1%a1%e7%ae%80%e4%bb%8b">内核对象简介</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-内核对象的产生" aria-label="展开「内核对象的产生」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%86%85%e6%a0%b8%e5%af%b9%e8%b1%a1%e7%9a%84%e4%ba%a7%e7%94%9f">内核对象的产生</a>
+    </div>
+    <ul id="toc-内核对象的产生">
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-静态内核对象" aria-label="展开「静态内核对象」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e9%9d%99%e6%80%81%e5%86%85%e6%a0%b8%e5%af%b9%e8%b1%a1">静态内核对象</a>
+    </div>
+    <ul id="toc-静态内核对象">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%bf%87%e7%a8%8b">过程</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%99%90%e5%88%b6%e6%9d%a1%e4%bb%b6">限制条件</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8a%a8%e6%80%81%e5%86%85%e6%a0%b8%e5%af%b9%e8%b1%a1">动态内核对象</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%86%85%e6%a0%b8%e5%af%b9%e8%b1%a1%e7%9a%84%e4%bd%bf%e7%94%a8">内核对象的使用</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-内核对象控制原理" aria-label="展开「内核对象控制原理」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%86%85%e6%a0%b8%e5%af%b9%e8%b1%a1%e6%8e%a7%e5%88%b6%e5%8e%9f%e7%90%86">内核对象控制原理</a>
+    </div>
+    <ul id="toc-内核对象控制原理">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%9d%83%e9%99%90%e5%ad%98%e6%94%be%e4%bd%8d%e7%bd%ae">权限存放位置</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%9d%83%e9%99%90%e8%ae%be%e7%bd%ae%e5%8e%9f%e7%90%86">权限设置原理</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%9d%83%e9%99%90%e5%88%a4%e6%96%ad%e5%8e%9f%e7%90%86">权限判断原理</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2019-10-04</span>
+      <a href="/zephyr/zephyr%E7%94%A8%E6%88%B7%E6%A8%A1%E5%BC%8F-%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8/">Zephyr用户模式-系统调用</a>
+    </li>
+    <li>
+      <span class="date">2019-10-02</span>
+      <a href="/zephyr/zephyr%E7%94%A8%E6%88%B7%E6%A8%A1%E5%BC%8F-%E6%8A%80%E6%9C%AF%E5%9F%BA%E7%A1%80/">Zephyr用户模式-技术基础</a>
+    </li>
+    <li>
+      <span class="date">2019-10-02</span>
+      <a href="/zephyr/zephyr%E7%94%A8%E6%88%B7%E6%A8%A1%E5%BC%8F-%E7%AE%80%E4%BB%8B/">Zephyr用户模式-简介</a>
+    </li>
+    <li>
+      <span class="date">2019-09-07</span>
+      <a href="/zephyr/zephyr%E4%B8%8Assd1306%E5%8D%8F%E5%90%8Clvgl%E5%B7%A5%E4%BD%9C/">Zephyr上ssd1306协同lvgl工作</a>
+    </li>
+    <li>
+      <span class="date">2019-09-01</span>
+      <a href="/zephyr/ssd1306%E9%A9%B1%E5%8A%A8%E8%A6%81%E7%82%B9/">ssd1306驱动要点</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr电源管理-设备电源管理 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文描述Zephyr设备电源管理的实现">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr电源管理-设备电源管理">
+  <meta name="twitter:description" content="本文描述Zephyr设备电源管理的实现">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-%E8%AE%BE%E5%A4%87%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr电源管理-设备电源管理">
+  <meta property="og:description" content="本文描述Zephyr设备电源管理的实现">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2019-12-15T21:49:20+08:00">
+    <meta property="article:modified_time" content="2019-12-15T21:49:20+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="Power Management">
+    <meta property="article:tag" content="Device Power Management">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-%E8%AE%BE%E5%A4%87%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2019-12-15T13:49:20" data-pagefind-meta="date:2019-12-15"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-%E8%AE%BE%E5%A4%87%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86/">
+              Zephyr电源管理-设备电源管理
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2019-12-15T21:49:20&#43;08:00">
+                  2019-12-15
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：10 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/power-management/">Power Management</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/device-power-management/">Device Power Management</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文描述Zephyr设备电源管理的实现</p>
+<h2 id="概述">
+  概述
+  <a class="heading-link" href="#%e6%a6%82%e8%bf%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>本文是Zephyr电源管理系列文章的最终篇，之前的Tickless和系统电源管理都是由Soc提供的提供省电的功能，由Zephyr电源管理框架进行调用。设备电源管理和前两者一样也是Zephyr电源管理框架调用设备省电功能，但设备电源管理的省电功能更多的是实现驱动的作者在决定，例如关闭Soc外设的clock或者供电，也可以是其它动作，这部分的可扩展性很大。
+Zephyr电源管理框架大体可以分Zephyr设备驱动电源管理接口及使用这些接口的框架两部分。</p>
+<h2 id="接口使用框架">
+  接口使用框架
+  <a class="heading-link" href="#%e6%8e%a5%e5%8f%a3%e4%bd%bf%e7%94%a8%e6%a1%86%e6%9e%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>Zephyr设备电源管理接口使用框架提供分布式和集中式两种电源管理方法</p>
+<h3 id="分布式">
+  分布式
+  <a class="heading-link" href="#%e5%88%86%e5%b8%83%e5%bc%8f">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>在这种方法下应用程序或者组件直接和设备交互，了解设备合适要处于何种状态，可以根据设备的工作需要让设备进入或者退出睡眠状态达到省电的目的。即使是在SOC处于激活状态，也可以让设备进入睡眠达到省电的目的。该方法下使用设备的应用或组件需要了解设备电源情况，并能够决策设备电源的开关。由于分布式方法已经将设备设置为适当的电源状态，因此使用sys_suspend()让SOC进入某种电源状态时就不需要再花时间对设备电源进行设置，而能够更快速进入对应的电源状态。</p>
+<h3 id="集中式">
+  集中式
+  <a class="heading-link" href="#%e9%9b%86%e4%b8%ad%e5%bc%8f">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>在几种式管理方法中，设备电源管理是在sys_suspend()内完成，在<a href="/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-%E7%B3%BB%E7%BB%9F%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86/" >系统电源管理</a>一文中的&quot;系统电源管理工作流程&quot;章节已经有提到，当要进入深度睡眠时会让设备进入省电状态，这里只是列出代码，前后调用流程不再做说明</p>
+<pre tabindex="0"><code>enum power_states _sys_suspend(s32_t ticks)
+{
+	if (deep_sleep) {
+#if CONFIG_DEVICE_POWER_MANAGEMENT
+		//device挂起，达到省电的功能
+		if (sys_pm_suspend_devices()) {
+			LOG_ERR(&#34;System level device suspend failed!&#34;);
+			sys_pm_notify_power_state_exit(pm_state);
+			pm_state = SYS_POWER_STATE_ACTIVE;
+			return pm_state;
+		}
+#endif
+        _sys_pm_idle_exit_notification_disable();
+    }
+
+	#if CONFIG_DEVICE_POWER_MANAGEMENT
+    //对于深度睡眠，在有device电源管理的情况下device要退出深度睡眠
+	if (deep_sleep) {
+		//device从挂起中恢复
+		sys_pm_resume_devices();
+	}
+#endif
+}
+</code></pre><p>这里我们姑且先记下sys_pm_suspend_devices和sys_pm_resume_devices，之后再来看其如何和device驱动对接。</p>
+<h2 id="device驱动电源管理模型">
+  device驱动电源管理模型
+  <a class="heading-link" href="#device%e9%a9%b1%e5%8a%a8%e7%94%b5%e6%ba%90%e7%ae%a1%e7%90%86%e6%a8%a1%e5%9e%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>device驱动电源管理模型提供了抽象的设备驱动电源管理API，不规定具体的实施。曾经在<a href="/zephyr/zephyr%E9%A9%B1%E5%8A%A8%E6%A8%A1%E5%9E%8B/" >zephyr驱动模型</a>一文中分析了device驱动模型，当时并没有提到电源管理部分，其实设备驱动的电源管理框架和设备驱动框架类似，在device.h中定义了统一的接口，在实现驱动的时候实现了其电源管理接口。这里从API介绍，架构实现，驱动示例几部分介绍。</p>
+<h3 id="设备驱动电源管理api">
+  设备驱动电源管理API
+  <a class="heading-link" href="#%e8%ae%be%e5%a4%87%e9%a9%b1%e5%8a%a8%e7%94%b5%e6%ba%90%e7%ae%a1%e7%90%86api">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="设备驱动电源管理状态">
+  设备驱动电源管理状态
+  <a class="heading-link" href="#%e8%ae%be%e5%a4%87%e9%a9%b1%e5%8a%a8%e7%94%b5%e6%ba%90%e7%ae%a1%e7%90%86%e7%8a%b6%e6%80%81">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>在zephyr/include/device.h中定义了4种电源管理状态，如下：
+<strong>DEVICE_PM_ACTIVE_STATE</strong>: 激活状态，device正常工作，所有上下文被保持
+<strong>DEVICE_PM_LOW_POWER_STATE</strong>：低功耗状态，上下文在硬件中保持，恢复时不需要驱动参与
+<strong>DEVICE_PM_SUSPEND_STATE</strong>：挂起状态，硬件丢失大部分上下文，驱动需要协助保存和恢复device上下文，或者重新初始化硬件
+<strong>DEVICE_PM_OFF_STATE</strong>：掉电状态，device掉电，丢失上下文，重新上电后需要重新初始化硬件</p>
+<h4 id="设备驱动电源管理操作">
+  设备驱动电源管理操作
+  <a class="heading-link" href="#%e8%ae%be%e5%a4%87%e9%a9%b1%e5%8a%a8%e7%94%b5%e6%ba%90%e7%ae%a1%e7%90%86%e6%93%8d%e4%bd%9c">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>在zephyr/include/device.h定义了电源管理操作的API用于执行下面两种动作
+<strong>DEVICE_PM_SET_POWER_STATE</strong>	设置电源状态
+<strong>DEVICE_PM_GET_POWER_STATE</strong>	获取电源状态
+对应下面两个API</p>
+<pre tabindex="0"><code>static inline int device_set_power_state(struct device *device,
+					 u32_t device_power_state,
+					 device_pm_cb cb, void *arg)
+</code></pre><p>设置device电源状态,各参数和返回值的定义：
+device:  device驱动handle
+device_power_state:  要设置的状态，也就是打算让device进入的状态
+cb: 在device设置状态完成后，调用该callback
+arg：callback的参数
+返回为0表示成功，其它是标准的errno code</p>
+<pre tabindex="0"><code>static inline int device_get_power_state(struct device *device,
+					 u32_t *device_power_state)
+</code></pre><p>获取device电源状态，各参数和返回值的定义：
+device:  device驱动handle
+device_power_state:  device当前的电源状态
+返回为0表示成功，其它是标准的errno code</p>
+<h3 id="设备驱动电源管理架构实现">
+  设备驱动电源管理架构实现
+  <a class="heading-link" href="#%e8%ae%be%e5%a4%87%e9%a9%b1%e5%8a%a8%e7%94%b5%e6%ba%90%e7%ae%a1%e7%90%86%e6%9e%b6%e6%9e%84%e5%ae%9e%e7%8e%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>带电源管理的设备驱动一般使用下面宏进行定义</p>
+<pre tabindex="0"><code>#define DEVICE_DEFINE(dev_name, drv_name, init_fn, pm_control_fn,	  \
+		      data, cfg_info, level, prio, api)
+</code></pre><p>可以看到和普通的device设备驱动多了一个pm_control_fn用于设备驱动电源管理,我们来查看代码</p>
+<pre tabindex="0"><code>#define DEVICE_DEFINE(dev_name, drv_name, init_fn, pm_control_fn,	  \
+		      data, cfg_info, level, prio, api)			  \
+			  //定义并初始化电源管理信息
+	static struct device_pm _CONCAT(__pm_, dev_name) __used           \
+							= {               \
+		.usage = ATOMIC_INIT(0),                                  \
+		.lock = Z_SEM_INITIALIZER(                               \
+				_CONCAT(__pm_, dev_name).lock, 1, 1),     \
+		.signal = K_POLL_SIGNAL_INITIALIZER(                      \
+				_CONCAT(__pm_, dev_name).signal),         \
+		.event = K_POLL_EVENT_INITIALIZER(K_POLL_TYPE_SIGNAL,     \
+				K_POLL_MODE_NOTIFY_ONLY,                  \
+				&amp;_CONCAT(__pm_, dev_name).signal),        \
+	};								  \
+	static struct device_config _CONCAT(__config_, dev_name) __used	  \
+	__attribute__((__section__(&#34;.devconfig.init&#34;))) = {		  \
+		.name = drv_name, .init = (init_fn),			  \
+		.device_pm_control = (pm_control_fn),			  \		//设置电源管理函数
+		.pm  = &amp;_CONCAT(__pm_, dev_name),                         \	//设置电源管理信息
+		.config_info = (cfg_info)				  \
+	};								  \
+	static Z_DECL_ALIGN(struct device) _CONCAT(__device_, dev_name) __used \
+	__attribute__((__section__(&#34;.init_&#34; #level STRINGIFY(prio)))) = { \
+		.config = &amp;_CONCAT(__config_, dev_name),		  \
+		.driver_api = api,					  \
+		.driver_data = data,					  \
+	}
+</code></pre><p>可以看到和无电源管理的设备驱动比，多了定义并初始化了一个电源管理结构体struct device_pm，并将电源管理函数和结构体放置到struct device_config的 device_pm_control和pm中。</p>
+<h4 id="电源管理函数">
+  电源管理函数
+  <a class="heading-link" href="#%e7%94%b5%e6%ba%90%e7%ae%a1%e7%90%86%e5%87%bd%e6%95%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>因此一个驱动实现电源管理时只用实现device_pm_control电源管理函数和相关流程，然后在使用DEVICE_DEFINE将其注册进入struct device_config的device_pm_control即可。
+设备驱动电源管理操作接口就是将device_pm_control以统一接口的方式透露给驱动使用者，也就是前面提到的set/get函数</p>
+<pre tabindex="0"><code>static inline int device_set_power_state(struct device *device,
+					 u32_t device_power_state,
+					 device_pm_cb cb, void *arg)
+{
+	return device-&gt;config-&gt;device_pm_control(device,
+						 DEVICE_PM_SET_POWER_STATE,
+						 &amp;device_power_state, cb, arg);
+}
+
+static inline int device_get_power_state(struct device *device,
+					 u32_t *device_power_state)
+{
+	return device-&gt;config-&gt;device_pm_control(device,
+						 DEVICE_PM_GET_POWER_STATE,
+						 device_power_state,
+						 NULL, NULL);
+}
+</code></pre><p>可见其set和get都是使用的device_pm_control，只是传递的参数不一样而已，我们再来看下其原型</p>
+<pre tabindex="0"><code>	int (*device_pm_control)(struct device *device, u32_t command,
+				 void *context, device_pm_cb cb, void *arg);
+</code></pre><p>定义驱动时也可以和普通的device驱动一样使用DEVICE_AND_API_INIT定义不待电源管理的设备驱动:</p>
+<pre tabindex="0"><code>#define DEVICE_AND_API_INIT(dev_name, drv_name, init_fn, data, cfg_info, \
+			    level, prio, api)				 \
+	DEVICE_DEFINE(dev_name, drv_name, init_fn,			 \
+		      device_pm_control_nop, data, cfg_info, level,	 \
+		      prio, api)
+</code></pre><p>此时并不需要驱动实现device_pm_control，电源管理函数直接注册为device_pm_control_nop, 该函数什么事都不做，因此也不会进行电源管理。</p>
+<h4 id="电源管理信息">
+  电源管理信息
+  <a class="heading-link" href="#%e7%94%b5%e6%ba%90%e7%ae%a1%e7%90%86%e4%bf%a1%e6%81%af">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>前面提到的struct device_config内的pm，其结构体如下，用于device idle电源管理，会被设备电源管理框架zephyr/subsys/power/device_pm.c使用。device_pm提供的API再被设备驱动使用，关于设备idle电源管理本文不做分析，可见最后的<strong>其它说明</strong></p>
+<pre tabindex="0"><code>struct device_pm {
+	struct device *dev;
+	struct k_sem lock;
+	bool enable;
+	atomic_t usage;
+	atomic_t fsm_state;
+	struct k_work work;
+	struct k_poll_event event;
+	struct k_poll_signal signal;
+};
+</code></pre><h3 id="驱动示例">
+  驱动示例
+  <a class="heading-link" href="#%e9%a9%b1%e5%8a%a8%e7%a4%ba%e4%be%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>下面是一个nrf uart设备驱动电源管理的实现示例，分析见代码</p>
+<pre tabindex="0"><code>#ifdef CONFIG_DEVICE_POWER_MANAGEMENT
+//设置设备进入指定电源状态的函数，和设备硬件相关，这里可以看到，起始只会出现两种状态激活和关闭
+static void uart_nrfx_set_power_state(u32_t new_state)
+{
+	if (new_state == DEVICE_PM_ACTIVE_STATE) {
+		nrf_uart_enable(uart0_addr);
+		nrf_uart_task_trigger(uart0_addr, NRF_UART_TASK_STARTRX);
+	} else {
+		assert(new_state == DEVICE_PM_LOW_POWER_STATE ||
+		       new_state == DEVICE_PM_SUSPEND_STATE ||
+		       new_state == DEVICE_PM_OFF_STATE);
+		nrf_uart_disable(uart0_addr);
+	}
+}
+
+//实现电源管理函数，包含电源状态的记录和管理
+static int uart_nrfx_pm_control(struct device *dev, u32_t ctrl_command,
+				void *context, device_pm_cb cb, void *arg)
+{
+	static u32_t current_state = DEVICE_PM_ACTIVE_STATE;
+
+	if (ctrl_command == DEVICE_PM_SET_POWER_STATE) {//设置电源状态
+		u32_t new_state = *((const u32_t *)context);
+
+		if (new_state != current_state) {
+			uart_nrfx_set_power_state(new_state); //调用实际的电源状态设置函数
+			current_state = new_state;
+		}
+	} else {//获取电源状态
+		assert(ctrl_command == DEVICE_PM_GET_POWER_STATE);
+		*((u32_t *)context) = current_state;
+	}
+
+	if (cb) {	//电源状态设置完备后，调用驱动使用者的callback
+		cb(dev, 0, context, arg);
+	}
+
+	return 0;
+}
+
+//将uart_nrfx_pm_control注册为uart_nrfx_uart0驱动的电源管理函数
+DEVICE_DEFINE(uart_nrfx_uart0,
+	      DT_NORDIC_NRF_UART_UART_0_LABEL,
+	      uart_nrfx_init,
+	      uart_nrfx_pm_control,
+	      &amp;uart_nrfx_uart0_data,
+	      &amp;uart_nrfx_uart0_config,
+	      /* Initialize UART device before UART console. */
+	      PRE_KERNEL_1,
+	      CONFIG_KERNEL_INIT_PRIORITY_DEVICE,
+	      &amp;uart_nrfx_uart_driver_api);
+</code></pre><p>如果应用binding DT_NORDIC_NRF_UART_UART_0_LABEL后拿到device handle对其进行device_set_power_state和
+device_get_power_state操作，实际执行的就是uart_nrfx_pm_control</p>
+<h2 id="框架驱动对接">
+  框架驱动对接
+  <a class="heading-link" href="#%e6%a1%86%e6%9e%b6%e9%a9%b1%e5%8a%a8%e5%af%b9%e6%8e%a5">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>分散式方法下，应用会自己决定何时调用设备驱动的device_set_power_state和device_get_power_state。在集中方法下前文已经分析了如何叫到sys_pm_suspend_devices和sys_pm_resume_devices，这里分析看这两个API如何和驱动对接</p>
+<h3 id="初始化">
+  初始化
+  <a class="heading-link" href="#%e5%88%9d%e5%a7%8b%e5%8c%96">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>zephyr/subsys/power/power.c中执行系统电源初始化时，会创建device list</p>
+<pre tabindex="0"><code>static int sys_pm_init(struct device *dev)
+{
+	ARG_UNUSED(dev);
+
+	sys_pm_create_device_list();	//创建device list
+	return 0;
+}
+
+SYS_INIT(sys_pm_init, APPLICATION, CONFIG_KERNEL_INIT_PRIORITY_DEFAULT);
+</code></pre><p>zephyr/subsys/power/device.c中实现了sys_pm_create_device_list 简化主要代码如下</p>
+<pre tabindex="0"><code>//定义核心device
+static const char core_devices[NUM_CORE_DEVICES][MAX_DEV_NAME_LEN] = {
+	&#34;CLOCK_32K&#34;,
+	&#34;CLOCK_16M&#34;,
+	&#34;sys_clock&#34;,
+	&#34;UART_0&#34;,
+};
+
+void sys_pm_create_device_list(void)
+{
+	//获取device list
+	device_list_get(&amp;pm_device_list, &amp;count);
+
+	/* Reserve for 32KHz, 16MHz, system clock, etc... */
+	device_count = NUM_CORE_DEVICES;
+
+	//循环查找，将核心的device放在device_ordered_list的最前面
+	for (i = 0; (i &lt; count) &amp;&amp; (device_count &lt; MAX_PM_DEVICES); i++) {
+
+		/* Check if the device is core device */
+		for (j = 0, is_core_dev = false; j &lt; NUM_CORE_DEVICES; j++) {
+			if (!strcmp(pm_device_list[i].config-&gt;name,
+						&amp;core_devices[j][0])) {
+				is_core_dev = true;
+				break;
+			}
+		}
+
+		if (is_core_dev) {
+			device_ordered_list[j] = i;
+		} else {
+			device_ordered_list[device_count++] = i;
+		}
+	}
+}
+</code></pre><p>初始化完成后就得到一张device的list，最前面放着的是核心的device, 后面我们再看为什么核心的device要放到最前面</p>
+<h3 id="挂起device">
+  挂起device
+  <a class="heading-link" href="#%e6%8c%82%e8%b5%b7device">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>从下面的代码分析可以看见，最后挂起的是核心设备，因为核心设备会为系统提供时钟和一些基础驱动服务(例如uart输出)，所以会放到最后挂起，这也就是为什么要把核心设备放到list的最前面，遍历的时候从最后向前遍历</p>
+<pre tabindex="0"><code>int sys_pm_suspend_devices(void)
+{
+	//挂起时，从deivce list里面从后向前逐个让device进入挂起状态
+	for (int i = device_count - 1; i &gt;= 0; i--) {
+		int idx = device_ordered_list[i];
+
+		//调用驱动接口让设备进入挂起状态
+		device_retval[i] = device_set_power_state(&amp;pm_device_list[idx],
+						DEVICE_PM_SUSPEND_STATE,
+						NULL, NULL);
+		if (device_retval[i]) {
+			LOG_ERR(&#34;%s suspend operation failed\n&#34;,
+					pm_device_list[idx].config-&gt;name);
+			return device_retval[i];
+		}
+	}
+
+	return 0;
+}
+</code></pre><h3 id="恢复device">
+  恢复device
+  <a class="heading-link" href="#%e6%81%a2%e5%a4%8ddevice">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>恢复时和挂起相反，需要先恢复核心的device</p>
+<pre tabindex="0"><code>void sys_pm_resume_devices(void)
+{
+	int i;
+	//恢复时，从deivce list里面从后向前逐个让device进入恢复状态
+	for (i = 0; i &lt; device_count; i++) {
+		if (!device_retval[i]) {
+			int idx = device_ordered_list[i];
+			//调用驱动接口让设备恢复
+			device_set_power_state(&amp;pm_device_list[idx],
+					DEVICE_PM_ACTIVE_STATE, NULL, NULL);
+		}
+	}
+}
+</code></pre><p>核心device并不是必须的，一个系统是否具有核心device，有多少核心deivce是由SOC和实际应用的外设决定的。这里列出的起始是nrf系列的，并且zephyr目前的代码也只有nrf系列的</p>
+<h2 id="设备驱动支援电源管理框架">
+  设备驱动支援电源管理框架
+  <a class="heading-link" href="#%e8%ae%be%e5%a4%87%e9%a9%b1%e5%8a%a8%e6%94%af%e6%8f%b4%e7%94%b5%e6%ba%90%e7%ae%a1%e7%90%86%e6%a1%86%e6%9e%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>zephyr对于设备驱动的电源管理框架还支持busy管理和设备idle电源管理两项，这两项的框架需要由设备驱动调用实现，由于目前zephyr的已实现的驱动并未完整的使用这两项功能，因此本文只做简要介绍不再详细分析，有兴趣可以阅读代码zephyr/samples/subsys/power/device_pm。</p>
+<h3 id="busy管理">
+  busy管理
+  <a class="heading-link" href="#busy%e7%ae%a1%e7%90%86">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>busy管理是指：只有当设备驱动没有处于无法中断的事物中时才会进入睡眠状态(busy check)，该实施有赖于驱动实现，驱动通过驱动框架zephyr/kernel/device.c提供的以下api对busy状态进行记录和管理
+int device_any_busy_check(void):   检查是有device处于busy状态
+int device_busy_check(struct device *chk_dev): 检查是否由device处于busy状态
+void device_busy_set(struct device *busy_dev) : 设置指定device为busy
+void device_busy_clear(struct device *busy_dev) :  清除指定device busy状态</p>
+<h3 id="设备idle电源管理">
+  设备idle电源管理
+  <a class="heading-link" href="#%e8%ae%be%e5%a4%87idle%e7%94%b5%e6%ba%90%e7%ae%a1%e7%90%86">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>设备idle电源管理. 是一种主动的电源管理框架，通过挂起系统未使用的设备达到省电的目的。该实施有赖于驱动实现，驱动代码通过idle电源驱动管理框架zephyr/subsys/power/device_pm.c提供的api对device空闲状态进行更新和监控，当device_pm的usage为0时会自动调用device_set_power_state让其挂起或者恢复
+int device_pm_get(struct device *dev)： 异步请求device(增加usage count, 说明device还在使用)
+int device_pm_get_sync(struct device *dev): 同步请求device
+int device_pm_put(struct device *dev)： 异步释放device(减少usage count, 为0时说明device没有被使用了，就会自动执行挂起)
+int device_pm_put_sync(struct device *dev) : 同步释放device
+void device_pm_enable(struct device *dev):  允许device使用idle电源管理功能
+void device_pm_disable(struct device *dev)：禁止device使用idle电源管理功能</p>
+<h2 id="总结">
+  总结
+  <a class="heading-link" href="#%e6%80%bb%e7%bb%93">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>device电源管理说了这么多，感觉有点乱，下面一张图展示该代码框架</p>
+<p><img src="/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-%E8%AE%BE%E5%A4%87%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86/device_pm_hu_101f5936fdd22386.webp"
+       srcset="/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-%E8%AE%BE%E5%A4%87%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86/device_pm_hu_101f5936fdd22386.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="231"
+       alt="device_pm"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="http://docs.zephyrproject.org/latest/reference/power_management/index.html"  class="external-link" target="_blank" rel="noopener">http://docs.zephyrproject.org/latest/reference/power_management/index.html</a></p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%a6%82%e8%bf%b0">概述</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-接口使用框架" aria-label="展开「接口使用框架」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e6%8e%a5%e5%8f%a3%e4%bd%bf%e7%94%a8%e6%a1%86%e6%9e%b6">接口使用框架</a>
+    </div>
+    <ul id="toc-接口使用框架">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%88%86%e5%b8%83%e5%bc%8f">分布式</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%9b%86%e4%b8%ad%e5%bc%8f">集中式</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-device驱动电源管理模型" aria-label="展开「device驱动电源管理模型」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#device%e9%a9%b1%e5%8a%a8%e7%94%b5%e6%ba%90%e7%ae%a1%e7%90%86%e6%a8%a1%e5%9e%8b">device驱动电源管理模型</a>
+    </div>
+    <ul id="toc-device驱动电源管理模型">
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-设备驱动电源管理api" aria-label="展开「设备驱动电源管理API」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e8%ae%be%e5%a4%87%e9%a9%b1%e5%8a%a8%e7%94%b5%e6%ba%90%e7%ae%a1%e7%90%86api">设备驱动电源管理API</a>
+    </div>
+    <ul id="toc-设备驱动电源管理api">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%ae%be%e5%a4%87%e9%a9%b1%e5%8a%a8%e7%94%b5%e6%ba%90%e7%ae%a1%e7%90%86%e7%8a%b6%e6%80%81">设备驱动电源管理状态</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%ae%be%e5%a4%87%e9%a9%b1%e5%8a%a8%e7%94%b5%e6%ba%90%e7%ae%a1%e7%90%86%e6%93%8d%e4%bd%9c">设备驱动电源管理操作</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-设备驱动电源管理架构实现" aria-label="展开「设备驱动电源管理架构实现」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e8%ae%be%e5%a4%87%e9%a9%b1%e5%8a%a8%e7%94%b5%e6%ba%90%e7%ae%a1%e7%90%86%e6%9e%b6%e6%9e%84%e5%ae%9e%e7%8e%b0">设备驱动电源管理架构实现</a>
+    </div>
+    <ul id="toc-设备驱动电源管理架构实现">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%94%b5%e6%ba%90%e7%ae%a1%e7%90%86%e5%87%bd%e6%95%b0">电源管理函数</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%94%b5%e6%ba%90%e7%ae%a1%e7%90%86%e4%bf%a1%e6%81%af">电源管理信息</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%a9%b1%e5%8a%a8%e7%a4%ba%e4%be%8b">驱动示例</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-框架驱动对接" aria-label="展开「框架驱动对接」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e6%a1%86%e6%9e%b6%e9%a9%b1%e5%8a%a8%e5%af%b9%e6%8e%a5">框架驱动对接</a>
+    </div>
+    <ul id="toc-框架驱动对接">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%88%9d%e5%a7%8b%e5%8c%96">初始化</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%8c%82%e8%b5%b7device">挂起device</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%81%a2%e5%a4%8ddevice">恢复device</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-设备驱动支援电源管理框架" aria-label="展开「设备驱动支援电源管理框架」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e8%ae%be%e5%a4%87%e9%a9%b1%e5%8a%a8%e6%94%af%e6%8f%b4%e7%94%b5%e6%ba%90%e7%ae%a1%e7%90%86%e6%a1%86%e6%9e%b6">设备驱动支援电源管理框架</a>
+    </div>
+    <ul id="toc-设备驱动支援电源管理框架">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#busy%e7%ae%a1%e7%90%86">busy管理</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%ae%be%e5%a4%87idle%e7%94%b5%e6%ba%90%e7%ae%a1%e7%90%86">设备idle电源管理</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%80%bb%e7%bb%93">总结</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2019-12-08</span>
+      <a href="/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-%E7%B3%BB%E7%BB%9F%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86/">Zephyr电源管理-系统电源管理</a>
+    </li>
+    <li>
+      <span class="date">2019-12-07</span>
+      <a href="/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-tickless-idle/">Zephyr电源管理-Tickless Idle</a>
+    </li>
+    <li>
+      <span class="date">2019-12-06</span>
+      <a href="/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-%E7%AE%80%E4%BB%8B/">Zephyr电源管理-简介</a>
+    </li>
+    <li>
+      <span class="date">2019-11-25</span>
+      <a href="/zephyr/zephyr%E8%B0%83%E8%AF%95%E5%99%A8%E9%85%8D%E7%BD%AE%E5%8F%8A%E5%8E%9F%E7%90%86/">Zephyr调试器配置及原理</a>
+    </li>
+    <li>
+      <span class="date">2019-11-17</span>
+      <a href="/zephyr/zephyr%E6%96%87%E6%A1%A3%E7%94%9F%E6%88%90/">zephyr文档生成</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

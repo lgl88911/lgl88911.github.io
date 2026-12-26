@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Wildcard on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/wildcard/</link>
+    <description>Recent content in Wildcard on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sun, 07 Mar 2021 22:11:50 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/wildcard/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr shell通配符</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-shell%E9%80%9A%E9%85%8D%E7%AC%A6/</link>
+      <pubDate>Sun, 07 Mar 2021 22:11:50 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-shell%E9%80%9A%E9%85%8D%E7%AC%A6/</guid>
+      <description>&lt;p&gt;本文说明在使用zephyr shell遇到的通配符问题和处理方式。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

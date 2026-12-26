@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr内核对象-数据传递之管道 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文分析说明Zephyr mailbox的使用和实现。">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr内核对象-数据传递之管道">
+  <meta name="twitter:description" content="本文分析说明Zephyr mailbox的使用和实现。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E6%95%B0%E6%8D%AE%E4%BC%A0%E9%80%92%E4%B9%8B%E7%AE%A1%E9%81%93/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr内核对象-数据传递之管道">
+  <meta property="og:description" content="本文分析说明Zephyr mailbox的使用和实现。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2021-09-10T20:41:26+08:00">
+    <meta property="article:modified_time" content="2021-09-10T20:41:26+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="Pipe">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E6%95%B0%E6%8D%AE%E4%BC%A0%E9%80%92%E4%B9%8B%E7%AE%A1%E9%81%93/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2021-09-10T12:41:26" data-pagefind-meta="date:2021-09-10"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E6%95%B0%E6%8D%AE%E4%BC%A0%E9%80%92%E4%B9%8B%E7%AE%A1%E9%81%93/">
+              Zephyr内核对象-数据传递之管道
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2021-09-10T20:41:26&#43;08:00">
+                  2021-09-10
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：12 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/pipe/">Pipe</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文分析说明Zephyr mailbox的使用和实现。</p>
+<h2 id="原理简介">
+  原理简介
+  <a class="heading-link" href="#%e5%8e%9f%e7%90%86%e7%ae%80%e4%bb%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>Zephyr的Pipe用于线程向线程发送字节流，不能用于ISR。一个pipe只能做到单工或是半双工。Zephyr在设计上虽然支持对同一pipe进行同时多线程发和多线程收，但一般情况下都只建议做一发一收。</p>
+<h3 id="ring-buffer工作原理">
+  Ring buffer工作原理
+  <a class="heading-link" href="#ring-buffer%e5%b7%a5%e4%bd%9c%e5%8e%9f%e7%90%86">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Zephyr允许定义任意数量的管道，最大数量只由可用内存的量决定。管道的尺寸由管道的ring-buffer大小决定，管道内也可以不带ring-buffer。
+线程发送数据到管道时，如果数据没有被其它线程接收完，剩余的数据会被放入到管道内的ring-buffer。线程接收数据时会先从ring buffer内读取，再从pipe内等待发送的线程接收数据。
+如下图示，第一次发送数据1<del>6,接收线程只收1</del>4，剩余5，6会被放入ring buffer。下一次接收时会先从ring buffer中读出 5，6.再接收发送线程发送的7,8。</p>
+<p><img src="/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E6%95%B0%E6%8D%AE%E4%BC%A0%E9%80%92%E4%B9%8B%E7%AE%A1%E9%81%93/pipe-b_hu_9a258a93ceb5332c.webp"
+       srcset="/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E6%95%B0%E6%8D%AE%E4%BC%A0%E9%80%92%E4%B9%8B%E7%AE%A1%E9%81%93/pipe-b_hu_9a258a93ceb5332c.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="317"
+       alt="ring buffer 在管道收发中的使用"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<h3 id="收发行为">
+  收发行为
+  <a class="heading-link" href="#%e6%94%b6%e5%8f%91%e8%a1%8c%e4%b8%ba">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>发送和接收都
+发送时会指定发送到pipe数据的尺寸，和允许最小传送尺寸。如果实际传送尺寸小于最小传送尺寸，且不等待传送，将立即返回失败。
+接收时会指定从pipe接收数据的尺寸，和允许最小接收尺寸。如果实际接收的尺寸小于最小接收尺寸，且不等待接收，将立即返回失败。
+从pipe收发数据，只要实际收发数据的尺寸大于指定最小收发尺寸，本次收发都是成功的。
+接收和发送都允许等待，收发数据没有达到指定的尺寸前会保持阻塞，如果超时后实际收发数据的尺寸小于指定的最小尺寸，将返回失败。
+如果实际接收和发送数据的尺寸已经满足指定的最小尺寸，将记录退出，不会保持阻塞等待收发所有指定数据。
+虽然Zephyr目前的文档说明还支持异步收发，但Zephyr实际代码的收发都为同步收发。早期的代码支持异步，在https://github.com/zephyrproject-rtos/zephyr/commit/6525975a0e97921d701661f469be8e46ee7d28f0版本后移除异步的支持。</p>
+<h2 id="使用">
+  使用
+  <a class="heading-link" href="#%e4%bd%bf%e7%94%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="api">
+  API
+  <a class="heading-link" href="#api">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p><code>#define K_PIPE_DEFINE(name, pipe_buffer_size, pipe_align)</code>
+作用:定义一个k_pipe，为其分配ring buffer
+name: k_pipe name
+pipe_buffer_size: pipe内ring buffer的大小
+pipe_align: 定义静态数组座位ring buffer，该参数指定该数组的对齐大小，只能是2的幂</p>
+<p><code>void k_pipe_init(struct k_pipe *pipe, unsigned char *buffer, size_t size)</code>
+作用:初始化k_pipe, 并为其指定ring buffer
+pipe: 要初始化的pipe
+buffer: ringbuffer地址
+size: ring buffer大小</p>
+<p><code>int k_pipe_alloc_init(struct k_pipe *pipe, size_t size)</code>
+作用:初始化k_pipe, 并为其分配ring buffer
+pipe: 要初始化的pipe
+size: 分配ring buffer大小
+返回值：0表示成功，-ENOMEM表示memory不足</p>
+<p><code>int k_pipe_cleanup(struct k_pipe *pipe)</code>
+作用:释放k_pipe_alloc_init分配的ring buffer
+pipe: 要释放buffer的pipe
+返回值：0表示成功，-EAGAIN表示目前正在使用无法释放</p>
+<p><code>int k_pipe_put(struct k_pipe *pipe, void *data, size_t bytes_to_write, size_t *bytes_written, size_t min_xfer, k_timeout_t timeout)</code>
+作用:发送数据到pipe
+pipe: 管道
+data: 发送数据的地址
+bytes_to_write： 发送数据的尺寸
+bytes_written： 实际发送的尺寸
+min_xfer： 最小发送尺寸
+timeout：等待时间，单位ms。K_NO_WAIT不等待, K_FOREVER一直等
+返回值：0表示成功，-EINVAL表示参数错误，-EIO表示未等待且未传送任何数据，-EAGAIN表示传送的数据单数据量小于min_xfer</p>
+<p><code>int k_pipe_get(struct k_pipe *pipe, void *data, size_t bytes_to_read, size_t *bytes_read, size_t min_xfer, k_timeout_t timeout)</code>
+作用:从pipe接收数据
+pipe: 管道
+data: 发送数据的地址
+bytes_to_read 接收数据的尺寸
+bytes_read 实际接收的尺寸
+min_xfer 最小接收尺寸
+timeout：等待时间，单位ms。K_NO_WAIT不等待, K_FOREVER一直等
+返回值：0表示成功，-EINVAL表示参数错误，-EIO表示未等待且未收到任何数据，-EAGAIN表示接收的数据单数据量小于min_xfer</p>
+<p><code>size_t k_pipe_read_avail(struct k_pipe *pipe)</code>
+作用:获取pipe内有多少有效数据，也就是ring buffer的有效数据大小
+pipe: 管道
+返回值：可读数据大小</p>
+<p><code>size_t k_pipe_write_avail(struct k_pipe *pipe)</code>
+作用:获取可以向管道写多少数据，也就是ring buffer内的空闲空间大小
+pipe: 管道
+返回值：可写数据大小</p>
+<h3 id="使用说明">
+  使用说明
+  <a class="heading-link" href="#%e4%bd%bf%e7%94%a8%e8%af%b4%e6%98%8e">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="初始化">
+  初始化
+  <a class="heading-link" href="#%e5%88%9d%e5%a7%8b%e5%8c%96">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>先定义初始化一个pipe，一共有三种方式
+使用宏，宏会定义一个数组作为pipe的ring buffer</p>
+<pre tabindex="0"><code>K_PIPE_DEFINE(my_pipe, 100, 4);
+</code></pre><p>使用函数初始化，需要自己定义一个数组作为ring buffer</p>
+<pre tabindex="0"><code>unsigned char __aligned(4) my_ring_buffer[100];
+struct k_pipe my_pipe;
+
+k_pipe_init(&amp;my_pipe, my_ring_buffer, sizeof(my_ring_buffer));
+</code></pre><p>使用函数初始化，由pipe自己分配内存作为ring buffer</p>
+<pre tabindex="0"><code>struct k_pipe my_pipe;
+k_pipe_alloc_init(&amp;my_pipe, 100)
+</code></pre><p>用k_pipe_alloc_init初始化的pipe，不再使用时需要用k_pipe_cleanup释放其分配的ring buffer</p>
+<pre tabindex="0"><code>k_pipe_cleanup(&amp;my_pipe)
+</code></pre><h4 id="写pipe">
+  写pipe
+  <a class="heading-link" href="#%e5%86%99pipe">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>发送数据需要分三种情况处理，如下分析</p>
+<pre tabindex="0"><code>struct message_header {
+    ...
+};
+
+void producer_thread(void)
+{
+    unsigned char *data;
+    size_t total_size;
+    size_t bytes_written;
+    int    rc;
+    ...
+
+    while (1) {
+        /* 准备要发送到pipe的数据，尺寸大于struct message_header */
+        data = ...;
+        total_size = ...;
+
+        /* 通过pipe发送数据 */
+        rc = k_pipe_put(&amp;my_pipe, data, total_size, &amp;bytes_written,
+                        sizeof(struct message_header), K_NO_WAIT);
+
+        if (rc &lt; 0) {
+            //数据头没有发送完，发送失败处理
+            ...
+        } else if (bytes_written &lt; total_size) {
+            //数据头发送完，但数据没全发送，进行处理（例如继续发送）
+            ...
+        } else {
+            //所有数据都发送完毕
+            ...
+        }
+    }
+}
+</code></pre><h4 id="读pipe">
+  读pipe
+  <a class="heading-link" href="#%e8%af%bbpipe">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>接收数据也分三种情况处理，如下分析</p>
+<pre tabindex="0"><code>void consumer_thread(void)
+{
+    unsigned char buffer[120];
+    size_t   bytes_read;
+    struct message_header  *header = (struct message_header *)buffer;
+
+    while (1) {
+        rc = k_pipe_get(&amp;my_pipe, buffer, sizeof(buffer), &amp;bytes_read,
+                        sizeof(header), K_MSEC(100));
+
+        if ((rc &lt; 0) || (bytes_read &lt; sizeof (header))) {
+            //数据头未收全，接收失败处理
+            ...
+        } else if (header-&gt;num_data_bytes + sizeof(header) &gt; bytes_read) {
+            //数据头收完，但数据没收全，进行处理（例如跳到下一次接收）
+            ...
+        } else {
+            //所有数据接收完毕
+            ...
+        }
+    }
+}
+</code></pre><h2 id="实现">
+  实现
+  <a class="heading-link" href="#%e5%ae%9e%e7%8e%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>该小节通过对管道内核代码的分析，理解Zephyr是如何实现以上描述的功能特性.
+pipe的实现代码在kernel\pipes.c中</p>
+<h3 id="pipe结构体">
+  pipe结构体
+  <a class="heading-link" href="#pipe%e7%bb%93%e6%9e%84%e4%bd%93">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>一个管道主要是由ring buffer和两个wait_q组成，ring buffer最为pipe buffer， 两个wait_q用于管理发送和接收线程，如下定义：</p>
+<pre tabindex="0"><code>struct k_pipe {
+	
+	//下面5个字段是ring buffer管理用，使用的是常规管理方法，本文不做分析
+	unsigned char *buffer;          
+	size_t         size;            
+	size_t         bytes_used;      
+	size_t         read_index;      
+	size_t         write_index;     
+	
+	//同步锁
+	struct k_spinlock lock;		
+
+	//两个wait_q，readers用于管理读pipe的线程，writers用于管理写pipe的线程
+	struct {
+		_wait_q_t      readers; /**&lt; Reader wait queue */
+		_wait_q_t      writers; /**&lt; Writer wait queue */
+	} wait_q;			/** Wait queue */
+
+	//pipe flag，如果pipe的ring buffer是pipe分配的，该flag之为K_PIPE_FLAG_ALLOC
+	uint8_t	       flags;		/**&lt; Flags */
+};
+</code></pre><h3 id="初始化-1">
+  初始化
+  <a class="heading-link" href="#%e5%88%9d%e5%a7%8b%e5%8c%96-1">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>k_pipe_init和K_PIPE_DEFINE主要就是初始化ring buffer和两个wait_q, 流程简单，查看代码即可。
+这里看一下k_pipe_alloc_init和k_pipe_cleanup的流程
+k_pipe_alloc_init-&gt;z_vrfy_k_pipe_alloc_init-&gt;z_impl_k_pipe_alloc_init</p>
+<pre tabindex="0"><code>int z_impl_k_pipe_alloc_init(struct k_pipe *pipe, size_t size)
+{
+	void *buffer;
+	int ret;
+	
+	if (size != 0U) {
+		/从线程resource_pool内分配内存作为ring buffer
+		buffer = z_thread_malloc(size);
+		if (buffer != NULL) {
+			//初始化pipe
+			k_pipe_init(pipe, buffer, size);
+			//标记该pipe用的ring buffer是自己分配的内存
+			pipe-&gt;flags = K_PIPE_FLAG_ALLOC;
+			ret = 0;
+		} else {
+			ret = -ENOMEM;
+		}
+	} else {
+		//不需要ring buffer，直接进行初始化
+		k_pipe_init(pipe, NULL, 0);
+		ret = 0;
+	}
+
+	return ret;
+}
+
+
+int k_pipe_cleanup(struct k_pipe *pipe)
+{
+	SYS_PORT_TRACING_OBJ_FUNC_ENTER(k_pipe, cleanup, pipe);
+
+	//pipe使用中，不允许释放ring buffer
+	CHECKIF(z_waitq_head(&amp;pipe-&gt;wait_q.readers) != NULL ||
+			z_waitq_head(&amp;pipe-&gt;wait_q.writers) != NULL) {
+		return -EAGAIN;
+	}
+
+	//检查ring buffer是从线程resource_pool分配，释放内存
+	if ((pipe-&gt;flags &amp; K_PIPE_FLAG_ALLOC) != 0U) {
+		k_free(pipe-&gt;buffer);
+		pipe-&gt;buffer = NULL;
+		pipe-&gt;flags &amp;= ~K_PIPE_FLAG_ALLOC;
+	}
+
+	return 0;
+}
+</code></pre><h3 id="写pipe-1">
+  写pipe
+  <a class="heading-link" href="#%e5%86%99pipe-1">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>写pipe的函数调用关系如下：
+k_pipe_put-&gt;z_vrfy_k_pipe_put-&gt;z_impl_k_pipe_put-&gt;z_pipe_put_internal
+z_pipe_put_internal内主要做下面几件事</p>
+<ul>
+<li>根据写pipe的数据长度，从readers wait_q中将读pipe的线程放入读pipe链表</li>
+<li>将数据依次拷贝给读pipe链表中的线程</li>
+<li>如果写数据还有剩余，将剩余数据放入pipe buffer中</li>
+<li>发送数据达到最小尺寸，立即退出发送</li>
+<li>发送数据未达到最小尺寸，等待发送超时</li>
+</ul>
+<pre tabindex="0"><code>int z_pipe_put_internal(struct k_pipe *pipe, struct k_pipe_async *async_desc,
+			 unsigned char *data, size_t bytes_to_write,
+			 size_t *bytes_written, size_t min_xfer,
+			 k_timeout_t timeout)
+{
+	struct k_thread    *reader;
+	struct k_pipe_desc *desc;
+	sys_dlist_t    xfer_list;
+	size_t         num_bytes_written = 0;
+	size_t         bytes_copied;
+
+
+	//参数判断
+	CHECKIF((min_xfer &gt; bytes_to_write) || bytes_written == NULL) {
+		return -EINVAL;
+	}
+
+	k_spinlock_key_t key = k_spin_lock(&amp;pipe-&gt;lock);
+
+	//将等待读pipe的thread从readers wait_q中移除并加入到链表xfer_list中
+	//最后一个读pipe的thread不加入到xfer_list中，而是直接放入到reader
+	if (!pipe_xfer_prepare(&amp;xfer_list, &amp;reader, &amp;pipe-&gt;wait_q.readers,
+				pipe-&gt;size - pipe-&gt;bytes_used, bytes_to_write,
+				min_xfer, timeout)) {
+		k_spin_unlock(&amp;pipe-&gt;lock, key);
+		
+		//读pipe的总量小于写pipe的min_xfer，且写pipe不等待，立即返回失败
+		//该部分原理在pipe_xfer_prepare中分析
+		*bytes_written = 0;
+
+		return -EIO;
+	}
+
+
+	z_sched_lock();
+	k_spin_unlock(&amp;pipe-&gt;lock, key);
+
+	//遍历读pipe thread 链表xfer_list
+	struct k_thread *thread = (struct k_thread *)
+				  sys_dlist_get(&amp;xfer_list);
+	while (thread != NULL) {
+		//用pipe_xfer依次将写pipe的数据拷贝到读pipe thread中
+		desc = (struct k_pipe_desc *)thread-&gt;base.swap_data;
+		bytes_copied = pipe_xfer(desc-&gt;buffer, desc-&gt;bytes_to_xfer,
+					  data + num_bytes_written,
+					  bytes_to_write - num_bytes_written);
+
+		num_bytes_written   += bytes_copied;
+		desc-&gt;buffer        += bytes_copied;
+		desc-&gt;bytes_to_xfer -= bytes_copied;
+
+		//读pipe的thread已经拿到全部数据，被转为就绪
+		z_ready_thread(thread);
+
+		thread = (struct k_thread *)sys_dlist_get(&amp;xfer_list);
+	}
+
+
+	//最后一个等待读pipe的线程从pipe中读取数据，因为可能数据可能读不够，因此不将其转为就绪态
+	if (reader != NULL) {
+		desc = (struct k_pipe_desc *)reader-&gt;base.swap_data;
+		bytes_copied = pipe_xfer(desc-&gt;buffer, desc-&gt;bytes_to_xfer,
+					  data + num_bytes_written,
+					  bytes_to_write - num_bytes_written);
+
+		num_bytes_written   += bytes_copied;
+		desc-&gt;buffer        += bytes_copied;
+		desc-&gt;bytes_to_xfer -= bytes_copied;
+	}
+
+	//写pipe数据如果还有剩余，放入pipe ring buffer
+	num_bytes_written +=
+		pipe_buffer_put(pipe, data + num_bytes_written,
+				 bytes_to_write - num_bytes_written);
+
+	//写pipe的数据如果已经消耗完，返回成功
+	if (num_bytes_written == bytes_to_write) {
+		*bytes_written = num_bytes_written;
+		k_sched_unlock();
+
+		return 0;
+	}
+
+	//如果写pipe已经达到最小传送尺寸min_xfer，立即返回成功不再等待
+	if (!K_TIMEOUT_EQ(timeout, K_NO_WAIT)
+	    &amp;&amp; num_bytes_written &gt;= min_xfer
+	    &amp;&amp; min_xfer &gt; 0U) {
+		*bytes_written = num_bytes_written;
+		k_sched_unlock();
+
+		return 0;
+	}
+
+
+	struct k_pipe_desc  pipe_desc;
+
+	pipe_desc.buffer         = data + num_bytes_written;
+	pipe_desc.bytes_to_xfer  = bytes_to_write - num_bytes_written;
+	//如果写pipe数据未被读完且需要等待超时的，将线程加入到wirters wait_q，等待读pipe线程
+	if (!K_TIMEOUT_EQ(timeout, K_NO_WAIT)) {
+		_current-&gt;base.swap_data = &amp;pipe_desc;
+
+		k_spinlock_key_t key2 = k_spin_lock(&amp;pipe-&gt;lock);
+		z_sched_unlock_no_reschedule();
+		(void)z_pend_curr(&amp;pipe-&gt;lock, key2,
+				 &amp;pipe-&gt;wait_q.writers, timeout);
+	} else {
+		k_sched_unlock();
+	}
+
+	//计算实际写pipe数据，并和min_xfer比较，检查是否达到最小传送量
+	*bytes_written = bytes_to_write - pipe_desc.bytes_to_xfer;
+	int ret = pipe_return_code(min_xfer, pipe_desc.bytes_to_xfer,
+				 bytes_to_write);
+
+	return ret;
+}
+</code></pre><h3 id="读pipe-1">
+  读pipe
+  <a class="heading-link" href="#%e8%af%bbpipe-1">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>读pipe的函数调用关系如下：
+k_pipe_get-&gt;z_vrfy_k_pipe_get-&gt;z_impl_k_pipe_get
+z_impl_k_pipe_get的流程和写pipe是对称的，主要做下面几件事</p>
+<ul>
+<li>根据读pipe的数据长度，从writers wait_q中将写pipe的线程放入</li>
+<li>将pipe内ring buffer的数据拷贝给读pipe线程</li>
+<li>写pipe链表中写pipe线程的数据依次拷贝给读pipe线程</li>
+<li>如果写pipe线程链表的数据还有剩余，将其写到pipe buffer内</li>
+<li>接收数据达到最小尺寸，立即退出接收</li>
+<li>接收数据未达到最小尺寸，等待接收超时</li>
+</ul>
+<pre tabindex="0"><code>int z_impl_k_pipe_get(struct k_pipe *pipe, void *data, size_t bytes_to_read,
+		     size_t *bytes_read, size_t min_xfer, k_timeout_t timeout)
+{
+	struct k_thread    *writer;
+	struct k_pipe_desc *desc;
+	sys_dlist_t    xfer_list;
+	size_t         num_bytes_read = 0;
+	size_t         bytes_copied;
+
+	//检查参数
+	CHECKIF((min_xfer &gt; bytes_to_read) || bytes_read == NULL) {
+		return -EINVAL;
+	}
+
+	k_spinlock_key_t key = k_spin_lock(&amp;pipe-&gt;lock);
+
+	//将等待写pipe的thread从writers wait_q中移除并加入到链表xfer_list中
+	//最后一个读pipe的thread不加入到xfer_list中，而是直接放入到writer
+	//这里计算长度没有考虑pipe buffer内的数据，因此链表内待接收数据和buffer数据的总和可能会大于读pipe需要的长度
+	if (!pipe_xfer_prepare(&amp;xfer_list, &amp;writer, &amp;pipe-&gt;wait_q.writers,
+				pipe-&gt;bytes_used, bytes_to_read,
+				min_xfer, timeout)) {
+		k_spin_unlock(&amp;pipe-&gt;lock, key);
+		*bytes_read = 0;
+
+		//写pipe的总量小于读pipe的min_xfer，且写pipe不等待，立即返回失败
+		//该部分原理在pipe_xfer_prepare中分析
+
+		return -EIO;
+	}
+
+
+	z_sched_lock();
+	k_spin_unlock(&amp;pipe-&gt;lock, key);
+
+	//先从pipe buffer中读数据
+	num_bytes_read = pipe_buffer_get(pipe, data, bytes_to_read);
+
+	//遍历读pipe thread 链表xfer_list
+	struct k_thread *thread = (struct k_thread *)
+				  sys_dlist_get(&amp;xfer_list);
+	while ((thread != NULL) &amp;&amp; (num_bytes_read &lt; bytes_to_read)) {
+		//用pipe_xfer依次将写pipe的thread的数据拷贝到读pipe thread中
+		desc = (struct k_pipe_desc *)thread-&gt;base.swap_data;
+		bytes_copied = pipe_xfer((uint8_t *)data + num_bytes_read,
+					  bytes_to_read - num_bytes_read,
+					  desc-&gt;buffer, desc-&gt;bytes_to_xfer);
+
+		num_bytes_read       += bytes_copied;
+		desc-&gt;buffer         += bytes_copied;
+		desc-&gt;bytes_to_xfer  -= bytes_copied;
+
+		//由于前面从pipe buffer中还接收了数据，因此链表未遍历完就可能将需要读的数据量读够
+		if (num_bytes_read == bytes_to_read) {
+			break;
+		}
+		
+		//数据被读完的thread转为就绪太
+		pipe_thread_ready(thread);
+
+		thread = (struct k_thread *)sys_dlist_get(&amp;xfer_list);
+	}
+
+	//buffer和链表内的数据都被读完了，还没读够长度，则从writer中读
+	if ((writer != NULL) &amp;&amp; (num_bytes_read &lt; bytes_to_read)) {
+		desc = (struct k_pipe_desc *)writer-&gt;base.swap_data;
+		bytes_copied = pipe_xfer((uint8_t *)data + num_bytes_read,
+					  bytes_to_read - num_bytes_read,
+					  desc-&gt;buffer, desc-&gt;bytes_to_xfer);
+
+		num_bytes_read       += bytes_copied;
+		desc-&gt;buffer         += bytes_copied;
+		desc-&gt;bytes_to_xfer  -= bytes_copied;
+	}
+
+	//由于前面从pipe buffer中还接收了数据，因此链表未遍历完就可能将需要读的数据量读够，链表中剩余的数据将放入pipe buffer
+	while (thread != NULL) {
+		desc = (struct k_pipe_desc *)thread-&gt;base.swap_data;
+		bytes_copied = pipe_buffer_put(pipe, desc-&gt;buffer,
+						desc-&gt;bytes_to_xfer);
+
+		desc-&gt;buffer         += bytes_copied;
+		desc-&gt;bytes_to_xfer  -= bytes_copied;
+
+		//链表中写pipe线程数据被放入pipe buffer后，该线程转为就绪态
+		pipe_thread_ready(thread);
+
+		thread = (struct k_thread *)sys_dlist_get(&amp;xfer_list);
+	}
+
+	//由于前面从pipe buffer中和链表中还接收了数据，因此writer中的数据可能会有剩，需要将writer中的剩余数据放入到pipe buffer中
+	//由于pipe buffer可能无法放下wirter中所有写pipe的数据，因此wirter线程不能转为就绪
+	if (writer != NULL) {
+		desc = (struct k_pipe_desc *)writer-&gt;base.swap_data;
+		bytes_copied = pipe_buffer_put(pipe, desc-&gt;buffer,
+						desc-&gt;bytes_to_xfer);
+
+		desc-&gt;buffer         += bytes_copied;
+		desc-&gt;bytes_to_xfer  -= bytes_copied;
+	}
+
+	//数据读全，立即返回
+	if (num_bytes_read == bytes_to_read) {
+		k_sched_unlock();
+
+		*bytes_read = num_bytes_read;
+
+		SYS_PORT_TRACING_OBJ_FUNC_EXIT(k_pipe, get, pipe, timeout, 0);
+
+		return 0;
+	}
+
+	//如果读pipe已经达到最小传送尺寸min_xfer，立即返回成功不再等待
+	if (!K_TIMEOUT_EQ(timeout, K_NO_WAIT)
+	    &amp;&amp; num_bytes_read &gt;= min_xfer
+	    &amp;&amp; min_xfer &gt; 0U) {
+		k_sched_unlock();
+
+		*bytes_read = num_bytes_read;
+
+		SYS_PORT_TRACING_OBJ_FUNC_EXIT(k_pipe, get, pipe, timeout, 0);
+
+		return 0;
+	}
+
+	struct k_pipe_desc  pipe_desc;
+
+	pipe_desc.buffer        = (uint8_t *)data + num_bytes_read;
+	pipe_desc.bytes_to_xfer = bytes_to_read - num_bytes_read;
+	//如果读pipe未达到最小尺寸且需要等待超时的，将线程加入到readers wait_q，等待写pipe线程
+	if (!K_TIMEOUT_EQ(timeout, K_NO_WAIT)) {
+		_current-&gt;base.swap_data = &amp;pipe_desc;
+		k_spinlock_key_t key2 = k_spin_lock(&amp;pipe-&gt;lock);
+
+		z_sched_unlock_no_reschedule();
+		(void)z_pend_curr(&amp;pipe-&gt;lock, key2,
+				 &amp;pipe-&gt;wait_q.readers, timeout);
+	} else {
+		k_sched_unlock();
+	}
+
+	//计算实际读pipe数据，并和min_xfer比较，检查是否达到最小传送量
+	*bytes_read = bytes_to_read - pipe_desc.bytes_to_xfer;
+	int ret = pipe_return_code(min_xfer, pipe_desc.bytes_to_xfer,
+				 bytes_to_read);
+	
+	return ret;
+}
+</code></pre><h3 id="内部api">
+  内部API
+  <a class="heading-link" href="#%e5%86%85%e9%83%a8api">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>从前面分析可以看出读写pipe的操作在流程上基本是对称的，都依赖于pipe_xfer_prepare，pipe_xfer。另外就是操作pipe buffer： pipe_buffer_put/pipe_buffer_get，前面提到过pipe buffer的操作就是ring buffer操作，本文不做分析。
+pipe_xfer_prepare 传输列表准备，读写都是用的这个函数，至少传入的参数不一样</p>
+<pre tabindex="0"><code>static bool pipe_xfer_prepare(sys_dlist_t      *xfer_list,
+			       struct k_thread **waiter,
+			       _wait_q_t        *wait_q,
+			       size_t            pipe_space,
+			       size_t            bytes_to_xfer,
+			       size_t            min_xfer,
+			       k_timeout_t           timeout)
+{
+	struct k_thread  *thread;
+	struct k_pipe_desc *desc;
+	size_t num_bytes = 0;
+
+	//不等待的传送，检查需求是否大于最小尺寸，如果需求不满足最小尺寸就立即退出
+	//对于写pipe来说：检查readers wait_q中等待读pipe线程需求的数据量是否大于要写的最小尺寸
+	//对于读pipe来说：检查writers wait_q中等待写pipe线程拥有的数据量是否大于要读的最小尺寸
+	if (K_TIMEOUT_EQ(timeout, K_NO_WAIT)) {
+		_WAIT_Q_FOR_EACH(wait_q, thread) {
+			desc = (struct k_pipe_desc *)thread-&gt;base.swap_data;
+
+			num_bytes += desc-&gt;bytes_to_xfer;
+
+			if (num_bytes &gt;= bytes_to_xfer) {
+				break;
+			}
+		}
+
+		if (num_bytes + pipe_space &lt; min_xfer) {
+			return false;
+		}
+	}
+
+
+	sys_dlist_init(xfer_list);
+	num_bytes = 0;
+
+	//遍历writer或reader wait_q，按照需求数量的长度将线程加入链表xfer_list内，加入的同时从wait_q中移除
+	while ((thread = z_waitq_head(wait_q)) != NULL) {
+		desc = (struct k_pipe_desc *)thread-&gt;base.swap_data;
+		num_bytes += desc-&gt;bytes_to_xfer;
+
+		if (num_bytes &gt; bytes_to_xfer) {
+			//最后一个thread不会被加入到链表中，因为该thread的数据需求不会被全部满足
+			break;
+		}
+
+		//其它thread会被从wait_q中移除并加入到链表中，这些thread的数据需求(读或写)将会被全部满足
+		z_unpend_thread(thread);
+		sys_dlist_append(xfer_list, &amp;thread-&gt;base.qnode_dlist);
+	}
+
+	//将最后一个thread送出，外部会对没满足完的需求另做处理
+	*waiter = (num_bytes &gt; bytes_to_xfer) ? thread : NULL;
+
+	return true;
+}
+</code></pre><p>pipe_xfer非常简单就是copy数据：</p>
+<pre tabindex="0"><code>static size_t pipe_xfer(unsigned char *dest, size_t dest_size,
+			 const unsigned char *src, size_t src_size)
+{
+	size_t num_bytes = MIN(dest_size, src_size);
+	const unsigned char *end = src + num_bytes;
+
+	while (src != end) {
+		*dest = *src;
+		dest++;
+		src++;
+	}
+
+	return num_bytes;
+}
+</code></pre><p>但也由此可知道，虽然pipe可以用来传送大量数据，但如果为了提高效率，减少数据copy还是使用消息列队等方式直接传送内存的指针比较好。</p>
+<h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://docs.zephyrproject.org/latest/reference/kernel/data_passing/pipes.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/reference/kernel/data_passing/pipes.html</a></p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-原理简介" aria-label="展开「原理简介」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%8e%9f%e7%90%86%e7%ae%80%e4%bb%8b">原理简介</a>
+    </div>
+    <ul id="toc-原理简介">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#ring-buffer%e5%b7%a5%e4%bd%9c%e5%8e%9f%e7%90%86">Ring buffer工作原理</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%94%b6%e5%8f%91%e8%a1%8c%e4%b8%ba">收发行为</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-使用" aria-label="展开「使用」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e4%bd%bf%e7%94%a8">使用</a>
+    </div>
+    <ul id="toc-使用">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#api">API</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-使用说明" aria-label="展开「使用说明」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e4%bd%bf%e7%94%a8%e8%af%b4%e6%98%8e">使用说明</a>
+    </div>
+    <ul id="toc-使用说明">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%88%9d%e5%a7%8b%e5%8c%96">初始化</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%86%99pipe">写pipe</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%af%bbpipe">读pipe</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-实现" aria-label="展开「实现」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%ae%9e%e7%8e%b0">实现</a>
+    </div>
+    <ul id="toc-实现">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#pipe%e7%bb%93%e6%9e%84%e4%bd%93">pipe结构体</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%88%9d%e5%a7%8b%e5%8c%96-1">初始化</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%86%99pipe-1">写pipe</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%af%bbpipe-1">读pipe</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%86%85%e9%83%a8api">内部API</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2021-09-04</span>
+      <a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E6%95%B0%E6%8D%AE%E4%BC%A0%E9%80%92%E4%B9%8B%E9%82%AE%E7%AE%B1/">Zephyr内核对象-数据传递之邮箱</a>
+    </li>
+    <li>
+      <span class="date">2021-08-21</span>
+      <a href="/zephyr/zephyr%E4%B8%8B%E4%BD%BF%E7%94%A8lvgl-%E5%A2%9E%E5%8A%A0%E8%BE%93%E5%85%A5%E8%AE%BE%E5%A4%87/">Zephyr下使用LVGL-增加输入设备</a>
+    </li>
+    <li>
+      <span class="date">2021-08-20</span>
+      <a href="/zephyr/zephyr%E4%B8%8B%E4%BD%BF%E7%94%A8lvgl%E6%8C%87%E5%8D%97/">Zephyr下使用LVGL指南</a>
+    </li>
+    <li>
+      <span class="date">2021-08-06</span>
+      <a href="/zephyr/zephyr%E5%BA%94%E7%94%A8%E7%9A%84%E4%BB%A3%E7%A0%81%E7%BB%93%E6%9E%84-%E8%87%AA%E5%AE%9A%E4%B9%89%E9%A9%B1%E5%8A%A8/">Zephyr应用的代码结构--自定义驱动</a>
+    </li>
+    <li>
+      <span class="date">2021-08-06</span>
+      <a href="/zephyr/zephyr%E5%BA%94%E7%94%A8%E7%9A%84%E4%BB%A3%E7%A0%81%E7%BB%93%E6%9E%84-%E8%87%AA%E5%AE%9A%E4%B9%89%E5%BC%80%E5%8F%91%E6%9D%BF/">Zephyr应用的代码结构--自定义开发板</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

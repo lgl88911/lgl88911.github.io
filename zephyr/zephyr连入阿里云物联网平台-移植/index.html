@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr连入阿里云物联网平台-移植 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文说明如何移植Link Kit SDK到zephyr">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr连入阿里云物联网平台-移植">
+  <meta name="twitter:description" content="本文说明如何移植Link Kit SDK到zephyr">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E7%A7%BB%E6%A4%8D/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr连入阿里云物联网平台-移植">
+  <meta property="og:description" content="本文说明如何移植Link Kit SDK到zephyr">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2019-07-13T09:58:11+08:00">
+    <meta property="article:modified_time" content="2019-07-13T09:58:11+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="阿里云">
+    <meta property="article:tag" content="移植">
+    <meta property="article:tag" content="物联网平台">
+    <meta property="article:tag" content="Link Kit SDK">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E7%A7%BB%E6%A4%8D/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2019-07-13T01:58:11" data-pagefind-meta="date:2019-07-13"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E7%A7%BB%E6%A4%8D/">
+              Zephyr连入阿里云物联网平台-移植
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2019-07-13T09:58:11&#43;08:00">
+                  2019-07-13
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：5 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/%E9%98%BF%E9%87%8C%E4%BA%91/">阿里云</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/%E7%A7%BB%E6%A4%8D/">移植</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0/">物联网平台</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/link-kit-sdk/">Link Kit SDK</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文说明如何移植Link Kit SDK到zephyr</p>
+<h2 id="link-kit-sdk介绍">
+  Link Kit SDK介绍
+  <a class="heading-link" href="#link-kit-sdk%e4%bb%8b%e7%bb%8d">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>下面是阿里官网对Link Kit的描述：
+Link Kit SDK由阿里云提供给设备厂商集成到设备上，将设备安全的接入到阿里云IoT物联网平台，并让设备可以被阿里云IoT物联网平台进行控制与管理。
+阿里物联网云的Link Kit SDK解决方案如下（摘自阿里官方手册）</p>
+<p><img src="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E7%A7%BB%E6%A4%8D/resolution_hu_6f8628a5a645652b.webp"
+       srcset="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E7%A7%BB%E6%A4%8D/resolution_hu_6f8628a5a645652b.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="294"
+       alt="resolution"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<p>当Zephyr iot设备使用Link Kit SDK for C</p>
+<p>软件结构如下（摘自阿里官方手册）</p>
+<p><img src="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E7%A7%BB%E6%A4%8D/struct_hu_1e6e8482ecddadca.webp"
+       srcset="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E7%A7%BB%E6%A4%8D/struct_hu_b80c580a836e6034.webp 480w, /zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E7%A7%BB%E6%A4%8D/struct_hu_1e6e8482ecddadca.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="320"
+       alt="struct"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<h3 id="1应用编程接口api">
+  1.应用编程接口（API）
+  <a class="heading-link" href="#1%e5%ba%94%e7%94%a8%e7%bc%96%e7%a8%8b%e6%8e%a5%e5%8f%a3api">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Link Kit SDK提供API给设备调用，用于对SDK提供的各个功能模块进行控制, 在zephyr中可直接用于APP的开发</p>
+<h3 id="2功能模块">
+  2.功能模块
+  <a class="heading-link" href="#2%e5%8a%9f%e8%83%bd%e6%a8%a1%e5%9d%97">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>由Link Kit SDK本身实现，提供了一系列功能模块供设备调用：</p>
+<ul>
+<li>设备连云：提供MQTT、CoAP、HTTP/S等多种方式连接阿里云IoT物联网平台</li>
+<li>设备身份认证：提供一机一密、一型一密对设备进行身份认证</li>
+<li>OTA：提供设备固件升级</li>
+<li>子设备管理：接入子设备</li>
+<li>WiFi配网：将无线路由器AP的SSID、密码传输给WiFi设备</li>
+<li>设备管理：提供属性、服务、事件来对设备进行管理和控制</li>
+<li>用户绑定：提供安全绑定token来支持用户与设备进行绑定</li>
+<li>设备本地控制：对于使用WiFi和以太网接入的设备，手机或者网关如果与设备位于同一个局域网，则可以通过局域网对设备进行控制而不是通过云端进行控制，从而让控制更快捷更可靠.</li>
+</ul>
+<h3 id="3硬件适配接口hardware-abstraction-layer-hal">
+  3.硬件适配接口（Hardware Abstraction Layer, HAL）
+  <a class="heading-link" href="#3%e7%a1%ac%e4%bb%b6%e9%80%82%e9%85%8d%e6%8e%a5%e5%8f%a3hardware-abstraction-layer-hal">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Link Kit SDK需求的标准接口，由zephyr的API来实现，移植主要是体现在这里</p>
+<h2 id="移植">
+  移植
+  <a class="heading-link" href="#%e7%a7%bb%e6%a4%8d">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="sdk准备">
+  SDK准备
+  <a class="heading-link" href="#sdk%e5%87%86%e5%a4%87">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>zephyr是C环境，因此下载C-SDK即可</p>
+<h4 id="下载">
+  下载
+  <a class="heading-link" href="#%e4%b8%8b%e8%bd%bd">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>从下面地址下载C-SDK
+<a href="https://code.aliyun.com/linkkit/c-sdk/repository/archive.zip?spm=a2c4g.11186623.2.15.4eb0492bAnxrUX&amp;ref=v3.0.1"  class="external-link" target="_blank" rel="noopener">https://code.aliyun.com/linkkit/c-sdk/repository/archive.zip?spm=a2c4g.11186623.2.15.4eb0492bAnxrUX&ref=v3.0.1</a></p>
+<h4 id="sdk功能配置和剪裁">
+  SDK功能配置和剪裁
+  <a class="heading-link" href="#sdk%e5%8a%9f%e8%83%bd%e9%85%8d%e7%bd%ae%e5%92%8c%e5%89%aa%e8%a3%81">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>将下载后的C-SDK解压缩，例如我是加压缩到~/work/project/alisdk, 在解压缩的目录下执行make menuconfig进行配置和剪裁，如下图：</p>
+<p><img src="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E7%A7%BB%E6%A4%8D/config_hu_ba53940b91516252.webp"
+       srcset="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E7%A7%BB%E6%A4%8D/config_hu_ba53940b91516252.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="384"
+       alt="config"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>对于zephyr选择以下三项，其它的属于功能选项可根据需求配置</p>
+<pre tabindex="0"><code>PLATFORM_HAS_STDINT
+PLATFORM_HAS_DYNMEM
+PLATFORM_HAS_OS 
+</code></pre><p>进行保存退出</p>
+<h4 id="抽取sdk">
+  抽取SDK
+  <a class="heading-link" href="#%e6%8a%bd%e5%8f%96sdk">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>Link Kid SDK提供SDK编译为库和提取SDK两种移植方法，这里zephyr选择提取SDK，这样源代码可控：
+在~/work/project/alisdk下执行./extract.sh 可以看到如下提示</p>
+<pre tabindex="0"><code> Download request sent, waiting respond ...
+
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100  236k  100  236k    0     0   204k      0  0:00:01  0:00:01 --:--:--  204k
+
+Please pick up extracted source files in [/home/frank/work/project/alisdk/output]
+</code></pre><p>然后在output内就能看到提取的文件</p>
+<pre tabindex="0"><code>drwxr-xr-x 7 frank frank 4096 7月  12 10:57 eng
+drwxr-xr-x 2 frank frank 4096 7月  12 10:57 examples
+-rw-r--r-- 1 frank frank 1968 7月  12 10:57 Makefile
+</code></pre><p>eng是SDK的文件，将其拷贝到你zephyr的app下面</p>
+<h3 id="sdk移植">
+  SDK移植
+  <a class="heading-link" href="#sdk%e7%a7%bb%e6%a4%8d">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>为测试新建一个zephyr的app，例如我放在~/work/project/nrf52_moderate/apps/aliiot下，目录结构如下</p>
+<pre tabindex="0"><code>.
+├── CMakeLists.txt
+├── prj.conf
+└── src
+    ├── eng
+    │   ├── dev_model
+    │   ├── dev_sign
+    │   ├── infra
+    │   ├── mqtt
+    │   ├── sdk_include.h
+    │   └── wrappers
+    └── main.c
+</code></pre><p>将提取的eng放到src下</p>
+<h4 id="修改cmakeliststxt">
+  修改CMakeLists.txt
+  <a class="heading-link" href="#%e4%bf%ae%e6%94%b9cmakeliststxt">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>修改CMakeLists.txt，让其能编译到eng下的内容</p>
+<pre tabindex="0"><code>cmake_minimum_required(VERSION 3.13.1)
+include($ENV{ZEPHYR_BASE}/cmake/app/boilerplate.cmake NO_POLICY_SCOPE)
+project(NONE)
+
+FILE(GLOB app_sources src/*.c
+                      src/eng/dev_model/*.c
+                      src/eng/dev_sign/*.c
+                      src/eng/infra/*.c
+                      src/eng/mqtt/*.c
+                      src/eng/wrappers/*.c)
+target_sources(app PRIVATE ${app_sources})
+zephyr_include_directories(${BOARD_DIR})
+
+zephyr_include_directories(${APPLICATION_SOURCE_DIR}/src/eng/dev_model)
+zephyr_include_directories(${APPLICATION_SOURCE_DIR}/src/eng/dev_sign)
+zephyr_include_directories(${APPLICATION_SOURCE_DIR}/src/eng/infra)
+zephyr_include_directories(${APPLICATION_SOURCE_DIR}/src/eng/mqtt)
+zephyr_include_directories(${APPLICATION_SOURCE_DIR}/src/eng/wrappers)
+</code></pre><h4 id="实现wrapperc">
+  实现wrapper.c
+  <a class="heading-link" href="#%e5%ae%9e%e7%8e%b0wrapperc">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>使用zephyr提供的API实现eng/wrappers/wrapper.c要求的函数即可, wrapper.c需求的函数不多，大约是下面几种
+1.操作系统函数&ndash;封装mutex,time,sleep等函数
+2.内存分配函数&ndash;封装malloc,free函数
+3.TCP函数&ndash;封装TCP读写函数
+4.标准C封装&ndash;printf,随机树等函数
+5.device信息&ndash;device的name/key/secret/version等
+1~4大多实现都是简单封装，这里不做详述。以提交PR到Ali-iotkit,等待merge，可以参考 <a href="https://github.com/aliyun/iotkit-embedded/pull/150"  class="external-link" target="_blank" rel="noopener">https://github.com/aliyun/iotkit-embedded/pull/150</a> ，不过该项目好像不活跃提交了4天还没人review。</p>
+<h4 id="device信息api实现说明">
+  Device信息API实现说明
+  <a class="heading-link" href="#device%e4%bf%a1%e6%81%afapi%e5%ae%9e%e7%8e%b0%e8%af%b4%e6%98%8e">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>Device信息API有如下几个</p>
+<pre tabindex="0"><code>int HAL_GetDeviceName(char device_name[IOTX_DEVICE_NAME_LEN + 1])
+int HAL_GetDeviceSecret(char device_secret[IOTX_DEVICE_SECRET_LEN + 1])
+int HAL_GetProductKey(char product_key[IOTX_PRODUCT_KEY_LEN + 1])
+int HAL_GetProductSecret(char product_secret[IOTX_PRODUCT_SECRET_LEN + 1])
+</code></pre><p>这些是zephyr作为device在aliyun上唯一识别和认证的信息，需要从aliyun上找到并写入这些函数，由这些函数提供给SDK。
+在云端需要创建product和device。你可以拥有多个product，每个product下有多个device，例如：
+1.智能家居可以做为一个product，这个product下可以有：客厅温湿度device, 卧室温湿度device，厨房燃气device，灯光控制device等等
+2.智能大棚可以做为一个product,这product下可以有：玉米大棚device，草莓大棚device，葡萄大棚device等等
+aliyun上如何创建product和device不是本篇重点，可参考 <a href="https://help.aliyun.com/document_detail/73705.html?spm=a2c4g.11174283.2.1.3a8b1668UuBEFk"  class="external-link" target="_blank" rel="noopener">https://help.aliyun.com/document_detail/73705.html?spm=a2c4g.11174283.2.1.3a8b1668UuBEFk</a> 进行。
+当创建好product和device后，我们看下如何取得上面4个API需要的信息：
+<strong>product</strong>：
+登录入阿里云物联网平台在&quot;设备管理-&gt;产品&quot;下点击查看你的product：</p>
+<p><img src="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E7%A7%BB%E6%A4%8D/p_hu_d9efc75967722e41.webp"
+       srcset="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E7%A7%BB%E6%A4%8D/p_hu_27e65ae4abedfe1c.webp 480w, /zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E7%A7%BB%E6%A4%8D/p_hu_d9efc75967722e41.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="179"
+       alt="P"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>在product的详情也中能找到productkey和productsecret:</p>
+<p><img src="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E7%A7%BB%E6%A4%8D/pd_hu_3ea6823ea8adedb5.webp"
+       srcset="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E7%A7%BB%E6%A4%8D/pd_hu_3ea6823ea8adedb5.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="105"
+       alt="pd"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p><strong>device</strong>
+在&quot;设备管理-&gt;设备&quot;下点击查看你的device：</p>
+<p><img src="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E7%A7%BB%E6%A4%8D/d_hu_39f18d72fb3b1337.webp"
+       srcset="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E7%A7%BB%E6%A4%8D/d_hu_1e2dad230d35dbdc.webp 480w, /zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E7%A7%BB%E6%A4%8D/d_hu_39f18d72fb3b1337.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="191"
+       alt="d"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>在device的详情中能找到devicename和devicesecret:</p>
+<p><img src="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E7%A7%BB%E6%A4%8D/dd_hu_83042bae68d63444.webp"
+       srcset="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E7%A7%BB%E6%A4%8D/dd_hu_68b17f6cd87fdda4.webp 480w, /zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E7%A7%BB%E6%A4%8D/dd_hu_83042bae68d63444.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="303"
+       alt="dd"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<h4 id="prjconf修改">
+  prj.conf修改
+  <a class="heading-link" href="#prjconf%e4%bf%ae%e6%94%b9">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>zephyr的app中prj.conf中主要是开启TCP/IP和LIBC的支援</p>
+<pre tabindex="0"><code># RX/TX buffer要给得足够大，避免网络通讯出问题
+CONFIG_NET_PKT_RX_COUNT=34
+CONFIG_NET_PKT_TX_COUNT=34
+CONFIG_NET_BUF_RX_COUNT=34
+CONFIG_NET_BUF_TX_COUNT=34
+CONFIG_NET_CONTEXT_NET_PKT_POOL=y
+
+CONFIG_NET_UDP=y
+CONFIG_NET_TCP=y
+CONFIG_NET_MAX_CONTEXTS=10
+
+# 移植TCP相关函数使用了socket，因此必须开启socket支援
+CONFIG_NET_SOCKETS=y
+CONFIG_NET_SOCKETS_POSIX_NAMES=y
+CONFIG_DNS_RESOLVER=y
+CONFIG_NET_CONFIG_SETTINGS=y
+
+# 我的环境需要ipv4
+CONFIG_NET_IPV4=y
+CONFIG_NET_CONFIG_NEED_IPV4=y
+CONFIG_NET_DHCPV4=y
+
+# SDK要使用libc函数，开启zephyr libc导入
+CONFIG_NEWLIB_LIBC=y
+</code></pre><h3 id="编译">
+  编译
+  <a class="heading-link" href="#%e7%bc%96%e8%af%91">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>编译方法同一般的zephyr app，编译结果如下</p>
+<pre tabindex="0"><code>make -j
+Memory region         Used Size  Region Size  %age Used
+           FLASH:      186277 B       512 KB     35.53%
+            SRAM:       40724 B        64 KB     62.14%
+        IDT_LIST:         136 B         2 KB      6.64%
+</code></pre><p>SDK和其中各部分的占比如下</p>
+<pre tabindex="0"><code>make rom_report | grep eng
+eng                                     21290    11.43%
+</code></pre><p>按前面的配置可以看到SDK大约占512kx35.53%x11.43%=21K</p>
+<h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://help.aliyun.com/product/93051.html?spm=a2c4g.11186623.6.540.4eb0492bAnxrUX"  class="external-link" target="_blank" rel="noopener">https://help.aliyun.com/product/93051.html?spm=a2c4g.11186623.6.540.4eb0492bAnxrUX</a></p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-link-kit-sdk介绍" aria-label="展开「Link Kit SDK介绍」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#link-kit-sdk%e4%bb%8b%e7%bb%8d">Link Kit SDK介绍</a>
+    </div>
+    <ul id="toc-link-kit-sdk介绍">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#1%e5%ba%94%e7%94%a8%e7%bc%96%e7%a8%8b%e6%8e%a5%e5%8f%a3api">1.应用编程接口（API）</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#2%e5%8a%9f%e8%83%bd%e6%a8%a1%e5%9d%97">2.功能模块</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#3%e7%a1%ac%e4%bb%b6%e9%80%82%e9%85%8d%e6%8e%a5%e5%8f%a3hardware-abstraction-layer-hal">3.硬件适配接口（Hardware Abstraction Layer,…</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-移植" aria-label="展开「移植」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e7%a7%bb%e6%a4%8d">移植</a>
+    </div>
+    <ul id="toc-移植">
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-sdk准备" aria-label="展开「SDK准备」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#sdk%e5%87%86%e5%a4%87">SDK准备</a>
+    </div>
+    <ul id="toc-sdk准备">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%b8%8b%e8%bd%bd">下载</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#sdk%e5%8a%9f%e8%83%bd%e9%85%8d%e7%bd%ae%e5%92%8c%e5%89%aa%e8%a3%81">SDK功能配置和剪裁</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%8a%bd%e5%8f%96sdk">抽取SDK</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-sdk移植" aria-label="展开「SDK移植」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#sdk%e7%a7%bb%e6%a4%8d">SDK移植</a>
+    </div>
+    <ul id="toc-sdk移植">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%bf%ae%e6%94%b9cmakeliststxt">修改CMakeLists.txt</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%ae%9e%e7%8e%b0wrapperc">实现wrapper.c</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#device%e4%bf%a1%e6%81%afapi%e5%ae%9e%e7%8e%b0%e8%af%b4%e6%98%8e">Device信息API实现说明</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#prjconf%e4%bf%ae%e6%94%b9">prj.conf修改</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%bc%96%e8%af%91">编译</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2019-07-07</span>
+      <a href="/zephyr/zephyr%E8%BF%9E%E5%85%A5%E9%98%BF%E9%87%8C%E4%BA%91%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0-%E6%A6%82%E8%A7%88/">Zephyr连入阿里云物联网平台--概览</a>
+    </li>
+    <li>
+      <span class="date">2019-06-15</span>
+      <a href="/zephyr/zephyr%E4%BD%BF%E7%94%A8mcumgr/">Zephyr使用mcumgr</a>
+    </li>
+    <li>
+      <span class="date">2019-06-14</span>
+      <a href="/zephyr/zephyr%E4%BD%BF%E7%94%A8dfu/">Zephyr使用DFU</a>
+    </li>
+    <li>
+      <span class="date">2019-06-12</span>
+      <a href="/zephyr/zephyr-west%E7%AE%80%E4%BB%8B/">Zephyr west简介</a>
+    </li>
+    <li>
+      <span class="date">2019-05-06</span>
+      <a href="/zephyr/%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8zephyr%E6%96%87%E4%BB%B6%E7%B3%BB%E7%BB%9F/">如何使用Zephyr文件系统</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

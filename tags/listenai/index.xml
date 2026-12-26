@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Listenai on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/listenai/</link>
+    <description>Recent content in Listenai on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sat, 16 Dec 2023 10:27:18 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/listenai/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>聆思 CSK6 大模型 AI 套件 Zephyr 开发板</title>
+      <link>https://lgl88911.github.io/zephyr/%E8%81%86%E6%80%9Dcsk6%E5%A4%A7%E6%A8%A1%E5%9E%8Bai%E5%A5%97%E4%BB%B6zephyr%E5%BC%80%E5%8F%91%E6%9D%BF/</link>
+      <pubDate>Sat, 16 Dec 2023 10:27:18 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/%E8%81%86%E6%80%9Dcsk6%E5%A4%A7%E6%A8%A1%E5%9E%8Bai%E5%A5%97%E4%BB%B6zephyr%E5%BC%80%E5%8F%91%E6%9D%BF/</guid>
+      <description>&lt;p&gt;最近 &lt;a href=&#34;https://www.listenai.com/&#34; title=&#34;聆思科技&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;聆思科技&lt;/a&gt; 推出了视觉语音大模型 AI 开发套件，该套件围绕 CSK6 AI 芯片 设计的具备丰富语音图像功能与硬件外设的开发板，默认配套开箱即玩的 AI 应用，方便用户快速基于搭建 AI 硬件原型并体验算法效果。为支持 sig-Zephyr 的工作，聆思免费赠送该套件给 sig-Zephyr 成员。感谢聆思免费提供的开发板以及飞虎同学第一时间寄送和非常及时的支持。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

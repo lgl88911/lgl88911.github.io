@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Panel on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/panel/</link>
+    <description>Recent content in Panel on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Wed, 20 May 2020 22:19:13 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/panel/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr上添加RGB接口屏和调试方法</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E4%B8%8A%E6%B7%BB%E5%8A%A0rgb%E6%8E%A5%E5%8F%A3%E5%B1%8F%E5%92%8C%E8%B0%83%E8%AF%95%E6%96%B9%E6%B3%95/</link>
+      <pubDate>Wed, 20 May 2020 22:19:13 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E4%B8%8A%E6%B7%BB%E5%8A%A0rgb%E6%8E%A5%E5%8F%A3%E5%B1%8F%E5%92%8C%E8%B0%83%E8%AF%95%E6%96%B9%E6%B3%95/</guid>
+      <description>&lt;p&gt;本文说明如何向Zephyr添加RGB接口屏和调试方法。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>GATT on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/gatt/</link>
+    <description>Recent content in GATT on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Mon, 22 Oct 2018 14:49:14 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/gatt/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>BLE GATT Tool</title>
+      <link>https://lgl88911.github.io/posts/ble-gatt-tool/</link>
+      <pubDate>Mon, 22 Oct 2018 14:49:14 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/ble-gatt-tool/</guid>
+      <description>&lt;p&gt;本文分别介绍Ubuntu和Android下操作BLE GATT的两个工具。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Android BLE Connect</title>
+      <link>https://lgl88911.github.io/posts/android-ble-connect/</link>
+      <pubDate>Thu, 18 Oct 2018 16:04:16 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/android-ble-connect/</guid>
+      <description>&lt;p&gt;本文简要介绍如何在Android中进行BLE device的Connect,实验平台Android 7, 编译SDK 28(android 9).&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>BLE协议简述</title>
+      <link>https://lgl88911.github.io/zephyr/ble%E5%8D%8F%E8%AE%AE%E7%AE%80%E8%BF%B0/</link>
+      <pubDate>Tue, 16 Oct 2018 13:25:20 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/ble%E5%8D%8F%E8%AE%AE%E7%AE%80%E8%BF%B0/</guid>
+      <description>&lt;p&gt;本文简要叙述BLE协议栈构成, 并在应用层上简介zephyr和BLE协议的对应。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr 爱好者月刊第 13 期 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="Zephyr 爱好者月刊第 13 期（2026-01）：记录 Zephyr 最新消息与社区动态，每月最后一周发布。">
+<meta name="keywords" content="Zephyr">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr 爱好者月刊第 13 期">
+  <meta name="twitter:description" content="Zephyr 爱好者月刊第 13 期（2026-01）：记录 Zephyr 最新消息与社区动态，每月最后一周发布。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-13-%E6%9C%9F/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr 爱好者月刊第 13 期">
+  <meta property="og:description" content="Zephyr 爱好者月刊第 13 期（2026-01）：记录 Zephyr 最新消息与社区动态，每月最后一周发布。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2026-01-24T22:23:07+08:00">
+    <meta property="article:modified_time" content="2026-01-24T22:23:07+08:00">
+    <meta property="article:tag" content="Zephyr">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-13-%E6%9C%9F/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2026-01-24T14:23:07" data-pagefind-meta="date:2026-01-24"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-13-%E6%9C%9F/">
+              Zephyr 爱好者月刊第 13 期
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2026-01-24T22:23:07&#43;08:00">
+                  2026-01-24
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：7 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/zephyr/">Zephyr</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>这里记录 Zephyr 最新的消息和值得分享的内容，每月最后一周发布。</p>
+<p>本杂志开源（GitHub: <a href="https://github.com/lgl88911/Zephyr_Fans_Monthly"  class="external-link" target="_blank" rel="noopener">lgl88911/Zephyr_Fans_Monthly</a>），欢迎提交 issue，投稿或推荐 Zephyr 内容。</p>
+<h2 id="项目数据">
+  项目数据
+  <a class="heading-link" href="#%e9%a1%b9%e7%9b%ae%e6%95%b0%e6%8d%ae">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><img src="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-13-%E6%9C%9F/pr_issue_hu_9589b4fdb0ccf776.webp"
+       srcset="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-13-%E6%9C%9F/pr_issue_hu_aee31aa11912cd87.webp 480w, /zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-13-%E6%9C%9F/pr_issue_hu_9cba5ba598d32cd2.webp 768w, /zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-13-%E6%9C%9F/pr_issue_hu_9589b4fdb0ccf776.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="345"
+       alt="PR&Issue"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<p>不包括合并，347 位作者向主分支推送了 1,724 次提交，向所有分支推送了 1,778 次提交。
+在主分支上，共有 4,177 个文件发生了变化，新增了 136,659 行，删除了 28,786 行。</p>
+<p><img src="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-13-%E6%9C%9F/Commits%20over%20time_hu_f1723542dae106ac.webp"
+       srcset="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-13-%E6%9C%9F/Commits%20over%20time_hu_61d62625d8b46759.webp 480w, /zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-13-%E6%9C%9F/Commits%20over%20time_hu_9c7db8c59d94c7a8.webp 768w, /zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-13-%E6%9C%9F/Commits%20over%20time_hu_f1723542dae106ac.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="548"
+       alt="Commits"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>近期动向：</p>
+<ul>
+<li><a href="https://github.com/zephyrproject-rtos/zephyr/issues/96860"  class="external-link" target="_blank" rel="noopener">ring buffer API 重构</a></li>
+<li><a href="https://github.com/zephyrproject-rtos/zephyr/issues/100853"  class="external-link" target="_blank" rel="noopener">唤醒控制器（WUC）驱动与设备驱动集成</a></li>
+<li><a href="https://github.com/zephyrproject-rtos/zephyr/issues/99908"  class="external-link" target="_blank" rel="noopener">NAND Flash 驱动支持与 NFTL 磁盘驱动程序的集成</a></li>
+<li><a href="https://github.com/zephyrproject-rtos/zephyr/pull/95975"  class="external-link" target="_blank" rel="noopener">引入 LIN 驱动程序 API</a></li>
+<li><a href="https://github.com/zephyrproject-rtos/zephyr/pull/98214"  class="external-link" target="_blank" rel="noopener">文档改进：替换字符提高文档合规性</a></li>
+<li><a href="https://github.com/zephyrproject-rtos/zephyr/pull/101264"  class="external-link" target="_blank" rel="noopener">为 C 引入资源自动清理</a></li>
+<li><a href="https://github.com/zephyrproject-rtos/zephyr/issues/95661"  class="external-link" target="_blank" rel="noopener">USB 主机支持进展与计划</a></li>
+</ul>
+<h2 id="新闻活动">
+  新闻&amp;活动
+  <a class="heading-link" href="#%e6%96%b0%e9%97%bb%e6%b4%bb%e5%8a%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>1、<a href="https://www.zephyrproject.org/celebrating-a-decade-of-zephyr-and-the-journey-ahead/"  class="external-link" target="_blank" rel="noopener">庆祝 Zephyr 十周年：回顾与展望</a></p>
+<p>文章由 <strong>Silicon Labs</strong> 的 <strong>Abitzen Xavier</strong> 撰写，他是 2026 年 Zephyr 项目管理委员会主席。</p>
+<ul>
+<li>
+<p><strong>Zephyr 的起源与发展：</strong></p>
+<ul>
+<li>十年前 Zephyr 由 Intel、Windriver、NXP 和 Synopsys 等联合创立，旨在为物联网设备提供一种新型的实时操作系统（RTOS）。</li>
+<li>Zephyr 在 2016 年的嵌入式世界大会上首次亮相，当时它是一个具有 8 KB 到 512 KB 的紧凑型 RTOS，具有可移植架构和开放治理的初步承诺。</li>
+</ul>
+</li>
+<li>
+<p><strong>十年关键成就：</strong></p>
+<ul>
+<li>Zephyr 从一个小型 RTOS 发展成为嵌入式和连接设备领域最值得信赖、可扩展且丰富的开源平台。</li>
+<li>支持的硬件平台达到 <strong>900 多个开发板</strong>，涵盖 <strong>8 种以上架构</strong> 和 <strong>275 多种传感器</strong>。</li>
+</ul>
+</li>
+<li>
+<p><strong>安全性：</strong></p>
+<ul>
+<li>Zephyr 一开始就将安全性作为核心，设立安全委员会，制定安全编码实践，并建立漏洞处理流程。</li>
+<li>2017 年成为 CVE 授权机构（CNA），2018 年获得 CII 金牌认证，2021 年增加 SBOM 支持，并导入 CVE 自动化。2022 年成立安全工作组，2024 年完成第三方 NCC Group 安全审计。</li>
+</ul>
+</li>
+<li>
+<p><strong>功能安全：</strong></p>
+<ul>
+<li>Zephyr 正在朝着 IEC 61508 SIL 3/SC 3 功能安全认证迈进，包括实施 MISRA 的编码指南、集成静态分析工具、增加需求和可追溯性以及 StrictDoc 自动化文档生成。</li>
+</ul>
+</li>
+<li>
+<p><strong>生态系统：</strong></p>
+<ul>
+<li>Zephyr 的生态系统从最初的少数创始成员发展成为一个多元化的生态系统，涵盖了半导体领导者、汽车创新者、消费技术公司、培训和咨询合作伙伴、无线连接领导者和工具合作伙伴。</li>
+<li><img src="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-13-%E6%9C%9F/member1_hu_bbb948e94984d184.webp"
+       srcset="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-13-%E6%9C%9F/member1_hu_7a262ac7a164ef92.webp 480w, /zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-13-%E6%9C%9F/member1_hu_8a88992fa999ca7f.webp 768w, /zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-13-%E6%9C%9F/member1_hu_bbb948e94984d184.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="549"
+       alt="alt text"
+       
+       loading="lazy"
+       decoding="async"
+       ></li>
+<li><img src="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-13-%E6%9C%9F/member2_hu_a6ab261f366504cd.webp"
+       srcset="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-13-%E6%9C%9F/member2_hu_bcedd78f3a7efa70.webp 480w, /zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-13-%E6%9C%9F/member2_hu_c24aef1381778293.webp 768w, /zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-13-%E6%9C%9F/member2_hu_a6ab261f366504cd.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="554"
+       alt="alt text"
+       
+       loading="lazy"
+       decoding="async"
+       ></li>
+</ul>
+</li>
+<li>
+<p><strong>开发体验：</strong></p>
+<ul>
+<li>Zephyr 在过去十年中大力投资于开发体验和工具，使其比早期版本更容易上手，包括仿真和模拟环境、跨平台工具链和调试器、IDE 集成和图形化工具等。</li>
+</ul>
+</li>
+<li>
+<p><strong>未来展望：</strong></p>
+<ul>
+<li>Zephyr 的未来十年将专注于扩展连接性、在边缘实现智能、为量子时代做准备以及生态系统增长。</li>
+</ul>
+</li>
+<li>
+<p><strong>社区的力量：</strong></p>
+<ul>
+<li>Zephyr 的最大优势在于其社区，未来十年将继续吸引更多的不同力量，包括半导体供应商、设备制造商、标准机构和教育工作者。</li>
+</ul>
+</li>
+</ul>
+<p>2、Zephyr 播客持续发布</p>
+<p>本月 Zephyr 发布 2 期播客：</p>
+<ul>
+<li><a href="https://www.zephyrproject.org/lighting-up-2026-zephyr-podcast-017/"  class="external-link" target="_blank" rel="noopener">https://www.zephyrproject.org/lighting-up-2026-zephyr-podcast-017/</a></li>
+<li><a href="https://www.zephyrproject.org/shell-commands-for-everything-zephyr-podcast-018/"  class="external-link" target="_blank" rel="noopener">https://www.zephyrproject.org/shell-commands-for-everything-zephyr-podcast-018/</a></li>
+</ul>
+<p>3、<a href="https://markets.ft.com/data/announce/detail?dockey=600-202601050900PR_NEWS_USPRX____DA55954-1"  class="external-link" target="_blank" rel="noopener">Silicon Labs 在 CES 2026 上推出专为 Zephyr 优化的 Simplicity SDK</a></p>
+<p>Silicon Labs 在 CES 2026 上展示其在物联网领域的最新进展，重点推出专为 Zephyr 优化的 Simplicity SDK。这一新产品为企业级用户提供一个高质量、经过质量保证的 Zephyr 代码库，并支持蓝牙低功耗和 Wi-Fi 等无线技术。通过将开源的 Zephyr 与企业级支持相结合，Silicon Labs 满足了大规模物联网部署对安全、性能和合规性的长期需求，推动了连接设备的未来发展。</p>
+<p><a href="https://www.silabs.com/blog/introducing-silicon-labs-simplicity-sdk-for-zephyr-rtos"  class="external-link" target="_blank" rel="noopener">https://www.silabs.com/blog/introducing-silicon-labs-simplicity-sdk-for-zephyr-rtos</a></p>
+<p>Simplicity SDK for Zephyr RTOS，是针对无线平台的下游 Zephyr 分发版本。该 SDK 结合 Zephyr 现代 RTOS 架构和开源生态系统的优势，同时确保 Silicon Labs 所期望的质量、测试和生命周期支持。支持广泛的 Series 2 设备，并提供经过验证的无线堆栈和驱动程序、跨硬件的一致行为以及关键支持，帮助开发团队在不偏离 Zephyr 工作流的情况下，实现开发、测试和商业化的清晰路径。</p>
+<p>4、<a href="https://zephyrproject.org/zephyr-project-at-fosdem-2026-eu-open-source-week/"  class="external-link" target="_blank" rel="noopener">Zephyr 参与 2026 FOSDEM</a></p>
+<p>Zephyr 在 2026 年 FOSDEM（自由和开源软件开发者欧洲会议）及 EU Open Source Week（欧盟开源周）中的活动安排。FOSDEM 是全球开源领域的重要活动之一，Zephyr 将与 Dronecode 基金会共享展位，展示运行 Zephyr 的产品、进行现场演示，并与开发者和维护者交流。此外，Zephyr 社区还将在布鲁塞尔举办线下聚会，提供深入技术讨论的机会，同时在 FOSDEM 期间举办非正式的 BoF 会议，讨论项目未来十年的发展方向、产品开发者的反馈以及社区健康状况。</p>
+<h2 id="文摘观点">
+  文摘&amp;观点
+  <a class="heading-link" href="#%e6%96%87%e6%91%98%e8%a7%82%e7%82%b9">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>1、<a href="https://baylibre.com/2025-retrospective/"  class="external-link" target="_blank" rel="noopener">BayLibre 2025 开源之旅回顾</a></p>
+<p>BayLibre 是一家法国的专注于嵌入式软件工程与开源技术的公司，成立于 2013 年，主要为半导体厂商、OEM（原始设备制造商）和 IoT / 嵌入式设备开发者提供嵌入式系统软件开发服务。2025 年为 Zephyr 做了大量的贡献：</p>
+<ul>
+<li>参与 Zephyr 4.1.0 版本的开发，优化 ZMS 存储子系统并扩展对 TI CC23x0 SoC 家族的支持。</li>
+<li>Zephyr 4.2.0 版本中贡献新硬件平台支持、内核优化、存储子系统改进、电源管理和加密/安全增强。</li>
+<li>贡献 Zephyr 4.3.0 版本，包括 SoC 级电源管理和改进的 PSA Crypto API 迁移。</li>
+</ul>
+<p>2026 年 BayLibre 将继续在 Linux 内核、Zephyr RTOS、Yocto 项目、GNU 工具链、Mbed-TLS、U-Boot、AOSP 等社区中保持贡献和维护者的角色。</p>
+<p>2、Zephyr 招聘</p>
+<p>特斯拉招聘工程师负责特斯拉家庭、多户型住宅以及人形机器人充电产品的全栈开发。有提到对 Zephyr 技能的需求：</p>
+<ul>
+<li><a href="https://www.tesla.com/careers/search/job/sr-embedded-software-engineer-residential-vehicle-robot-charging-245773"  class="external-link" target="_blank" rel="noopener">https://www.tesla.com/careers/search/job/sr-embedded-software-engineer-residential-vehicle-robot-charging-245773</a></li>
+</ul>
+<p>高通招聘工程师，负责 QuRT OS 和 Zephyr RTOS 的开发与部署：</p>
+<ul>
+<li><a href="https://www.indeed.com/viewjob?jk=edb342ba50a1f7a1"  class="external-link" target="_blank" rel="noopener">https://www.indeed.com/viewjob?jk=edb342ba50a1f7a1</a></li>
+</ul>
+<h2 id="技术">
+  技术
+  <a class="heading-link" href="#%e6%8a%80%e6%9c%af">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>1、<a href="https://blog.golioth.io/wifi-halow-with-morse-micro-zephyr-and-golioth/"  class="external-link" target="_blank" rel="noopener">Zephyr 上整合 Wi-Fi HaLow</a></p>
+<p>Morse Micro 提供了 Zephyr West 清单仓库，支持快速整合 WiFi HaLow。通过将 Morse Micro 的 Zephyr 模块添加到 Golioth 项目中，可以轻松实现 WiFi HaLow 支持。
+Morse Micro 是推动 WiFi HaLow 全球采用的领先企业，其 MM8108 芯片于 2025 年 9 月开始量产，开启了新一代长距离、低功耗物联网设备的时代。</p>
+<p>2、<a href="https://www.thecapablehub.org/blog/cheri-zephyr-getting-started/"  class="external-link" target="_blank" rel="noopener">CHERI-Zephyr++</a></p>
+<p>CHERI-Zephyr 是一个由伯明翰大学开发的项目，旨在为 Zephyr 实时操作系统（RTOS）提供 CHERI（Capability Hardware Enhanced RISC Instructions）支持。该项目获得了 UKRI（英国研究与创新）的 £2100 万投资，用于开发 CHERI 能力硬件和相关软件生态系统。
+CHERI 技术：CHERI 是一种增强型 RISC 指令集，通过硬件能力（capabilities）提供内存安全保护，防止诸如缓冲区溢出等安全漏洞。</p>
+<ul>
+<li>工作组：https://cheri-alliance.org/who-we-are/working-groups/cheri-zephyr/</li>
+<li>GitHub: <a href="https://github.com/CHERI-Alliance/CHERI-zephyr"  class="external-link" target="_blank" rel="noopener">https://github.com/CHERI-Alliance/CHERI-zephyr</a></li>
+</ul>
+<h2 id="课程教程">
+  课程&amp;教程
+  <a class="heading-link" href="#%e8%af%be%e7%a8%8b%e6%95%99%e7%a8%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>1、<a href="https://circuitcellar.com/research-design-hub/basics-of-design/improve-portability-and-reusability-in-embedded-systems-with-west/"  class="external-link" target="_blank" rel="noopener">West 项目管理</a></p>
+<p>详细介绍了 West 通过简化项目管理、构建和部署流程，提高嵌入式系统的可移植性和可重用性。West 作为 Zephyr RTOS 生态系统的一部分，提供高效的方式来管理多仓库项目，确保代码的模块化和版本控制。通过实际案例展示如何在项目中应用 West，从而实现代码的快速迁移和重用。</p>
+<p>文章通过一个低功耗传感器节点的案例展示了如何使用 West 管理项目。该传感器节点最初基于 STM32 平台开发，计划在未来迁移到其他处理器。通过在清单文件中定义硬件抽象层和其他组件，可以轻松地切换硬件平台，而无需修改应用逻辑。</p>
+<p>2、<a href="https://blog.golioth.io/find-breaking-changes-in-zephyr-using-git-bisect/"  class="external-link" target="_blank" rel="noopener">使用 Git Bisect 在 Zephyr 中定位问题版本</a></p>
+<p><code>git bisect</code> 是 Git 内置命令，用于定位引入破坏性变更的具体提交（commit）。它通过二分查找算法，让用户标记&quot;好&quot;（无问题）和&quot;坏&quot;（有问题）的提交，从而快速缩小范围，最终找到导致问题的提交。</p>
+<p>作者通过实际案例，详细说明了 Git Bisect 的工作原理、在 Zephyr 中的特殊操作步骤以及如何通过手动和自动化的方式完成 Bisect 流程。</p>
+<p>3、Zephyr 又添两本新书</p>
+<p><a href="https://www.amazon.de/COMPLETE-ZEPHYR-GUIDE-EMBEDDED-SYSTEMS/dp/B0FXMVJ3RS?source=ps-sl-shoppingads-lpcontext&amp;ref_=fplfs&amp;psc=1&amp;smid=A3JWKAKR8XB7XF&amp;language=en_GB"  class="external-link" target="_blank" rel="noopener">THE COMPLETE ZEPHYR RTOS GUIDE FOR EMBEDDED SYSTEMS</a></p>
+<p><img src="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-13-%E6%9C%9F/book1_hu_b235d42634196381.webp"
+       srcset="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-13-%E6%9C%9F/book1_hu_2864c03b46c1ac89.webp 480w, /zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-13-%E6%9C%9F/book1_hu_b235d42634196381.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="993"
+       alt="alt text"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p><a href="https://www.amazon.it/ZEPHYR-RTOS-ADVANCED-PROJECTS-Hands/dp/B0FTLS2WNP"  class="external-link" target="_blank" rel="noopener">ZEPHYR RTOS ADVANCED PROJECTS</a></p>
+<p>通过 15 个端到端项目，系统性地说明如何运用 Zephyr RTOS 构建面向生产的物联网与边缘 AI 设备。重点解决实际开发中的问题：如何集成蓝牙、Wi-Fi、蜂窝网络乃至 Matter 等复杂连接协议；如何在资源受限的微控制器上部署与优化 AI 模型（如手势识别、语音唤醒）；以及如何实现设备的安全启动、空中升级和远程管理。</p>
+<p><img src="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-13-%E6%9C%9F/book2_hu_845fbceeb61b16b5.webp"
+       srcset="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-13-%E6%9C%9F/book2_hu_a1f6c96ae724f31d.webp 480w, /zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-13-%E6%9C%9F/book2_hu_845fbceeb61b16b5.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="1092"
+       alt="alt text"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<h2 id="观察">
+  观察
+  <a class="heading-link" href="#%e8%a7%82%e5%af%9f">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>1、国内对 Zephyr 的投入热度逐渐浮出水面</p>
+<p>Zephyr 在 2017～2018 年的时候 Intel 在国内有专门的团队进行开发和运营，但水花不大。2018 年后中文公众号基本就不再更新。虽然在 2025 年前国内就有不少公司在使用 Zephyr，但网络和社区中见 Zephyr 一直不温不火。但在过去 3 个月开始国内的一些平台上 Zephyr 的信息开始增多，例如 CSDN、公众号、掘金等都有大量的博客输出。瑞萨在国内社区也投入活动送 Zephyr 开发板。种种迹象推测，Zephyr 在国内从公司团队幕后使用开始逐渐变为同 RT-Thread、FreeRTOS 一样被普通工程师关注的 RTOS。</p>
+<h2 id="zephyr-每月小知识">
+  Zephyr 每月小知识
+  <a class="heading-link" href="#zephyr-%e6%af%8f%e6%9c%88%e5%b0%8f%e7%9f%a5%e8%af%86">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>1、支持 Zephyr 的 SoC 商和组织如下</p>
+<ul>
+<li>ADI → 亚德诺半导体（Analog Devices）</li>
+<li>Ambiq → Ambiq Micro</li>
+<li>Intel → 英特尔</li>
+<li>Nordic → Nordic 半导体</li>
+<li>OpenISA → OpenISA / 开放指令集组织</li>
+<li>Renesas → 瑞萨电子</li>
+<li>Silabs → 芯科科技（Silicon Labs）</li>
+<li>TDK → TDK 株式会社</li>
+<li>WCH → 南京沁恒微电子</li>
+<li>Atmel → 爱特梅尔（已并入 Microchip）</li>
+<li>GigaDevice → 兆易创新</li>
+<li>Nuvoton → 新唐科技</li>
+<li>QuickLogic → QuickLogic</li>
+<li>RPI_Pico → 树莓派 Pico（Raspberry Pi 基金会）</li>
+<li>ST → 意法半导体</li>
+<li>Telink → 泰凌微电子</li>
+<li>WürthElektronik → 伍尔特电子</li>
+<li>Altera → 阿尔特拉（已被 Intel 收购）</li>
+<li>BouffaloLab → 博流智能</li>
+<li>Espressif → 乐鑫信息科技</li>
+<li>Infineon → 英飞凌</li>
+<li>Microchip → 微芯科技</li>
+<li>NXP → 恩智浦半导体</li>
+<li>Realtek → 瑞昱半导体</li>
+<li>SiFli → 思澈微电子</li>
+<li>STM32 → STM32 系列（意法半导体 ST 的 MCU 产品线）</li>
+<li>TI → 德州仪器</li>
+</ul>
+
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%a1%b9%e7%9b%ae%e6%95%b0%e6%8d%ae">项目数据</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%96%b0%e9%97%bb%e6%b4%bb%e5%8a%a8">新闻&amp;活动</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%96%87%e6%91%98%e8%a7%82%e7%82%b9">文摘&amp;观点</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%8a%80%e6%9c%af">技术</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%af%be%e7%a8%8b%e6%95%99%e7%a8%8b">课程&amp;教程</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%a7%82%e5%af%9f">观察</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr-%e6%af%8f%e6%9c%88%e5%b0%8f%e7%9f%a5%e8%af%86">Zephyr 每月小知识</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2026-01-18</span>
+      <a href="/zephyr/zephyr%E5%B8%B8%E7%94%A8%E6%9C%AF%E8%AF%AD%E8%A1%A8/">Zephyr常用术语表</a>
+    </li>
+    <li>
+      <span class="date">2026-01-10</span>
+      <a href="/zephyr/zephyr-crc-%E5%AD%90%E7%B3%BB%E7%BB%9F/">Zephyr CRC 子系统</a>
+    </li>
+    <li>
+      <span class="date">2026-01-09</span>
+      <a href="/zephyr/zephyr%E6%80%A7%E8%83%BD%E5%88%86%E6%9E%90%E5%B7%A5%E5%85%B7-perf/">Zephyr性能分析工具 Perf</a>
+    </li>
+    <li>
+      <span class="date">2025-12-27</span>
+      <a href="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-12-%E6%9C%9F/">Zephyr 爱好者月刊第 12 期</a>
+    </li>
+    <li>
+      <span class="date">2025-12-01</span>
+      <a href="/zephyr/zephyr-kconfig-%E9%85%8D%E7%BD%AE%E5%88%86%E6%9E%90%E5%B7%A5%E5%85%B7/">Zephyr Kconfig 配置结果分析工具</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

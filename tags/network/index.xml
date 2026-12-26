@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Network on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/network/</link>
+    <description>Recent content in Network on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sat, 20 Mar 2021 21:20:18 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/network/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr网络传输Offloading--net offloading</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BC%A0%E8%BE%93offloading-net-offloading/</link>
+      <pubDate>Sat, 20 Mar 2021 21:20:18 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BC%A0%E8%BE%93offloading-net-offloading/</guid>
+      <description>&lt;p&gt;本文分析说明Zephyr网络层offload的使用和运行调用机制。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr网络传输Offloading--offload socket</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BC%A0%E8%BE%93offloading-offload-socket/</link>
+      <pubDate>Thu, 18 Mar 2021 21:40:41 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BC%A0%E8%BE%93offloading-offload-socket/</guid>
+      <description>&lt;p&gt;本文说明第三方socket offload如何注册到zephyr并被调用。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr网络传输Offloading--添加offload socket</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BC%A0%E8%BE%93offloading-%E6%B7%BB%E5%8A%A0offload-socket/</link>
+      <pubDate>Wed, 17 Mar 2021 22:06:24 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BC%A0%E8%BE%93offloading-%E6%B7%BB%E5%8A%A0offload-socket/</guid>
+      <description>&lt;p&gt;本文说明如何将第三方的socket以offload的方式添加到zephyr内。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr网络传输Offloading--概览</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BC%A0%E8%BE%93offloading-%E6%A6%82%E8%A7%88/</link>
+      <pubDate>Sat, 13 Mar 2021 19:13:34 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BC%A0%E8%BE%93offloading-%E6%A6%82%E8%A7%88/</guid>
+      <description>&lt;p&gt;本文简单介绍Zephyr网络传输offloading的架构。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr网络内存分析之net-buf篇</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E5%86%85%E5%AD%98%E5%88%86%E6%9E%90%E4%B9%8Bnet-buf%E7%AF%87/</link>
+      <pubDate>Wed, 30 May 2018 22:19:51 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E5%86%85%E5%AD%98%E5%88%86%E6%9E%90%E4%B9%8Bnet-buf%E7%AF%87/</guid>
+      <description>&lt;p&gt;Zephyr的net pkt內存由net_pkt和net_buf組成，net_pkt通过slab管理, net_buf通过buf pool管理。net_pkt作为管理结构，将一组net_buf用链表串在一起行程net pkt，用于管理和存储网络封包。本文基于rx和tx分析了net_buf的初始化和管理机制。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr 网络内存分析之net_pkt篇</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-%E7%BD%91%E7%BB%9C%E5%86%85%E5%AD%98%E5%88%86%E6%9E%90%E4%B9%8Bnet-pkt%E7%AF%87/</link>
+      <pubDate>Fri, 25 May 2018 21:28:33 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-%E7%BD%91%E7%BB%9C%E5%86%85%E5%AD%98%E5%88%86%E6%9E%90%E4%B9%8Bnet-pkt%E7%AF%87/</guid>
+      <description>&lt;p&gt;Zephyr的net pkt內存由net_pkt和net_buf組成，net_pkt通过slab管理, net_buf通过buf pool管理。net_pkt作为管理结构，将一组net_buf用链表串在一起行程net pkt，用于管理和存储网络封包。本文基于rx和tx分析了net_pkt的初始化和管理机制。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr Network Connectivity API</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-network-connectivity-api/</link>
+      <pubDate>Sun, 13 May 2018 19:48:38 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-network-connectivity-api/</guid>
+      <description>&lt;p&gt;Zephyr提供一组connectivity API访问网络，和Socket类似可以通过Connectivity API可以create &amp;amp; close连接，接受和发送数据（包括TCP和UDP）。不一样的是Connectivity API使用的是 Fragment buffer,而Socket使用的是Linear buffer。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

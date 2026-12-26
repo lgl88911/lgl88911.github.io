@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>IS_ENABLE on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/is_enable/</link>
+    <description>Recent content in IS_ENABLE on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sat, 02 Feb 2019 14:23:25 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/is_enable/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr的IS_ENABLED</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%9A%84is-enabled/</link>
+      <pubDate>Sat, 02 Feb 2019 14:23:25 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%9A%84is-enabled/</guid>
+      <description>&lt;p&gt;本文说明zephyr中IS_ENABLED的原理。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Lifecycle on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/lifecycle/</link>
+    <description>Recent content in Lifecycle on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Fri, 31 Jul 2020 20:16:14 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/lifecycle/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr线程生命周期及状态机</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%BA%BF%E7%A8%8B%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E5%8F%8A%E7%8A%B6%E6%80%81%E6%9C%BA/</link>
+      <pubDate>Fri, 31 Jul 2020 20:16:14 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%BA%BF%E7%A8%8B%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E5%8F%8A%E7%8A%B6%E6%80%81%E6%9C%BA/</guid>
+      <description>&lt;p&gt;本文简要介绍Zephyr线程的生命周期和状态机。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr API生命周期简介</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-api%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E7%AE%80%E4%BB%8B/</link>
+      <pubDate>Sat, 13 Jun 2020 09:43:57 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-api%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E7%AE%80%E4%BB%8B/</guid>
+      <description>&lt;p&gt;本文说明Zephyr API的生命周期。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

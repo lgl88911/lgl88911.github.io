@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Isa on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/isa/</link>
+    <description>Recent content in Isa on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sat, 23 Jan 2021 17:17:33 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/isa/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>RISC-V指令集体系结构-指令集</title>
+      <link>https://lgl88911.github.io/embedded/risc-v%E6%8C%87%E4%BB%A4%E9%9B%86%E7%AE%80%E4%BB%8B/</link>
+      <pubDate>Sat, 23 Jan 2021 17:17:33 +0800</pubDate>
+      <guid>https://lgl88911.github.io/embedded/risc-v%E6%8C%87%E4%BB%A4%E9%9B%86%E7%AE%80%E4%BB%8B/</guid>
+      <description>&lt;p&gt;本文简要分析说明嵌入式软件工程师需要了解的RISC-V的指令集内容.&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

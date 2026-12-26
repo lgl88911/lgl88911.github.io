@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Code on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/code/</link>
+    <description>Recent content in Code on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Tue, 13 Jun 2023 11:24:46 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/code/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr代码和数据重定位--2实现原理</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E4%BB%A3%E7%A0%81%E5%92%8C%E6%95%B0%E6%8D%AE%E9%87%8D%E5%AE%9A%E4%BD%8D-2%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86/</link>
+      <pubDate>Tue, 13 Jun 2023 11:24:46 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E4%BB%A3%E7%A0%81%E5%92%8C%E6%95%B0%E6%8D%AE%E9%87%8D%E5%AE%9A%E4%BD%8D-2%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86/</guid>
+      <description>&lt;p&gt;本文说明Zephyr的代码和数据重定位功能实现原理。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr代码和数据重定位--1使用方法</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E4%BB%A3%E7%A0%81%E5%92%8C%E6%95%B0%E6%8D%AE%E9%87%8D%E5%AE%9A%E4%BD%8D-1%E4%BD%BF%E7%94%A8%E6%96%B9%E6%B3%95/</link>
+      <pubDate>Mon, 12 Jun 2023 15:04:07 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E4%BB%A3%E7%A0%81%E5%92%8C%E6%95%B0%E6%8D%AE%E9%87%8D%E5%AE%9A%E4%BD%8D-1%E4%BD%BF%E7%94%A8%E6%96%B9%E6%B3%95/</guid>
+      <description>&lt;p&gt;本文说明如何使用Zephyr的代码和数据重定位功能。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

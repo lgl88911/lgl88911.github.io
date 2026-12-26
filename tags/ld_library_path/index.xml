@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>LD_LIBRARY_PATH on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/ld_library_path/</link>
+    <description>Recent content in LD_LIBRARY_PATH on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Tue, 09 Jul 2019 18:56:19 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/ld_library_path/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>linux动态库加载路径</title>
+      <link>https://lgl88911.github.io/posts/linux%E5%8A%A8%E6%80%81%E5%BA%93%E5%8A%A0%E8%BD%BD%E8%B7%AF%E5%BE%84/</link>
+      <pubDate>Tue, 09 Jul 2019 18:56:19 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/linux%E5%8A%A8%E6%80%81%E5%BA%93%E5%8A%A0%E8%BD%BD%E8%B7%AF%E5%BE%84/</guid>
+      <description>&lt;p&gt;本文说明Linux动态库搜索路径和顺序.&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

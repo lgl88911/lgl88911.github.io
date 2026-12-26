@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr 设备驱动与设备驱动实例 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="Zephyr-设备模型与设备驱动实现 一文中说明来 Zephyr 设备驱动的实现，设备驱动是通用的、可重用的代码模块。">
+<meta name="keywords" content="Zephyr">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr 设备驱动与设备驱动实例">
+  <meta name="twitter:description" content="Zephyr-设备模型与设备驱动实现 一文中说明来 Zephyr 设备驱动的实现，设备驱动是通用的、可重用的代码模块。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr-%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E4%B8%8E%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E5%AE%9E%E4%BE%8B/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr 设备驱动与设备驱动实例">
+  <meta property="og:description" content="Zephyr-设备模型与设备驱动实现 一文中说明来 Zephyr 设备驱动的实现，设备驱动是通用的、可重用的代码模块。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2025-02-09T18:21:00+08:00">
+    <meta property="article:modified_time" content="2025-02-09T18:21:00+08:00">
+    <meta property="article:tag" content="Zephyr">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr-%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E4%B8%8E%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E5%AE%9E%E4%BE%8B/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2025-02-09T10:21:00" data-pagefind-meta="date:2025-02-09"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr-%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E4%B8%8E%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E5%AE%9E%E4%BE%8B/">
+              Zephyr 设备驱动与设备驱动实例
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2025-02-09T18:21:00&#43;08:00">
+                  2025-02-09
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：8 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/zephyr/">Zephyr</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p><a href="/zephyr/zephyr-%e8%ae%be%e5%a4%87%e9%a9%b1%e5%8a%a8%e4%b8%8e%e8%ae%be%e5%a4%87%e9%a9%b1%e5%8a%a8%e5%ae%9e%e7%8e%b0/" >Zephyr-设备模型与设备驱动实现</a> 一文中说明来 Zephyr 设备驱动的实现，设备驱动是通用的、可重用的代码模块。对于同一类设备，无论有多少个实例其驱动代码都是一份，例如 esp32 上有多个 adc 设备，这些 adc 在硬件上都是一样的，所以控制方式也一样，用相同的驱动逻辑对不同的 adc 寄存器组进行操作就可以完成对 esp32 下不同的 adc 硬件进行操作。这个过程就是 Zephyr 设备驱动的多实例&ndash;“一个驱动多个实例”。做个并不是很恰当的比喻驱动实现就是类，驱动实例就是对象。</p>
+<h2 id="基本概念">
+  基本概念
+  <a class="heading-link" href="#%e5%9f%ba%e6%9c%ac%e6%a6%82%e5%bf%b5">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>设备驱动的实现可以理解为一个静态的概念，就是一段可以驱动控制硬件设备的代码，设备驱动实例可以理解为一个动态的概念，就是 Zephyr 运行时，有哪些设备会工作并被设备驱动控制。基于上在 Zephyr 中有 2 点需要说明：</p>
+<ol>
+<li>驱动实例的数量取决于 Devicetree 配置</li>
+<li>哪种驱动被编译取决于 Devicetree 配置</li>
+<li>驱动是否会被编译进 Zephyr 镜像取决于 Kconfig 配置</li>
+</ol>
+<p>也就是说无论一片 Soc 上有多少个硬件设备，Zephyr 运行时其驱动实例是由 Devicetree 决定的。无论 Devicetree 中有多少设备，设备驱动的构建是由 Kconfig 控制。</p>
+<p>从前面的文字描述可能还会有些模糊，下面的图就可以充分说明驱动和实例之间的关系：</p>
+<p><img src="/zephyr/zephyr-%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E4%B8%8E%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E5%AE%9E%E4%BE%8B/api_hu_50a148779895362f.webp"
+       srcset="/zephyr/zephyr-%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E4%B8%8E%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E5%AE%9E%E4%BE%8B/api_hu_6b8ebe896d706233.webp 480w, /zephyr/zephyr-%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E4%B8%8E%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E5%AE%9E%E4%BE%8B/api_hu_419a4ba51ef2eab7.webp 768w, /zephyr/zephyr-%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E4%B8%8E%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E5%AE%9E%E4%BE%8B/api_hu_50a148779895362f.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="369"
+       alt="多实例"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<p>rt1062 在硬件上有 4 个 i2c 设备，但只有一个设备驱动文件<code>i2c_mcux_lpi2c.c</code>的驱动实现，当使用 Devicetree 配置全部启用时，软件运行时将有 4 个 i2c 的驱动实例出现。</p>
+<p>esp32-c3 在硬件上有 2 个 i2c 设备，也是对应一个设备驱动文件<code>i2c_esp32.c</code>的驱动实现，当使用 Devicetree 配置只启动一个 i2c，软件运行时就只有 1 个 i2c 驱动实例出现。</p>
+<p>根据 Devicetree 是哪种 Soc，会选择编译链接<code>i2c_mcux_lpi2c.c</code>或是<code>i2c_esp32.c</code>。</p>
+<p>最后会根据 Kconfig 配置决定系统到底是不是使用 i2c，来决定是否执行编译 i2c 的驱动。</p>
+<h2 id="驱动实例">
+  驱动实例
+  <a class="heading-link" href="#%e9%a9%b1%e5%8a%a8%e5%ae%9e%e4%be%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>在 Zephyr 中将驱动实现和驱动实例的概念进行分类，驱动的实现是抽象出控制驱动的逻辑流程，而驱动实例是抽象出管理一个驱动设备的实际数据，因此在 Zephyr 中一份驱动的管理数据就可以理解为一个驱动实例。</p>
+<p>这里以 esp32 的 adc 为例，说明 Zephyr 如何为驱动实例创建管理数据。</p>
+<p>在<code>adc_esp32.c</code>中可以看到 ADC 初始化实例的宏</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#define ESP32_ADC_INIT(inst)							\
+</span></span></span><span class="line"><span class="cl"><span class="cp">										\
+</span></span></span><span class="line"><span class="cl"><span class="cp">	static const struct adc_esp32_conf adc_esp32_conf_##inst = {		\
+</span></span></span><span class="line"><span class="cl"><span class="cp">		.unit = DT_PROP(DT_DRV_INST(inst), unit) - 1,			\
+</span></span></span><span class="line"><span class="cl"><span class="cp">		.channel_count = DT_PROP(DT_DRV_INST(inst), channel_count),	\
+</span></span></span><span class="line"><span class="cl"><span class="cp">		ADC_ESP32_CONF_GPIO_PORT_INIT                                   \
+</span></span></span><span class="line"><span class="cl"><span class="cp">		ADC_ESP32_CONF_DMA_INIT(inst)                                   \
+</span></span></span><span class="line"><span class="cl"><span class="cp">	};									\
+</span></span></span><span class="line"><span class="cl"><span class="cp">										\
+</span></span></span><span class="line"><span class="cl"><span class="cp">	static struct adc_esp32_data adc_esp32_data_##inst = {			\
+</span></span></span><span class="line"><span class="cl"><span class="cp">	};									\
+</span></span></span><span class="line"><span class="cl"><span class="cp">										\
+</span></span></span><span class="line"><span class="cl"><span class="cp">DEVICE_DT_INST_DEFINE(inst, &amp;adc_esp32_init, NULL,				\
+</span></span></span><span class="line"><span class="cl"><span class="cp">		&amp;adc_esp32_data_##inst,						\
+</span></span></span><span class="line"><span class="cl"><span class="cp">		&amp;adc_esp32_conf_##inst,						\
+</span></span></span><span class="line"><span class="cl"><span class="cp">		POST_KERNEL,							\
+</span></span></span><span class="line"><span class="cl"><span class="cp">		CONFIG_ADC_INIT_PRIORITY,					\
+</span></span></span><span class="line"><span class="cl"><span class="cp">		&amp;api_esp32_driver_api);
+</span></span></span></code></pre></div><h3 id="驱动的管理数据是全局变量">
+  驱动的管理数据是全局变量
+  <a class="heading-link" href="#%e9%a9%b1%e5%8a%a8%e7%9a%84%e7%ae%a1%e7%90%86%e6%95%b0%e6%8d%ae%e6%98%af%e5%85%a8%e5%b1%80%e5%8f%98%e9%87%8f">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>一个驱动实例由两部分管理数据构成：</p>
+<ul>
+<li>配置数据<code>struct adc_esp32_conf</code>
+<ul>
+<li>从 Devicetree 读取硬件的配置</li>
+<li>运行时不会被改变</li>
+</ul>
+</li>
+<li>运行时数据<code>struct adc_esp32_data</code>
+<ul>
+<li>驱动代码运行时依赖该结构体保存过程和控制数据</li>
+<li>运行时会被修改</li>
+</ul>
+</li>
+</ul>
+<p>需要注意的是：虽然不同的硬件驱动都有这两部分数据，但其配置数据结构会根据硬件配置变化，而运行时数据结构会根据驱动的实现变化，并没有固定的形式，完全由驱动实现者自行定义。</p>
+<h3 id="一个驱动实例">
+  一个驱动实例
+  <a class="heading-link" href="#%e4%b8%80%e4%b8%aa%e9%a9%b1%e5%8a%a8%e5%ae%9e%e4%be%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>还记得 <a href="/zephyr/zephyr-%E8%AE%BE%E5%A4%87%E6%A8%A1%E5%9E%8B%E4%B8%8E%E9%A9%B1%E5%8A%A8api/" >Zephyr-设备模型与驱动 API</a> 中提到过：“设备驱动都是通过<code>struct device *</code>”来访问的吗？这里一个<code>struct device *</code>就是指向一个驱动实例的指针，也就是设备驱动 API 对设备驱动实例<code>struct device*</code>进行的操作调用来对应的设备驱动。因此可以理解为<code>struct device</code>在 Zephyr 的设备驱动模型中代表一个实例。</p>
+<p>在设备驱动模型中使用下面两个宏可以创建实例，也就是建立<code>struct device</code>的全局变量</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#define DEVICE_DT_DEFINE(node_id, init_fn, pm, data, config, level, prio, api, ...)  
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define DEVICE_DT_INST_DEFINE(inst, ...) 
+</span></span></span></code></pre></div><p>从实现上来说<code>DEVICE_DT_DEFINE</code>只是对<code>DEVICE_DT_DEFINE</code>的封装，将从设备数中读出的实例号<code>inst</code>转换<code>node_id</code>，为方便通过实例号来创建驱动实例。</p>
+<p><code>DEVICE_DT_DEFINE</code>主要任务就是创建<code>struct device</code>全局变量，并为其初始化，从<code>ESP32_ADC_INIT</code>中的代码片段来分析</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="nf">DEVICE_DT_INST_DEFINE</span><span class="p">(</span><span class="n">inst</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">adc_esp32_init</span><span class="p">,</span> <span class="nb">NULL</span><span class="p">,</span>				\
+</span></span><span class="line"><span class="cl">		<span class="o">&amp;</span><span class="n">adc_esp32_data_</span><span class="err">##</span><span class="n">inst</span><span class="p">,</span>						\
+</span></span><span class="line"><span class="cl">		<span class="o">&amp;</span><span class="n">adc_esp32_conf_</span><span class="err">##</span><span class="n">inst</span><span class="p">,</span>						\
+</span></span><span class="line"><span class="cl">		<span class="n">POST_KERNEL</span><span class="p">,</span>							\
+</span></span><span class="line"><span class="cl">		<span class="n">CONFIG_ADC_INIT_PRIORITY</span><span class="p">,</span>					\
+</span></span><span class="line"><span class="cl">		<span class="o">&amp;</span><span class="n">api_esp32_driver_api</span><span class="p">);</span>
+</span></span></code></pre></div><ul>
+<li>init_fn 初始化函数使用<code>adc_esp32_init</code></li>
+<li>pm 是电源管理函数 NULL, 如果驱动要实现电源管理，就需要准备好<code>struct pm_device</code></li>
+<li>data 运行时管理数据 adc_esp32_data_##inst, <code>ESP32_ADC_INIT</code>已经准备好是<code>struct adc_esp32_data</code>类型</li>
+<li>config 配置管理数据 adc_esp32_conf_##inst，<code>ESP32_ADC_INIT</code>已经准备好是<code>struct adc_esp32_conf</code>类型</li>
+<li>level 该驱动的初始化等级 <code>POST_KERNEL</code></li>
+<li>prio 该驱动实例初始化的优先级 <code>CONFIG_ADC_INIT_PRIORITY</code></li>
+<li>api 驱动 API，<code>api_esp32_driver_api</code>，在<a href="/zephyr/zephyr-%e8%ae%be%e5%a4%87%e9%a9%b1%e5%8a%a8%e4%b8%8e%e8%ae%be%e5%a4%87%e9%a9%b1%e5%8a%a8%e5%ae%9e%e7%8e%b0/" >Zephyr-设备模型与设备驱动实现</a> 中有说明，这部分是驱动模型定义好的，对于 adc 来说就是<code>struct adc_driver_api</code>类型</li>
+</ul>
+<p><code>DEVICE_DT_INST_DEFINE</code>另外还会准备一个用于管理设备状态的<code>struct device_state</code>，用于存储设备实例的初始化结果和标记是否已经初始化。</p>
+<p>这些准备好的全局变量用于创建和初始化一个<code>struct device</code>全局变量</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="k">struct</span> <span class="n">device</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="n">name</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="k">const</span> <span class="kt">void</span> <span class="o">*</span><span class="n">config</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="k">const</span> <span class="kt">void</span> <span class="o">*</span><span class="n">api</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="k">struct</span> <span class="n">device_state</span> <span class="o">*</span><span class="n">state</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">void</span> <span class="o">*</span><span class="n">data</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="cp">#if defined(CONFIG_PM_DEVICE) || defined(__DOXYGEN__)
+</span></span></span><span class="line"><span class="cl">	<span class="k">union</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="k">struct</span> <span class="n">pm_device_base</span> <span class="o">*</span><span class="n">pm_base</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">		<span class="k">struct</span> <span class="n">pm_device</span> <span class="o">*</span><span class="n">pm</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">		<span class="k">struct</span> <span class="n">pm_device_isr</span> <span class="o">*</span><span class="n">pm_isr</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="p">};</span>
+</span></span><span class="line"><span class="cl"><span class="cp">#endif
+</span></span></span><span class="line"><span class="cl"><span class="p">};</span>
+</span></span></code></pre></div><p><code>struct device</code>中各个成员都由前面准备好的全局数据初始化，name 是从设备树中读出。从<code>struct device</code>可以看出其管理的数据就是：</p>
+<ul>
+<li>name 从设备树来，和驱动实现无关</li>
+<li>config 驱动实例配置数据，被抽象为 void* 没有发生数据结构关系的绑定，无论哪种驱动的实例都有该成员</li>
+<li>api 驱动实现的 API，被抽象为 void* 没有发生数据结构关系的绑定，无论哪种驱动的实现都有该成员</li>
+<li>data 驱动实例管理数据，被抽象为 void* 没有发生数据结构关系的绑定，无论哪种驱动的实例都有该成员</li>
+<li>state 驱动实例的初始化状态，所有实例都一样</li>
+</ul>
+<p>综上，对于一个驱动实例它最基本的几个元素：</p>
+<ul>
+<li>驱动实例配置数据，全局变量，构建时决定内容，不可更改</li>
+<li>驱动实例管理数据，全局变量，运行时修改内容</li>
+<li>驱动实现 API 指针，全局变量，构建时句诶都能够，不可更改</li>
+<li>设备实例状态，全局变量，运行初始化时决定内容</li>
+<li>设备实例管理结构<code>struct device</code> 构建时决定内容，指向前面 4 部分内容</li>
+</ul>
+<p>以 esp32 adc 为例，其一个实例在代码中最终体现为：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="c1">//驱动实现 API 指针
+</span></span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="k">const</span> <span class="k">struct</span> <span class="n">adc_driver_api</span> <span class="n">api_esp32_driver_api</span> <span class="o">=</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl"> <span class="p">.</span><span class="n">channel_setup</span> <span class="o">=</span> <span class="n">adc_esp32_channel_setup</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl"> <span class="p">.</span><span class="n">read</span> <span class="o">=</span> <span class="n">adc_esp32_read</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"> <span class="p">.</span><span class="n">ref_internal</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1100</span><span class="p">),</span>
+</span></span><span class="line"><span class="cl"><span class="p">};</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//驱动实例配置数据
+</span></span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="k">const</span> <span class="k">struct</span> <span class="n">adc_esp32_conf</span> <span class="n">adc_esp32_conf_0</span> <span class="o">=</span> <span class="p">{</span> 
+</span></span><span class="line"><span class="cl">	<span class="p">.</span><span class="n">unit</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> 
+</span></span><span class="line"><span class="cl">	<span class="p">.</span><span class="n">channel_count</span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span> 
+</span></span><span class="line"><span class="cl"><span class="p">};</span> 
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//驱动实例管理数据
+</span></span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="k">struct</span> <span class="n">adc_esp32_data</span> <span class="n">adc_esp32_data_0</span> <span class="o">=</span> <span class="p">{</span> <span class="p">};</span> 
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//驱动实例状态
+</span></span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="nf">_attribute__</span><span class="p">((</span><span class="nf">__aligned__</span><span class="p">(</span><span class="nf">__alignof</span><span class="p">(</span><span class="k">struct</span> <span class="n">device_state</span><span class="p">))))</span> <span class="k">struct</span> <span class="n">device_state</span> <span class="n">__devstate_dts_ord_54</span> <span class="nf">__attribute__</span><span class="p">((</span><span class="nf">__section__</span><span class="p">(</span><span class="s">&#34;.z_devstate&#34;</span><span class="p">)));</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//驱动实例管理结构
+</span></span></span><span class="line"><span class="cl"><span class="k">struct</span> <span class="n">device</span> <span class="n">__device_dts_ord_54</span> <span class="nf">__attribute__</span><span class="p">((</span><span class="nf">section</span><span class="p">(</span><span class="s">&#34;.&#34;</span> <span class="s">&#34;_device&#34;</span> <span class="s">&#34;.&#34;</span> <span class="s">&#34;static&#34;</span> <span class="s">&#34;.&#34;</span> <span class="s">&#34;3_50_&#34;</span><span class="p">)))</span> <span class="nf">__attribute__</span><span class="p">((</span><span class="n">__used__</span><span class="p">))</span> <span class="o">=</span> <span class="p">{</span> 
+</span></span><span class="line"><span class="cl">	<span class="p">.</span><span class="n">name</span> <span class="o">=</span> <span class="s">&#34;adc@60040000&#34;</span><span class="p">,</span> 
+</span></span><span class="line"><span class="cl">	<span class="p">.</span><span class="n">config</span> <span class="o">=</span> <span class="p">(</span><span class="o">&amp;</span><span class="n">adc_esp32_conf_0</span><span class="p">),</span> 
+</span></span><span class="line"><span class="cl">	<span class="p">.</span><span class="n">api</span> <span class="o">=</span> <span class="p">(</span><span class="o">&amp;</span><span class="n">api_esp32_driver_api</span><span class="p">),</span> 
+</span></span><span class="line"><span class="cl">	<span class="p">.</span><span class="n">state</span> <span class="o">=</span> <span class="p">(</span><span class="o">&amp;</span><span class="n">__devstate_dts_ord_54</span><span class="p">),</span> 
+</span></span><span class="line"><span class="cl">	<span class="p">.</span><span class="n">data</span> <span class="o">=</span> <span class="p">(</span><span class="o">&amp;</span><span class="n">adc_esp32_data_0</span><span class="p">),</span> 
+</span></span><span class="line"><span class="cl"><span class="p">};</span> 
+</span></span></code></pre></div><h3 id="多个实例">
+  多个实例
+  <a class="heading-link" href="#%e5%a4%9a%e4%b8%aa%e5%ae%9e%e4%be%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>根据硬件和配置的不同 Zephyr 可以支持一个驱动多个实例，从上面也可以看得出来只用准备多个全局变量来保存驱动实例数据，实例状态，和实例管理结构即可。</p>
+<p>在驱动中使用宏<code>#define DT_INST_FOREACH_STATUS_OKAY(fn)</code>可以访问 Devicetree 中该驱动对应的设备，只要 Devicetree 中<code>status = &quot;okay&quot;;</code>的都会被<code>fn</code>执行。例如在<code>adc_esp32.c</code>中：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="nf">DT_INST_FOREACH_STATUS_OKAY</span><span class="p">(</span><span class="n">ESP32_ADC_INIT</span><span class="p">)</span>
+</span></span></code></pre></div><p>当 Devicetree 中开启了 2 个 adc 设备：</p>
+<pre tabindex="0"><code>adc0: adc@60040000 {
+			compatible = &#34;espressif,esp32-adc&#34;;
+			reg = &lt; 0x60040000 0x4 &gt;;
+			unit = &lt; 0x1 &gt;;
+			channel-count = &lt; 0x5 &gt;;
+			#io-channel-cells = &lt; 0x1 &gt;;
+			status = &#34;okay&#34;;
+			#address-cells = &lt; 0x1 &gt;;
+			#size-cells = &lt; 0x0 &gt;;
+			channel@0 {
+				reg = &lt; 0x0 &gt;;
+				zephyr,gain = &#34;ADC_GAIN_1_4&#34;;
+				zephyr,reference = &#34;ADC_REF_INTERNAL&#34;;
+				zephyr,acquisition-time = &lt; 0x0 &gt;;
+				zephyr,resolution = &lt; 0xc &gt;;
+			};
+		};
+		adc1: adc@60040004 {
+			compatible = &#34;espressif,esp32-adc&#34;;
+			reg = &lt; 0x60040004 0x4 &gt;;
+			unit = &lt; 0x2 &gt;;
+			channel-count = &lt; 0x2 &gt;;
+			#io-channel-cells = &lt; 0x1 &gt;;
+			status = &#34;okay&#34;;
+			#address-cells = &lt; 0x1 &gt;;
+			#size-cells = &lt; 0x0 &gt;;
+			channel@0 {
+				reg = &lt; 0x0 &gt;;
+				zephyr,gain = &#34;ADC_GAIN_1_4&#34;;
+				zephyr,reference = &#34;ADC_REF_INTERNAL&#34;;
+				zephyr,acquisition-time = &lt; 0x0 &gt;;
+				zephyr,resolution = &lt; 0xc &gt;;
+			};
+		};
+</code></pre><p>最后构建预编译的时候除了前面的 adc0，还会生成 adc1 的相关实例数据</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="c1">//驱动实例配置数据
+</span></span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="k">const</span> <span class="k">struct</span> <span class="n">adc_esp32_conf</span> <span class="n">adc_esp32_conf_1</span> <span class="o">=</span> <span class="p">{</span> 
+</span></span><span class="line"><span class="cl">	<span class="p">.</span><span class="n">unit</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> 
+</span></span><span class="line"><span class="cl">	<span class="p">.</span><span class="n">channel_count</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> 
+</span></span><span class="line"><span class="cl"><span class="p">};</span>  
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//驱动实例管理数据
+</span></span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="k">struct</span> <span class="n">adc_esp32_data</span> <span class="n">adc_esp32_data_1</span> <span class="o">=</span> <span class="p">{</span> <span class="p">};</span> 
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//驱动实例状态
+</span></span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="nf">_attribute__</span><span class="p">((</span><span class="nf">__aligned__</span><span class="p">(</span><span class="nf">__alignof</span><span class="p">(</span><span class="k">struct</span> <span class="n">device_state</span><span class="p">))))</span> <span class="k">struct</span> <span class="n">device_state</span> <span class="n">__devstate_dts_ord_56</span> <span class="nf">__attribute__</span><span class="p">((</span><span class="nf">__section__</span><span class="p">(</span><span class="s">&#34;.z_devstate&#34;</span><span class="p">)));</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//驱动实例管理结构
+</span></span></span><span class="line"><span class="cl"><span class="k">struct</span> <span class="n">device</span> <span class="n">__device_dts_ord_56</span> <span class="nf">__attribute__</span><span class="p">((</span><span class="nf">section</span><span class="p">(</span><span class="s">&#34;.&#34;</span> <span class="s">&#34;_device&#34;</span> <span class="s">&#34;.&#34;</span> <span class="s">&#34;static&#34;</span> <span class="s">&#34;.&#34;</span> <span class="s">&#34;3_50_&#34;</span><span class="p">)))</span> <span class="nf">__attribute__</span><span class="p">((</span><span class="n">__used__</span><span class="p">))</span> <span class="o">=</span> <span class="p">{</span> 
+</span></span><span class="line"><span class="cl">	<span class="p">.</span><span class="n">name</span> <span class="o">=</span> <span class="s">&#34;adc@60040004&#34;</span><span class="p">,</span> 
+</span></span><span class="line"><span class="cl">	<span class="p">.</span><span class="n">config</span> <span class="o">=</span> <span class="p">(</span><span class="o">&amp;</span><span class="n">adc_esp32_conf_1</span><span class="p">),</span> 
+</span></span><span class="line"><span class="cl">	<span class="p">.</span><span class="n">api</span> <span class="o">=</span> <span class="p">(</span><span class="o">&amp;</span><span class="n">api_esp32_driver_api</span><span class="p">),</span> 
+</span></span><span class="line"><span class="cl">	<span class="p">.</span><span class="n">state</span> <span class="o">=</span> <span class="p">(</span><span class="o">&amp;</span><span class="n">__devstate_dts_ord_56</span><span class="p">),</span> 
+</span></span><span class="line"><span class="cl">	<span class="p">.</span><span class="n">data</span> <span class="o">=</span> <span class="p">(</span><span class="o">&amp;</span><span class="n">adc_esp32_data_1</span><span class="p">),</span> 
+</span></span><span class="line"><span class="cl"><span class="p">};</span> 
+</span></span></code></pre></div><h2 id="驱动模型中驱动实例的工作">
+  驱动模型中驱动实例的工作
+  <a class="heading-link" href="#%e9%a9%b1%e5%8a%a8%e6%a8%a1%e5%9e%8b%e4%b8%ad%e9%a9%b1%e5%8a%a8%e5%ae%9e%e4%be%8b%e7%9a%84%e5%b7%a5%e4%bd%9c">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>我们再来回顾一下驱动 API 的使用：</p>
+<ul>
+<li>先获取代表驱动实例的<code>struct device *</code></li>
+<li>将<code>struct device *</code> 送到驱动 API 中</li>
+</ul>
+<p>接下来就是开始通过<code>struct device*</code>取驱动控制具体的设备实例了</p>
+<h3 id="驱动-api-使用驱动实例数据过程">
+  驱动 API 使用驱动实例数据过程
+  <a class="heading-link" href="#%e9%a9%b1%e5%8a%a8-api-%e4%bd%bf%e7%94%a8%e9%a9%b1%e5%8a%a8%e5%ae%9e%e4%be%8b%e6%95%b0%e6%8d%ae%e8%bf%87%e7%a8%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>从 API 的执行过程中，会从驱动实例的管理结构<code>struct device</code>从<code>device-&gt;api</code>取出函数指针进行调用，例如</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="n">__syscall</span> <span class="kt">int</span> <span class="nf">adc_channel_setup</span><span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">				<span class="k">const</span> <span class="k">struct</span> <span class="n">adc_channel_cfg</span> <span class="o">*</span><span class="n">channel_cfg</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="kr">inline</span> <span class="kt">int</span> <span class="nf">z_impl_adc_channel_setup</span><span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">					   <span class="k">const</span> <span class="k">struct</span> <span class="n">adc_channel_cfg</span> <span class="o">*</span><span class="n">channel_cfg</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="k">const</span> <span class="k">struct</span> <span class="n">adc_driver_api</span> <span class="o">*</span><span class="n">api</span> <span class="o">=</span>
+</span></span><span class="line"><span class="cl">				<span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">adc_driver_api</span> <span class="o">*</span><span class="p">)</span><span class="n">dev</span><span class="o">-&gt;</span><span class="n">api</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="k">return</span> <span class="n">api</span><span class="o">-&gt;</span><span class="nf">channel_setup</span><span class="p">(</span><span class="n">dev</span><span class="p">,</span> <span class="n">channel_cfg</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span><span class="n">adc</span>
+</span></span></code></pre></div><h3 id="驱动实现使用驱动实例数据过程">
+  驱动实现使用驱动实例数据过程
+  <a class="heading-link" href="#%e9%a9%b1%e5%8a%a8%e5%ae%9e%e7%8e%b0%e4%bd%bf%e7%94%a8%e9%a9%b1%e5%8a%a8%e5%ae%9e%e4%be%8b%e6%95%b0%e6%8d%ae%e8%bf%87%e7%a8%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p><code>adc_channel_setup</code> 会执行<code>dev-&gt;api-&gt;channel_setup</code>, 加入这里的 dev 传入的是<code>__device_dts_ord_56</code>, 对应的就会执行<code>api_esp32_driver_api-&gt;channel_setup</code>, 请回看 <a href="/zephyr/zephyr-%e8%ae%be%e5%a4%87%e9%a9%b1%e5%8a%a8%e4%b8%8e%e8%ae%be%e5%a4%87%e9%a9%b1%e5%8a%a8%e5%ae%9e%e7%8e%b0/" >Zephyr-设备模型与设备驱动实现</a> 一文，就知道它是<code>adc_esp32_channel_setup</code>：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="k">static</span> <span class="kt">int</span> <span class="nf">adc_esp32_channel_setup</span><span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span> <span class="k">const</span> <span class="k">struct</span> <span class="n">adc_channel_cfg</span> <span class="o">*</span><span class="n">cfg</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="k">const</span> <span class="k">struct</span> <span class="n">adc_esp32_conf</span> <span class="o">*</span><span class="n">conf</span> <span class="o">=</span> <span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">adc_esp32_conf</span> <span class="o">*</span><span class="p">)</span><span class="n">dev</span><span class="o">-&gt;</span><span class="n">config</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="k">struct</span> <span class="n">adc_esp32_data</span> <span class="o">*</span><span class="n">data</span> <span class="o">=</span> <span class="p">(</span><span class="k">struct</span> <span class="n">adc_esp32_data</span> <span class="o">*</span><span class="p">)</span> <span class="n">dev</span><span class="o">-&gt;</span><span class="n">data</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="c1">//接下来就是相同的代码对不同实例的 conf/data 进行操作
+</span></span></span><span class="line"><span class="cl">	<span class="p">....</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p>它的参数也含有<code>struct device*</code>，进入函数内就可以从其中取出该设备实例的配置数据<code>struct adc_esp32_conf</code>和管理数据<code>struct adc_esp32_data</code>，然后针对其操作的代码就是这类设备驱动实例的共有代码。</p>
+<h2 id="小结">
+  小结
+  <a class="heading-link" href="#%e5%b0%8f%e7%bb%93">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>这里可以将整个驱动模型串接起来总结为下图</p>
+<p><img src="/zephyr/zephyr-%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E4%B8%8E%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E5%AE%9E%E4%BE%8B/image_hu_5ecb547a90ff3726.webp"
+       srcset="/zephyr/zephyr-%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E4%B8%8E%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E5%AE%9E%E4%BE%8B/image_hu_ff9aa2137b27d751.webp 480w, /zephyr/zephyr-%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E4%B8%8E%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E5%AE%9E%E4%BE%8B/image_hu_e4bc688bc34d6bf5.webp 768w, /zephyr/zephyr-%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E4%B8%8E%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E5%AE%9E%E4%BE%8B/image_hu_5ecb547a90ff3726.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="701"
+       alt="alt text"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>对于一个驱动，构建完后静态视图为：</p>
+<ul>
+<li>驱动 API 和驱动实现：只有一份保存在。text 中</li>
+<li>驱动实例：以数据的形式有多份，每个实例的数据保存在。data</li>
+</ul>
+<p>运行时的视图为：</p>
+<ul>
+<li>将。data 中的驱动实例配置数据搬运到内存中驱动实例配置数据的全局变量中</li>
+<li>按。bss 中驱动实例管理数据大小保留驱动实例管理数据的全局变量内存</li>
+<li>运行时将驱动实例配置数据的全局变量送到驱动实现中</li>
+<li>驱动代码对实例执行的管理数据保存到管理数据全局变量中</li>
+</ul>
+<h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://docs.zephyrproject.org/4.0.0/kernel/drivers/index.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/4.0.0/kernel/drivers/index.html</a></p>
+
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%9f%ba%e6%9c%ac%e6%a6%82%e5%bf%b5">基本概念</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-驱动实例" aria-label="展开「驱动实例」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e9%a9%b1%e5%8a%a8%e5%ae%9e%e4%be%8b">驱动实例</a>
+    </div>
+    <ul id="toc-驱动实例">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%a9%b1%e5%8a%a8%e7%9a%84%e7%ae%a1%e7%90%86%e6%95%b0%e6%8d%ae%e6%98%af%e5%85%a8%e5%b1%80%e5%8f%98%e9%87%8f">驱动的管理数据是全局变量</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%b8%80%e4%b8%aa%e9%a9%b1%e5%8a%a8%e5%ae%9e%e4%be%8b">一个驱动实例</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%a4%9a%e4%b8%aa%e5%ae%9e%e4%be%8b">多个实例</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-驱动模型中驱动实例的工作" aria-label="展开「驱动模型中驱动实例的工作」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e9%a9%b1%e5%8a%a8%e6%a8%a1%e5%9e%8b%e4%b8%ad%e9%a9%b1%e5%8a%a8%e5%ae%9e%e4%be%8b%e7%9a%84%e5%b7%a5%e4%bd%9c">驱动模型中驱动实例的工作</a>
+    </div>
+    <ul id="toc-驱动模型中驱动实例的工作">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%a9%b1%e5%8a%a8-api-%e4%bd%bf%e7%94%a8%e9%a9%b1%e5%8a%a8%e5%ae%9e%e4%be%8b%e6%95%b0%e6%8d%ae%e8%bf%87%e7%a8%8b">驱动 API 使用驱动实例数据过程</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%a9%b1%e5%8a%a8%e5%ae%9e%e7%8e%b0%e4%bd%bf%e7%94%a8%e9%a9%b1%e5%8a%a8%e5%ae%9e%e4%be%8b%e6%95%b0%e6%8d%ae%e8%bf%87%e7%a8%8b">驱动实现使用驱动实例数据过程</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%b0%8f%e7%bb%93">小结</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2025-02-05</span>
+      <a href="/zephyr/zephyr-%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E4%B8%8E%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E5%AE%9E%E7%8E%B0/">Zephyr 设备驱动与设备驱动实现</a>
+    </li>
+    <li>
+      <span class="date">2025-02-04</span>
+      <a href="/zephyr/zephyr-%E8%AE%BE%E5%A4%87%E6%A8%A1%E5%9E%8B%E4%B8%8E%E9%A9%B1%E5%8A%A8api/">Zephyr 设备模型与驱动 API</a>
+    </li>
+    <li>
+      <span class="date">2024-11-16</span>
+      <a href="/zephyr/zephyr-v4.0.0%E5%8F%91%E5%B8%83/">Zephyr V4.0.0发布</a>
+    </li>
+    <li>
+      <span class="date">2024-08-15</span>
+      <a href="/zephyr/zephyr-devicetree%E8%AF%A6%E8%A7%A3-%E5%A6%82%E4%BD%95%E5%86%99devicetree/">Zephyr Devicetree 详解-如何写 Devicetree</a>
+    </li>
+    <li>
+      <span class="date">2024-08-06</span>
+      <a href="/zephyr/zephyr-devicetree%E8%AF%A6%E8%A7%A3-devicetree%E8%A6%86%E7%9B%96/">Zephyr Devicetree 详解 Devicetree 覆盖</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Coap on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/coap/</link>
+    <description>Recent content in Coap on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Wed, 20 Jun 2018 21:43:56 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/coap/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>coap uri转option</title>
+      <link>https://lgl88911.github.io/posts/coap-uri%E8%BD%ACoption/</link>
+      <pubDate>Wed, 20 Jun 2018 21:43:56 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/coap-uri%E8%BD%ACoption/</guid>
+      <description>&lt;p&gt;本文简要说明coap URI构成及URI到option的处理方式&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>zephyr下coap调试环境搭建</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E4%B8%8Bcoap%E8%B0%83%E8%AF%95%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA/</link>
+      <pubDate>Sat, 12 May 2018 11:02:37 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E4%B8%8Bcoap%E8%B0%83%E8%AF%95%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA/</guid>
+      <description>&lt;p&gt;本文说明如何在zephyr下面搭建coap server调试环境。该调试环境通过修改zephyr的coap_server sample code为IPV4访问，使用chrome的copper插件进行coap方法操作访问qemu上运行的zephyr的coap server,并使用wireshark抓包分析。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

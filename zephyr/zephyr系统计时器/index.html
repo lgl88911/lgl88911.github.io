@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr 系统计时器 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="文本说明 Zephyr 内核使用的系统计时器。">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr 系统计时器">
+  <meta name="twitter:description" content="文本说明 Zephyr 内核使用的系统计时器。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E7%B3%BB%E7%BB%9F%E8%AE%A1%E6%97%B6%E5%99%A8/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr 系统计时器">
+  <meta property="og:description" content="文本说明 Zephyr 内核使用的系统计时器。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2023-10-11T00:00:00+00:00">
+    <meta property="article:modified_time" content="2023-10-11T00:00:00+00:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="V3.4.0">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E7%B3%BB%E7%BB%9F%E8%AE%A1%E6%97%B6%E5%99%A8/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2023-10-11T00:00:00" data-pagefind-meta="date:2023-10-11"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E7%B3%BB%E7%BB%9F%E8%AE%A1%E6%97%B6%E5%99%A8/">
+              Zephyr 系统计时器
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2023-10-11T00:00:00Z">
+                  2023-10-11
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：4 分钟
+              </span>
+            </div>
+            
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/zephyr/">Zephyr</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/v3.4.0/">V3.4.0</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>Zephyr 的内核时间是由 <code>sys_clock_announce</code> 驱动，无论哪种 SOC 的系统计时器都是通过对接该 API 对 Zephyr 内核进行驱动，详细可以参考 <a href="/zephyr/zephyr-tick-clock%E7%AE%80%E4%BB%8B/" >Zephyr Tick Clock 简介</a> .
+Zephyr 所有的系统计时器驱动都放在 <code>zephyr/drivers/timer</code> 下。</p>
+<h2 id="zephyr-如何知道使用哪种驱动">
+  Zephyr 如何知道使用哪种驱动
+  <a class="heading-link" href="#zephyr-%e5%a6%82%e4%bd%95%e7%9f%a5%e9%81%93%e4%bd%bf%e7%94%a8%e5%93%aa%e7%a7%8d%e9%a9%b1%e5%8a%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><code>zephyr/drivers/timer</code> 下放置了 Zephyr 支持所有的系统计时器驱动，Zephyr 构建的时候通过识别设备树中的计时器，将设备树转化成 Kconfig 配置项，<code>zephyr/drivers/timer</code> 下的 Kconfig 文件通过识别这些配置项选择将对应的驱动加入构建。
+例如 Cortex-M 系列的内核可以选择使用 SOC 内核上的 systick 定时器作为系统计时器，在设备树中指定</p>
+<pre tabindex="0"><code>&amp;systick {
+    status = &#34;okay&#34;;
+};
+</code></pre><p>对应的节点全部信息为</p>
+<pre tabindex="0"><code>systick: timer@e000e010 {
+            compatible = &#34;arm,armv7m-systick&#34;;
+            reg = &lt;0xe000e010 0x10&gt;;
+        };
+</code></pre><p>构建时 Zephyr 的 devicetree/kconfig 构建系统将设备树转化为 <code>build/Kconfig/Kconfig.dts</code>,其中包含了：</p>
+<pre tabindex="0"><code>DT_COMPAT_ARM_ARMV7M_SYSTICK := arm,armv7m-systick
+
+config DT_HAS_ARM_ARMV7M_SYSTICK_ENABLED
+    def_bool $( dt_compat_enabled,$ ( DT_COMPAT_ARM_ARMV7M_SYSTICK ))
+</code></pre><p>由于有 <code>arm,armv7m-systick</code>，<code>DT_HAS_ARM_ARMV7M_SYSTICK_ENABLED</code> 被设置为 true
+在 <code>zephyr/drivers/timer/Kconfig</code> 中包含了 systick 的 kconfig</p>
+<pre tabindex="0"><code>source &#34;drivers/timer/Kconfig.cortex_m_systick&#34;
+</code></pre><p>在 <code>zephyr/drivers/timer/Kconfig.cortex_m_systick</code> 中由于有 <code>DT_HAS_ARM_ARMV7M_SYSTICK_ENABLED</code> 为 true,<code>CORTEX_M_SYSTICK</code> 被选中</p>
+<pre tabindex="0"><code>config CORTEX_M_SYSTICK
+    bool &#34;Cortex-M SYSTICK timer&#34;
+    depends on CPU_CORTEX_M_HAS_SYSTICK
+    default y
+    depends on DT_HAS_ARM_ARMV6M_SYSTICK_ENABLED || \
+           DT_HAS_ARM_ARMV7M_SYSTICK_ENABLED || \
+           DT_HAS_ARM_ARMV8M_SYSTICK_ENABLED || \
+           DT_HAS_ARM_ARMV8_1M_SYSTICK_ENABLED
+</code></pre><p>在 <code>zephyr/drivers/timer/CMakeLists.txt</code> 中有如下内容</p>
+<pre tabindex="0"><code>zephyr_library_sources_ifdef ( CONFIG_CORTEX_M_SYSTICK cortex_m_systick.c )
+</code></pre><p>由于 <code>CORTEX_M_SYSTICK</code> 被选中，<code>cortex_m_systick.c</code> 将会加入构建，选择到了正确的系统时钟驱动。</p>
+<h2 id="系统时钟驱动的实现和配置">
+  系统时钟驱动的实现和配置
+  <a class="heading-link" href="#%e7%b3%bb%e7%bb%9f%e6%97%b6%e9%92%9f%e9%a9%b1%e5%8a%a8%e7%9a%84%e5%ae%9e%e7%8e%b0%e5%92%8c%e9%85%8d%e7%bd%ae">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>系统计时器的驱动依赖于硬件，但大体可以分为下面几部分</p>
+<h3 id="初始化">
+  初始化
+  <a class="heading-link" href="#%e5%88%9d%e5%a7%8b%e5%8c%96">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>实现计时器初始化函数，根据芯片的特性初始化系统计时器，也就是写寄存器</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="k">static</span> <span class="kt">int</span> <span class="nf">sys_clock_driver_init</span> <span class="p">(</span> <span class="kt">void</span> <span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="nf">NVIC_SetPriority</span> <span class="p">(</span> <span class="n">SysTick_IRQn</span><span class="p">,</span> <span class="n">_IRQ_PRIO_OFFSET</span> <span class="p">)</span> <span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">last_load</span> <span class="o">=</span> <span class="n">CYC_PER_TICK</span> <span class="o">-</span> <span class="mi">1</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">overflow_cyc</span> <span class="o">=</span> <span class="mi">0U</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">SysTick</span><span class="o">-&gt;</span><span class="n">LOAD</span> <span class="o">=</span> <span class="n">last_load</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">SysTick</span><span class="o">-&gt;</span><span class="n">VAL</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="cm">/* resets timer to last_load */</span>
+</span></span><span class="line"><span class="cl">    <span class="n">SysTick</span><span class="o">-&gt;</span><span class="n">CTRL</span> <span class="o">|=</span> <span class="p">(</span> <span class="n">SysTick_CTRL_ENABLE_Msk</span> <span class="o">|</span>
+</span></span><span class="line"><span class="cl">              <span class="n">SysTick_CTRL_TICKINT_Msk</span> <span class="o">|</span>
+</span></span><span class="line"><span class="cl">              <span class="n">SysTick_CTRL_CLKSOURCE_Msk</span> <span class="p">)</span> <span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p>计时器用于产生 tick，计算出每个 tick 要多少个 cycle，</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp"># define CYC_PER_TICK ( sys_clock_hw_cycles_per_sec ( ) \
+</span></span></span><span class="line"><span class="cl"><span class="cp">              / CONFIG_SYS_CLOCK_TICKS_PER_SEC )
+</span></span></span></code></pre></div><p><code>sys_clock_hw_cycles_per_sec ( )</code> 通常是返回 <code>CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC</code>,由此可以见系统计时器的配置取决于 <code>CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC</code> 和 <code>CONFIG_SYS_CLOCK_TICKS_PER_SEC</code> 两个配置项。
+Zephyr 的 soc 下 kconfig 会读取设备树中 <code>system-clock</code> 节点 <code>clock-freqyency</code> 作为 <code>CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC</code> 的默认值。例如 rt 系列的 soc 下 <code>zephyr/soc/arm/nxp_imx/rt/Kconfig.defconfig.series</code></p>
+<pre tabindex="0"><code>config SYS_CLOCK_HW_CYCLES_PER_SEC
+    default $( dt_node_int_prop_int,$ ( DT_SYSCLK_PATH ) ,clock-frequency ) if SOC_SERIES_IMX_RT10XX &amp;&amp; CORTEX_M_SYSTICK
+    default 32768 if MCUX_GPT_TIMER
+</code></pre><p>从设备树中读取默认的 system-clock</p>
+<pre tabindex="0"><code>sysclk: system-clock {
+        compatible = &#34;fixed-clock&#34;;
+        clock-frequency = &lt;600000000&gt;;
+        #clock-cells = &lt;0&gt;;
+    };
+</code></pre><p>当然不同的板子如果对系统计时器的频率有调整，也可以通过在 board 下的配置文件修改 <code>CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC</code>,同样的应用配置文件也运行修改 <code>CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC</code>.
+每秒的 tick 数 <code>CONFIG_SYS_CLOCK_TICKS_PER_SEC</code> 属于操作系统层面的配置和硬件无直接关系，Zephyr 在 <code>zephyr/kernel/Kconfig</code> 会直接给一个默认值</p>
+<pre tabindex="0"><code>config SYS_CLOCK_TICKS_PER_SEC
+    int &#34;System tick frequency ( in ticks/second ) &#34;
+    default 100 if QEMU_TARGET || SOC_POSIX
+    default 10000 if TICKLESS_KERNEL
+    default 100
+</code></pre><p>配置了 tickless 的情况下使用 10K，一般情况下为了降低内核上下文切换的损耗都会启用 tickless，所以 Zephyr 每秒的 tick 数通常都是 10K。但不同的 soc 会根据自己的特性做调整，例如 nordic nrf 系列的 soc 就会在 <code>zephyr/soc/arm/nordic_nrf/Kconfig.defconfig</code> 中指定为其它值</p>
+<pre tabindex="0"><code>config SYS_CLOCK_TICKS_PER_SEC
+    default 128 if !TICKLESS_KERNEL
+    default 32768
+</code></pre><h3 id="中断处理">
+  中断处理
+  <a class="heading-link" href="#%e4%b8%ad%e6%96%ad%e5%a4%84%e7%90%86">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>中断中就是计算 tick，并使用 <code>sys_clock_announce</code> 进行更新，详细可以查看 <a href="/zephyr/zephyr-tick-clock%E7%AE%80%E4%BB%8B/" >Zephyr Tick Clock 简介</a> 一文。</p>
+<h3 id="api">
+  API
+  <a class="heading-link" href="#api">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>系统定时器的 API 定义在 <code>zephyr/include/zephyr/drivers/timer/system_timer.h</code> 中，需要根据软硬件特性进行实现。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="k">extern</span> <span class="kt">void</span> <span class="nf">sys_clock_set_timeout</span> <span class="p">(</span> <span class="kt">int32_t</span> <span class="n">ticks</span><span class="p">,</span> <span class="kt">bool</span> <span class="n">idle</span> <span class="p">)</span> <span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="k">extern</span> <span class="kt">void</span> <span class="nf">sys_clock_idle_exit</span> <span class="p">(</span> <span class="kt">void</span> <span class="p">)</span> <span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="k">extern</span> <span class="kt">void</span> <span class="nf">sys_clock_announce</span> <span class="p">(</span> <span class="kt">int32_t</span> <span class="n">ticks</span> <span class="p">)</span> <span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="k">extern</span> <span class="kt">uint32_t</span> <span class="nf">sys_clock_elapsed</span> <span class="p">(</span> <span class="kt">void</span> <span class="p">)</span> <span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="k">extern</span> <span class="kt">void</span> <span class="nf">sys_clock_disable</span> <span class="p">(</span> <span class="kt">void</span> <span class="p">)</span> <span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="kt">uint32_t</span> <span class="nf">sys_clock_cycle_get_32</span> <span class="p">(</span> <span class="kt">void</span> <span class="p">)</span> <span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="kt">uint64_t</span> <span class="nf">sys_clock_cycle_get_64</span> <span class="p">(</span> <span class="kt">void</span> <span class="p">)</span> <span class="p">;</span>
+</span></span></code></pre></div><p>除了 <code>sys_clock_cycle_get_64</code> 外其它 API 也在 <a href="/zephyr/zephyr-tick-clock%E7%AE%80%E4%BB%8B/" >Zephyr Tick Clock 简介</a> 中说明过，只是该篇文章比较老，大家阅读的时候自行将 <code>z_clock</code> 换为 <code>sys_clock</code>。<code>sys_clock_cycle_get_64</code> 和 <code>sys_clock_cycle_get_32</code> 功能相似，只是 64 的计数精度更高，有效使用时间内不会溢出。</p>
+<h2 id="设备树有两个系统时钟时-zephyr-如何选择">
+  设备树有两个系统时钟时 Zephyr 如何选择
+  <a class="heading-link" href="#%e8%ae%be%e5%a4%87%e6%a0%91%e6%9c%89%e4%b8%a4%e4%b8%aa%e7%b3%bb%e7%bb%9f%e6%97%b6%e9%92%9f%e6%97%b6-zephyr-%e5%a6%82%e4%bd%95%e9%80%89%e6%8b%a9">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>对于 NXP 的 rt 系列来说，除了 systick 外，soc 上还有一个 gpt timer 在 Zephyr 中也可以作为系统计时器，只用在设备树中将其开启</p>
+<pre tabindex="0"><code>&amp;gpt_hw_timer{
+  status = &#34;okay&#34;;
+}
+</code></pre><p>gtp 对应的节点为为</p>
+<pre tabindex="0"><code>gpt_hw_timer: gpt@401ec000 {
+            compatible = &#34;nxp,gpt-hw-timer&#34;;
+            reg = &lt;0x401ec000 0x4000&gt;;
+            interrupts = &lt;100 0&gt;;
+            status = &#34;disabled&#34;;
+        };
+</code></pre><p>构建时 Zephyr 的 devicetree/kconfig 构建系统将设备树转化为 <code>build/Kconfig/Kconfig.dts</code>,其中包含了：</p>
+<pre tabindex="0"><code>DT_COMPAT_ARM_ARMV7M_SYSTICK := arm,armv7m-systick
+
+config DT_HAS_ARM_ARMV7M_SYSTICK_ENABLED
+    def_bool $( dt_compat_enabled,$ ( DT_COMPAT_ARM_ARMV7M_SYSTICK ))
+</code></pre><p>由于有 <code>arm,armv7m-systick</code>，<code>DT_HAS_ARM_ARMV7M_SYSTICK_ENABLED</code> 被设置为 true
+在 <code>zephyr/drivers/timer/Kconfig</code> 中包含了 gpt 的 kconfig, 根据 gpt 设备树的状态将 <code>DT_HAS_NXP_GPT_HW_TIMER_ENABLED</code> 设置为 true</p>
+<pre tabindex="0"><code>DT_COMPAT_NXP_GPT_HW_TIMER := nxp,gpt-hw-timer
+
+config DT_HAS_NXP_GPT_HW_TIMER_ENABLED
+    def_bool $( dt_compat_enabled,$ ( DT_COMPAT_NXP_GPT_HW_TIMER ))
+</code></pre><p>在 <code>zephyr/drivers/timer/Kconfig.mcux_gpt</code> 中对 <code>DT_HAS_NXP_GPT_HW_TIMER_ENABLED</code> 进行判断将 <code>MCUX_GPT_TIMER</code> 打开</p>
+<pre tabindex="0"><code>config MCUX_GPT_TIMER
+    bool &#34;MCUX GPT Event timer&#34;
+    default y
+    depends on PM
+    depends on DT_HAS_NXP_GPT_HW_TIMER_ENABLED
+</code></pre><p>在 <code>zephyr/drivers/timer/CMakeLists.txt</code> 中就将 mcux_gpt_timer.c 加入构建</p>
+<pre tabindex="0"><code>zephyr_library_sources_ifdef ( CONFIG_MCUX_GPT_TIMER mcux_gpt_timer.c )
+</code></pre><p>现在你也许有疑问<strong>如果 gpt_hw_timer 和 systick 都同时在设备树中开启，sys_clock_announce 被两个 timer 同时驱动，是否会发生混乱？</strong>， 这一点已经在 <code>zephyr/soc/arm/nxp_imx/rt/Kconfig.defconfig.series</code> 帮我们处理了：</p>
+<pre tabindex="0"><code>config CORTEX_M_SYSTICK
+    default n if MCUX_GPT_TIMER
+</code></pre><p>当 <code>MCUX_GPT_TIMER</code> 被选择开启的时候 <code>CORTEX_M_SYSTICK</code> 会被关闭，也就是说 <code>cortex_m_systick.c</code> 不会加入构建，也就只有 gpt 去驱动 sys_clock_announce，不会发生混乱。</p>
+
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr-%e5%a6%82%e4%bd%95%e7%9f%a5%e9%81%93%e4%bd%bf%e7%94%a8%e5%93%aa%e7%a7%8d%e9%a9%b1%e5%8a%a8">Zephyr 如何知道使用哪种驱动</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-系统时钟驱动的实现和配置" aria-label="展开「系统时钟驱动的实现和配置」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e7%b3%bb%e7%bb%9f%e6%97%b6%e9%92%9f%e9%a9%b1%e5%8a%a8%e7%9a%84%e5%ae%9e%e7%8e%b0%e5%92%8c%e9%85%8d%e7%bd%ae">系统时钟驱动的实现和配置</a>
+    </div>
+    <ul id="toc-系统时钟驱动的实现和配置">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%88%9d%e5%a7%8b%e5%8c%96">初始化</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%b8%ad%e6%96%ad%e5%a4%84%e7%90%86">中断处理</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#api">API</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%ae%be%e5%a4%87%e6%a0%91%e6%9c%89%e4%b8%a4%e4%b8%aa%e7%b3%bb%e7%bb%9f%e6%97%b6%e9%92%9f%e6%97%b6-zephyr-%e5%a6%82%e4%bd%95%e9%80%89%e6%8b%a9">设备树有两个系统时钟时 Zephyr 如何选择</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2023-10-10</span>
+      <a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E6%97%B6%E9%97%B4/">Zephyr 内核时间</a>
+    </li>
+    <li>
+      <span class="date">2023-09-18</span>
+      <a href="/zephyr/zephyr%E7%A9%BA%E9%97%B4%E5%8D%A0%E7%94%A8%E5%88%86%E6%9E%90%E5%B7%A5%E5%85%B7/">Zephyr空间占用分析工具</a>
+    </li>
+    <li>
+      <span class="date">2023-09-11</span>
+      <a href="/zephyr/zephyr%E8%BD%AF%E4%BB%B6%E7%89%88%E6%9C%AC%E5%8F%B7%E5%BC%95%E7%94%A8/">Zephyr软件版本号引用</a>
+    </li>
+    <li>
+      <span class="date">2023-08-17</span>
+      <a href="/zephyr/%E5%9F%BA%E4%BA%8Ezephyr-v3-4-0%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E5%A2%9E%E8%A1%A5%E8%AF%B4%E6%98%8E/">基于Zephyr v3.4.0内存管理增补说明</a>
+    </li>
+    <li>
+      <span class="date">2023-08-16</span>
+      <a href="/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8B%E5%85%B1%E4%BA%ABblock/">Zephyr内存管理之Block</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

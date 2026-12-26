@@ -1,0 +1,2547 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Tags on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/</link>
+    <description>Recent content in Tags on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sat, 26 Dec 2026 23:57:56 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr</title>
+      <link>https://lgl88911.github.io/tags/zephyr/</link>
+      <pubDate>Sat, 26 Dec 2026 23:57:56 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/zephyr/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Instrumentation</title>
+      <link>https://lgl88911.github.io/tags/instrumentation/</link>
+      <pubDate>Wed, 12 Aug 2026 10:00:00 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/instrumentation/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Profiling</title>
+      <link>https://lgl88911.github.io/tags/profiling/</link>
+      <pubDate>Wed, 12 Aug 2026 10:00:00 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/profiling/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Tracing</title>
+      <link>https://lgl88911.github.io/tags/tracing/</link>
+      <pubDate>Wed, 12 Aug 2026 10:00:00 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/tracing/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>V4.4.0</title>
+      <link>https://lgl88911.github.io/tags/v4.4.0/</link>
+      <pubDate>Wed, 12 Aug 2026 10:00:00 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/v4.4.0/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Reading</title>
+      <link>https://lgl88911.github.io/tags/reading/</link>
+      <pubDate>Thu, 30 Apr 2026 20:26:04 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/reading/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Lvgl</title>
+      <link>https://lgl88911.github.io/tags/lvgl/</link>
+      <pubDate>Fri, 12 Dec 2025 10:56:30 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/lvgl/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Device Model</title>
+      <link>https://lgl88911.github.io/tags/device-model/</link>
+      <pubDate>Fri, 21 Nov 2025 22:42:34 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/device-model/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>V4.3.0</title>
+      <link>https://lgl88911.github.io/tags/v4.3.0/</link>
+      <pubDate>Fri, 21 Nov 2025 22:42:34 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/v4.3.0/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>LVGL PRO</title>
+      <link>https://lgl88911.github.io/tags/lvgl-pro/</link>
+      <pubDate>Fri, 14 Nov 2025 11:09:33 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/lvgl-pro/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>XML</title>
+      <link>https://lgl88911.github.io/tags/xml/</link>
+      <pubDate>Fri, 14 Nov 2025 11:09:33 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/xml/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Zephyr月刊</title>
+      <link>https://lgl88911.github.io/tags/zephyr%E6%9C%88%E5%88%8A/</link>
+      <pubDate>Sat, 25 Oct 2025 09:35:25 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/zephyr%E6%9C%88%E5%88%8A/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>V4.2.0</title>
+      <link>https://lgl88911.github.io/tags/v4.2.0/</link>
+      <pubDate>Sun, 03 Aug 2025 18:38:53 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/v4.2.0/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>V4.1.0</title>
+      <link>https://lgl88911.github.io/tags/v4.1.0/</link>
+      <pubDate>Mon, 10 Mar 2025 21:11:55 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/v4.1.0/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>V4.0.0</title>
+      <link>https://lgl88911.github.io/tags/v4.0.0/</link>
+      <pubDate>Fri, 07 Mar 2025 12:15:46 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/v4.0.0/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>“LTS”</title>
+      <link>https://lgl88911.github.io/tags/lts/</link>
+      <pubDate>Sat, 27 Jul 2024 10:00:47 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/lts/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>V3.7.0</title>
+      <link>https://lgl88911.github.io/tags/v3.7.0/</link>
+      <pubDate>Sat, 27 Jul 2024 10:00:47 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/v3.7.0/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Settings</title>
+      <link>https://lgl88911.github.io/tags/settings/</link>
+      <pubDate>Fri, 08 Mar 2024 11:11:54 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/settings/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>V3.6.0</title>
+      <link>https://lgl88911.github.io/tags/v3.6.0/</link>
+      <pubDate>Fri, 08 Mar 2024 11:11:54 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/v3.6.0/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Esp32c3</title>
+      <link>https://lgl88911.github.io/tags/esp32c3/</link>
+      <pubDate>Mon, 26 Feb 2024 17:37:45 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/esp32c3/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Embedded</title>
+      <link>https://lgl88911.github.io/tags/embedded/</link>
+      <pubDate>Thu, 22 Feb 2024 10:35:50 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/embedded/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>USB</title>
+      <link>https://lgl88911.github.io/tags/usb/</link>
+      <pubDate>Tue, 20 Feb 2024 15:54:32 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/usb/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>V3.5.0</title>
+      <link>https://lgl88911.github.io/tags/v3.5.0/</link>
+      <pubDate>Tue, 30 Jan 2024 14:26:35 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/v3.5.0/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Kernel</title>
+      <link>https://lgl88911.github.io/tags/kernel/</link>
+      <pubDate>Thu, 28 Dec 2023 17:44:11 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/kernel/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Listenai</title>
+      <link>https://lgl88911.github.io/tags/listenai/</link>
+      <pubDate>Sat, 16 Dec 2023 10:27:18 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/listenai/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>V3.4.0</title>
+      <link>https://lgl88911.github.io/tags/v3.4.0/</link>
+      <pubDate>Tue, 07 Nov 2023 00:00:00 +0000</pubDate>
+      <guid>https://lgl88911.github.io/tags/v3.4.0/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Libc</title>
+      <link>https://lgl88911.github.io/tags/libc/</link>
+      <pubDate>Wed, 01 Nov 2023 00:00:00 +0000</pubDate>
+      <guid>https://lgl88911.github.io/tags/libc/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Timing</title>
+      <link>https://lgl88911.github.io/tags/timing/</link>
+      <pubDate>Mon, 16 Oct 2023 00:00:00 +0000</pubDate>
+      <guid>https://lgl88911.github.io/tags/timing/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Version</title>
+      <link>https://lgl88911.github.io/tags/version/</link>
+      <pubDate>Mon, 11 Sep 2023 00:00:00 +0000</pubDate>
+      <guid>https://lgl88911.github.io/tags/version/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Memory</title>
+      <link>https://lgl88911.github.io/tags/memory/</link>
+      <pubDate>Thu, 17 Aug 2023 15:09:18 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/memory/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Linux</title>
+      <link>https://lgl88911.github.io/tags/linux/</link>
+      <pubDate>Thu, 17 Aug 2023 15:05:55 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/linux/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Milkv</title>
+      <link>https://lgl88911.github.io/tags/milkv/</link>
+      <pubDate>Thu, 17 Aug 2023 15:05:55 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/milkv/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Blocks</title>
+      <link>https://lgl88911.github.io/tags/blocks/</link>
+      <pubDate>Wed, 16 Aug 2023 17:42:38 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/blocks/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Heap</title>
+      <link>https://lgl88911.github.io/tags/heap/</link>
+      <pubDate>Mon, 07 Aug 2023 16:52:46 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/heap/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Cpu</title>
+      <link>https://lgl88911.github.io/tags/cpu/</link>
+      <pubDate>Thu, 20 Jul 2023 15:21:48 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/cpu/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Thread</title>
+      <link>https://lgl88911.github.io/tags/thread/</link>
+      <pubDate>Thu, 20 Jul 2023 15:21:48 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/thread/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Usage</title>
+      <link>https://lgl88911.github.io/tags/usage/</link>
+      <pubDate>Thu, 20 Jul 2023 15:21:48 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/usage/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Device</title>
+      <link>https://lgl88911.github.io/tags/device/</link>
+      <pubDate>Thu, 13 Jul 2023 13:58:37 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/device/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Input</title>
+      <link>https://lgl88911.github.io/tags/input/</link>
+      <pubDate>Thu, 13 Jul 2023 13:58:37 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/input/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Kscan</title>
+      <link>https://lgl88911.github.io/tags/kscan/</link>
+      <pubDate>Thu, 13 Jul 2023 13:58:37 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/kscan/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Overlay</title>
+      <link>https://lgl88911.github.io/tags/overlay/</link>
+      <pubDate>Wed, 21 Jun 2023 16:33:57 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/overlay/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Snippet</title>
+      <link>https://lgl88911.github.io/tags/snippet/</link>
+      <pubDate>Wed, 21 Jun 2023 16:33:57 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/snippet/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Release</title>
+      <link>https://lgl88911.github.io/tags/release/</link>
+      <pubDate>Tue, 20 Jun 2023 09:56:15 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/release/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Code</title>
+      <link>https://lgl88911.github.io/tags/code/</link>
+      <pubDate>Tue, 13 Jun 2023 11:24:46 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/code/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Data</title>
+      <link>https://lgl88911.github.io/tags/data/</link>
+      <pubDate>Tue, 13 Jun 2023 11:24:46 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/data/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Relocation</title>
+      <link>https://lgl88911.github.io/tags/relocation/</link>
+      <pubDate>Tue, 13 Jun 2023 11:24:46 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/relocation/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>V3.3.0</title>
+      <link>https://lgl88911.github.io/tags/v3.3.0/</link>
+      <pubDate>Tue, 13 Jun 2023 11:24:46 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/v3.3.0/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Zbus</title>
+      <link>https://lgl88911.github.io/tags/zbus/</link>
+      <pubDate>Sat, 06 May 2023 10:14:16 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/zbus/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Api</title>
+      <link>https://lgl88911.github.io/tags/api/</link>
+      <pubDate>Fri, 05 May 2023 15:42:28 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/api/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Pinctrl</title>
+      <link>https://lgl88911.github.io/tags/pinctrl/</link>
+      <pubDate>Fri, 21 Apr 2023 20:01:10 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/pinctrl/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Devicetree</title>
+      <link>https://lgl88911.github.io/tags/devicetree/</link>
+      <pubDate>Mon, 17 Apr 2023 19:24:31 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/devicetree/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Driver</title>
+      <link>https://lgl88911.github.io/tags/driver/</link>
+      <pubDate>Tue, 14 Mar 2023 13:54:20 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/driver/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>I2s</title>
+      <link>https://lgl88911.github.io/tags/i2s/</link>
+      <pubDate>Tue, 14 Mar 2023 13:54:20 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/i2s/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>3.3.0</title>
+      <link>https://lgl88911.github.io/tags/3.3.0/</link>
+      <pubDate>Sat, 18 Feb 2023 08:55:55 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/3.3.0/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Module</title>
+      <link>https://lgl88911.github.io/tags/module/</link>
+      <pubDate>Sat, 18 Feb 2023 08:55:55 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/module/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>3.2.0</title>
+      <link>https://lgl88911.github.io/tags/3.2.0/</link>
+      <pubDate>Thu, 27 Oct 2022 09:28:53 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/3.2.0/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Dns</title>
+      <link>https://lgl88911.github.io/tags/dns/</link>
+      <pubDate>Thu, 27 Oct 2022 09:28:53 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/dns/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Net</title>
+      <link>https://lgl88911.github.io/tags/net/</link>
+      <pubDate>Thu, 27 Oct 2022 09:28:53 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/net/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Socket</title>
+      <link>https://lgl88911.github.io/tags/socket/</link>
+      <pubDate>Thu, 27 Oct 2022 09:28:53 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/socket/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Ip</title>
+      <link>https://lgl88911.github.io/tags/ip/</link>
+      <pubDate>Wed, 26 Oct 2022 17:10:54 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/ip/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Wifi</title>
+      <link>https://lgl88911.github.io/tags/wifi/</link>
+      <pubDate>Tue, 25 Oct 2022 16:46:50 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/wifi/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Layer</title>
+      <link>https://lgl88911.github.io/tags/layer/</link>
+      <pubDate>Thu, 13 Oct 2022 19:54:10 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/layer/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Tcpip</title>
+      <link>https://lgl88911.github.io/tags/tcpip/</link>
+      <pubDate>Thu, 13 Oct 2022 19:54:10 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/tcpip/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Esp-Hosted</title>
+      <link>https://lgl88911.github.io/tags/esp-hosted/</link>
+      <pubDate>Tue, 04 Oct 2022 20:52:32 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/esp-hosted/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>System</title>
+      <link>https://lgl88911.github.io/tags/system/</link>
+      <pubDate>Sat, 10 Sep 2022 20:09:07 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/system/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Workq</title>
+      <link>https://lgl88911.github.io/tags/workq/</link>
+      <pubDate>Sat, 20 Aug 2022 12:57:48 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/workq/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Sbom</title>
+      <link>https://lgl88911.github.io/tags/sbom/</link>
+      <pubDate>Tue, 12 Jul 2022 19:23:51 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/sbom/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Spdx</title>
+      <link>https://lgl88911.github.io/tags/spdx/</link>
+      <pubDate>Tue, 12 Jul 2022 19:23:51 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/spdx/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Zds2022</title>
+      <link>https://lgl88911.github.io/tags/zds2022/</link>
+      <pubDate>Fri, 01 Jul 2022 22:31:32 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/zds2022/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Shell</title>
+      <link>https://lgl88911.github.io/tags/shell/</link>
+      <pubDate>Sat, 18 Jun 2022 21:26:25 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/shell/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Cli</title>
+      <link>https://lgl88911.github.io/tags/cli/</link>
+      <pubDate>Sat, 11 Jun 2022 10:32:06 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/cli/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Dynamic</title>
+      <link>https://lgl88911.github.io/tags/dynamic/</link>
+      <pubDate>Fri, 10 Jun 2022 19:57:50 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/dynamic/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Config</title>
+      <link>https://lgl88911.github.io/tags/config/</link>
+      <pubDate>Wed, 04 May 2022 17:08:13 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/config/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Logging</title>
+      <link>https://lgl88911.github.io/tags/logging/</link>
+      <pubDate>Wed, 04 May 2022 17:08:13 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/logging/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Instance</title>
+      <link>https://lgl88911.github.io/tags/instance/</link>
+      <pubDate>Tue, 03 May 2022 20:38:55 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/instance/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Filter</title>
+      <link>https://lgl88911.github.io/tags/filter/</link>
+      <pubDate>Tue, 03 May 2022 20:18:24 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/filter/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Runtime</title>
+      <link>https://lgl88911.github.io/tags/runtime/</link>
+      <pubDate>Tue, 03 May 2022 20:18:24 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/runtime/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Cbprintf</title>
+      <link>https://lgl88911.github.io/tags/cbprintf/</link>
+      <pubDate>Mon, 18 Apr 2022 20:40:07 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/cbprintf/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Formated</title>
+      <link>https://lgl88911.github.io/tags/formated/</link>
+      <pubDate>Mon, 18 Apr 2022 20:40:07 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/formated/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Aapcs</title>
+      <link>https://lgl88911.github.io/tags/aapcs/</link>
+      <pubDate>Sat, 16 Apr 2022 16:56:26 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/aapcs/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Aariable</title>
+      <link>https://lgl88911.github.io/tags/aariable/</link>
+      <pubDate>Sat, 16 Apr 2022 16:56:26 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/aariable/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Argument</title>
+      <link>https://lgl88911.github.io/tags/argument/</link>
+      <pubDate>Sat, 16 Apr 2022 16:56:26 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/argument/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>C</title>
+      <link>https://lgl88911.github.io/tags/c/</link>
+      <pubDate>Sat, 16 Apr 2022 16:56:26 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/c/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Application</title>
+      <link>https://lgl88911.github.io/tags/application/</link>
+      <pubDate>Fri, 15 Apr 2022 20:02:22 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/application/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Kconfig</title>
+      <link>https://lgl88911.github.io/tags/kconfig/</link>
+      <pubDate>Fri, 15 Apr 2022 20:02:22 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/kconfig/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Flash</title>
+      <link>https://lgl88911.github.io/tags/flash/</link>
+      <pubDate>Tue, 05 Apr 2022 16:52:24 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/flash/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Nvs</title>
+      <link>https://lgl88911.github.io/tags/nvs/</link>
+      <pubDate>Tue, 05 Apr 2022 16:52:24 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/nvs/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Stream</title>
+      <link>https://lgl88911.github.io/tags/stream/</link>
+      <pubDate>Sat, 26 Mar 2022 11:27:36 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/stream/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Map</title>
+      <link>https://lgl88911.github.io/tags/map/</link>
+      <pubDate>Sat, 19 Mar 2022 15:11:38 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/map/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Linker</title>
+      <link>https://lgl88911.github.io/tags/linker/</link>
+      <pubDate>Thu, 03 Mar 2022 23:10:14 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/linker/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>RAM</title>
+      <link>https://lgl88911.github.io/tags/ram/</link>
+      <pubDate>Thu, 03 Mar 2022 23:10:14 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/ram/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>ROM</title>
+      <link>https://lgl88911.github.io/tags/rom/</link>
+      <pubDate>Thu, 03 Mar 2022 23:10:14 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/rom/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Boot</title>
+      <link>https://lgl88911.github.io/tags/boot/</link>
+      <pubDate>Tue, 22 Feb 2022 23:31:00 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/boot/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Section</title>
+      <link>https://lgl88911.github.io/tags/section/</link>
+      <pubDate>Tue, 22 Feb 2022 23:31:00 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/section/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Android</title>
+      <link>https://lgl88911.github.io/tags/android/</link>
+      <pubDate>Sun, 20 Feb 2022 13:39:07 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/android/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Bionic</title>
+      <link>https://lgl88911.github.io/tags/bionic/</link>
+      <pubDate>Sun, 20 Feb 2022 13:39:07 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/bionic/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Gdb</title>
+      <link>https://lgl88911.github.io/tags/gdb/</link>
+      <pubDate>Sun, 20 Feb 2022 13:39:07 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/gdb/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Mutex</title>
+      <link>https://lgl88911.github.io/tags/mutex/</link>
+      <pubDate>Sun, 20 Feb 2022 13:39:07 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/mutex/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Gnu</title>
+      <link>https://lgl88911.github.io/tags/gnu/</link>
+      <pubDate>Fri, 18 Feb 2022 19:43:48 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/gnu/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Ld</title>
+      <link>https://lgl88911.github.io/tags/ld/</link>
+      <pubDate>Fri, 18 Feb 2022 19:43:48 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/ld/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Bootloader</title>
+      <link>https://lgl88911.github.io/tags/bootloader/</link>
+      <pubDate>Fri, 11 Feb 2022 20:04:10 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/bootloader/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Call</title>
+      <link>https://lgl88911.github.io/tags/call/</link>
+      <pubDate>Fri, 11 Feb 2022 20:04:10 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/call/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Sibling</title>
+      <link>https://lgl88911.github.io/tags/sibling/</link>
+      <pubDate>Fri, 11 Feb 2022 20:04:10 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/sibling/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Tail</title>
+      <link>https://lgl88911.github.io/tags/tail/</link>
+      <pubDate>Fri, 11 Feb 2022 20:04:10 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/tail/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Event</title>
+      <link>https://lgl88911.github.io/tags/event/</link>
+      <pubDate>Fri, 28 Jan 2022 22:10:36 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/event/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>W5500</title>
+      <link>https://lgl88911.github.io/tags/w5500/</link>
+      <pubDate>Sun, 23 Jan 2022 19:04:08 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/w5500/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>FreeType</title>
+      <link>https://lgl88911.github.io/tags/freetype/</link>
+      <pubDate>Sun, 28 Nov 2021 15:50:17 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/freetype/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>MSYS2</title>
+      <link>https://lgl88911.github.io/tags/msys2/</link>
+      <pubDate>Sun, 28 Nov 2021 15:50:17 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/msys2/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>OpenEuler</title>
+      <link>https://lgl88911.github.io/tags/openeuler/</link>
+      <pubDate>Wed, 17 Nov 2021 23:41:46 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/openeuler/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Hyper-V</title>
+      <link>https://lgl88911.github.io/tags/hyper-v/</link>
+      <pubDate>Wed, 17 Nov 2021 20:07:35 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/hyper-v/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Timeslice</title>
+      <link>https://lgl88911.github.io/tags/timeslice/</link>
+      <pubDate>Sat, 13 Nov 2021 13:37:07 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/timeslice/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Tickless</title>
+      <link>https://lgl88911.github.io/tags/tickless/</link>
+      <pubDate>Sat, 13 Nov 2021 13:25:01 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/tickless/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Sched</title>
+      <link>https://lgl88911.github.io/tags/sched/</link>
+      <pubDate>Sat, 23 Oct 2021 22:30:40 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/sched/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>K_timer</title>
+      <link>https://lgl88911.github.io/tags/k_timer/</link>
+      <pubDate>Fri, 22 Oct 2021 21:59:05 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/k_timer/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Prio</title>
+      <link>https://lgl88911.github.io/tags/prio/</link>
+      <pubDate>Sun, 17 Oct 2021 18:32:25 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/prio/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Esp32</title>
+      <link>https://lgl88911.github.io/tags/esp32/</link>
+      <pubDate>Fri, 01 Oct 2021 22:26:10 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/esp32/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Spiram</title>
+      <link>https://lgl88911.github.io/tags/spiram/</link>
+      <pubDate>Fri, 01 Oct 2021 22:26:10 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/spiram/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Lock</title>
+      <link>https://lgl88911.github.io/tags/lock/</link>
+      <pubDate>Fri, 17 Sep 2021 22:49:24 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/lock/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Data Pass</title>
+      <link>https://lgl88911.github.io/tags/data-pass/</link>
+      <pubDate>Fri, 17 Sep 2021 22:04:16 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/data-pass/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Pipe</title>
+      <link>https://lgl88911.github.io/tags/pipe/</link>
+      <pubDate>Fri, 10 Sep 2021 20:41:26 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/pipe/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Mailbox</title>
+      <link>https://lgl88911.github.io/tags/mailbox/</link>
+      <pubDate>Sat, 04 Sep 2021 23:08:53 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/mailbox/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Github</title>
+      <link>https://lgl88911.github.io/tags/github/</link>
+      <pubDate>Sun, 15 Aug 2021 16:03:19 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/github/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Token</title>
+      <link>https://lgl88911.github.io/tags/token/</link>
+      <pubDate>Sun, 15 Aug 2021 16:03:19 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/token/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>App</title>
+      <link>https://lgl88911.github.io/tags/app/</link>
+      <pubDate>Fri, 06 Aug 2021 23:01:44 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/app/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Board</title>
+      <link>https://lgl88911.github.io/tags/board/</link>
+      <pubDate>Fri, 06 Aug 2021 22:39:04 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/board/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>West</title>
+      <link>https://lgl88911.github.io/tags/west/</link>
+      <pubDate>Thu, 05 Aug 2021 22:37:51 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/west/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Esp32-C3</title>
+      <link>https://lgl88911.github.io/tags/esp32-c3/</link>
+      <pubDate>Thu, 29 Jul 2021 21:45:39 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/esp32-c3/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>NanoESP32-C3</title>
+      <link>https://lgl88911.github.io/tags/nanoesp32-c3/</link>
+      <pubDate>Thu, 29 Jul 2021 21:45:39 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/nanoesp32-c3/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Pip</title>
+      <link>https://lgl88911.github.io/tags/pip/</link>
+      <pubDate>Sun, 11 Jul 2021 22:19:07 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/pip/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Python</title>
+      <link>https://lgl88911.github.io/tags/python/</link>
+      <pubDate>Sun, 11 Jul 2021 22:19:07 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/python/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Ubuntu</title>
+      <link>https://lgl88911.github.io/tags/ubuntu/</link>
+      <pubDate>Sun, 11 Jul 2021 22:19:07 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/ubuntu/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>旋转编码器</title>
+      <link>https://lgl88911.github.io/tags/%E6%97%8B%E8%BD%AC%E7%BC%96%E7%A0%81%E5%99%A8/</link>
+      <pubDate>Sun, 04 Jul 2021 10:45:46 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/%E6%97%8B%E8%BD%AC%E7%BC%96%E7%A0%81%E5%99%A8/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Gcc-Arm-None-Eabi</title>
+      <link>https://lgl88911.github.io/tags/gcc-arm-none-eabi/</link>
+      <pubDate>Sun, 27 Jun 2021 10:27:35 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/gcc-arm-none-eabi/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>TLS</title>
+      <link>https://lgl88911.github.io/tags/tls/</link>
+      <pubDate>Sun, 27 Jun 2021 10:27:35 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/tls/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Errno</title>
+      <link>https://lgl88911.github.io/tags/errno/</link>
+      <pubDate>Mon, 21 Jun 2021 22:33:56 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/errno/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Gcc</title>
+      <link>https://lgl88911.github.io/tags/gcc/</link>
+      <pubDate>Sat, 19 Jun 2021 09:50:13 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/gcc/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Jtag</title>
+      <link>https://lgl88911.github.io/tags/jtag/</link>
+      <pubDate>Wed, 02 Jun 2021 22:45:03 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/jtag/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Openocd</title>
+      <link>https://lgl88911.github.io/tags/openocd/</link>
+      <pubDate>Wed, 02 Jun 2021 22:45:03 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/openocd/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Startup</title>
+      <link>https://lgl88911.github.io/tags/startup/</link>
+      <pubDate>Mon, 31 May 2021 21:42:19 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/startup/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Bluetooth</title>
+      <link>https://lgl88911.github.io/tags/bluetooth/</link>
+      <pubDate>Fri, 28 May 2021 21:34:58 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/bluetooth/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Windows10</title>
+      <link>https://lgl88911.github.io/tags/windows10/</link>
+      <pubDate>Fri, 21 May 2021 22:17:12 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/windows10/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Wsl</title>
+      <link>https://lgl88911.github.io/tags/wsl/</link>
+      <pubDate>Fri, 21 May 2021 22:17:12 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/wsl/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Usdhc</title>
+      <link>https://lgl88911.github.io/tags/usdhc/</link>
+      <pubDate>Sun, 11 Apr 2021 17:05:52 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/usdhc/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Modem</title>
+      <link>https://lgl88911.github.io/tags/modem/</link>
+      <pubDate>Tue, 30 Mar 2021 23:01:12 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/modem/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Network</title>
+      <link>https://lgl88911.github.io/tags/network/</link>
+      <pubDate>Sat, 20 Mar 2021 21:20:18 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/network/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Offloading</title>
+      <link>https://lgl88911.github.io/tags/offloading/</link>
+      <pubDate>Sat, 20 Mar 2021 21:20:18 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/offloading/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Offload</title>
+      <link>https://lgl88911.github.io/tags/offload/</link>
+      <pubDate>Thu, 18 Mar 2021 21:40:41 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/offload/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Fdtable</title>
+      <link>https://lgl88911.github.io/tags/fdtable/</link>
+      <pubDate>Tue, 16 Mar 2021 19:37:49 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/fdtable/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Posix</title>
+      <link>https://lgl88911.github.io/tags/posix/</link>
+      <pubDate>Tue, 16 Mar 2021 19:37:49 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/posix/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>文件描述符</title>
+      <link>https://lgl88911.github.io/tags/%E6%96%87%E4%BB%B6%E6%8F%8F%E8%BF%B0%E7%AC%A6/</link>
+      <pubDate>Tue, 16 Mar 2021 19:37:49 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/%E6%96%87%E4%BB%B6%E6%8F%8F%E8%BF%B0%E7%AC%A6/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Openwrt</title>
+      <link>https://lgl88911.github.io/tags/openwrt/</link>
+      <pubDate>Thu, 11 Mar 2021 16:58:41 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/openwrt/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>软路由</title>
+      <link>https://lgl88911.github.io/tags/%E8%BD%AF%E8%B7%AF%E7%94%B1/</link>
+      <pubDate>Thu, 11 Mar 2021 16:58:41 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/%E8%BD%AF%E8%B7%AF%E7%94%B1/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Wildcard</title>
+      <link>https://lgl88911.github.io/tags/wildcard/</link>
+      <pubDate>Sun, 07 Mar 2021 22:11:50 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/wildcard/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Asm</title>
+      <link>https://lgl88911.github.io/tags/asm/</link>
+      <pubDate>Sun, 28 Feb 2021 16:58:42 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/asm/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Riscv</title>
+      <link>https://lgl88911.github.io/tags/riscv/</link>
+      <pubDate>Sun, 28 Feb 2021 16:58:42 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/riscv/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Gd32vf103</title>
+      <link>https://lgl88911.github.io/tags/gd32vf103/</link>
+      <pubDate>Fri, 26 Feb 2021 23:17:09 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/gd32vf103/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Risc-V</title>
+      <link>https://lgl88911.github.io/tags/risc-v/</link>
+      <pubDate>Fri, 26 Feb 2021 23:17:09 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/risc-v/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Register</title>
+      <link>https://lgl88911.github.io/tags/register/</link>
+      <pubDate>Mon, 15 Feb 2021 21:24:54 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/register/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Net_mgmt</title>
+      <link>https://lgl88911.github.io/tags/net_mgmt/</link>
+      <pubDate>Mon, 15 Feb 2021 19:53:28 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/net_mgmt/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Isa</title>
+      <link>https://lgl88911.github.io/tags/isa/</link>
+      <pubDate>Sat, 23 Jan 2021 17:17:33 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/isa/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Sdk</title>
+      <link>https://lgl88911.github.io/tags/sdk/</link>
+      <pubDate>Tue, 29 Dec 2020 22:05:44 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/sdk/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Ov7725</title>
+      <link>https://lgl88911.github.io/tags/ov7725/</link>
+      <pubDate>Fri, 25 Dec 2020 22:12:03 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/ov7725/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Video</title>
+      <link>https://lgl88911.github.io/tags/video/</link>
+      <pubDate>Fri, 25 Dec 2020 22:12:03 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/video/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Git</title>
+      <link>https://lgl88911.github.io/tags/git/</link>
+      <pubDate>Sat, 19 Dec 2020 20:18:59 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/git/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Rebase</title>
+      <link>https://lgl88911.github.io/tags/rebase/</link>
+      <pubDate>Sat, 19 Dec 2020 20:18:59 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/rebase/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Reset</title>
+      <link>https://lgl88911.github.io/tags/reset/</link>
+      <pubDate>Sat, 19 Dec 2020 20:18:59 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/reset/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Camera</title>
+      <link>https://lgl88911.github.io/tags/camera/</link>
+      <pubDate>Wed, 16 Dec 2020 23:38:33 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/camera/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>I2c</title>
+      <link>https://lgl88911.github.io/tags/i2c/</link>
+      <pubDate>Sat, 12 Dec 2020 21:25:58 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/i2c/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Sccb</title>
+      <link>https://lgl88911.github.io/tags/sccb/</link>
+      <pubDate>Sat, 12 Dec 2020 21:25:58 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/sccb/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Architecture</title>
+      <link>https://lgl88911.github.io/tags/architecture/</link>
+      <pubDate>Sun, 29 Nov 2020 11:29:02 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/architecture/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Ecosystem</title>
+      <link>https://lgl88911.github.io/tags/ecosystem/</link>
+      <pubDate>Sun, 29 Nov 2020 11:29:02 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/ecosystem/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Gitbook</title>
+      <link>https://lgl88911.github.io/tags/gitbook/</link>
+      <pubDate>Sun, 08 Nov 2020 19:51:07 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/gitbook/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Nodejs</title>
+      <link>https://lgl88911.github.io/tags/nodejs/</link>
+      <pubDate>Sun, 08 Nov 2020 19:51:07 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/nodejs/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Windows</title>
+      <link>https://lgl88911.github.io/tags/windows/</link>
+      <pubDate>Sun, 08 Nov 2020 19:51:07 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/windows/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Cmake</title>
+      <link>https://lgl88911.github.io/tags/cmake/</link>
+      <pubDate>Sun, 01 Nov 2020 20:02:31 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/cmake/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Cortex-M7</title>
+      <link>https://lgl88911.github.io/tags/cortex-m7/</link>
+      <pubDate>Sun, 18 Oct 2020 15:56:09 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/cortex-m7/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Mpu</title>
+      <link>https://lgl88911.github.io/tags/mpu/</link>
+      <pubDate>Sun, 18 Oct 2020 15:56:09 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/mpu/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Debug</title>
+      <link>https://lgl88911.github.io/tags/debug/</link>
+      <pubDate>Sat, 17 Oct 2020 10:16:16 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/debug/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Gdbgui</title>
+      <link>https://lgl88911.github.io/tags/gdbgui/</link>
+      <pubDate>Sat, 17 Oct 2020 10:16:16 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/gdbgui/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Backtrace</title>
+      <link>https://lgl88911.github.io/tags/backtrace/</link>
+      <pubDate>Sun, 27 Sep 2020 22:16:09 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/backtrace/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Coredump</title>
+      <link>https://lgl88911.github.io/tags/coredump/</link>
+      <pubDate>Sun, 27 Sep 2020 22:16:09 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/coredump/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Pool</title>
+      <link>https://lgl88911.github.io/tags/pool/</link>
+      <pubDate>Sat, 26 Sep 2020 22:28:52 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/pool/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Third Lib</title>
+      <link>https://lgl88911.github.io/tags/third-lib/</link>
+      <pubDate>Tue, 22 Sep 2020 22:28:56 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/third-lib/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Slab</title>
+      <link>https://lgl88911.github.io/tags/slab/</link>
+      <pubDate>Sat, 29 Aug 2020 18:52:33 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/slab/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Scheduling</title>
+      <link>https://lgl88911.github.io/tags/scheduling/</link>
+      <pubDate>Sun, 23 Aug 2020 21:11:14 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/scheduling/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Lcd</title>
+      <link>https://lgl88911.github.io/tags/lcd/</link>
+      <pubDate>Thu, 06 Aug 2020 21:40:43 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/lcd/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Rgb</title>
+      <link>https://lgl88911.github.io/tags/rgb/</link>
+      <pubDate>Thu, 06 Aug 2020 21:40:43 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/rgb/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Lifecycle</title>
+      <link>https://lgl88911.github.io/tags/lifecycle/</link>
+      <pubDate>Fri, 31 Jul 2020 20:16:14 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/lifecycle/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>State</title>
+      <link>https://lgl88911.github.io/tags/state/</link>
+      <pubDate>Fri, 31 Jul 2020 20:16:14 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/state/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Protect</title>
+      <link>https://lgl88911.github.io/tags/protect/</link>
+      <pubDate>Tue, 28 Jul 2020 22:00:14 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/protect/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Stack</title>
+      <link>https://lgl88911.github.io/tags/stack/</link>
+      <pubDate>Tue, 28 Jul 2020 22:00:14 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/stack/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Double Buffer</title>
+      <link>https://lgl88911.github.io/tags/double-buffer/</link>
+      <pubDate>Mon, 27 Jul 2020 19:38:44 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/double-buffer/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Priority</title>
+      <link>https://lgl88911.github.io/tags/priority/</link>
+      <pubDate>Fri, 24 Jul 2020 20:19:55 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/priority/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Touch</title>
+      <link>https://lgl88911.github.io/tags/touch/</link>
+      <pubDate>Sun, 05 Jul 2020 10:55:51 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/touch/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Pyocd</title>
+      <link>https://lgl88911.github.io/tags/pyocd/</link>
+      <pubDate>Fri, 26 Jun 2020 18:19:32 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/pyocd/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Vscode</title>
+      <link>https://lgl88911.github.io/tags/vscode/</link>
+      <pubDate>Fri, 26 Jun 2020 18:19:32 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/vscode/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Wsl2</title>
+      <link>https://lgl88911.github.io/tags/wsl2/</link>
+      <pubDate>Thu, 25 Jun 2020 22:32:55 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/wsl2/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Diagram</title>
+      <link>https://lgl88911.github.io/tags/diagram/</link>
+      <pubDate>Fri, 22 May 2020 22:09:57 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/diagram/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Digital</title>
+      <link>https://lgl88911.github.io/tags/digital/</link>
+      <pubDate>Fri, 22 May 2020 22:09:57 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/digital/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Wavedrom</title>
+      <link>https://lgl88911.github.io/tags/wavedrom/</link>
+      <pubDate>Fri, 22 May 2020 22:09:57 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/wavedrom/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Display</title>
+      <link>https://lgl88911.github.io/tags/display/</link>
+      <pubDate>Wed, 20 May 2020 22:19:13 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/display/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Panel</title>
+      <link>https://lgl88911.github.io/tags/panel/</link>
+      <pubDate>Wed, 20 May 2020 22:19:13 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/panel/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Rgb Interface</title>
+      <link>https://lgl88911.github.io/tags/rgb-interface/</link>
+      <pubDate>Wed, 20 May 2020 22:19:13 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/rgb-interface/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Wait_q</title>
+      <link>https://lgl88911.github.io/tags/wait_q/</link>
+      <pubDate>Sun, 17 May 2020 12:53:52 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/wait_q/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Gpio</title>
+      <link>https://lgl88911.github.io/tags/gpio/</link>
+      <pubDate>Wed, 06 May 2020 19:56:55 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/gpio/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Level</title>
+      <link>https://lgl88911.github.io/tags/level/</link>
+      <pubDate>Wed, 06 May 2020 19:56:55 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/level/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Logic</title>
+      <link>https://lgl88911.github.io/tags/logic/</link>
+      <pubDate>Wed, 06 May 2020 19:56:55 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/logic/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Sim</title>
+      <link>https://lgl88911.github.io/tags/sim/</link>
+      <pubDate>Mon, 04 May 2020 21:14:40 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/sim/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Toolchain</title>
+      <link>https://lgl88911.github.io/tags/toolchain/</link>
+      <pubDate>Mon, 04 May 2020 21:14:40 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/toolchain/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Message Queue</title>
+      <link>https://lgl88911.github.io/tags/message-queue/</link>
+      <pubDate>Mon, 04 May 2020 15:54:01 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/message-queue/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Tick</title>
+      <link>https://lgl88911.github.io/tags/tick/</link>
+      <pubDate>Sun, 26 Apr 2020 21:46:13 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/tick/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Timeout</title>
+      <link>https://lgl88911.github.io/tags/timeout/</link>
+      <pubDate>Sun, 26 Apr 2020 21:46:13 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/timeout/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Clock</title>
+      <link>https://lgl88911.github.io/tags/clock/</link>
+      <pubDate>Sun, 26 Apr 2020 21:18:32 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/clock/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Systick</title>
+      <link>https://lgl88911.github.io/tags/systick/</link>
+      <pubDate>Sun, 26 Apr 2020 21:18:32 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/systick/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>List</title>
+      <link>https://lgl88911.github.io/tags/list/</link>
+      <pubDate>Thu, 16 Apr 2020 19:40:41 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/list/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Fifo</title>
+      <link>https://lgl88911.github.io/tags/fifo/</link>
+      <pubDate>Mon, 06 Apr 2020 16:42:05 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/fifo/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Lifo</title>
+      <link>https://lgl88911.github.io/tags/lifo/</link>
+      <pubDate>Mon, 06 Apr 2020 16:42:05 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/lifo/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Queue</title>
+      <link>https://lgl88911.github.io/tags/queue/</link>
+      <pubDate>Mon, 06 Apr 2020 16:42:05 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/queue/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Data Passing</title>
+      <link>https://lgl88911.github.io/tags/data-passing/</link>
+      <pubDate>Fri, 03 Apr 2020 21:32:59 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/data-passing/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Poll</title>
+      <link>https://lgl88911.github.io/tags/poll/</link>
+      <pubDate>Sat, 28 Mar 2020 16:12:26 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/poll/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Semaphore</title>
+      <link>https://lgl88911.github.io/tags/semaphore/</link>
+      <pubDate>Fri, 27 Mar 2020 19:48:31 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/semaphore/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Polling</title>
+      <link>https://lgl88911.github.io/tags/polling/</link>
+      <pubDate>Thu, 26 Mar 2020 20:55:55 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/polling/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Synchronization</title>
+      <link>https://lgl88911.github.io/tags/synchronization/</link>
+      <pubDate>Thu, 26 Mar 2020 20:55:55 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/synchronization/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Binding</title>
+      <link>https://lgl88911.github.io/tags/binding/</link>
+      <pubDate>Sat, 21 Mar 2020 21:19:36 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/binding/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>C Macro</title>
+      <link>https://lgl88911.github.io/tags/c-macro/</link>
+      <pubDate>Sat, 21 Mar 2020 21:19:36 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/c-macro/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Dts</title>
+      <link>https://lgl88911.github.io/tags/dts/</link>
+      <pubDate>Sat, 21 Mar 2020 21:19:36 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/dts/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Yaml</title>
+      <link>https://lgl88911.github.io/tags/yaml/</link>
+      <pubDate>Sat, 21 Mar 2020 21:19:36 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/yaml/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Flamegraph</title>
+      <link>https://lgl88911.github.io/tags/flamegraph/</link>
+      <pubDate>Thu, 19 Mar 2020 21:16:04 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/flamegraph/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Perf</title>
+      <link>https://lgl88911.github.io/tags/perf/</link>
+      <pubDate>Thu, 19 Mar 2020 21:16:04 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/perf/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Requires_workspace</title>
+      <link>https://lgl88911.github.io/tags/requires_workspace/</link>
+      <pubDate>Wed, 18 Mar 2020 22:11:17 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/requires_workspace/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Build</title>
+      <link>https://lgl88911.github.io/tags/build/</link>
+      <pubDate>Sun, 08 Mar 2020 11:50:17 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/build/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Interrupt</title>
+      <link>https://lgl88911.github.io/tags/interrupt/</link>
+      <pubDate>Mon, 02 Mar 2020 20:30:43 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/interrupt/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Isr_table</title>
+      <link>https://lgl88911.github.io/tags/isr_table/</link>
+      <pubDate>Mon, 02 Mar 2020 20:30:43 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/isr_table/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Isr</title>
+      <link>https://lgl88911.github.io/tags/isr/</link>
+      <pubDate>Sun, 01 Mar 2020 18:39:34 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/isr/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Script</title>
+      <link>https://lgl88911.github.io/tags/script/</link>
+      <pubDate>Tue, 11 Feb 2020 20:07:38 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/script/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Export Compliance</title>
+      <link>https://lgl88911.github.io/tags/export-compliance/</link>
+      <pubDate>Mon, 06 Jan 2020 22:24:36 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/export-compliance/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Commit</title>
+      <link>https://lgl88911.github.io/tags/commit/</link>
+      <pubDate>Sat, 04 Jan 2020 16:18:25 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/commit/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Conflict</title>
+      <link>https://lgl88911.github.io/tags/conflict/</link>
+      <pubDate>Sat, 04 Jan 2020 16:18:25 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/conflict/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Fork</title>
+      <link>https://lgl88911.github.io/tags/fork/</link>
+      <pubDate>Sat, 04 Jan 2020 16:18:25 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/fork/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Switch</title>
+      <link>https://lgl88911.github.io/tags/switch/</link>
+      <pubDate>Fri, 03 Jan 2020 19:54:37 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/switch/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Device Power Management</title>
+      <link>https://lgl88911.github.io/tags/device-power-management/</link>
+      <pubDate>Sun, 15 Dec 2019 21:49:20 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/device-power-management/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Power Management</title>
+      <link>https://lgl88911.github.io/tags/power-management/</link>
+      <pubDate>Sun, 15 Dec 2019 21:49:20 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/power-management/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>System Power Management</title>
+      <link>https://lgl88911.github.io/tags/system-power-management/</link>
+      <pubDate>Sun, 08 Dec 2019 19:23:20 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/system-power-management/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Rt-Thread</title>
+      <link>https://lgl88911.github.io/tags/rt-thread/</link>
+      <pubDate>Sat, 23 Nov 2019 22:13:28 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/rt-thread/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Cmsis</title>
+      <link>https://lgl88911.github.io/tags/cmsis/</link>
+      <pubDate>Wed, 20 Nov 2019 19:42:19 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/cmsis/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Cortex-M</title>
+      <link>https://lgl88911.github.io/tags/cortex-m/</link>
+      <pubDate>Wed, 20 Nov 2019 19:42:19 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/cortex-m/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>DAPLink</title>
+      <link>https://lgl88911.github.io/tags/daplink/</link>
+      <pubDate>Wed, 20 Nov 2019 19:42:19 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/daplink/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Documentation</title>
+      <link>https://lgl88911.github.io/tags/documentation/</link>
+      <pubDate>Sun, 17 Nov 2019 16:09:01 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/documentation/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Man</title>
+      <link>https://lgl88911.github.io/tags/man/</link>
+      <pubDate>Sat, 16 Nov 2019 16:51:14 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/man/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Malloc</title>
+      <link>https://lgl88911.github.io/tags/malloc/</link>
+      <pubDate>Tue, 29 Oct 2019 14:51:56 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/malloc/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Newlib</title>
+      <link>https://lgl88911.github.io/tags/newlib/</link>
+      <pubDate>Tue, 29 Oct 2019 14:51:56 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/newlib/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Domain</title>
+      <link>https://lgl88911.github.io/tags/domain/</link>
+      <pubDate>Mon, 28 Oct 2019 19:42:28 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/domain/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Memory Protect</title>
+      <link>https://lgl88911.github.io/tags/memory-protect/</link>
+      <pubDate>Mon, 28 Oct 2019 19:42:28 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/memory-protect/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Partition</title>
+      <link>https://lgl88911.github.io/tags/partition/</link>
+      <pubDate>Mon, 28 Oct 2019 19:42:28 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/partition/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Object</title>
+      <link>https://lgl88911.github.io/tags/object/</link>
+      <pubDate>Sat, 26 Oct 2019 20:03:56 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/object/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>System Calls</title>
+      <link>https://lgl88911.github.io/tags/system-calls/</link>
+      <pubDate>Fri, 04 Oct 2019 12:51:16 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/system-calls/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Mode</title>
+      <link>https://lgl88911.github.io/tags/mode/</link>
+      <pubDate>Wed, 02 Oct 2019 21:48:48 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/mode/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Privilege</title>
+      <link>https://lgl88911.github.io/tags/privilege/</link>
+      <pubDate>Wed, 02 Oct 2019 21:48:48 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/privilege/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>User Mode</title>
+      <link>https://lgl88911.github.io/tags/user-mode/</link>
+      <pubDate>Wed, 02 Oct 2019 12:06:59 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/user-mode/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Ssd1306</title>
+      <link>https://lgl88911.github.io/tags/ssd1306/</link>
+      <pubDate>Sat, 07 Sep 2019 18:18:28 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/ssd1306/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Micro  Sdcard</title>
+      <link>https://lgl88911.github.io/tags/micro--sdcard/</link>
+      <pubDate>Sat, 31 Aug 2019 22:20:13 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/micro--sdcard/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Sdhc</title>
+      <link>https://lgl88911.github.io/tags/sdhc/</link>
+      <pubDate>Sat, 31 Aug 2019 22:20:13 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/sdhc/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Spi</title>
+      <link>https://lgl88911.github.io/tags/spi/</link>
+      <pubDate>Sat, 31 Aug 2019 22:20:13 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/spi/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Tf Card</title>
+      <link>https://lgl88911.github.io/tags/tf-card/</link>
+      <pubDate>Sat, 31 Aug 2019 22:20:13 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/tf-card/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Dtc</title>
+      <link>https://lgl88911.github.io/tags/dtc/</link>
+      <pubDate>Mon, 26 Aug 2019 23:08:14 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/dtc/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Mqtt</title>
+      <link>https://lgl88911.github.io/tags/mqtt/</link>
+      <pubDate>Sun, 25 Aug 2019 16:44:39 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/mqtt/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>阿里云</title>
+      <link>https://lgl88911.github.io/tags/%E9%98%BF%E9%87%8C%E4%BA%91/</link>
+      <pubDate>Sun, 25 Aug 2019 16:44:39 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/%E9%98%BF%E9%87%8C%E4%BA%91/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Sdl2</title>
+      <link>https://lgl88911.github.io/tags/sdl2/</link>
+      <pubDate>Sun, 18 Aug 2019 10:44:38 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/sdl2/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Link Kit SDK</title>
+      <link>https://lgl88911.github.io/tags/link-kit-sdk/</link>
+      <pubDate>Sat, 13 Jul 2019 09:58:11 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/link-kit-sdk/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>物联网平台</title>
+      <link>https://lgl88911.github.io/tags/%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0/</link>
+      <pubDate>Sat, 13 Jul 2019 09:58:11 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/%E7%89%A9%E8%81%94%E7%BD%91%E5%B9%B3%E5%8F%B0/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>移植</title>
+      <link>https://lgl88911.github.io/tags/%E7%A7%BB%E6%A4%8D/</link>
+      <pubDate>Sat, 13 Jul 2019 09:58:11 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/%E7%A7%BB%E6%A4%8D/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>LD_LIBRARY_PATH</title>
+      <link>https://lgl88911.github.io/tags/ld_library_path/</link>
+      <pubDate>Tue, 09 Jul 2019 18:56:19 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/ld_library_path/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>LD_PRELOAD</title>
+      <link>https://lgl88911.github.io/tags/ld_preload/</link>
+      <pubDate>Tue, 09 Jul 2019 18:56:19 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/ld_preload/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>动态库</title>
+      <link>https://lgl88911.github.io/tags/%E5%8A%A8%E6%80%81%E5%BA%93/</link>
+      <pubDate>Tue, 09 Jul 2019 18:56:19 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/%E5%8A%A8%E6%80%81%E5%BA%93/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Aliyun</title>
+      <link>https://lgl88911.github.io/tags/aliyun/</link>
+      <pubDate>Sun, 07 Jul 2019 20:10:51 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/aliyun/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Cinnamon</title>
+      <link>https://lgl88911.github.io/tags/cinnamon/</link>
+      <pubDate>Thu, 04 Jul 2019 11:44:18 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/cinnamon/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Pillow</title>
+      <link>https://lgl88911.github.io/tags/pillow/</link>
+      <pubDate>Thu, 04 Jul 2019 11:44:18 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/pillow/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Mcumgr</title>
+      <link>https://lgl88911.github.io/tags/mcumgr/</link>
+      <pubDate>Sat, 15 Jun 2019 11:15:02 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/mcumgr/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Dfu</title>
+      <link>https://lgl88911.github.io/tags/dfu/</link>
+      <pubDate>Fri, 14 Jun 2019 19:33:58 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/dfu/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Mcuboot</title>
+      <link>https://lgl88911.github.io/tags/mcuboot/</link>
+      <pubDate>Fri, 14 Jun 2019 19:33:58 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/mcuboot/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Fs</title>
+      <link>https://lgl88911.github.io/tags/fs/</link>
+      <pubDate>Mon, 06 May 2019 22:58:11 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/fs/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>LTS</title>
+      <link>https://lgl88911.github.io/tags/lts/</link>
+      <pubDate>Wed, 17 Apr 2019 22:44:03 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/lts/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Docker</title>
+      <link>https://lgl88911.github.io/tags/docker/</link>
+      <pubDate>Sun, 07 Apr 2019 21:44:10 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/docker/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Backend</title>
+      <link>https://lgl88911.github.io/tags/backend/</link>
+      <pubDate>Wed, 03 Apr 2019 21:26:57 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/backend/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Native-Debug</title>
+      <link>https://lgl88911.github.io/tags/native-debug/</link>
+      <pubDate>Sun, 31 Mar 2019 22:02:42 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/native-debug/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Daemon.json</title>
+      <link>https://lgl88911.github.io/tags/daemon.json/</link>
+      <pubDate>Sat, 23 Mar 2019 18:42:06 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/daemon.json/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Sudo</title>
+      <link>https://lgl88911.github.io/tags/sudo/</link>
+      <pubDate>Thu, 21 Mar 2019 20:21:02 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/sudo/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Rsyslog</title>
+      <link>https://lgl88911.github.io/tags/rsyslog/</link>
+      <pubDate>Sun, 03 Feb 2019 15:10:08 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/rsyslog/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Syslog</title>
+      <link>https://lgl88911.github.io/tags/syslog/</link>
+      <pubDate>Sun, 03 Feb 2019 15:10:08 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/syslog/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Udp</title>
+      <link>https://lgl88911.github.io/tags/udp/</link>
+      <pubDate>Sun, 03 Feb 2019 15:10:08 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/udp/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Android.mk</title>
+      <link>https://lgl88911.github.io/tags/android.mk/</link>
+      <pubDate>Sat, 02 Feb 2019 14:32:45 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/android.mk/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Androidx</title>
+      <link>https://lgl88911.github.io/tags/androidx/</link>
+      <pubDate>Sat, 02 Feb 2019 14:32:45 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/androidx/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Aosp</title>
+      <link>https://lgl88911.github.io/tags/aosp/</link>
+      <pubDate>Sat, 02 Feb 2019 14:32:45 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/aosp/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Callstack</title>
+      <link>https://lgl88911.github.io/tags/callstack/</link>
+      <pubDate>Sat, 02 Feb 2019 14:30:50 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/callstack/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Ip Header</title>
+      <link>https://lgl88911.github.io/tags/ip-header/</link>
+      <pubDate>Sat, 02 Feb 2019 14:26:08 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/ip-header/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Ipv6</title>
+      <link>https://lgl88911.github.io/tags/ipv6/</link>
+      <pubDate>Sat, 02 Feb 2019 14:26:08 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/ipv6/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>IS_ENABLE</title>
+      <link>https://lgl88911.github.io/tags/is_enable/</link>
+      <pubDate>Sat, 02 Feb 2019 14:23:25 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/is_enable/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Ble</title>
+      <link>https://lgl88911.github.io/tags/ble/</link>
+      <pubDate>Sun, 16 Dec 2018 19:16:10 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/ble/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>IPSP</title>
+      <link>https://lgl88911.github.io/tags/ipsp/</link>
+      <pubDate>Sun, 16 Dec 2018 19:16:10 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/ipsp/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Qemu</title>
+      <link>https://lgl88911.github.io/tags/qemu/</link>
+      <pubDate>Wed, 05 Dec 2018 11:32:26 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/qemu/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>OS</title>
+      <link>https://lgl88911.github.io/tags/os/</link>
+      <pubDate>Mon, 05 Nov 2018 16:23:11 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/os/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Swap</title>
+      <link>https://lgl88911.github.io/tags/swap/</link>
+      <pubDate>Mon, 05 Nov 2018 16:23:11 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/swap/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Esp</title>
+      <link>https://lgl88911.github.io/tags/esp/</link>
+      <pubDate>Thu, 25 Oct 2018 13:34:47 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/esp/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Ess</title>
+      <link>https://lgl88911.github.io/tags/ess/</link>
+      <pubDate>Thu, 25 Oct 2018 13:34:47 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/ess/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Peripheral</title>
+      <link>https://lgl88911.github.io/tags/peripheral/</link>
+      <pubDate>Thu, 25 Oct 2018 13:34:47 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/peripheral/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Bluez</title>
+      <link>https://lgl88911.github.io/tags/bluez/</link>
+      <pubDate>Wed, 24 Oct 2018 11:38:42 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/bluez/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Btgatt-Client</title>
+      <link>https://lgl88911.github.io/tags/btgatt-client/</link>
+      <pubDate>Wed, 24 Oct 2018 11:38:42 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/btgatt-client/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Gatttool</title>
+      <link>https://lgl88911.github.io/tags/gatttool/</link>
+      <pubDate>Wed, 24 Oct 2018 11:38:42 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/gatttool/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Hcitool</title>
+      <link>https://lgl88911.github.io/tags/hcitool/</link>
+      <pubDate>Wed, 24 Oct 2018 11:38:42 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/hcitool/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Gifcurry</title>
+      <link>https://lgl88911.github.io/tags/gifcurry/</link>
+      <pubDate>Mon, 22 Oct 2018 17:45:02 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/gifcurry/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Peek</title>
+      <link>https://lgl88911.github.io/tags/peek/</link>
+      <pubDate>Mon, 22 Oct 2018 17:45:02 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/peek/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Shutter</title>
+      <link>https://lgl88911.github.io/tags/shutter/</link>
+      <pubDate>Mon, 22 Oct 2018 17:45:02 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/shutter/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Simplescreenrecorder</title>
+      <link>https://lgl88911.github.io/tags/simplescreenrecorder/</link>
+      <pubDate>Mon, 22 Oct 2018 17:45:02 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/simplescreenrecorder/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>录屏</title>
+      <link>https://lgl88911.github.io/tags/%E5%BD%95%E5%B1%8F/</link>
+      <pubDate>Mon, 22 Oct 2018 17:45:02 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/%E5%BD%95%E5%B1%8F/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>抓图</title>
+      <link>https://lgl88911.github.io/tags/%E6%8A%93%E5%9B%BE/</link>
+      <pubDate>Mon, 22 Oct 2018 17:45:02 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/%E6%8A%93%E5%9B%BE/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>GATT</title>
+      <link>https://lgl88911.github.io/tags/gatt/</link>
+      <pubDate>Mon, 22 Oct 2018 14:49:14 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/gatt/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>NRF Connect</title>
+      <link>https://lgl88911.github.io/tags/nrf-connect/</link>
+      <pubDate>Mon, 22 Oct 2018 14:49:14 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/nrf-connect/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Characteristic</title>
+      <link>https://lgl88911.github.io/tags/characteristic/</link>
+      <pubDate>Fri, 19 Oct 2018 16:09:28 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/characteristic/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Descriptor</title>
+      <link>https://lgl88911.github.io/tags/descriptor/</link>
+      <pubDate>Fri, 19 Oct 2018 16:09:28 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/descriptor/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Read</title>
+      <link>https://lgl88911.github.io/tags/read/</link>
+      <pubDate>Fri, 19 Oct 2018 16:09:28 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/read/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Write</title>
+      <link>https://lgl88911.github.io/tags/write/</link>
+      <pubDate>Fri, 19 Oct 2018 16:09:28 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/write/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Connect</title>
+      <link>https://lgl88911.github.io/tags/connect/</link>
+      <pubDate>Thu, 18 Oct 2018 16:04:16 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/connect/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Scan</title>
+      <link>https://lgl88911.github.io/tags/scan/</link>
+      <pubDate>Wed, 17 Oct 2018 15:26:23 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/scan/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>ATT</title>
+      <link>https://lgl88911.github.io/tags/att/</link>
+      <pubDate>Tue, 16 Oct 2018 13:25:20 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/att/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>GAP</title>
+      <link>https://lgl88911.github.io/tags/gap/</link>
+      <pubDate>Tue, 16 Oct 2018 13:25:20 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/gap/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Apk</title>
+      <link>https://lgl88911.github.io/tags/apk/</link>
+      <pubDate>Fri, 12 Oct 2018 14:55:40 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/apk/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Apktool</title>
+      <link>https://lgl88911.github.io/tags/apktool/</link>
+      <pubDate>Fri, 12 Oct 2018 14:55:40 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/apktool/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Dex2jar</title>
+      <link>https://lgl88911.github.io/tags/dex2jar/</link>
+      <pubDate>Fri, 12 Oct 2018 14:55:40 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/dex2jar/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Jd-Gui</title>
+      <link>https://lgl88911.github.io/tags/jd-gui/</link>
+      <pubDate>Fri, 12 Oct 2018 14:55:40 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/jd-gui/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>反编译</title>
+      <link>https://lgl88911.github.io/tags/%E5%8F%8D%E7%BC%96%E8%AF%91/</link>
+      <pubDate>Fri, 12 Oct 2018 14:55:40 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/%E5%8F%8D%E7%BC%96%E8%AF%91/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Android Studio</title>
+      <link>https://lgl88911.github.io/tags/android-studio/</link>
+      <pubDate>Mon, 08 Oct 2018 16:11:51 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/android-studio/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Nrf52832</title>
+      <link>https://lgl88911.github.io/tags/nrf52832/</link>
+      <pubDate>Thu, 27 Sep 2018 20:49:27 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/nrf52832/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Sniffer</title>
+      <link>https://lgl88911.github.io/tags/sniffer/</link>
+      <pubDate>Thu, 27 Sep 2018 20:49:27 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/sniffer/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Nrf52_moderate</title>
+      <link>https://lgl88911.github.io/tags/nrf52_moderate/</link>
+      <pubDate>Sun, 16 Sep 2018 19:00:04 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/nrf52_moderate/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>L2</title>
+      <link>https://lgl88911.github.io/tags/l2/</link>
+      <pubDate>Wed, 12 Sep 2018 21:06:13 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/l2/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Net_context</title>
+      <link>https://lgl88911.github.io/tags/net_context/</link>
+      <pubDate>Wed, 12 Sep 2018 21:06:13 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/net_context/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Net_if</title>
+      <link>https://lgl88911.github.io/tags/net_if/</link>
+      <pubDate>Wed, 12 Sep 2018 21:06:13 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/net_if/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Zephyr Git Github</title>
+      <link>https://lgl88911.github.io/tags/zephyr-git-github/</link>
+      <pubDate>Tue, 11 Sep 2018 20:08:09 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/zephyr-git-github/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Hantek6022BE</title>
+      <link>https://lgl88911.github.io/tags/hantek6022be/</link>
+      <pubDate>Thu, 23 Aug 2018 23:06:23 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/hantek6022be/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Logic8</title>
+      <link>https://lgl88911.github.io/tags/logic8/</link>
+      <pubDate>Thu, 23 Aug 2018 23:06:23 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/logic8/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>OpenHantek</title>
+      <link>https://lgl88911.github.io/tags/openhantek/</link>
+      <pubDate>Thu, 23 Aug 2018 23:06:23 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/openhantek/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Pulseview</title>
+      <link>https://lgl88911.github.io/tags/pulseview/</link>
+      <pubDate>Thu, 23 Aug 2018 23:06:23 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/pulseview/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Scope</title>
+      <link>https://lgl88911.github.io/tags/scope/</link>
+      <pubDate>Thu, 23 Aug 2018 23:06:23 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/scope/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Sigrok</title>
+      <link>https://lgl88911.github.io/tags/sigrok/</link>
+      <pubDate>Thu, 23 Aug 2018 23:06:23 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/sigrok/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>逻辑分析仪</title>
+      <link>https://lgl88911.github.io/tags/%E9%80%BB%E8%BE%91%E5%88%86%E6%9E%90%E4%BB%AA/</link>
+      <pubDate>Thu, 23 Aug 2018 23:06:23 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/%E9%80%BB%E8%BE%91%E5%88%86%E6%9E%90%E4%BB%AA/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>示波器</title>
+      <link>https://lgl88911.github.io/tags/%E7%A4%BA%E6%B3%A2%E5%99%A8/</link>
+      <pubDate>Thu, 23 Aug 2018 23:06:23 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/%E7%A4%BA%E6%B3%A2%E5%99%A8/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Zephyr Sdk</title>
+      <link>https://lgl88911.github.io/tags/zephyr-sdk/</link>
+      <pubDate>Sat, 11 Aug 2018 21:39:50 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/zephyr-sdk/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Rtos Awareness</title>
+      <link>https://lgl88911.github.io/tags/rtos-awareness/</link>
+      <pubDate>Thu, 09 Aug 2018 23:09:54 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/rtos-awareness/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Nrf52</title>
+      <link>https://lgl88911.github.io/tags/nrf52/</link>
+      <pubDate>Sun, 15 Jul 2018 19:42:40 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/nrf52/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Sensor</title>
+      <link>https://lgl88911.github.io/tags/sensor/</link>
+      <pubDate>Thu, 12 Jul 2018 21:14:47 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/sensor/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Esp8266</title>
+      <link>https://lgl88911.github.io/tags/esp8266/</link>
+      <pubDate>Sun, 01 Jul 2018 11:38:24 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/esp8266/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Oocdlink</title>
+      <link>https://lgl88911.github.io/tags/oocdlink/</link>
+      <pubDate>Sun, 01 Jul 2018 11:38:24 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/oocdlink/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Coap</title>
+      <link>https://lgl88911.github.io/tags/coap/</link>
+      <pubDate>Wed, 20 Jun 2018 21:43:56 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/coap/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Buffer</title>
+      <link>https://lgl88911.github.io/tags/buffer/</link>
+      <pubDate>Wed, 30 May 2018 22:19:51 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/buffer/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Packet</title>
+      <link>https://lgl88911.github.io/tags/packet/</link>
+      <pubDate>Fri, 25 May 2018 21:28:33 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/packet/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Console</title>
+      <link>https://lgl88911.github.io/tags/console/</link>
+      <pubDate>Sat, 21 Apr 2018 22:39:44 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/console/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Uart</title>
+      <link>https://lgl88911.github.io/tags/uart/</link>
+      <pubDate>Sat, 21 Apr 2018 22:39:44 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/uart/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Iot</title>
+      <link>https://lgl88911.github.io/tags/iot/</link>
+      <pubDate>Tue, 10 Apr 2018 21:11:56 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/iot/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Main</title>
+      <link>https://lgl88911.github.io/tags/main/</link>
+      <pubDate>Sat, 07 Apr 2018 20:15:00 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/main/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Cdt</title>
+      <link>https://lgl88911.github.io/tags/cdt/</link>
+      <pubDate>Wed, 28 Mar 2018 21:59:38 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/cdt/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Eclipse</title>
+      <link>https://lgl88911.github.io/tags/eclipse/</link>
+      <pubDate>Wed, 28 Mar 2018 21:59:38 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/eclipse/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Device Tree</title>
+      <link>https://lgl88911.github.io/tags/device-tree/</link>
+      <pubDate>Fri, 23 Mar 2018 21:16:37 +0800</pubDate>
+      <guid>https://lgl88911.github.io/tags/device-tree/</guid>
+      <description></description>
+    </item>
+  </channel>
+</rss>

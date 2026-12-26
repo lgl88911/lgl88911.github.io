@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# 站内搜索索引与 JSON 输出无需被收录
+Disallow: /pagefind/
+Disallow: /index.json
+
+Sitemap: https://lgl88911.github.io/sitemap.xml

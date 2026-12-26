@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>V3.7.0 on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/v3.7.0/</link>
+    <description>Recent content in V3.7.0 on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sat, 27 Jul 2024 10:00:47 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/v3.7.0/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr V3.7.0-LTS3 正式发布</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr3.7.0-lts3%E6%AD%A3%E5%BC%8F%E5%8F%91%E5%B8%83/</link>
+      <pubDate>Sat, 27 Jul 2024 10:00:47 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr3.7.0-lts3%E6%AD%A3%E5%BC%8F%E5%8F%91%E5%B8%83/</guid>
+      <description>&lt;p&gt;Zephyr v3.7.0 在 2024.7.26 按计划正式发布。v3.7.0是Zephyr项目的重要里程碑，该版本是下Zephyr下一个长期支持 (LTS) 版本，也是Zephyr第三个LTS版本。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

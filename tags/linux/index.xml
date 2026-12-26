@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Linux on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/linux/</link>
+    <description>Recent content in Linux on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Thu, 17 Aug 2023 15:05:55 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/linux/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Milk-v duo上手体验</title>
+      <link>https://lgl88911.github.io/embedded/milk-v-duo%E4%B8%8A%E6%89%8B%E4%BD%93%E9%AA%8C/</link>
+      <pubDate>Thu, 17 Aug 2023 15:05:55 +0800</pubDate>
+      <guid>https://lgl88911.github.io/embedded/milk-v-duo%E4%B8%8A%E6%89%8B%E4%BD%93%E9%AA%8C/</guid>
+      <description>&lt;p&gt;Milk-v duo上手体验&amp;amp;coremark测试&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>linux动态库加载路径</title>
+      <link>https://lgl88911.github.io/posts/linux%E5%8A%A8%E6%80%81%E5%BA%93%E5%8A%A0%E8%BD%BD%E8%B7%AF%E5%BE%84/</link>
+      <pubDate>Tue, 09 Jul 2019 18:56:19 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/linux%E5%8A%A8%E6%80%81%E5%BA%93%E5%8A%A0%E8%BD%BD%E8%B7%AF%E5%BE%84/</guid>
+      <description>&lt;p&gt;本文说明Linux动态库搜索路径和顺序.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Linux使用杂记</title>
+      <link>https://lgl88911.github.io/posts/linux%E4%BD%BF%E7%94%A8%E6%9D%82%E8%AE%B0/</link>
+      <pubDate>Sat, 24 Nov 2018 21:06:10 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/linux%E4%BD%BF%E7%94%A8%E6%9D%82%E8%AE%B0/</guid>
+      <description>&lt;p&gt;本文记录使用linux操作系统的一些问题&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

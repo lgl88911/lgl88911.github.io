@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr网络管理模块分析-Event机制 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文说明Zephyr网络管理模块Event机制的使用方法与实现原理.">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr网络管理模块分析-Event机制">
+  <meta name="twitter:description" content="本文说明Zephyr网络管理模块Event机制的使用方法与实现原理.">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E7%AE%A1%E7%90%86%E6%A8%A1%E5%9D%97%E5%88%86%E6%9E%90-event%E6%9C%BA%E5%88%B6/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr网络管理模块分析-Event机制">
+  <meta property="og:description" content="本文说明Zephyr网络管理模块Event机制的使用方法与实现原理.">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2021-02-15T19:53:28+08:00">
+    <meta property="article:modified_time" content="2021-02-15T19:53:28+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="Net_mgmt">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E7%AE%A1%E7%90%86%E6%A8%A1%E5%9D%97%E5%88%86%E6%9E%90-event%E6%9C%BA%E5%88%B6/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2021-02-15T11:53:28" data-pagefind-meta="date:2021-02-15"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E7%AE%A1%E7%90%86%E6%A8%A1%E5%9D%97%E5%88%86%E6%9E%90-event%E6%9C%BA%E5%88%B6/">
+              Zephyr网络管理模块分析-Event机制
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2021-02-15T19:53:28&#43;08:00">
+                  2021-02-15
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：12 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/net_mgmt/">Net_mgmt</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文说明Zephyr网络管理模块Event机制的使用方法与实现原理.</p>
+<p>在<a href="/zephyr/zephyr%E7%BD%91%E7%BB%9C%E7%AE%A1%E7%90%86%E6%A8%A1%E5%9D%97%E5%88%86%E6%9E%90-%E6%B3%A8%E5%86%8C%E8%AF%B7%E6%B1%82%E6%9C%BA%E5%88%B6/" >Zephyr网络管理模块分析-注册请求机制</a>一文中已经说明了net_mgmt的作用和注册请求机制，本文继续说明Event机制的使用方法和实现原理。</p>
+<h2 id="使用方法">
+  使用方法
+  <a class="heading-link" href="#%e4%bd%bf%e7%94%a8%e6%96%b9%e6%b3%95">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="event发送">
+  Event发送
+  <a class="heading-link" href="#event%e5%8f%91%e9%80%81">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>wifi_scan被调用时，将scan_result_cb注册到驱动，当驱动scan到信号或者scan结束后会调用scan_result_cb，在scan_result_cb使用net_mgmt_event_notify_with_info通知scan的情况</p>
+<pre tabindex="0"><code>static void scan_result_cb(struct net_if *iface, int status,
+			    struct wifi_scan_result *entry)
+{
+	if (!iface) {
+		return;
+	}
+
+	if (!entry) {
+		struct wifi_status scan_status = {
+			.status = status,
+		};
+		//通知wifi scan完成
+		net_mgmt_event_notify_with_info(NET_EVENT_WIFI_SCAN_DONE,
+						iface, &amp;scan_status,
+						sizeof(struct wifi_status));
+		return;
+	}
+	//每scan到一个wifi信号，通知一次scan的结果
+	net_mgmt_event_notify_with_info(NET_EVENT_WIFI_SCAN_RESULT, iface,
+					entry, sizeof(struct wifi_scan_result));
+}			
+static int wifi_scan(uint32_t mgmt_request, struct net_if *iface,
+		     void *data, size_t len)
+{
+	const struct device *dev = net_if_get_device(iface);
+	struct net_wifi_mgmt_offload *off_api =
+		(struct net_wifi_mgmt_offload *) dev-&gt;api;
+
+	if (off_api == NULL || off_api-&gt;scan == NULL) {
+		return -ENOTSUP;
+	}
+	//将callback注册到底层
+	return off_api-&gt;scan(dev, scan_result_cb);
+}
+</code></pre><h3 id="event接收">
+  Event接收
+  <a class="heading-link" href="#event%e6%8e%a5%e6%94%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="callback接收">
+  Callback接收
+  <a class="heading-link" href="#callback%e6%8e%a5%e6%94%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>通过注册event callback，在指定的event发生时，触发callback</p>
+<pre tabindex="0"><code>//指定要响应的event
+#define WIFI_SHELL_MGMT_EVENTS (NET_EVENT_WIFI_SCAN_RESULT |		\
+				NET_EVENT_WIFI_SCAN_DONE)
+
+//处理event的callback函数				
+static void wifi_mgmt_event_handler(struct net_mgmt_event_callback *cb,
+				    uint32_t mgmt_event, struct net_if *iface)
+{
+	switch (mgmt_event) {
+	case NET_EVENT_WIFI_SCAN_RESULT:
+		handle_wifi_scan_result(cb);
+		break;
+	case NET_EVENT_WIFI_SCAN_DONE:
+		handle_wifi_scan_done(cb);
+		break;
+	}
+}
+
+static int wifi_shell_init(const struct device *unused)
+{
+	//使用callback和指定响应的event进行初始化callback event
+	net_mgmt_init_event_callback(&amp;wifi_shell_mgmt_cb,
+				     wifi_mgmt_event_handler,
+				     WIFI_SHELL_MGMT_EVENTS);
+	//将callback注册到mgmt
+	net_mgmt_add_event_callback(&amp;wifi_shell_mgmt_cb);
+
+	return 0;
+}
+</code></pre><h4 id="等待event">
+  等待Event
+  <a class="heading-link" href="#%e7%ad%89%e5%be%85event">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>mgmt也提供另外一种等待event的方式，示例如下：</p>
+<pre tabindex="0"><code>net_mgmt(NET_REQUEST_WIFI_CONNECT, iface,
+		     &amp;cnx_params, sizeof(struct wifi_connect_req_params));
+
+ret = net_mgmt_event_wait(NET_EVENT_WIFI_CONNECT_RESULT,
+			&amp;raised_event,
+			iface,
+			&amp;info,
+			&amp;info_length,
+			K_FOREVER);
+
+if(ret == 0 &amp;&amp; (raised_event &amp; NET_EVENT_WIFI_CONNECT_RESULT == NET_EVENT_WIFI_CONNECT_RESULT)){
+	if(status.status == 0){
+		//connect successed
+	}
+}
+</code></pre><h2 id="原理分析">
+  原理分析
+  <a class="heading-link" href="#%e5%8e%9f%e7%90%86%e5%88%86%e6%9e%90">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>net_mgmt.c的主要内容就是event机制，Zephyr通过<code>CONFIG_NET_MGMT_EVENT=y</code>来开启event机制的支持。
+在net_mgmt_event_init初始化的时，做下面三件事</p>
+<ol>
+<li>一个callback链表，用于管理响应event的callback</li>
+<li>创建一个FIFO用来缓存驱动/协议栈送上来的event</li>
+<li>创建一个thread用来分发处理event</li>
+</ol>
+<p>整个流程可以概括为下面几个过程：</p>
+<ol>
+<li>应用通过net_mgmt_add_event_callback/net_mgmt_del_event_callback 添加或删除event callback</li>
+<li>驱动或者协议栈通过net_mgmt_event_notify_with_info向FIFO写入event</li>
+<li>mgmt_thread 遍历callback，分发FIFO中的event, 调用callback。如果是event等待，通知结束等待。</li>
+</ol>
+<h3 id="eventrequest构成">
+  Event/Request构成
+  <a class="heading-link" href="#eventrequest%e6%9e%84%e6%88%90">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>在net_mgmt中Event和Request都是用32bit数来表示，如下图：</p>
+<p><img src="/zephyr/zephyr%E7%BD%91%E7%BB%9C%E7%AE%A1%E7%90%86%E6%A8%A1%E5%9D%97%E5%88%86%E6%9E%90-event%E6%9C%BA%E5%88%B6/net_m_hu_c3533bbab1a1695e.webp"
+       srcset="/zephyr/zephyr%E7%BD%91%E7%BB%9C%E7%AE%A1%E7%90%86%E6%A8%A1%E5%9D%97%E5%88%86%E6%9E%90-event%E6%9C%BA%E5%88%B6/net_m_hu_c3533bbab1a1695e.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="148"
+       alt="net_mgmt 中 Event 与 Request 的 32 位编码结构"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<p>Event flag为1时表示是event，为0时是request。
+Iface On为1时表示处理该event时需要对比iface是否匹配
+Layer 表示这个event/request属于哪一层，有下面几个选项</p>
+<pre tabindex="0"><code>#define NET_MGMT_LAYER_L2		1
+#define NET_MGMT_LAYER_L3		2
+#define NET_MGMT_LAYER_L4		3
+</code></pre><p>Sync event 表示有应用不使用callback而是在等待这个event
+Layer Code 表示在该Layer下不同的模组功能，例如L2上有_NET_WIFI_CODE，_NET_ETHERNET_CODE等
+Command 表示模组功能下不同的request和event，例如WIFI下有</p>
+<pre tabindex="0"><code>enum net_request_wifi_cmd {
+	NET_REQUEST_WIFI_CMD_SCAN = 1,
+	NET_REQUEST_WIFI_CMD_CONNECT,
+	NET_REQUEST_WIFI_CMD_DISCONNECT,
+	NET_REQUEST_WIFI_CMD_AP_ENABLE,
+	NET_REQUEST_WIFI_CMD_AP_DISABLE,
+};
+
+enum net_event_wifi_cmd {
+	NET_EVENT_WIFI_CMD_SCAN_RESULT = 1,
+	NET_EVENT_WIFI_CMD_SCAN_DONE,
+	NET_EVENT_WIFI_CMD_CONNECT_RESULT,
+	NET_EVENT_WIFI_CMD_DISCONNECT_RESULT,
+};
+</code></pre><p>为了方便定义和使用event和request，net_mgmt提供了下面的宏</p>
+<pre tabindex="0"><code>#define NET_MGMT_EVENT_BIT		BIT(31)
+#define NET_MGMT_IFACE_BIT		BIT(30)
+#define NET_MGMT_SYNC_EVENT_BIT		BIT(27)
+
+#define NET_MGMT_LAYER(_layer)		(_layer &lt;&lt; 28)
+#define NET_MGMT_LAYER_CODE(_code)	(_code &lt;&lt; 16)
+
+#define NET_MGMT_EVENT(mgmt_request)		\
+	(mgmt_request &amp; NET_MGMT_EVENT_MASK)
+
+#define NET_MGMT_ON_IFACE(mgmt_request)		\
+	(mgmt_request &amp; NET_MGMT_ON_IFACE_MASK)
+
+#define NET_MGMT_EVENT_SYNCHRONOUS(mgmt_request)	\
+	(mgmt_request &amp; NET_MGMT_SYNC_EVENT_MASK)
+
+#define NET_MGMT_GET_LAYER(mgmt_request)	\
+	((mgmt_request &amp; NET_MGMT_LAYER_MASK) &gt;&gt; 28)
+
+#define NET_MGMT_GET_LAYER_CODE(mgmt_request)	\
+	((mgmt_request &amp; NET_MGMT_LAYER_CODE_MASK) &gt;&gt; 16)
+
+#define NET_MGMT_GET_COMMAND(mgmt_request)	\
+	(mgmt_request &amp; NET_MGMT_COMMAND_MASK)
+</code></pre><p>定义一个event/request的示例如下</p>
+<pre tabindex="0"><code>#define _NET_WIFI_LAYER	NET_MGMT_LAYER_L2
+#define _NET_WIFI_CODE	0x156
+#define _NET_WIFI_BASE	(NET_MGMT_IFACE_BIT |			\
+			 NET_MGMT_LAYER(_NET_WIFI_LAYER) |	\
+			 NET_MGMT_LAYER_CODE(_NET_WIFI_CODE))
+#define _NET_WIFI_EVENT	(_NET_WIFI_BASE | NET_MGMT_EVENT_BIT)
+
+#define NET_REQUEST_WIFI_SCAN					\
+	(_NET_WIFI_BASE | NET_REQUEST_WIFI_CMD_SCAN)
+	
+#define NET_EVENT_WIFI_SCAN_RESULT				\
+	(_NET_WIFI_EVENT | NET_EVENT_WIFI_CMD_SCAN_RESULT)	
+</code></pre><h3 id="接口分析">
+  接口分析
+  <a class="heading-link" href="#%e6%8e%a5%e5%8f%a3%e5%88%86%e6%9e%90">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="初始化">
+  初始化
+  <a class="heading-link" href="#%e5%88%9d%e5%a7%8b%e5%8c%96">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>初始化的代码分析如下</p>
+<pre tabindex="0"><code>void net_mgmt_event_init(void)
+{
+	//创建callback管理的链表
+	sys_slist_init(&amp;event_callbacks);
+	global_event_mask = 0U;
+
+	in_event = -1;
+	out_event = -1;
+
+	//创建event FIFO
+	(void)memset(events, 0, CONFIG_NET_MGMT_EVENT_QUEUE_SIZE *
+			sizeof(struct mgmt_event_entry));
+
+	//创建callback处理thread
+	k_thread_create(&amp;mgmt_thread_data, mgmt_stack,
+			K_KERNEL_STACK_SIZEOF(mgmt_stack),
+			(k_thread_entry_t)mgmt_thread, NULL, NULL, NULL,
+			CONFIG_NET_MGMT_EVENT_THREAD_PRIO, 0, K_NO_WAIT);
+	k_thread_name_set(&amp;mgmt_thread_data, &#34;net_mgmt&#34;);
+
+}
+</code></pre><h4 id="event-callback的处理">
+  event callback的处理
+  <a class="heading-link" href="#event-callback%e7%9a%84%e5%a4%84%e7%90%86">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>添加event callback, 被添加的callback会在event发生时调用</p>
+<pre tabindex="0"><code>void net_mgmt_add_event_callback(struct net_mgmt_event_callback *cb)
+{
+	NET_DBG(&#34;Adding event callback %p&#34;, cb);
+
+	k_sem_take(&amp;net_mgmt_lock, K_FOREVER);
+
+	//将callback加入到链表event_callbacks中
+	sys_slist_prepend(&amp;event_callbacks, &amp;cb-&gt;node);
+
+	//标记要响应的event
+	mgmt_add_event_mask(cb-&gt;event_mask);
+
+	k_sem_give(&amp;net_mgmt_lock);
+}
+删除event callback
+void net_mgmt_del_event_callback(struct net_mgmt_event_callback *cb)
+{
+	NET_DBG(&#34;Deleting event callback %p&#34;, cb);
+
+	k_sem_take(&amp;net_mgmt_lock, K_FOREVER);
+	
+	//将callback从链表event_callbacks中删除
+	sys_slist_find_and_remove(&amp;event_callbacks, &amp;cb-&gt;node);
+
+	//清除callback的event mask
+	mgmt_rebuild_global_event_mask();
+
+	k_sem_give(&amp;net_mgmt_lock);
+}
+</code></pre><h4 id="发送event">
+  发送event
+  <a class="heading-link" href="#%e5%8f%91%e9%80%81event">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>发送event，将event加入到Fifo中</p>
+<pre tabindex="0"><code>void net_mgmt_event_notify_with_info(uint32_t mgmt_event, struct net_if *iface,
+				     const void *info, size_t length)
+{
+	//只发送已经注册过的event
+	if (mgmt_is_event_handled(mgmt_event)) {
+		NET_DBG(&#34;Notifying Event layer %u code %u type %u&#34;,
+			NET_MGMT_GET_LAYER(mgmt_event),
+			NET_MGMT_GET_LAYER_CODE(mgmt_event),
+			NET_MGMT_GET_COMMAND(mgmt_event));
+		//将event push到fifo
+		mgmt_push_event(mgmt_event, iface, info, length);
+		
+		//通知thread处理event
+		k_sem_give(&amp;network_event);
+	}
+}
+</code></pre><p>关于global_event_mask的说明：
+在add/del event callback时标记和清除event的操作并不是对称，原因是同一个event可能被几个callback响应，移除其中一个callback，不能直接清event mask。而要根据链表中的callback event重新生成。</p>
+<pre tabindex="0"><code>static inline void mgmt_add_event_mask(uint32_t event_mask)
+{
+	global_event_mask |= event_mask;
+}
+
+static inline void mgmt_rebuild_global_event_mask(void)
+{
+	struct net_mgmt_event_callback *cb, *tmp;
+
+	global_event_mask = 0U;
+	//重新遍历callback，进行event mask标记
+	SYS_SLIST_FOR_EACH_CONTAINER_SAFE(&amp;event_callbacks, cb, tmp, node) {
+		mgmt_add_event_mask(cb-&gt;event_mask);
+	}
+}
+</code></pre><p>将注册的event标记入global_event_mask，是为了在发送event时快速检测该event是否需要处理。在发送event时先用mgmt_is_event_handled进行判断，如果符合条件才进行发送</p>
+<pre tabindex="0"><code>static inline bool mgmt_is_event_handled(uint32_t mgmt_event)
+{
+	return (((NET_MGMT_GET_LAYER(mgmt_event) &amp;
+		  NET_MGMT_GET_LAYER(global_event_mask)) ==
+		 NET_MGMT_GET_LAYER(mgmt_event)) &amp;&amp;
+		((NET_MGMT_GET_LAYER_CODE(mgmt_event) &amp;
+		  NET_MGMT_GET_LAYER_CODE(global_event_mask)) ==
+		 NET_MGMT_GET_LAYER_CODE(mgmt_event)) &amp;&amp;
+		((NET_MGMT_GET_COMMAND(mgmt_event) &amp;
+		  NET_MGMT_GET_COMMAND(global_event_mask)) ==
+		 NET_MGMT_GET_COMMAND(mgmt_event)));
+}
+</code></pre><p>当有多个不同的event callback被添加的时候其event mask都会被按位或到global_event_mask上，极端的情况下global_event_mask被能变为全1，就变为全部放行了。
+这种过滤机制是一种很初步的过滤机制，在add event callback较多的情况下，过滤效果并不好。只能保证已经add的event不被漏掉，而不能保证所有没有添加的event都被过滤掉。</p>
+<h3 id="event处理流程">
+  Event处理流程
+  <a class="heading-link" href="#event%e5%a4%84%e7%90%86%e6%b5%81%e7%a8%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="event-fifo">
+  Event FIFO
+  <a class="heading-link" href="#event-fifo">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>event的数据结构如下
+struct mgmt_event_entry {
+uint32_t event;			//event
+struct net_if *iface;	//由那个iface产生的event</p>
+<pre><code>//event所带的数据信息
+uint8_t info[NET_EVENT_INFO_MAX_SIZE];
+size_t info_length;
+</code></pre>
+<p>};
+event要带数据需要配置<code>CONFIG_NET_MGMT_EVENT_INFO=y</code>，可以带数据的最大长度由NET_EVENT_INFO_MAX_SIZE指定，目前是由下面方式指定</p>
+<pre tabindex="0"><code>#ifdef CONFIG_NET_L2_WIFI_MGMT
+
+#include &lt;net/wifi_mgmt.h&gt;
+#define NET_EVENT_INFO_MAX_SIZE sizeof(struct wifi_scan_result)
+
+#else
+
+#if defined(CONFIG_NET_DHCPV4)
+#define NET_EVENT_INFO_MAX_SIZE sizeof(struct net_if_dhcpv4)
+#else
+#define NET_EVENT_INFO_MAX_SIZE sizeof(struct net_event_ipv6_route)
+#endif
+
+#endif /* CONFIG_NET_L2_WIFI_MGMT */
+</code></pre><p>FIFO的管理是通过mgmt_push_event和mgmt_pop_event完成，这里列出主要的特征，需要了解细节可以查看代码：</p>
+<ol>
+<li>使用events作为FIFO内存，可以缓存event的数量由CONFIG_NET_MGMT_EVENT_QUEUE_SIZE指定，默认是2，可配置范围1~1024</li>
+<li>满足先进先出由全局变量out_event和in_event控制读出和写入，当FIFO满后，新的数据覆盖久的数据</li>
+<li>如果发送event要携带的数据大于NET_EVENT_INFO_MAX_SIZE，event不会被放入到FIFO而直接被丢弃</li>
+<li>event被pop使用完后需要使用mgmt_clean_event对其内容进行清空</li>
+</ol>
+<h4 id="callback链表">
+  Callback链表
+  <a class="heading-link" href="#callback%e9%93%be%e8%a1%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>Callback链表节点数据结构如下</p>
+<pre tabindex="0"><code>struct net_mgmt_event_callback {
+	sys_snode_t node;	//链表节点
+
+	//callback处理函数和sync event信号量共用
+	//在callback时handler保存callback函数
+	//在wait event时, 使用sync_call通知收到event
+	union {		
+		net_mgmt_event_handler_t handler;		
+		struct k_sem *sync_call;
+	};
+
+	//用于传递event的数据
+	const void *info;
+	size_t info_length;
+
+	//event_mask和sync event的raised event共用
+	//只有在sync event的情况下，使用该字段反馈收到的event
+	union {
+		uint32_t event_mask;
+		uint32_t raised_event;
+	};
+};
+</code></pre><p>使用单链表event_callbacks管理callback，由net_mgmt_add_event_callback和net_mgmt_del_event_callback进行callback的移除。</p>
+<h4 id="流程分析">
+  流程分析
+  <a class="heading-link" href="#%e6%b5%81%e7%a8%8b%e5%88%86%e6%9e%90">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>Event发送流程比较简单，就是通过push到event FIFO，这里展开分析event分发处理，event的分发处理在mgmt_thread中完成</p>
+<pre tabindex="0"><code>static void mgmt_thread(void)
+{
+	struct mgmt_event_entry *mgmt_event;
+
+	while (1) {
+		//等待event信号，当发送event时会发送信号network_event
+		k_sem_take(&amp;network_event, K_FOREVER);
+		k_sem_take(&amp;net_mgmt_lock, K_FOREVER);
+
+		NET_DBG(&#34;Handling events, forwarding it relevantly&#34;);
+
+		//从FIFO中取出event
+		mgmt_event = mgmt_pop_event();
+		if (!mgmt_event) {
+			//如果event为0,表示没有取到event，但此时有network_event通知，说明是之前FIFO满了
+			NET_DBG(&#34;Some event got probably lost (%u)&#34;,
+				k_sem_count_get(&amp;network_event));
+			//FIFO中已经没有可用event，因此同步复位network_event
+			k_sem_init(&amp;network_event, 0, UINT_MAX);
+			k_sem_give(&amp;net_mgmt_lock);
+
+			continue;
+		}
+		
+		//分发处理event
+		mgmt_run_callbacks(mgmt_event);
+
+		//清空event
+		mgmt_clean_event(mgmt_event);
+
+		k_sem_give(&amp;net_mgmt_lock);
+
+		k_yield();
+	}
+}
+</code></pre><p>信号量在初始化的时候最大cnt允许UINT_MAX，net_mgmt_event_notify_with_info每发一个event就发一次信号量通知thread处理event，当event的FIFO满的时候，event虽然没有被加入到FIFO内但信号量照样发，这就会出现信号量的计数大于加入到FIFO内event的情况。当FIFO内event为空后，信号量还没有恢复到0，说明曾经掉过event。
+在mgmt_thread中取得event后使用mgmt_run_callbacks进行处理。</p>
+<pre tabindex="0"><code>static inline void mgmt_run_callbacks(struct mgmt_event_entry *mgmt_event)
+{
+	sys_snode_t *prev = NULL;
+	struct net_mgmt_event_callback *cb, *tmp;
+
+	//遍历callback list event_callbacks
+	SYS_SLIST_FOR_EACH_CONTAINER_SAFE(&amp;event_callbacks, cb, tmp, node) {
+		//对匹配的event进行处理
+		// 采用排除匹配，layer和layer code只要不相同就不处理，command只要包含就处理
+		if (!(NET_MGMT_GET_LAYER(mgmt_event-&gt;event) ==
+		      NET_MGMT_GET_LAYER(cb-&gt;event_mask)) ||
+		    !(NET_MGMT_GET_LAYER_CODE(mgmt_event-&gt;event) ==
+		      NET_MGMT_GET_LAYER_CODE(cb-&gt;event_mask)) ||
+		    (NET_MGMT_GET_COMMAND(mgmt_event-&gt;event) &amp;&amp;
+		     NET_MGMT_GET_COMMAND(cb-&gt;event_mask) &amp;&amp;
+		     !(NET_MGMT_GET_COMMAND(mgmt_event-&gt;event) &amp;
+		       NET_MGMT_GET_COMMAND(cb-&gt;event_mask)))) {
+			continue;
+		}
+
+		//将event信息保存到callback中
+		if (mgmt_event-&gt;info_length) {
+			cb-&gt;info = (void *)mgmt_event-&gt;info;
+			cb-&gt;info_length = mgmt_event-&gt;info_length;
+		} else {
+			cb-&gt;info = NULL;
+			cb-&gt;info_length = 0;
+		}
+
+		//检查sync event位, 后文分析sync event流程
+		if (NET_MGMT_EVENT_SYNCHRONOUS(cb-&gt;event_mask)) {
+			struct mgmt_event_wait *sync_data =
+				CONTAINER_OF(cb-&gt;sync_call,
+					     struct mgmt_event_wait, sync_call);
+
+			if (sync_data-&gt;iface &amp;&amp;
+			    sync_data-&gt;iface != mgmt_event-&gt;iface) {
+				continue;
+			}
+
+			NET_DBG(&#34;Unlocking %p synchronous call&#34;, cb);
+
+			cb-&gt;raised_event = mgmt_event-&gt;event;
+			sync_data-&gt;iface = mgmt_event-&gt;iface;
+
+			sys_slist_remove(&amp;event_callbacks, prev, &amp;cb-&gt;node);
+
+			k_sem_give(cb-&gt;sync_call);
+		} else {
+			//不是sync event，调用callback进行处理
+
+			cb-&gt;handler(cb, mgmt_event-&gt;event, mgmt_event-&gt;iface);
+			prev = &amp;cb-&gt;node;
+		}
+	}
+}
+</code></pre><p>mgmt_thread的堆栈大小由<code>CONFIG_NET_MGMT_EVENT_STACK_SIZE</code>配置，默认为768 Byte，如果你注册的callback函数有较多局部变量或者调用函数层次比较多，需要增加该配置项的大小。
+mgmt_thread的优先级由<code>CONFIG_NET_MGMT_EVENT_THREAD_PRIO</code>默认为7，当配置了<code>CONFIG_NET_TC_THREAD_COOPERATIVE</code>优先级默认为-1，一般情况下不建议修改这个优先级。
+对于event的匹配，只严格检查layer和layer code相等匹配，在注册callback event时候允许多个event或后注册，由于是command并不是bit差异的这里进行与检查进行与检查，实际在callback函数内再自行判断是那个event发生了，避免错误响应。</p>
+<h4 id="同步event流程">
+  同步event流程
+  <a class="heading-link" href="#%e5%90%8c%e6%ad%a5event%e6%b5%81%e7%a8%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>前面主要是分析callback机制，最后再看一下同步event流程，同步event的等待使用<code>net_mgmt_event_wait</code>和<code>net_mgmt_event_wait_on_iface</code>，两个函数实现如下</p>
+<pre tabindex="0"><code>int net_mgmt_event_wait(uint32_t mgmt_event_mask,
+			uint32_t *raised_event,
+			struct net_if **iface,
+			const void **info,
+			size_t *info_length,
+			k_timeout_t timeout)
+{
+	return mgmt_event_wait_call(NULL, mgmt_event_mask,
+				    raised_event, iface, info, info_length,
+				    timeout);
+}
+
+int net_mgmt_event_wait_on_iface(struct net_if *iface,
+				 uint32_t mgmt_event_mask,
+				 uint32_t *raised_event,
+				 const void **info,
+				 size_t *info_length,
+				 k_timeout_t timeout)
+{
+	NET_ASSERT(NET_MGMT_ON_IFACE(mgmt_event_mask));
+	NET_ASSERT(iface);
+
+	return mgmt_event_wait_call(iface, mgmt_event_mask,
+				    raised_event, NULL, info, info_length,
+				    timeout);
+}
+</code></pre><p>都是调用的mgmt_event_wait_call，差别是在后者送了iface，意味只响应该iface发送的event，**注意：**在使用net_mgmt_event_wait_on_iface时需要调用者对送入的mgmt_event_mask设置NET_MGMT_IFACE_BIT。
+等待event的流程如下：</p>
+<pre tabindex="0"><code>static int mgmt_event_wait_call(struct net_if *iface,
+				uint32_t mgmt_event_mask,
+				uint32_t *raised_event,
+				struct net_if **event_iface,
+				const void **info,
+				size_t *info_length,
+				k_timeout_t timeout)
+{
+	//初始化等待通知信号量
+	struct mgmt_event_wait sync_data = {
+		.sync_call = Z_SEM_INITIALIZER(sync_data.sync_call, 0, 1),
+	};
+	//借用event callback做等待event处理，将等待通知信号量和event记录在内
+	struct net_mgmt_event_callback sync = {
+		.sync_call = &amp;sync_data.sync_call,
+		.event_mask = mgmt_event_mask | NET_MGMT_SYNC_EVENT_BIT,
+	};
+	int ret;
+
+	//如果要匹配iface，设置iface
+	if (iface) {
+		sync_data.iface = iface;
+	}
+
+	NET_DBG(&#34;Synchronous event 0x%08x wait %p&#34;, sync.event_mask, &amp;sync);
+
+	//将要等待的event和通知信号量加入到callback链表中
+	net_mgmt_add_event_callback(&amp;sync);
+
+	//等待event发生通知
+	ret = k_sem_take(sync.sync_call, timeout);
+	if (ret == -EAGAIN) {
+		ret = -ETIMEDOUT;
+	} else {
+		if (!ret) {
+			//将发生的event送出
+			if (raised_event) {
+				*raised_event = sync.raised_event;
+			}
+			//将发生的event的iface送出
+			if (event_iface) {
+				*event_iface = sync_data.iface;
+			}
+			//将event的info送出
+			if (info) {
+				*info = sync.info;
+
+				if (info_length) {
+					*info_length = sync.info_length;
+				}
+			}
+		}
+	}
+
+	return ret;
+}
+</code></pre><p>对于等待event，在mgmt_run_callbacks会对其进行判断，如果匹配会发送信号量通知结束等待, 代码片段如下</p>
+<pre tabindex="0"><code>		//检查sync event位, 后文分析sync event流程
+		if (NET_MGMT_EVENT_SYNCHRONOUS(cb-&gt;event_mask)) {
+			struct mgmt_event_wait *sync_data =
+				CONTAINER_OF(cb-&gt;sync_call,
+					     struct mgmt_event_wait, sync_call);
+			//如果有iface，则匹配iface
+			if (sync_data-&gt;iface &amp;&amp;
+			    sync_data-&gt;iface != mgmt_event-&gt;iface) {
+				continue;
+			}
+
+			NET_DBG(&#34;Unlocking %p synchronous call&#34;, cb);
+			//将发生的event和iface都送到cb内
+			cb-&gt;raised_event = mgmt_event-&gt;event;
+			sync_data-&gt;iface = mgmt_event-&gt;iface;
+			//将等待event callback从callback中移除
+			sys_slist_remove(&amp;event_callbacks, prev, &amp;cb-&gt;node);
+			//发送信号，通知收到匹配的event
+			k_sem_give(cb-&gt;sync_call);
+		}
+</code></pre><p>从代码分析我们可以注意到放入的callback list的等待event，再响应有就从callback list中删除，也就是说无论<code>net_mgmt_event_wait</code>和<code>net_mgmt_event_wait_on_iface</code>的通过event_mask设置同时等待多个event时，只要有其中一个event发生，等待就结束。
+另外一个问题：多次循环调用<code>net_mgmt_event_wait</code>和<code>net_mgmt_event_wait_on_iface</code>等待不同的event呢，例如下面代码：</p>
+<pre tabindex="0"><code>net_mgmt(NET_REQUEST_WIFI_SCAN, iface, NULL, 0);
+
+while(1){
+	net_mgmt_event_wait_on_iface(iface,
+					       NET_EVENT_WIFI_SCAN_RESULT |	NET_EVENT_WIFI_SCAN_DONE,
+					       &amp;raised_event,
+					       &amp;info,
+					       &amp;info_length,
+					       K_FOREVER);
+	if(raised_event == NET_EVENT_WIFI_SCAN_RESULT){
+		//save scan result
+	}
+	
+	if(raised_event == NET_EVENT_WIFI_SCAN_DONE){
+		//scan done, exit wait
+		break;
+	}
+}
+</code></pre><p>在请求scan后，根据wifi信号的数量多少会有多次NET_EVENT_WIFI_SCAN_RESULT发生和一次NET_EVENT_WIFI_SCAN_DONE发生，上面代码本意是先逐个等待NET_EVENT_WIFI_SCAN_RESULT保存scan的结果，然后在收到NET_EVENT_WIFI_SCAN_DONE退出scan。
+但实际可能出现下面问题： mgmt_run_callbacks的线程优先级大于等于执行上面代码片段线程的优先级：可能会漏event或者根本收不到event，因为在NET_REQUEST_WIFI_SCAN后，可能还没执行到while(1)内就立马就来event，此时callback list内并没有要等待的event，所以直接漏掉。
+一般情况下mgmt_run_callbacks的线程都是-1，而应用程序更多会被设置为抢占式线程，所以更建议使用Callback方式而不是wait event方式。</p>
+<h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://docs.zephyrproject.org/latest/reference/networking/net_mgmt.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/reference/networking/net_mgmt.html</a></p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-使用方法" aria-label="展开「使用方法」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e4%bd%bf%e7%94%a8%e6%96%b9%e6%b3%95">使用方法</a>
+    </div>
+    <ul id="toc-使用方法">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#event%e5%8f%91%e9%80%81">Event发送</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-event接收" aria-label="展开「Event接收」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#event%e6%8e%a5%e6%94%b6">Event接收</a>
+    </div>
+    <ul id="toc-event接收">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#callback%e6%8e%a5%e6%94%b6">Callback接收</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%ad%89%e5%be%85event">等待Event</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-原理分析" aria-label="展开「原理分析」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%8e%9f%e7%90%86%e5%88%86%e6%9e%90">原理分析</a>
+    </div>
+    <ul id="toc-原理分析">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#eventrequest%e6%9e%84%e6%88%90">Event/Request构成</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-接口分析" aria-label="展开「接口分析」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e6%8e%a5%e5%8f%a3%e5%88%86%e6%9e%90">接口分析</a>
+    </div>
+    <ul id="toc-接口分析">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%88%9d%e5%a7%8b%e5%8c%96">初始化</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#event-callback%e7%9a%84%e5%a4%84%e7%90%86">event callback的处理</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%91%e9%80%81event">发送event</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-event处理流程" aria-label="展开「Event处理流程」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#event%e5%a4%84%e7%90%86%e6%b5%81%e7%a8%8b">Event处理流程</a>
+    </div>
+    <ul id="toc-event处理流程">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#event-fifo">Event FIFO</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#callback%e9%93%be%e8%a1%a8">Callback链表</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%b5%81%e7%a8%8b%e5%88%86%e6%9e%90">流程分析</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%90%8c%e6%ad%a5event%e6%b5%81%e7%a8%8b">同步event流程</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2021-02-14</span>
+      <a href="/zephyr/zephyr%E7%BD%91%E7%BB%9C%E7%AE%A1%E7%90%86%E6%A8%A1%E5%9D%97%E5%88%86%E6%9E%90-%E6%B3%A8%E5%86%8C%E8%AF%B7%E6%B1%82%E6%9C%BA%E5%88%B6/">Zephyr网络管理模块分析-注册请求机制</a>
+    </li>
+    <li>
+      <span class="date">2020-12-25</span>
+      <a href="/zephyr/zephyr-video%E9%A9%B1%E5%8A%A8%E4%B9%8B%E9%A9%B1%E5%8A%A8%E6%B7%BB%E5%8A%A0/">Zephyr Video驱动之驱动添加</a>
+    </li>
+    <li>
+      <span class="date">2020-12-17</span>
+      <a href="/zephyr/zephyr-video%E9%A9%B1%E5%8A%A8%E4%B9%8B%E5%AE%9E%E7%8E%B0%E5%88%86%E6%9E%90/">Zephyr Video驱动之实现分析</a>
+    </li>
+    <li>
+      <span class="date">2020-12-16</span>
+      <a href="/zephyr/zephyr-video%E9%A9%B1%E5%8A%A8%E4%B9%8B%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E/">Zephyr Video驱动之使用说明</a>
+    </li>
+    <li>
+      <span class="date">2020-12-15</span>
+      <a href="/zephyr/zephyr-video%E9%A9%B1%E5%8A%A8%E4%B9%8B%E9%A9%B1%E5%8A%A8%E6%A8%A1%E5%9E%8B/">Zephyr Video驱动之驱动模型</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

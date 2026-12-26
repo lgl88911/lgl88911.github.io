@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Openocd on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/openocd/</link>
+    <description>Recent content in Openocd on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Wed, 02 Jun 2021 22:45:03 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/openocd/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>使用JTAG调试Zephyr ESP32</title>
+      <link>https://lgl88911.github.io/zephyr/%E4%BD%BF%E7%94%A8jtag%E8%B0%83%E8%AF%95zephyr-esp32/</link>
+      <pubDate>Wed, 02 Jun 2021 22:45:03 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/%E4%BD%BF%E7%94%A8jtag%E8%B0%83%E8%AF%95zephyr-esp32/</guid>
+      <description>&lt;p&gt;本文说明如何使用JTAG调试Zephyr ESP32.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>使用openocd连接esp8266</title>
+      <link>https://lgl88911.github.io/embedded/%E4%BD%BF%E7%94%A8openocd%E8%BF%9E%E6%8E%A5esp8266/</link>
+      <pubDate>Sun, 01 Jul 2018 11:38:24 +0800</pubDate>
+      <guid>https://lgl88911.github.io/embedded/%E4%BD%BF%E7%94%A8openocd%E8%BF%9E%E6%8E%A5esp8266/</guid>
+      <description>&lt;p&gt;本文基于ubuntu18.04进行操,作说明如何通过Jtag adpter oocdlink连接esp8266，并通过openocd进行调试。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

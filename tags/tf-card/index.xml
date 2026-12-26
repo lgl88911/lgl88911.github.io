@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Tf Card on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/tf-card/</link>
+    <description>Recent content in Tf Card on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sat, 31 Aug 2019 22:20:13 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/tf-card/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr使用TF卡</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E4%BD%BF%E7%94%A8tf%E5%8D%A1/</link>
+      <pubDate>Sat, 31 Aug 2019 22:20:13 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E4%BD%BF%E7%94%A8tf%E5%8D%A1/</guid>
+      <description>&lt;p&gt;本文说明如何在zephyr下使用TF卡.&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

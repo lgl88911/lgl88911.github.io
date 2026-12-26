@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Queue on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/queue/</link>
+    <description>Recent content in Queue on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Mon, 06 Apr 2020 16:42:05 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/queue/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr内核对象-数据传递之FIFO/LIFO</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E6%95%B0%E6%8D%AE%E4%BC%A0%E9%80%92%E4%B9%8Bfifo-lifo/</link>
+      <pubDate>Mon, 06 Apr 2020 16:42:05 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E6%95%B0%E6%8D%AE%E4%BC%A0%E9%80%92%E4%B9%8Bfifo-lifo/</guid>
+      <description>&lt;p&gt;本文简要说明Zephyr FIFO/LIFO的使用和实现。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

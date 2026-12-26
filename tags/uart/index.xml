@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Uart on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/uart/</link>
+    <description>Recent content in Uart on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sat, 21 Apr 2018 22:39:44 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/uart/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr Uart console</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-uart-console/</link>
+      <pubDate>Sat, 21 Apr 2018 22:39:44 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-uart-console/</guid>
+      <description>&lt;p&gt;本文说明如何使用uart console，并分析uart console的工作原理。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

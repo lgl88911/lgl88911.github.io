@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Iot on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/iot/</link>
+    <description>Recent content in Iot on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Tue, 10 Apr 2018 21:11:56 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/iot/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>zephyr驱动模型</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E9%A9%B1%E5%8A%A8%E6%A8%A1%E5%9E%8B/</link>
+      <pubDate>Tue, 10 Apr 2018 21:11:56 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E9%A9%B1%E5%8A%A8%E6%A8%A1%E5%9E%8B/</guid>
+      <description>&lt;p&gt;本文介绍zephyr驱动模型,分析zephyr驱动架构，原理和使用方法。本文只分析了无user mode和无电源管理情况下Zephyr的驱动模型。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

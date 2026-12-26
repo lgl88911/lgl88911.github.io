@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Module on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/module/</link>
+    <description>Recent content in Module on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sat, 18 Feb 2023 08:55:55 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/module/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr外部模块功能简介</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%A4%96%E9%83%A8%E6%A8%A1%E5%9D%97%E5%8A%9F%E8%83%BD%E7%AE%80%E4%BB%8B/</link>
+      <pubDate>Sat, 18 Feb 2023 08:55:55 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%A4%96%E9%83%A8%E6%A8%A1%E5%9D%97%E5%8A%9F%E8%83%BD%E7%AE%80%E4%BB%8B/</guid>
+      <description>&lt;p&gt;本文介绍Zephyr通过外部模块导入的各种功能。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

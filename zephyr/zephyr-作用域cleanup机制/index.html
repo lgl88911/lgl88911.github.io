@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr 作用域 Cleanup 机制 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="解析 Zephyr 基于作用域的自动清理机制，实现类似 C&#43;&#43; RAII 或 Go defer 的资源自动回收功能">
+<meta name="keywords" content="Zephyr">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr 作用域 Cleanup 机制">
+  <meta name="twitter:description" content="解析 Zephyr 基于作用域的自动清理机制，实现类似 C&#43;&#43; RAII 或 Go defer 的资源自动回收功能">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr-%E4%BD%9C%E7%94%A8%E5%9F%9Fcleanup%E6%9C%BA%E5%88%B6/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr 作用域 Cleanup 机制">
+  <meta property="og:description" content="解析 Zephyr 基于作用域的自动清理机制，实现类似 C&#43;&#43; RAII 或 Go defer 的资源自动回收功能">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2026-05-14T11:10:01+08:00">
+    <meta property="article:modified_time" content="2026-05-14T11:10:01+08:00">
+    <meta property="article:tag" content="Zephyr">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr-%E4%BD%9C%E7%94%A8%E5%9F%9Fcleanup%E6%9C%BA%E5%88%B6/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2026-05-14T03:10:01" data-pagefind-meta="date:2026-05-14"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr-%E4%BD%9C%E7%94%A8%E5%9F%9Fcleanup%E6%9C%BA%E5%88%B6/">
+              Zephyr 作用域 Cleanup 机制
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2026-05-14T11:10:01&#43;08:00">
+                  2026-05-14
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：7 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/zephyr/">Zephyr</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>在 C 语言编程中，资源管理（如内存分配、互斥锁获取、信号量获取等）通常需要开发者手动处理。如果函数中有多个退出点，很容易漏写资源释放动作，从而导致内存泄漏或死锁。</p>
+<p>为了解决这个问题，Zephyr 引入了 <strong>作用域清理（Scope-based Cleanup）</strong> 机制。该机制利用 GCC/Clang 编译器的特性，实现类似 C++ RAII（Resource Acquisition Is Initialization）或 Go 语言 <code>defer</code> 的功能：当变量离开其作用域（如函数返回、代码块结束）时，系统会自动调用预定义的清理函数。</p>
+<h2 id="使用">
+  使用
+  <a class="heading-link" href="#%e4%bd%bf%e7%94%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="宏">
+  宏
+  <a class="heading-link" href="#%e5%ae%8f">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Zephyr 使用宏对 cleanup 底层属性封装成了更加易用、可读性更好的 API。API 定义在 <code>zephyr/include/zephyr/cleanup.h</code> 中。</p>
+<h4 id="定义宏">
+  定义宏
+  <a class="heading-link" href="#%e5%ae%9a%e4%b9%89%e5%ae%8f">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<ul>
+<li><code>SCOPE_VAR_DEFINE(_name, _type, _exit_fn, _init_fn, ...)</code>: 定义一个新的作用域变量类型。</li>
+<li><code>SCOPE_GUARD_DEFINE(_name, _type, _lock, _unlock)</code>: 定义一个作用域保护（常用于锁）。</li>
+<li><code>SCOPE_DEFER_DEFINE(_func, ...)</code>: 定义一个延迟清理操作。</li>
+</ul>
+<h4 id="操作宏">
+  操作宏
+  <a class="heading-link" href="#%e6%93%8d%e4%bd%9c%e5%ae%8f">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<ul>
+<li><code>scope_var(_name, _var)(init_args)</code>: 声明变量并调用初始化函数。</li>
+<li><code>scope_var_init(_name, _var, _init_expr)</code>: 声明变量并使用直接表达式初始化（绕过 init 函数）。</li>
+<li><code>scope_guard(_name)(obj)</code>: 使用保护（如加锁）。</li>
+<li><code>scope_defer(_name)(args)</code>: 注册延迟执行的任务。</li>
+</ul>
+<h3 id="示例">
+  示例
+  <a class="heading-link" href="#%e7%a4%ba%e4%be%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>要使用作用域清理功能，需启用 <code>CONFIG_SCOPE_CLEANUP_HELPERS=y</code>。</p>
+<h4 id="自定义变量的自动初始化和清除">
+  自定义变量的自动初始化和清除
+  <a class="heading-link" href="#%e8%87%aa%e5%ae%9a%e4%b9%89%e5%8f%98%e9%87%8f%e7%9a%84%e8%87%aa%e5%8a%a8%e5%88%9d%e5%a7%8b%e5%8c%96%e5%92%8c%e6%b8%85%e9%99%a4">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="k">static</span> <span class="kr">inline</span> <span class="k">struct</span> <span class="n">flash_area</span> <span class="o">*</span><span class="nf">flash_area_init</span><span class="p">(</span><span class="kt">int</span> <span class="n">area_id</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">struct</span> <span class="n">flash_area</span> <span class="o">*</span><span class="n">fa</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="nf">flash_area_open</span><span class="p">(</span><span class="n">area_id</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">fa</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span> <span class="nb">NULL</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="n">fa</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="kr">inline</span> <span class="kt">void</span> <span class="nf">flash_area_exit</span><span class="p">(</span><span class="k">struct</span> <span class="n">flash_area</span> <span class="o">*</span><span class="n">fa</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="n">fa</span> <span class="o">!=</span> <span class="nb">NULL</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="nf">flash_area_close</span><span class="p">(</span><span class="n">fa</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">// 定义自动清除变量类型flash_area
+</span></span></span><span class="line"><span class="cl"><span class="nf">SCOPE_VAR_DEFINE</span><span class="p">(</span><span class="n">flash_area</span><span class="p">,</span> <span class="k">struct</span> <span class="n">flash_area</span> <span class="o">*</span><span class="p">,</span> <span class="nf">flash_area_exit</span><span class="p">(</span><span class="n">_T</span><span class="p">),</span>
+</span></span><span class="line"><span class="cl">                 <span class="nf">flash_area_init</span><span class="p">(</span><span class="n">area_id</span><span class="p">),</span> <span class="kt">int</span> <span class="n">area_id</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="kt">int</span> <span class="nf">some_function</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">// 声明变量fa，自动调用flash_area_init初始化
+</span></span></span><span class="line"><span class="cl">    <span class="nf">scope_var</span><span class="p">(</span><span class="n">flash_area</span><span class="p">,</span> <span class="n">fa</span><span class="p">)(</span><span class="nf">PARTITION_ID</span><span class="p">(</span><span class="n">storage_partition</span><span class="p">));</span>
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="n">fa</span> <span class="o">==</span> <span class="nb">NULL</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span> <span class="o">-</span><span class="n">EINVAL</span><span class="p">;</span>  <span class="c1">// 退出自动调用flash_area_exit(fa)
+</span></span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="nf">printk</span><span class="p">(</span><span class="s">&#34;Has driver: %d</span><span class="se">\n</span><span class="s">&#34;</span><span class="p">,</span> <span class="nf">flash_area_has_driver</span><span class="p">(</span><span class="n">fa</span><span class="p">));</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">// 退出自动调用flash_area_exit(fa)
+</span></span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><h4 id="互斥锁自动释放guard">
+  互斥锁自动释放（Guard）
+  <a class="heading-link" href="#%e4%ba%92%e6%96%a5%e9%94%81%e8%87%aa%e5%8a%a8%e9%87%8a%e6%94%beguard">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>这是最常见的用法，能有效防止因提前 <code>return</code> 导致的死锁。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;zephyr/cleanup/kernel.h&gt; // 该文件中会使用针对k_mutex使用SCOPE_GUARD_DEFINE</span><span class="cp">
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kt">void</span> <span class="nf">critical_function</span><span class="p">(</span><span class="k">struct</span> <span class="n">k_mutex</span> <span class="o">*</span><span class="n">mutex</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">// 加锁mutex，函数任何出口会自动解锁
+</span></span></span><span class="line"><span class="cl">    <span class="nf">scope_guard</span><span class="p">(</span><span class="n">k_mutex</span><span class="p">)(</span><span class="n">mutex</span><span class="p">);</span> 
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="n">error_occurred</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span><span class="p">;</span> <span class="c1">// 自动释放互斥锁mutex
+</span></span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">// 自动释放互斥锁mutex
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><h4 id="动态内存自动回收-defer">
+  动态内存自动回收 (Defer)
+  <a class="heading-link" href="#%e5%8a%a8%e6%80%81%e5%86%85%e5%ad%98%e8%87%aa%e5%8a%a8%e5%9b%9e%e6%94%b6-defer">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;zephyr/cleanup/kernel.h&gt;  </span><span class="cp">
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kt">void</span> <span class="nf">process_data</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">void</span> <span class="o">*</span><span class="n">ptr</span> <span class="o">=</span> <span class="nf">k_malloc</span><span class="p">(</span><span class="mi">128</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="n">ptr</span><span class="p">)</span> <span class="k">return</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">// 对ptr注册延迟释放
+</span></span></span><span class="line"><span class="cl">    <span class="nf">scope_defer</span><span class="p">(</span><span class="n">k_free</span><span class="p">)(</span><span class="n">ptr</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="nf">work_failed</span><span class="p">(</span><span class="n">ptr</span><span class="p">))</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span><span class="p">;</span> <span class="c1">// 自动调用 k_free(ptr)
+</span></span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">// 自动调用 k_free(ptr)
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><h4 id="带多参数的延迟调用">
+  带多参数的延迟调用
+  <a class="heading-link" href="#%e5%b8%a6%e5%a4%9a%e5%8f%82%e6%95%b0%e7%9a%84%e5%bb%b6%e8%bf%9f%e8%b0%83%e7%94%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>当清理函数需要多个参数时（如从特定堆中释放内存）：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="nf">SCOPE_DEFER_DEFINE</span><span class="p">(</span><span class="n">k_heap_free</span><span class="p">,</span> <span class="k">struct</span> <span class="n">k_heap</span> <span class="o">*</span><span class="p">,</span> <span class="kt">void</span> <span class="o">*</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kt">void</span> <span class="nf">task</span><span class="p">(</span><span class="k">struct</span> <span class="n">k_heap</span> <span class="o">*</span><span class="n">my_heap</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">void</span> <span class="o">*</span><span class="n">p</span> <span class="o">=</span> <span class="nf">k_heap_alloc</span><span class="p">(</span><span class="n">my_heap</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="n">K_NO_WAIT</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="n">p</span><span class="p">)</span> <span class="k">return</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="nf">scope_defer</span><span class="p">(</span><span class="n">k_heap_free</span><span class="p">)(</span><span class="n">my_heap</span><span class="p">,</span> <span class="n">p</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    
+</span></span><span class="line"><span class="cl">    <span class="c1">// 自动调用 k_heap_free(my_heap, p)
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span> 
+</span></span></code></pre></div><h2 id="原理">
+  原理
+  <a class="heading-link" href="#%e5%8e%9f%e7%90%86">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="背景知识">
+  背景知识
+  <a class="heading-link" href="#%e8%83%8c%e6%99%af%e7%9f%a5%e8%af%86">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>GCC 和 Clang 编译器提供的一个特殊属性：<code>__attribute__((cleanup(cleanup_function)))</code>。通过 <code>cleanup</code> 属性告诉编译器：“在变量被销毁之前，调用指定的清理函数 <code>cleanup_function</code>。”</p>
+<p>当为一个局部变量指定了清理属性时，编译器会在该变量生命周期结束的所有出口（包括函数末尾、<code>return</code> 语句、<code>break</code>、<code>continue</code>、<code>goto</code> 跳出代码块时）自动插入调用代码。</p>
+<p><strong>示例代码：</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="kt">void</span> <span class="nf">my_cleanup_func</span><span class="p">(</span><span class="kt">int</span> <span class="o">*</span><span class="n">p</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nf">printf</span><span class="p">(</span><span class="s">&#34;Cleaning up variable with value: %d</span><span class="se">\n</span><span class="s">&#34;</span><span class="p">,</span> <span class="o">*</span><span class="n">p</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kt">void</span> <span class="nf">test_cleanup</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">// 告诉编译器：当 x 离开作用域时，自动调用 my_cleanup_func(&amp;x)
+</span></span></span><span class="line"><span class="cl">    <span class="kt">int</span> <span class="nf">__attribute__</span><span class="p">((</span><span class="nf">cleanup</span><span class="p">(</span><span class="n">my_cleanup_func</span><span class="p">)))</span> <span class="n">x</span> <span class="o">=</span> <span class="mi">42</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    
+</span></span><span class="line"><span class="cl">    <span class="nf">printf</span><span class="p">(</span><span class="s">&#34;Inside scope</span><span class="se">\n</span><span class="s">&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="n">some_condition</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span><span class="p">;</span> <span class="c1">// 这里编译器会自动插入 my_cleanup_func(&amp;x)
+</span></span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span> <span class="c1">// 函数正常结束也会自动插入调用
+</span></span></span></code></pre></div><p><strong>关键点：</strong></p>
+<ul>
+<li><strong>传递指针</strong>：编译器传递给清理函数的参数始终是该变量的<strong>地址</strong>（指针）。</li>
+<li><strong>LIFO 执行顺序</strong>：如果一个作用域内有多个带清理属性的变量，它们的清理函数会按照<strong>后进先出</strong>的顺序执行，以确保资源依赖的正确释放。</li>
+</ul>
+<h3 id="zephyr实现解析">
+  Zephyr实现解析
+  <a class="heading-link" href="#zephyr%e5%ae%9e%e7%8e%b0%e8%a7%a3%e6%9e%90">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Zephyr 的宏设计非常巧妙，它解决了编译器 <code>cleanup</code> 属性的一些原始限制，将动作和变量进行绑定，实现各种形式的自动清理功能。</p>
+<h4 id="自定义变量类型">
+  自定义变量类型
+  <a class="heading-link" href="#%e8%87%aa%e5%ae%9a%e4%b9%89%e5%8f%98%e9%87%8f%e7%b1%bb%e5%9e%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>在 <code>include/zephyr/cleanup.h</code> 中，所有的基础都是 <code>SCOPE_VAR_DEFINE</code>：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#define SCOPE_VAR_DEFINE(_name, _type, _exit_fn, _init_fn, ...) \
+</span></span></span><span class="line"><span class="cl"><span class="cp">	static inline void cleanup_##_name##_exit(_type *p) \
+</span></span></span><span class="line"><span class="cl"><span class="cp">	{ \
+</span></span></span><span class="line"><span class="cl"><span class="cp">		_type _T = *p; \
+</span></span></span><span class="line"><span class="cl"><span class="cp">		_exit_fn; \
+</span></span></span><span class="line"><span class="cl"><span class="cp">	} \
+</span></span></span><span class="line"><span class="cl"><span class="cp">	static inline _type cleanup_##_name##_init(__VA_ARGS__) \
+</span></span></span><span class="line"><span class="cl"><span class="cp">	{ \
+</span></span></span><span class="line"><span class="cl"><span class="cp">		_type t = _init_fn; \
+</span></span></span><span class="line"><span class="cl"><span class="cp">		return t; \
+</span></span></span><span class="line"><span class="cl"><span class="cp">	} \
+</span></span></span><span class="line"><span class="cl"><span class="cp">	typedef _type cleanup_##_name##_t
+</span></span></span></code></pre></div><ul>
+<li>生成了一个辅助退出函数 <code>_exit</code>，该函数解引用指针并调用用户定义的 <code>_exit_fn</code>。</li>
+<li>定义了一个初始化函数 <code>_init</code> 和一个类型别名。</li>
+</ul>
+<p><strong><code>_T</code></strong>：用户在写 <code>_exit_fn</code> 时，将 <code>_T</code> 作为参数传入，通过宏也就把变量 p 传入到 <code>_exit_fn</code> 中。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="nf">SCOPE_VAR_DEFINE</span><span class="p">(</span><span class="n">flash_area</span><span class="p">,</span> <span class="k">struct</span> <span class="n">flash_area</span> <span class="o">*</span><span class="p">,</span> <span class="nf">flash_area_exit</span><span class="p">(</span><span class="n">_T</span><span class="p">),</span>
+</span></span><span class="line"><span class="cl">                 <span class="nf">flash_area_init</span><span class="p">(</span><span class="n">area_id</span><span class="p">),</span> <span class="kt">int</span> <span class="n">area_id</span><span class="p">);</span>
+</span></span></code></pre></div><p>当调用 <code>scope_var(flash_area, fa)(PARTITION_ID(storage_partition))</code> 时，宏展开为：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="kt">cleanup_flash_area_t</span> <span class="n">fa</span> <span class="nf">__attribute__</span><span class="p">((</span><span class="nf">cleanup</span><span class="p">(</span><span class="n">cleanup_flash_area_exit</span><span class="p">)))</span> <span class="o">=</span> <span class="nf">cleanup_flash_area_init</span><span class="p">(</span><span class="nf">PARTITION_ID</span><span class="p">(</span><span class="n">storage_partition</span><span class="p">));</span>
+</span></span></code></pre></div><p>这完成了变量声明、编译器属性绑定和初始化的三位一体，后续 <code>fa</code> 退出作用域时就会去调用 <code>cleanup_flash_area_exit</code> 函数。</p>
+<h3 id="guard">
+  Guard
+  <a class="heading-link" href="#guard">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p><code>SCOPE_GUARD_DEFINE</code> 利用 <code>SCOPE_VAR_DEFINE</code> 实现 Guard 的原子化获取，生成初始化函数进行 lock，退出函数进行 unlock。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#define SCOPE_GUARD_DEFINE(_name, _type, _lock, _unlock)                                           \
+</span></span></span><span class="line"><span class="cl"><span class="cp">	SCOPE_VAR_DEFINE(                                                                          \
+</span></span></span><span class="line"><span class="cl"><span class="cp">		guard_##_name, _type, if (_T != NULL) { _unlock; }, ({                             \
+</span></span></span><span class="line"><span class="cl"><span class="cp">			_lock;                                                                     \
+</span></span></span><span class="line"><span class="cl"><span class="cp">			_T;                                                                        \
+</span></span></span><span class="line"><span class="cl"><span class="cp">		}),                                                                                \
+</span></span></span><span class="line"><span class="cl"><span class="cp">		_type _T)
+</span></span></span></code></pre></div><p>展开宏</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl">	<span class="k">static</span> <span class="kr">inline</span> <span class="kt">void</span> <span class="n">cleanup_</span><span class="err">##</span><span class="n">guard_</span><span class="err">##</span><span class="n">_name</span><span class="err">##</span><span class="nf">_exit</span><span class="p">(</span><span class="n">_type</span> <span class="o">*</span><span class="n">p</span><span class="p">)</span> \
+</span></span><span class="line"><span class="cl">	<span class="p">{</span> \
+</span></span><span class="line"><span class="cl">		<span class="n">_type</span> <span class="n">_T</span> <span class="o">=</span> <span class="o">*</span><span class="n">p</span><span class="p">;</span> \
+</span></span><span class="line"><span class="cl">		<span class="k">if</span> <span class="p">(</span><span class="n">_T</span> <span class="o">!=</span> <span class="nb">NULL</span><span class="p">)</span> <span class="p">{</span> <span class="n">_unlock</span><span class="p">;</span> <span class="p">};</span> <span class="err">\</span>     <span class="c1">//这里解锁
+</span></span></span><span class="line"><span class="cl">	<span class="p">}</span> \
+</span></span><span class="line"><span class="cl">	<span class="k">static</span> <span class="kr">inline</span> <span class="n">_type</span> <span class="n">cleanup_</span><span class="err">##</span><span class="n">guard_</span><span class="err">##</span><span class="n">_name</span><span class="err">##</span><span class="nf">_init</span><span class="p">(</span><span class="n">__VA_ARGS__</span><span class="p">)</span> \
+</span></span><span class="line"><span class="cl">	<span class="p">{</span> \
+</span></span><span class="line"><span class="cl">		<span class="n">_type</span> <span class="n">t</span> <span class="o">=</span> <span class="p">({</span><span class="n">_lock</span><span class="p">;</span> <span class="n">_T</span><span class="p">;});</span> <span class="err">\</span> <span class="c1">//这里上锁
+</span></span></span><span class="line"><span class="cl">		<span class="k">return</span> <span class="n">t</span><span class="p">;</span> \
+</span></span><span class="line"><span class="cl">	<span class="p">}</span> \
+</span></span><span class="line"><span class="cl">	<span class="k">typedef</span> <span class="n">_type</span> <span class="n">cleanup_</span><span class="err">##</span><span class="n">guard_</span><span class="err">##</span><span class="n">_name</span><span class="err">##</span><span class="n">_t</span>
+</span></span></code></pre></div><p><code>scope_guard</code> 同样利用<code>scope_var</code>实现：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#define scope_guard(_name) scope_var(guard_##_name, Z_UNIQUE_ID(guard))
+</span></span></span></code></pre></div><p><code>scope_guard(k_mutex)(mutex); </code>展开后</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="kt">cleanup_flash_area_t</span> <span class="n">mutex</span> <span class="nf">__attribute__</span><span class="p">((</span><span class="nf">cleanup</span><span class="p">(</span><span class="n">cleanup_guard_k_mutex_exit</span><span class="p">)))</span> <span class="o">=</span> <span class="nf">cleanup_guard_k_mutex_init</span><span class="p">(</span><span class="nf">Z_UNIQUE_ID</span><span class="p">(</span><span class="n">guard</span><span class="p">));</span>
+</span></span></code></pre></div><p>也就是会通过 <code>cleanup_guard_k_mutex_init</code> 去执行 lock，退出时通过 <code>cleanup_guard_k_mutex_exit</code> 去执行 unlock。这里的 lock 和 unlock 是在 <code>zephyr/include/zephyr/cleanup/kernel.h</code> 中用 <code>SCOPE_GUARD_DEFINE</code> 进行定义</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="nf">SCOPE_GUARD_DEFINE</span><span class="p">(</span><span class="n">k_mutex</span><span class="p">,</span> <span class="k">struct</span> <span class="n">k_mutex</span> <span class="o">*</span><span class="p">,</span> <span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="nf">k_mutex_lock</span><span class="p">(</span><span class="n">_T</span><span class="p">,</span> <span class="n">K_FOREVER</span><span class="p">),</span>
+</span></span><span class="line"><span class="cl">		   <span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="nf">k_mutex_unlock</span><span class="p">(</span><span class="n">_T</span><span class="p">));</span>
+</span></span></code></pre></div><p>信号量的 guard 也定义在其中</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="nf">SCOPE_GUARD_DEFINE</span><span class="p">(</span><span class="n">k_sem</span><span class="p">,</span> <span class="k">struct</span> <span class="n">k_sem</span> <span class="o">*</span><span class="p">,</span> <span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="nf">k_sem_take</span><span class="p">(</span><span class="n">_T</span><span class="p">,</span> <span class="n">K_FOREVER</span><span class="p">),</span> <span class="nf">k_sem_give</span><span class="p">(</span><span class="n">_T</span><span class="p">));</span>
+</span></span></code></pre></div><h4 id="defer-释放">
+  Defer 释放
+  <a class="heading-link" href="#defer-%e9%87%8a%e6%94%be">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p><code>SCOPE_DEFER_DEFINE</code> 宏用于定义一个 Defer 的清理辅助程序。当一个变量离开其作用域时会自动执行一个指定的清理函数。与 <code>SCOPE_GUARD_DEFINE</code> 不同，<code>SCOPE_DEFER_DEFINE</code> 仅仅是注册一个在作用域结束时要调用的函数，并不会做初始化动作。</p>
+<p>定义如下：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#define SCOPE_DEFER_DEFINE(_func, ...)                                                             \
+</span></span></span><span class="line"><span class="cl"><span class="cp">	COND_CODE_0(NUM_VA_ARGS(__VA_ARGS__),                                                      \
+</span></span></span><span class="line"><span class="cl"><span class="cp">		    (Z_SCOPE_DEFER_DEFINE_VOID(_func)),                                            \
+</span></span></span><span class="line"><span class="cl"><span class="cp">		    (Z_SCOPE_DEFER_DEFINE_N(_func, __VA_ARGS__)))
+</span></span></span></code></pre></div><p>这个宏根据是否提供了参数来选择两种不同的实现：</p>
+<p><strong>无参数情况 (<code>Z_SCOPE_DEFER_DEFINE_VOID</code>)</strong>: 如果 <code>SCOPE_DEFER_DEFINE</code> 只传入了函数名，没有参数类型，<code>NUM_VA_ARGS(__VA_ARGS__)</code> 会返回 0。<code>COND_CODE_0</code> 会选择 <code>Z_SCOPE_DEFER_DEFINE_VOID(_func)</code>。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#define Z_SCOPE_DEFER_DEFINE_VOID(_func)                                                           \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    SCOPE_VAR_DEFINE(defer_##_func, void *, (void)_T; (void)_func(), NULL, void)
+</span></span></span></code></pre></div><p>它最终展开为 <code>SCOPE_VAR_DEFINE</code>，定义了一个名为 <code>defer_&lt;func&gt;</code> 的清理辅助程序。</p>
+<ul>
+<li><code>_type</code> 是 <code>void *</code>。</li>
+<li>退出函数 <code>_exit_fn</code> 是 <code>(void)_T; (void)_func()</code>，这里 <code>_T</code> 是要被清理的变量，但由于是 <code>void*</code> 且初始化为 <code>NULL</code>，所以实际上只是调用了无参数的 <code>_func()</code>。</li>
+<li>初始化函数 <code>_init_fn</code> 是 <code>NULL</code>。</li>
+<li>初始化参数是 <code>void</code>。</li>
+</ul>
+<p><strong>有参数情况 (<code>Z_SCOPE_DEFER_DEFINE_N</code>)</strong>: 如果 <code>SCOPE_DEFER_DEFINE</code> 传入了参数类型，<code>NUM_VA_ARGS(__VA_ARGS__)</code> 会返回一个非零值。<code>COND_CODE_0</code> 会选择 <code>Z_SCOPE_DEFER_DEFINE_N(_func, __VA_ARGS__)</code>。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#define Z_SCOPE_DEFER_DEFINE_N(_func, ...)                                                         \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    struct defer_##_func##_ctx {                                                               \
+</span></span></span><span class="line"><span class="cl"><span class="cp">        FOR_EACH_IDX(Z_DEFER_CTX_ARG, (), __VA_ARGS__)                                     \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    };                                                                                         \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    SCOPE_VAR_DEFINE(defer_##_func, struct defer_##_func##_ctx,                                \
+</span></span></span><span class="line"><span class="cl"><span class="cp">                (void)_func(FOR_EACH_IDX(Z_DEFER_EXIT_ARG, (Z_COMMA), __VA_ARGS__)),          \
+</span></span></span><span class="line"><span class="cl"><span class="cp">                {FOR_EACH_IDX(Z_DEFER_INIT_ARG, (Z_COMMA), __VA_ARGS__)},                     \
+</span></span></span><span class="line"><span class="cl"><span class="cp">                FOR_EACH_IDX(Z_DEFER_FUNC_ARG, (Z_COMMA), __VA_ARGS__))
+</span></span></span></code></pre></div><p>这个宏会创建一个上下文结构体 <code>defer_&lt;func&gt;_ctx</code> 来保存传递给清理函数的参数。然后它同样使用 <code>SCOPE_VAR_DEFINE</code> 来定义清理辅助程序。</p>
+<ul>
+<li>创建一个名为 <code>defer_&lt;func&gt;_ctx</code> 的结构体，其成员是 <code>_func</code> 函数所需要的参数。</li>
+<li>退出函数 <code>_exit_fn</code> 会从结构体中取出参数并调用 <code>_func</code>。</li>
+<li>初始化函数 <code>_init_fn</code> 会将传入的参数填充到结构体中。</li>
+</ul>
+<p>例如</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="nf">SCOPE_DEFER_DEFINE</span><span class="p">(</span><span class="n">k_free</span><span class="p">,</span> <span class="kt">void</span> <span class="o">*</span><span class="p">);</span>
+</span></span></code></pre></div><p>展开后就如下</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="c1">// 1. 上下文结构体，用于保存传递给 k_free 的参数
+</span></span></span><span class="line"><span class="cl"><span class="k">struct</span> <span class="n">defer_k_free_ctx</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">void</span> <span class="o">*</span> <span class="n">arg0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">};</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">// 2. 清理函数，在作用域结束时被调用
+</span></span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="kr">inline</span> <span class="kt">void</span> <span class="n">__maybe_unused</span> <span class="nf">cleanup_defer_k_free_exit</span><span class="p">(</span><span class="k">struct</span> <span class="n">defer_k_free_ctx</span> <span class="o">*</span><span class="n">p</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">struct</span> <span class="n">defer_k_free_ctx</span> <span class="n">_T</span> <span class="o">=</span> <span class="o">*</span><span class="n">p</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="nf">k_free</span><span class="p">(</span><span class="n">_T</span><span class="p">.</span><span class="n">arg0</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">// 3. 初始化函数，在声明 defer 变量时被调用
+</span></span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="kr">inline</span> <span class="k">struct</span> <span class="n">defer_k_free_ctx</span> <span class="n">__maybe_unused</span> <span class="nf">cleanup_defer_k_free_init</span><span class="p">(</span><span class="kt">void</span> <span class="o">*</span> <span class="n">arg0</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">struct</span> <span class="n">defer_k_free_ctx</span> <span class="n">t</span> <span class="o">=</span> <span class="p">{</span> <span class="p">.</span><span class="n">arg0</span> <span class="o">=</span> <span class="n">arg0</span> <span class="p">};</span>
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="n">t</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">// 4. 为上下文结构体创建一个类型别名
+</span></span></span><span class="line"><span class="cl"><span class="k">typedef</span> <span class="k">struct</span> <span class="n">defer_k_free_ctx</span> <span class="kt">cleanup_defer_k_free_t</span><span class="p">;</span>
+</span></span></code></pre></div><p>对应的 <code>scope_defer</code> 利用scope_var实现。</p>
+<p><code>scope_defer</code> 宏的作用是声明一个变量，这个变量利用了 <code>SCOPE_DEFER_DEFINE</code> 所定义的清理辅助程序。当这个变量离开作用域时，之前注册的清理函数就会被自动调用。</p>
+<p><code>scope_defer</code> 的定义很可能类似于这样（这在 <code>v3.4</code> 之后的 Zephyr 版本中可以找到）：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#define scope_defer(_name) scope_var(defer_##_name, Z_UNIQUE_ID(defer))
+</span></span></span></code></pre></div><p><code>scope_defer(k_free)(ptr)</code>展开后</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="kt">cleanup_defer_k_free_t</span> <span class="n">Z_UNIQUE_ID_defer0</span> <span class="nf">__attribute__</span><span class="p">((</span><span class="nf">__cleanup__</span><span class="p">(</span><span class="n">cleanup_defer_k_free_exit</span><span class="p">)))</span> <span class="o">=</span> <span class="nf">cleanup_defer_k_free_init</span><span class="p">(</span><span class="n">ptr</span><span class="p">);</span>
+</span></span></code></pre></div><p>也就是会通过 <code>cleanup_defer_k_free_init</code> 去执行初始化，退出时通过 <code>cleanup_defer_k_free_exit</code> 去执行 free。二者都是在 <code>zephyr/include/zephyr/cleanup/kernel.h</code> 中用 <code>SCOPE_DEFER_DEFINE</code> 进行定义（前文已经有给出定义原型）</p>
+<h2 id="总结">
+  总结
+  <a class="heading-link" href="#%e6%80%bb%e7%bb%93">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>Zephyr 的 Scope-based Cleanup 即用编译器特性实现的一种编程模式，具有以下优势：</p>
+<ul>
+<li><strong>安全性</strong>：强制 LIFO 清理，消除绝大部分资源泄漏和死锁隐患。</li>
+<li><strong>整洁性</strong>：不再需要满屏的 <code>goto cleanup</code>。</li>
+<li><strong>零开销</strong>：完全基于编译器的静态代码插入，几乎没有运行时开销。</li>
+</ul>
+<p>也有如下限制和风险：</p>
+<ul>
+<li><strong>工具链锁定</strong>：使用 GCC/Clang 非标准属性，移植性受限。</li>
+<li><strong>双重释放风险</strong>：如果手写代码释放，可能和自动释放重叠，需要特别注意。</li>
+<li><strong>释放顺序限定</strong>：Cleanup 释放顺序是 LIFO，如果需要按其他顺序释放，需要手动管理。</li>
+<li><strong>子系统和内核不适用</strong>：这一点是官方明确的，但给的原因并没有说服性，我能想到的是子系统/内核和应用用不同的工具链才会有这种因果关系。
+<blockquote>
+<p>The cleanup mechanism is implemented using the __cleanup attribute. If the toolchain doesn’t support this attribute, the API is not available. For this reason this API is intended solely for user applications and not for the kernel itself or other subsystems.</p>
+</blockquote>
+</li>
+</ul>
+<h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://docs.zephyrproject.org/latest/kernel/cleanup.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/kernel/cleanup.html</a></p>
+
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-使用" aria-label="展开「使用」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e4%bd%bf%e7%94%a8">使用</a>
+    </div>
+    <ul id="toc-使用">
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-宏" aria-label="展开「宏」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%ae%8f">宏</a>
+    </div>
+    <ul id="toc-宏">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%ae%9a%e4%b9%89%e5%ae%8f">定义宏</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%93%8d%e4%bd%9c%e5%ae%8f">操作宏</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-示例" aria-label="展开「示例」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e7%a4%ba%e4%be%8b">示例</a>
+    </div>
+    <ul id="toc-示例">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%87%aa%e5%ae%9a%e4%b9%89%e5%8f%98%e9%87%8f%e7%9a%84%e8%87%aa%e5%8a%a8%e5%88%9d%e5%a7%8b%e5%8c%96%e5%92%8c%e6%b8%85%e9%99%a4">自定义变量的自动初始化和清除</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%ba%92%e6%96%a5%e9%94%81%e8%87%aa%e5%8a%a8%e9%87%8a%e6%94%beguard">互斥锁自动释放（Guard）</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8a%a8%e6%80%81%e5%86%85%e5%ad%98%e8%87%aa%e5%8a%a8%e5%9b%9e%e6%94%b6-defer">动态内存自动回收 (Defer)</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%b8%a6%e5%a4%9a%e5%8f%82%e6%95%b0%e7%9a%84%e5%bb%b6%e8%bf%9f%e8%b0%83%e7%94%a8">带多参数的延迟调用</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-原理" aria-label="展开「原理」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%8e%9f%e7%90%86">原理</a>
+    </div>
+    <ul id="toc-原理">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%83%8c%e6%99%af%e7%9f%a5%e8%af%86">背景知识</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-zephyr实现解析" aria-label="展开「Zephyr实现解析」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#zephyr%e5%ae%9e%e7%8e%b0%e8%a7%a3%e6%9e%90">Zephyr实现解析</a>
+    </div>
+    <ul id="toc-zephyr实现解析">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%87%aa%e5%ae%9a%e4%b9%89%e5%8f%98%e9%87%8f%e7%b1%bb%e5%9e%8b">自定义变量类型</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-guard" aria-label="展开「Guard」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#guard">Guard</a>
+    </div>
+    <ul id="toc-guard">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#defer-%e9%87%8a%e6%94%be">Defer 释放</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%80%bb%e7%bb%93">总结</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2026-05-07</span>
+      <a href="/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bheap%E8%BF%9B%E9%98%B6--%E5%AE%89%E5%85%A8%E5%8A%A0%E5%9B%BA/">Zephyr内存管理之Heap进阶--安全加固</a>
+    </li>
+    <li>
+      <span class="date">2026-04-26</span>
+      <a href="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-16-%E6%9C%9F/">Zephyr 爱好者月刊第 16 期</a>
+    </li>
+    <li>
+      <span class="date">2026-04-17</span>
+      <a href="/zephyr/zephyr%E4%B8%8Besp32s3%E5%A4%96%E9%83%A8psram%E9%85%8D%E7%BD%AE%E7%BB%86%E8%8A%82/">Zephyr下esp32s3外部psram配置细节</a>
+    </li>
+    <li>
+      <span class="date">2026-04-15</span>
+      <a href="/zephyr/zephyr-v4.4.0%E5%8F%91%E5%B8%83/">Zephyr V4.4.0发布</a>
+    </li>
+    <li>
+      <span class="date">2026-03-28</span>
+      <a href="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-15-%E6%9C%9F/">Zephyr 爱好者月刊第 15 期</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

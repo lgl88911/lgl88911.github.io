@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Zephyr Sdk on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/zephyr-sdk/</link>
+    <description>Recent content in Zephyr Sdk on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sat, 11 Aug 2018 21:39:50 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/zephyr-sdk/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>升级Zephyr&amp;SDK</title>
+      <link>https://lgl88911.github.io/zephyr/%E5%8D%87%E7%BA%A7zephyr-sdk/</link>
+      <pubDate>Sat, 11 Aug 2018 21:39:50 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/%E5%8D%87%E7%BA%A7zephyr-sdk/</guid>
+      <description>&lt;p&gt;昨天Update zephyr的code，master已经进到V1.12.99, update后要求sdk必须更新到0.9.3。本文说明如何进行相关配置的Update。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Risc-V on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/risc-v/</link>
+    <description>Recent content in Risc-V on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Fri, 26 Feb 2021 23:17:09 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/risc-v/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>实际risc-v实验环境-longan nano</title>
+      <link>https://lgl88911.github.io/embedded/%E5%AE%9E%E9%99%85risc-v%E5%AE%9E%E9%AA%8C%E7%8E%AF%E5%A2%83-longan-nano/</link>
+      <pubDate>Fri, 26 Feb 2021 23:17:09 +0800</pubDate>
+      <guid>https://lgl88911.github.io/embedded/%E5%AE%9E%E9%99%85risc-v%E5%AE%9E%E9%AA%8C%E7%8E%AF%E5%A2%83-longan-nano/</guid>
+      <description>&lt;p&gt;本文说明如何搭建longan nano编译调试环境。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>RISC-V通用寄存器及函数调用规范</title>
+      <link>https://lgl88911.github.io/embedded/risc-v%E9%80%9A%E7%94%A8%E5%AF%84%E5%AD%98%E5%99%A8%E5%8F%8A%E5%87%BD%E6%95%B0%E8%B0%83%E7%94%A8%E8%A7%84%E8%8C%83/</link>
+      <pubDate>Mon, 15 Feb 2021 21:24:54 +0800</pubDate>
+      <guid>https://lgl88911.github.io/embedded/risc-v%E9%80%9A%E7%94%A8%E5%AF%84%E5%AD%98%E5%99%A8%E5%8F%8A%E5%87%BD%E6%95%B0%E8%B0%83%E7%94%A8%E8%A7%84%E8%8C%83/</guid>
+      <description>&lt;p&gt;本文说明RISC-V通用寄存器的使用方法。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>RISC-V指令集体系结构-指令集</title>
+      <link>https://lgl88911.github.io/embedded/risc-v%E6%8C%87%E4%BB%A4%E9%9B%86%E7%AE%80%E4%BB%8B/</link>
+      <pubDate>Sat, 23 Jan 2021 17:17:33 +0800</pubDate>
+      <guid>https://lgl88911.github.io/embedded/risc-v%E6%8C%87%E4%BB%A4%E9%9B%86%E7%AE%80%E4%BB%8B/</guid>
+      <description>&lt;p&gt;本文简要分析说明嵌入式软件工程师需要了解的RISC-V的指令集内容.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>将Zephyr开发环境做为risc-v的实验环境</title>
+      <link>https://lgl88911.github.io/zephyr/%E5%B0%86zephyr%E5%BC%80%E5%8F%91%E7%8E%AF%E5%A2%83%E5%81%9A%E4%B8%BArisc-v%E7%9A%84%E5%AE%9E%E9%AA%8C%E7%8E%AF%E5%A2%83/</link>
+      <pubDate>Tue, 29 Dec 2020 22:05:44 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/%E5%B0%86zephyr%E5%BC%80%E5%8F%91%E7%8E%AF%E5%A2%83%E5%81%9A%E4%B8%BArisc-v%E7%9A%84%E5%AE%9E%E9%AA%8C%E7%8E%AF%E5%A2%83/</guid>
+      <description>&lt;p&gt;本文说明如何利用Zephyr的的开发环境作为risc-v的实验环境，并做简单演示。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>RISC-V开发环境搭建</title>
+      <link>https://lgl88911.github.io/embedded/risc-v%E5%BC%80%E5%8F%91%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA/</link>
+      <pubDate>Mon, 04 May 2020 21:14:40 +0800</pubDate>
+      <guid>https://lgl88911.github.io/embedded/risc-v%E5%BC%80%E5%8F%91%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA/</guid>
+      <description>&lt;p&gt;本文记录ubuntu下RISC-V开发环境的搭建过程，主要针对嵌入式系统。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

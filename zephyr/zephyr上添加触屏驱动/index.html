@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr上添加触屏驱动 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文简要介绍Zephyr下kscan驱动模型，并说明如何在kscan模型下实现触屏驱动。">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr上添加触屏驱动">
+  <meta name="twitter:description" content="本文简要介绍Zephyr下kscan驱动模型，并说明如何在kscan模型下实现触屏驱动。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E4%B8%8A%E6%B7%BB%E5%8A%A0%E8%A7%A6%E5%B1%8F%E9%A9%B1%E5%8A%A8/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr上添加触屏驱动">
+  <meta property="og:description" content="本文简要介绍Zephyr下kscan驱动模型，并说明如何在kscan模型下实现触屏驱动。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2020-07-05T10:55:51+08:00">
+    <meta property="article:modified_time" content="2020-07-05T10:55:51+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="Kscan">
+    <meta property="article:tag" content="Touch">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E4%B8%8A%E6%B7%BB%E5%8A%A0%E8%A7%A6%E5%B1%8F%E9%A9%B1%E5%8A%A8/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2020-07-05T02:55:51" data-pagefind-meta="date:2020-07-05"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E4%B8%8A%E6%B7%BB%E5%8A%A0%E8%A7%A6%E5%B1%8F%E9%A9%B1%E5%8A%A8/">
+              Zephyr上添加触屏驱动
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2020-07-05T10:55:51&#43;08:00">
+                  2020-07-05
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：9 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/kscan/">Kscan</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/touch/">Touch</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文简要介绍Zephyr下kscan驱动模型，并说明如何在kscan模型下实现触屏驱动。</p>
+<p>Zephyr下kscan（keyboard scan matrix）驱动程序用于检测矩阵键盘或带有按钮的设备中的按键。 由于kscan驱动模型并不定义键值，而是通过按键的行列坐标来标识按键，因此kscan驱动模型也适用于触摸屏。</p>
+<h2 id="kscan驱动模型">
+  KSCAN驱动模型
+  <a class="heading-link" href="#kscan%e9%a9%b1%e5%8a%a8%e6%a8%a1%e5%9e%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>kscan驱动模型定义了一组很简洁的接口和回调，方便应用使用驱动。</p>
+<h3 id="外部接口">
+  外部接口
+  <a class="heading-link" href="#%e5%a4%96%e9%83%a8%e6%8e%a5%e5%8f%a3">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="接口列表">
+  接口列表
+  <a class="heading-link" href="#%e6%8e%a5%e5%8f%a3%e5%88%97%e8%a1%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<pre tabindex="0"><code>int kscan_config(struct device *dev,kscan_callback_t callback);
+</code></pre><p>注册一个callback，当按键发生时通过callback通知应用。</p>
+<pre tabindex="0"><code>int kscan_enable_callback(struct device *dev);
+</code></pre><p>应用注册callback后，通过该API使能callback，使能后有按键发生才会调用callback。</p>
+<pre tabindex="0"><code>int kscan_disable_callback(struct device *dev);
+</code></pre><p>禁止callback，当按键发生时不调用callback，相当于是禁止键盘使用</p>
+<h4 id="callback">
+  Callback
+  <a class="heading-link" href="#callback">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>当按键发生时，驱动会调用注册的callback来通知应用有按键发生，callback的形式如下</p>
+<pre tabindex="0"><code>typedef void (*kscan_callback_t)(struct device *dev, u32_t row, u32_t column, bool pressed);
+</code></pre><p>row 按键所在行
+column 按键所在列
+pressed true按键按下, false按键松开
+callback的参数不指定固定的按键值二十使用行和列一个非常大的好处就是灵活性很高，几乎可以兼容任何类矩阵输入设备，例如触屏和鼠标。</p>
+<h3 id="内部接口">
+  内部接口
+  <a class="heading-link" href="#%e5%86%85%e9%83%a8%e6%8e%a5%e5%8f%a3">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>驱动模型内部定义了下面三种函数指针类型，对应于外部的三个接口</p>
+<pre tabindex="0"><code>typedef int (*kscan_config_t)(struct device *dev,
+			    kscan_callback_t callback);
+typedef int (*kscan_disable_callback_t)(struct device *dev);
+typedef int (*kscan_enable_callback_t)(struct device *dev);
+
+struct kscan_driver_api {
+	kscan_config_t config;
+	kscan_disable_callback_t disable_callback;
+	kscan_enable_callback_t enable_callback;
+};
+</code></pre><p>在驱动实现时实现这三个内部函数，并通过kscan_driver_api注册即可完成驱动，基本原理和方法可以参考<a href="/zephyr/zephyr%E9%A9%B1%E5%8A%A8%E6%A8%A1%E5%9E%8B/" >zephyr驱动模型</a>和<a href="/zephyr/zephyr%E9%A9%B1%E5%8A%A8%E6%A8%A1%E5%9E%8B%E5%AE%9E%E7%8E%B0%E6%96%B9%E5%BC%8F/" >Zephyr驱动模型实现方式</a></p>
+<h2 id="触屏驱动实现">
+  触屏驱动实现
+  <a class="heading-link" href="#%e8%a7%a6%e5%b1%8f%e9%a9%b1%e5%8a%a8%e5%ae%9e%e7%8e%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>上一节所列出来的引用文章，是单针对驱动<strong>接口</strong>的实现，在实际的驱动添加中还有诸如dts,kconfig的添加和修改，本节以gt917s为例一步一步说明如何完成一个kscan驱动的添加。<strong>注意，本文是基于Zephyr2.20进行,设备树的宏在代码中体现的还是完整的宏，2.30后Zephyr已经引入了设备树宏生成API</strong>，两者之间在DTS宏的体现上不一样。</p>
+<p>kscan的代码主要是在下面三个地方：
+头文件 include/driver/kscan.h  定义了驱动接口，不需要修改
+设备树 dts/binding/kscan/  放置不同类型驱动的绑定文件，和硬件相关
+源代码 drivers/kscan/   放置不同类型驱动的源代码和kconfig文件</p>
+<h3 id="step1-增加设备树绑定文件">
+  Step1 增加设备树绑定文件
+  <a class="heading-link" href="#step1-%e5%a2%9e%e5%8a%a0%e8%ae%be%e5%a4%87%e6%a0%91%e7%bb%91%e5%ae%9a%e6%96%87%e4%bb%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Zephyr设备树原理和使用方法参考<a href="/zephyr/zephyr%E8%AE%BE%E5%A4%87%E6%A0%91%E7%94%9F%E6%88%90%E6%B5%81%E7%A8%8B/" >Zephyr设备树生成流程</a>和<a href="/zephyr/zephyr%E8%AE%BE%E5%A4%87%E6%A0%91%E7%94%9F%E6%88%90c%E5%AE%8F%E8%A7%84%E5%88%99/" >Zephyr设备树生成C宏规则</a>。要添加设备树绑定需要先了解硬件，下图为gt917s触摸屏的接口原理图：</p>
+<p><img src="/zephyr/zephyr%E4%B8%8A%E6%B7%BB%E5%8A%A0%E8%A7%A6%E5%B1%8F%E9%A9%B1%E5%8A%A8/touchif_hu_aa5f4dba91afc076.webp"
+       srcset="/zephyr/zephyr%E4%B8%8A%E6%B7%BB%E5%8A%A0%E8%A7%A6%E5%B1%8F%E9%A9%B1%E5%8A%A8/touchif_hu_aa5f4dba91afc076.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="402"
+       alt="touchif"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<p>接口驱动方法需要详细阅读gt917s的规格书，本文的重点是如何添加驱动，因此只列出和添加需要相关的内容，这里简要列出接口的使用方法：</p>
+<ul>
+<li>I2C接口：用于写入和读取gt917s的寄存器，以获得触摸信息</li>
+<li>INT: 触摸发生时会通过INT通知</li>
+<li>RST：触摸屏初始化时和INT配合决定触摸屏I2C地址</li>
+<li>触摸屏范围可配置：触摸屏的最大范围宽高可根据需求配置</li>
+</ul>
+<p>从上面的信息分析可以知道需要使用到I2C接口和两个GPIO，因此在绑定中描述这些硬件信息。触摸屏的宽高作为硬件驱动的配置信息我们也通过绑定来描述。在dts/binding/kscan/下新建绑定文件coodix,gt9x.yaml如下</p>
+<pre tabindex="0"><code>description: GT9x capacitive touch panel
+
+compatible: &#34;coodix,gt9x&#34;
+
+include: [kscan.yaml, i2c-device.yaml]
+
+properties:
+    width:
+      type: int
+      required: true
+      description: touch panel width
+    height:
+      type: int
+      required: true
+      description: touch panel height
+    int-gpios:
+      type: phandle-array
+      required: false
+    reset-gpios:
+      type: phandle-array
+      required: false
+</code></pre><p>其中
+include kscan.yaml是所有kscan的属性，目前只有lable
+include i2c-device.yaml，是因为包含i2c设备，将其属性include进来
+新添加的width和height属性指定触摸屏的宽和高
+新添加的int-gpios指定触摸屏的中断gpio
+新添加的reset-gpios指定触摸屏的reset gpio</p>
+<h3 id="step2-修改kconfig">
+  Step2 修改kconfig
+  <a class="heading-link" href="#step2-%e4%bf%ae%e6%94%b9kconfig">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>kconfig文件用于选择配置kscan驱动和配置kscan驱动纯软件层面的参数。这里添加gt917s驱动，那么就要修改kconfig让其具有gt917s的配置选项，修改方法如下</p>
+<h4 id="增加kconfiggt9x">
+  增加Kconfig.gt9x
+  <a class="heading-link" href="#%e5%a2%9e%e5%8a%a0kconfiggt9x">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>在drivers/kscan下新建文件Kconfig.gt9x文件，该文件包含了针对驱动的纯软件配置项</p>
+<pre tabindex="0"><code>menuconfig KSCAN_GT9X
+	bool &#34;GT91X capacitive touch panel driver&#34;
+	depends on I2C &amp;&amp; HAS_DTS_I2C
+	help
+	  Enable driver for the GT91X capacitive touch panel controller.
+
+#触摸屏采样周期，默认每10ms读一次触摸屏硬件，看是否有按键发生
+config KSCAN_GT9X_PERIOD
+	int &#34;Sample period (ms)&#34;
+	default 10
+	depends on KSCAN_GT9X
+
+#配置是否启用中断，启用后将在中断发生时读取触摸屏硬件，看按键发生情况
+config KSCAN_GT9X_INTERRUPT
+	bool &#34;Enable interrupt&#34;
+	depends on KSCAN_GT9X
+</code></pre><h4 id="修改kconfig">
+  修改Kconfig
+  <a class="heading-link" href="#%e4%bf%ae%e6%94%b9kconfig">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>修改drivers/kscan/Kconfig, 让其引用Kconfig.gt9x，在Kconfig中添加如下即可</p>
+<pre tabindex="0"><code>source &#34;drivers/kscan/Kconfig.gt9x&#34;
+</code></pre><h3 id="step3-添加驱动代码">
+  Step3 添加驱动代码
+  <a class="heading-link" href="#step3-%e6%b7%bb%e5%8a%a0%e9%a9%b1%e5%8a%a8%e4%bb%a3%e7%a0%81">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="增加源文件">
+  增加源文件
+  <a class="heading-link" href="#%e5%a2%9e%e5%8a%a0%e6%ba%90%e6%96%87%e4%bb%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>在drivers/kscan/下增加驱动的源代码文件kscan_gt9x.c，在drivers/kscan/CMakefiles.txt中增加下面内容，让编译系统可以编译源文件</p>
+<pre tabindex="0"><code>zephyr_library_sources_ifdef(CONFIG_KSCAN_GT9X		kscan_gt9x.c)
+</code></pre><h4 id="驱动编写">
+  驱动编写
+  <a class="heading-link" href="#%e9%a9%b1%e5%8a%a8%e7%bc%96%e5%86%99">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>具体驱动gt917s的代码spec有关不是本文说明的内容，本小节罗列驱动的主要框架，说明zephyr下如何实现kscan驱动，省略掉和spec细节相关的内容。
+驱动工作的流程如下：</p>
+<ul>
+<li>上电时Zephyr调用 gt9x_init，对驱动进行初始化</li>
+<li>建立一个work queue，接受按键处理事件</li>
+<li>在非中断模式下建立一个timer，安装配置的时间进行触发(例如10ms)</li>
+<li>当timer发生时或者中断到来,在timer/中断中发送按键处理事件通知work queue处理按键</li>
+<li>work queue收到按键处理事件后调用gt9x_read，通过i2c从gt917s中读出数据判断是否有实际按键发生</li>
+<li>gt9x_read发现有实际按键发生时，呼叫callback将touch点发送给上层</li>
+</ul>
+<p>实现的细节说明见注释：</p>
+<pre tabindex="0"><code>#include &lt;drivers/kscan.h&gt;
+#include &lt;drivers/i2c.h&gt;
+#include &lt;drivers/gpio.h&gt;
+#include &lt;logging/log.h&gt;
+
+LOG_MODULE_REGISTER(gt9x, CONFIG_KSCAN_LOG_LEVEL);
+
+//定义gt917s使用的硬件结构体，用于管理驱动gt917s使用的硬件
+struct gt9x_config {
+	char *i2c_name;         //i2c device name
+	u8_t i2c_address;       //gt917s的i2c地址
+	char *int_port ;        //中断gpio port
+	u32_t int_pin;          //中断gpio pin
+	u32_t int_flags;        //中断gpio配置的flag信息
+	char *rst_port;         //reset gpio port
+	u32_t rst_pin;          //reset gpio pin
+	u32_t rst_flags;        //reset gpio配置的flag
+};
+
+//定义gt917s驱动运行时数据信息
+struct gt9x_data {
+	struct device *i2c;             //i2c驱动handle
+	struct device *gpio_int;        //int gpio驱动handle
+	struct device *gpio_rst;        //reset gpio驱动handle
+	kscan_callback_t callback;      //保存上层注册的callback
+	struct k_work work;             //处理按键的work queue handle
+#ifdef CONFIG_KSCAN_GT9X_INTERRUPT	
+	struct gpio_callback int_gpio_cb;   //使用中断时需要注册的中断callback
+#else
+	struct k_timer timer;               //不使用中断，使用轮询的timer
+#endif
+	struct device *dev;                 //gt917s设备驱动的handle
+	
+};
+
+//gt917s中断处理函数
+#ifdef CONFIG_KSCAN_GT9X_INTERRUPT
+static void gt9x_isr_handler(struct device *dev,
+				  struct gpio_callback *cb, u32_t pins)
+{
+	printk(&#34;touch int\n&#34;);
+	const struct gt9x_config *config = dev-&gt;config-&gt;config_info;
+	struct gt9x_data *drv_data =
+		CONTAINER_OF(cb, struct gt9x_data, int_gpio_cb);
+
+	gpio_pin_interrupt_configure(dev, config-&gt;int_pin,
+		GPIO_INT_DISABLE);
+
+    //中断发生时说明有touch发生，通知work queue处理
+	k_work_submit(&amp;drv_data-&gt;work);
+}
+#endif
+
+//timer处理函数，每CONFIG_KSCAN_GT9X_PERIOD执行一次
+#ifndef CONFIG_KSCAN_GT9X_INTERRUPT
+static void gt9x_timer_handler(struct k_timer *timer)
+{
+	struct gt9x_data *data =
+		CONTAINER_OF(timer, struct gt9x_data, timer);
+    //通知work queue查询是否有touch发生
+	k_work_submit(&amp;data-&gt;work);
+}
+#endif
+
+//读gt917s
+static void gt9x_read(struct device *dev)
+{
+	const struct gt9x_config *config = dev-&gt;config-&gt;config_info;
+	struct gt9x_data *data = dev-&gt;driver_data;
+
+    /*
+        省略代码： 从gt917s中读取当前touch点信息
+    */
+
+    //读到有touch发生时，通过callback通知上层处理，这里的callback是由gt9x_configure注册
+    data-&gt;callback(dev, pre_touch[i].y, pre_touch[i].x, pressed);
+
+#ifdef CONFIG_KSCAN_GT9X_INTERRUPT
+	gpio_pin_interrupt_configure(data-&gt;gpio_int,
+		   config-&gt;int_pin, GPIO_INT_EDGE_TO_ACTIVE);
+#endif
+
+
+	return ret;
+}
+
+//work queue处理函数,work submit的时候执行
+static void gt9x_work_handler(struct k_work *work)
+{
+	struct gt9x_data *data =
+		CONTAINER_OF(work, struct gt9x_data, work);
+    //work queue中读取当前gt917s信息
+	gt9x_read(data-&gt;dev);
+}
+
+
+//注册callback
+static int gt9x_configure(struct device *dev, kscan_callback_t callback)
+{
+	struct gt9x_data *data = dev-&gt;driver_data;
+
+	if (!callback) {
+		return -EINVAL;
+	}
+    //将传入的callback保存下来
+	data-&gt;callback = callback;
+
+	return 0;
+}
+
+//使能callback
+static int gt9x_enable_callback(struct device *dev)
+{
+	struct gt9x_data *data = dev-&gt;driver_data;
+	
+#ifdef CONFIG_KSCAN_GT9X_INTERRUPT
+    //使能中断让驱动开始读取gt917s
+	gpio_add_callback(data-&gt;gpio_int, &amp;data-&gt;int_gpio_cb);
+#else
+    //启动timer，让驱动开始轮询
+	k_timer_start(&amp;data-&gt;timer, K_MSEC(CONFIG_KSCAN_GT9X_PERIOD),
+		      K_MSEC(CONFIG_KSCAN_GT9X_PERIOD));
+#endif
+	return 0;
+}
+
+//禁用callback
+static int gt9x_disable_callback(struct device *dev)
+{
+	struct gt9x_data *data = dev-&gt;driver_data;
+#ifdef CONFIG_KSCAN_GT9X_INTERRUPT
+    //禁止中断，驱动停止读取gt917s
+	gpio_remove_callback(data-&gt;gpio_int, &amp;data-&gt;int_gpio_cb);
+#else
+    //停止timer，驱动停止轮询
+	k_timer_stop(&amp;data-&gt;timer);
+#endif
+	return 0;
+}
+
+//初始化gt917s
+static int gt9x_init(struct device *dev)
+{
+	const struct gt9x_config *config = dev-&gt;config-&gt;config_info;
+	struct gt9x_data *data = dev-&gt;driver_data;
+	u8_t version[GT9X_VERSION_LEN];
+	int ret = -1;
+	u16_t check_sum;
+	u16_t reg_num;
+
+//初始化中断gpio
+#ifdef DT_INST_0_COODIX_GT9X_INT_GPIOS_CONTROLLER
+	data-&gt;gpio_int = device_get_binding(config-&gt;int_port);
+	if (data-&gt;gpio_int == NULL) {
+		LOG_ERR(&#34;Could not find INT GPIO device&#34;);
+		return -EINVAL;
+	}
+#endif
+
+//初始化reset gpio
+#ifdef DT_INST_0_COODIX_GT9X_RESET_GPIOS_CONTROLLER
+	data-&gt;gpio_rst = device_get_binding(config-&gt;rst_port);
+	if (data-&gt;gpio_rst == NULL) {
+		LOG_ERR(&#34;Could not find rst GPIO device&#34;);
+		return -EINVAL;
+	}
+#endif
+
+	/*
+        省略代码：通过int和reset gpio配置gt917s的i2c地址
+    */
+
+
+//配置中断gpio以及gpio中断的callback
+    if(data-&gt;gpio_int != NULL){
+        gpio_pin_configure(data-&gt;gpio_int, config-&gt;int_pin, GPIO_INPUT | config-&gt;int_flags);
+#ifdef CONFIG_KSCAN_GT9X_INTERRUPT
+
+		ret = gpio_pin_interrupt_configure(data-&gt;gpio_int,
+		   config-&gt;int_pin, GPIO_INT_EDGE_TO_ACTIVE);
+		if (ret != 0) {
+			LOG_ERR(&#34;Error %d: failed to configure pin interrupt %d &#39;%s&#39;\n&#34;,
+				ret, config-&gt;int_pin, config-&gt;int_port);
+			return -EINVAL;
+		}
+        gpio_init_callback(&amp;data-&gt;int_gpio_cb, gt9x_isr_handler, BIT(config-&gt;int_pin));
+#endif
+    }
+
+//获取使用i2c的handle
+	data-&gt;i2c = device_get_binding(config-&gt;i2c_name);
+	if (data-&gt;i2c == NULL) {
+		LOG_ERR(&#34;Could not find I2C device&#34;);
+		return -EINVAL;
+	}
+
+    /*
+        省略代码：通过i2c驱动对gt917s进行配置初始化
+    */
+
+//保存本驱动的handle
+	data-&gt;dev = dev;
+
+
+//初始化读取touch的work queue
+	k_work_init(&amp;data-&gt;work, gt9x_work_handler);
+
+//非中断模式，初始化timer用作轮询
+#ifndef CONFIG_KSCAN_GT9X_INTERRUPT
+	k_timer_init(&amp;data-&gt;timer, gt9x_timer_handler, NULL);
+#endif
+
+	return 0;
+}
+
+
+//初始化驱动的API，这些API将注册进Zephyr驱动模型内，之后通过kscan.h中的API呼叫就会对应到这些API
+static const struct kscan_driver_api gt9x_driver_api = {
+	.config = gt9x_configure,
+	.enable_callback = gt9x_enable_callback,
+	.disable_callback = gt9x_disable_callback,
+};
+
+//初始化驱动的硬件信息，这些信息是DTS根据绑定文件产生，DTS的写法后文会介绍
+static const struct gt9x_config gt9x_config = {
+	.i2c_name = DT_INST_0_COODIX_GT9X_BUS_NAME,
+	.i2c_address = DT_INST_0_COODIX_GT9X_BASE_ADDRESS,
+	.int_port = DT_INST_0_COODIX_GT9X_INT_GPIOS_CONTROLLER,
+	.int_pin = DT_INST_0_COODIX_GT9X_INT_GPIOS_PIN,
+	.int_flags = DT_INST_0_COODIX_GT9X_INT_GPIOS_FLAGS,
+	.rst_port = DT_INST_0_COODIX_GT9X_RESET_GPIOS_CONTROLLER,
+	.rst_pin = DT_INST_0_COODIX_GT9X_RESET_GPIOS_PIN,
+	.rst_flags = DT_INST_0_COODIX_GT9X_RESET_GPIOS_FLAGS,
+};
+
+static struct gt9x_data gt9x_data;
+
+//注册驱动，注册后zephyr在驱动初始化阶段会自动调用gt9x_init对驱动进行初始化，注册后通过DT_INST_0_COODIX_GT9X_LABEL获得gt917s的handle，呼叫kscan.h中的API就会调用到gt9x_driver_api内对应的API
+DEVICE_AND_API_INIT(GT9X, DT_INST_0_COODIX_GT9X_LABEL, gt9x_init,
+		    &amp;gt9x_data, &amp;gt9x_config,
+		    POST_KERNEL, CONFIG_KSCAN_INIT_PRIORITY,
+		    &amp;gt9x_driver_api);
+</code></pre><h2 id="kscan驱动使用">
+  KSCAN驱动使用
+  <a class="heading-link" href="#kscan%e9%a9%b1%e5%8a%a8%e4%bd%bf%e7%94%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>Kscan使用比较简单，配置好后，注册callback然后enable callback就可以了坐等callback接受按键了</p>
+<h3 id="配置">
+  配置
+  <a class="heading-link" href="#%e9%85%8d%e7%bd%ae">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>配置分为2部分，一是在dts中指定kscan的硬件信息，二是在prj.conf中启动配置使用kscan</p>
+<h4 id="dts">
+  dts
+  <a class="heading-link" href="#dts">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>以我使用的mm_swiftio为例，在mm_swiftio.dts中添加</p>
+<pre tabindex="0"><code>&amp;i2c1 {                 //gt917s挂在i2c1下
+	status = &#34;okay&#34;;
+	
+	gt9x@14 {
+		compatible = &#34;coodix,gt9x&#34;;     
+		reg = &lt;0x14&gt;;       //gt917s的i2c地址为0x14
+		label = &#34;GT9X&#34;;     //gt917s的device name为GT9X
+		width = &lt;800&gt;;      //触摸屏宽800
+		height = &lt;480&gt;;     //触摸屏宽480
+		int-gpios = &lt;&amp;gpio1 19 GPIO_ACTIVE_HIGH&gt;;   //中断使用gpio1.19
+		reset-gpios = &lt;&amp;gpio1 2 GPIO_ACTIVE_HIGH&gt;;  //复位使用gpio1.2
+	};
+};
+</code></pre><p>dts配置的信息会被zephyr的构建脚本转化为gt9x_config内使用的宏。</p>
+<h4 id="prjconf">
+  prj.conf
+  <a class="heading-link" href="#prjconf">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>使用下面配置选项启用GT917S的KSCAN驱动</p>
+<pre tabindex="0"><code>CONFIG_KSCAN=y                  #enable kscan
+CONFIG_KSCAN_GT9X=y             #使用GT917S驱动
+CONFIG_KSCAN_INIT_PRIORITY=55   #驱动初始化优先级
+CONFIG_KSCAN_GT9X_PERIOD=10     #轮询GT917S的时间间隔，单位为ms
+#CONFIG_KSCAN_GT9X_INTERRUPT=y  #配置该项后将只用中断通知接收按键，不再进行轮询
+</code></pre><p><strong>注意</strong>：CONFIG_KSCAN_INIT_PRIORITY不配置时默认是40，由于Kscan使用了I2C驱动，I2C驱动使用的是CONFIG_KERNEL_INIT_PRIORITY_DEVICE(50)来作为初始化优先级, 为了避免kscan使用I2C时无效，需要保证I2C驱动先初始化，初始化优先级的数字越大优先级越小。因此要配置CONFIG_KSCAN_INIT_PRIORITY&gt;CONFIG_KERNEL_INIT_PRIORITY_DEVICE.</p>
+<h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://docs.zephyrproject.org/latest/reference/peripherals/kscan.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/reference/peripherals/kscan.html</a></p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-kscan驱动模型" aria-label="展开「KSCAN驱动模型」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#kscan%e9%a9%b1%e5%8a%a8%e6%a8%a1%e5%9e%8b">KSCAN驱动模型</a>
+    </div>
+    <ul id="toc-kscan驱动模型">
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-外部接口" aria-label="展开「外部接口」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%a4%96%e9%83%a8%e6%8e%a5%e5%8f%a3">外部接口</a>
+    </div>
+    <ul id="toc-外部接口">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%8e%a5%e5%8f%a3%e5%88%97%e8%a1%a8">接口列表</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#callback">Callback</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%86%85%e9%83%a8%e6%8e%a5%e5%8f%a3">内部接口</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-触屏驱动实现" aria-label="展开「触屏驱动实现」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e8%a7%a6%e5%b1%8f%e9%a9%b1%e5%8a%a8%e5%ae%9e%e7%8e%b0">触屏驱动实现</a>
+    </div>
+    <ul id="toc-触屏驱动实现">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#step1-%e5%a2%9e%e5%8a%a0%e8%ae%be%e5%a4%87%e6%a0%91%e7%bb%91%e5%ae%9a%e6%96%87%e4%bb%b6">Step1 增加设备树绑定文件</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-step2-修改kconfig" aria-label="展开「Step2 修改kconfig」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#step2-%e4%bf%ae%e6%94%b9kconfig">Step2 修改kconfig</a>
+    </div>
+    <ul id="toc-step2-修改kconfig">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%a2%9e%e5%8a%a0kconfiggt9x">增加Kconfig.gt9x</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%bf%ae%e6%94%b9kconfig">修改Kconfig</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-step3-添加驱动代码" aria-label="展开「Step3 添加驱动代码」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#step3-%e6%b7%bb%e5%8a%a0%e9%a9%b1%e5%8a%a8%e4%bb%a3%e7%a0%81">Step3 添加驱动代码</a>
+    </div>
+    <ul id="toc-step3-添加驱动代码">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%a2%9e%e5%8a%a0%e6%ba%90%e6%96%87%e4%bb%b6">增加源文件</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%a9%b1%e5%8a%a8%e7%bc%96%e5%86%99">驱动编写</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-kscan驱动使用" aria-label="展开「KSCAN驱动使用」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#kscan%e9%a9%b1%e5%8a%a8%e4%bd%bf%e7%94%a8">KSCAN驱动使用</a>
+    </div>
+    <ul id="toc-kscan驱动使用">
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-配置" aria-label="展开「配置」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e9%85%8d%e7%bd%ae">配置</a>
+    </div>
+    <ul id="toc-配置">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#dts">dts</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#prjconf">prj.conf</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2020-06-26</span>
+      <a href="/zephyr/zephyr%E7%83%A7%E5%86%99%E8%B0%83%E8%AF%95%E7%8E%AF%E5%A2%83%E5%88%87%E6%8D%A2%E5%88%B0windows/">Zephyr烧写调试环境切换到Windows</a>
+    </li>
+    <li>
+      <span class="date">2020-06-13</span>
+      <a href="/zephyr/zephyr-api%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E7%AE%80%E4%BB%8B/">Zephyr API生命周期简介</a>
+    </li>
+    <li>
+      <span class="date">2020-05-20</span>
+      <a href="/zephyr/zephyr%E4%B8%8A%E6%B7%BB%E5%8A%A0rgb%E6%8E%A5%E5%8F%A3%E5%B1%8F%E5%92%8C%E8%B0%83%E8%AF%95%E6%96%B9%E6%B3%95/">Zephyr上添加RGB接口屏和调试方法</a>
+    </li>
+    <li>
+      <span class="date">2020-05-17</span>
+      <a href="/zephyr/zephyr%E7%BA%BF%E7%A8%8B%E9%98%BB%E5%A1%9E%E5%92%8C%E8%B6%85%E6%97%B6%E6%9C%BA%E5%88%B6%E5%88%86%E6%9E%90/">Zephyr线程阻塞和超时机制分析</a>
+    </li>
+    <li>
+      <span class="date">2020-05-06</span>
+      <a href="/zephyr/zephyr-gpio%E9%80%BB%E8%BE%91%E7%94%B5%E5%B9%B3/">Zephyr GPIO逻辑电平</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

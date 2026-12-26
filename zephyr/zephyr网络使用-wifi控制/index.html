@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr网络使用-Wifi控制 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文基于esp32c3说明如何配置使用wifi. 可以使用zephyr自带的esp32c3_devkitm进行验证.">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr网络使用-Wifi控制">
+  <meta name="twitter:description" content="本文基于esp32c3说明如何配置使用wifi. 可以使用zephyr自带的esp32c3_devkitm进行验证.">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BD%BF%E7%94%A8-wifi%E6%8E%A7%E5%88%B6/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr网络使用-Wifi控制">
+  <meta property="og:description" content="本文基于esp32c3说明如何配置使用wifi. 可以使用zephyr自带的esp32c3_devkitm进行验证.">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2022-10-25T16:46:50+08:00">
+    <meta property="article:modified_time" content="2022-10-25T16:46:50+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="Wifi">
+    <meta property="article:tag" content="3.2.0">
+    <meta property="article:tag" content="Net">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BD%BF%E7%94%A8-wifi%E6%8E%A7%E5%88%B6/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2022-10-25T08:46:50" data-pagefind-meta="date:2022-10-25"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BD%BF%E7%94%A8-wifi%E6%8E%A7%E5%88%B6/">
+              Zephyr网络使用-Wifi控制
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2022-10-25T16:46:50&#43;08:00">
+                  2022-10-25
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：6 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/wifi/">Wifi</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/3.2.0/">3.2.0</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/net/">Net</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文基于esp32c3说明如何配置使用wifi. 可以使用zephyr自带的esp32c3_devkitm进行验证.</p>
+<p>esp32c3自带wifi和蓝牙，zephyr中wifi的数据通路通过ethernet的L2接入TCP/IP， wifi的控制通路通过wifi L2接入net_mgmt. 本文主要说明如何通过配置启用esp32c3，并演示如果使用net_mgmt进行wifi扫描,连接等操作。</p>
+<h2 id="配置">
+  配置
+  <a class="heading-link" href="#%e9%85%8d%e7%bd%ae">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>增加配置</p>
+<pre tabindex="0"><code># 启用WIFI
+CONFIG_WIFI=y
+CONFIG_WIFI_ESP32=y
+
+# 启用网络
+CONFIG_NETWORKING=y
+CONFIG_NET_IPV4=y
+
+# esp32c3的wifi数据通路是走ethernet，因此需要打开ethernet L2支持
+CONFIG_NET_L2_ETHERNET=y
+
+# esp32c3的wifi控制通路由net_mgmt管理，需要打开
+CONFIG_NET_MGMT=y
+CONFIG_NET_MGMT_EVENT=y
+</code></pre><p>在设备树中启用wifi</p>
+<pre tabindex="0"><code>&amp;wifi {
+	status = &#34;okay&#34;;
+};
+</code></pre><p>Zephyr-3.2.0下 esp32c3使用的wifi节点没有实际的物理参数可配置，仅仅是用来标识启用该设备，如果不添加构建时会被Kconfig检查到报错</p>
+<pre tabindex="0"><code>warning: WIFI_ESP32 (defined at drivers/wifi/esp32/Kconfig.esp32:3) has direct dependencies DT_HAS_ESPRESSIF_ESP32_WIFI_ENABLED &amp;&amp; !SMP &amp;&amp; WIFI with value n, but is currently being y-selected by the following symbols:
+</code></pre><h2 id="代码">
+  代码
+  <a class="heading-link" href="#%e4%bb%a3%e7%a0%81">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>Zephyr对wifi的控制操作封装得非常简练，通过<code>net_mgmt</code>进行控制请求, 结果直接返回或者是通过<code>net_mgmt_init_event_callback/net_mgmt_add_event_callback</code>注册callback，在callback中处理控制请求的结果。</p>
+<h3 id="wifi控制请求">
+  wifi控制请求
+  <a class="heading-link" href="#wifi%e6%8e%a7%e5%88%b6%e8%af%b7%e6%b1%82">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>wifi控制的请求全部定义在<code>include/zephyr/net/wifi_mgmt.h</code>中，有下面6种</p>
+<ul>
+<li><code>NET_REQUEST_WIFI_SCAN</code> 扫描AP节点</li>
+<li><code>NET_REQUEST_WIFI_CONNECT</code> 连接AP节点</li>
+<li><code>NET_REQUEST_WIFI_DISCONNECT</code> 断开连接</li>
+<li><code>NET_REQUEST_WIFI_AP_ENABLE</code> 启用AP</li>
+<li><code>NET_REQUEST_WIFI_AP_DISABLE</code> 禁用AP</li>
+<li><code>NET_REQUEST_WIFI_IFACE_STATUS</code> 获取wifi接口状态，例如收发数据量的大小。注意这里获取不到信号强度的。</li>
+</ul>
+<h3 id="响应事件">
+  响应事件
+  <a class="heading-link" href="#%e5%93%8d%e5%ba%94%e4%ba%8b%e4%bb%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>对于请求，会有一些响应事件定义在<code>include/zephyr/net/wifi_mgmt.h</code>中，有下面5种</p>
+<ul>
+<li><code>NET_EVENT_WIFI_SCAN_RESULT</code>    通知wifi扫描的结果</li>
+<li><code>NET_EVENT_WIFI_SCAN_DONE</code>      通知wifi扫描已完成</li>
+<li><code>NET_EVENT_WIFI_CONNECT_RESULT</code> 通知连接的结果</li>
+<li><code>NET_EVENT_WIFI_DISCONNECT_RESULT</code> 通知断开连接的结果</li>
+<li><code>NET_EVENT_WIFI_IFACE_STATUS</code> 通知wifi接口的状态</li>
+</ul>
+<h3 id="使用方法">
+  使用方法
+  <a class="heading-link" href="#%e4%bd%bf%e7%94%a8%e6%96%b9%e6%b3%95">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="扫描ap节点">
+  扫描AP节点
+  <a class="heading-link" href="#%e6%89%ab%e6%8f%8fap%e8%8a%82%e7%82%b9">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<pre tabindex="0"><code>struct net_if *iface = net_if_get_default();
+int ret = net_mgmt(NET_REQUEST_WIFI_SCAN, iface, NULL, 0)
+</code></pre><p><code>net_mgmt</code>执行<code>NET_REQUEST_WIFI_SCAN</code>用于发动扫描AP，返回为0表示成功启动扫描，返回标准的errno表示失败。每扫到一个AP节点就有一次<code>NET_EVENT_WIFI_SCAN_RESULT</code>,此时可以从callback获取到AP的信息, 本次扫描结束后产生<code>NET_EVENT_WIFI_SCAN_DONE</code>.</p>
+<h4 id="连接和断开ap节点">
+  连接和断开AP节点
+  <a class="heading-link" href="#%e8%bf%9e%e6%8e%a5%e5%92%8c%e6%96%ad%e5%bc%80ap%e8%8a%82%e7%82%b9">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<pre tabindex="0"><code>struct net_if *iface = net_if_get_default();
+struct wifi_connect_req_params params;
+
+//配置SSID
+params-&gt;ssid = &#34;AP_NAME&#34;
+params-&gt;ssid_length = strlen(params-&gt;ssid);
+
+//配置channel
+params-&gt;channel = WIFI_CHANNEL_ANY;
+
+//配置连接密码
+params-&gt;psk = &#34;AP_PASSWORD&#34;
+params-&gt;psk_length = strlen(argv[idx]);
+
+//密码验证方式
+params-&gt;security = WIFI_SECURITY_TYPE_PSK;
+
+//管理帧保护
+params-&gt;mfp = WIFI_MFP_OPTIONAL;
+
+//执行连接
+int ret = net_mgmt(NET_REQUEST_WIFI_CONNECT, iface,
+		     &amp;params, sizeof(struct wifi_connect_req_params))
+</code></pre><p><code>net_mgmt</code>执行<code>NET_REQUEST_WIFI_CONNECT</code>用于执行连接动作，无论连接成功还是失败都会收到<code>NET_EVENT_WIFI_CONNECT_RESULT</code>, 在callback中可以判断连接的结果。</p>
+<pre tabindex="0"><code>struct net_if *iface = net_if_get_default();
+int status = net_mgmt(NET_REQUEST_WIFI_DISCONNECT, iface, NULL, 0);
+</code></pre><p><code>net_mgmt</code>执行<code>NET_REQUEST_WIFI_DISCONNECT</code>用于执行断开连接动作，如果返回的状态为<code>-EALREADY</code>表示已经断开。断开连接时会收到<code>NET_EVENT_WIFI_DISCONNECT_RESULT</code>, <strong>注意：即便没有执行<code>NET_REQUEST_WIFI_DISCONNECT</code>而是因为AP主动断开，也会有<code>NET_EVENT_WIFI_DISCONNECT_RESULT</code>产生</strong></p>
+<h4 id="启用和禁用ap模式">
+  启用和禁用AP模式
+  <a class="heading-link" href="#%e5%90%af%e7%94%a8%e5%92%8c%e7%a6%81%e7%94%a8ap%e6%a8%a1%e5%bc%8f">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>通过设置可以让esp32c3处于AP模式</p>
+<pre tabindex="0"><code>static struct wifi_connect_req_params ap_params;
+
+// 设置ap_params和连接的参数方式一样，这里不再列出
+
+int ret net_mgmt(NET_REQUEST_WIFI_AP_ENABLE, iface,
+		     &amp;ap_params, sizeof(struct wifi_connect_req_params))
+</code></pre><p><code>net_mgmt</code>执行<code>NET_REQUEST_WIFI_AP_ENABLE</code>用于启用AP模式，不会有事件产生</p>
+<pre tabindex="0"><code>int ret net_mgmt(NET_REQUEST_WIFI_AP_DISABLE, iface,
+		     &amp;ap_params, sizeof(struct wifi_connect_req_params))
+</code></pre><p><code>net_mgmt</code>执行<code>NET_REQUEST_WIFI_AP_DISABLE</code>用于启用AP模式，不会有事件产生</p>
+<h4 id="获取wifi的接口状态">
+  获取WIFI的接口状态
+  <a class="heading-link" href="#%e8%8e%b7%e5%8f%96wifi%e7%9a%84%e6%8e%a5%e5%8f%a3%e7%8a%b6%e6%80%81">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>只有在配置了<code>CONFIG_NET_STATISTICS_WIFI=y</code>和<code>CONFIG_NET_STATISTICS_USER_API=y</code>的情况下才能获取状态</p>
+<pre tabindex="0"><code>struct net_if *iface = net_if_get_default();
+struct net_stats_wifi stats = { 0 };
+int ret;
+
+ret = net_mgmt(NET_REQUEST_STATS_GET_WIFI, iface,
+			&amp;stats, sizeof(stats));
+</code></pre><p>抓取的状态是接口收到的包统计而不是信号强度</p>
+<pre tabindex="0"><code>struct net_stats_wifi {
+	struct net_stats_sta_mgmt sta_mgmt;
+	struct net_stats_bytes bytes;
+	struct net_stats_pkts pkts;
+	struct net_stats_pkts broadcast;
+	struct net_stats_pkts multicast;
+	struct net_stats_pkts errors;
+};
+</code></pre><p>由于状态可以及时返回，我们不需要再去处理<code>NET_EVENT_WIFI_IFACE_STATUS</code></p>
+<h4 id="注册事件处理回调">
+  注册事件处理回调
+  <a class="heading-link" href="#%e6%b3%a8%e5%86%8c%e4%ba%8b%e4%bb%b6%e5%a4%84%e7%90%86%e5%9b%9e%e8%b0%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>事件处理回调用于处理响应事件, 首先注册回调</p>
+<pre tabindex="0"><code>static struct net_mgmt_event_callback wifi_mgmt_cb;
+
+//初始化，可以指定要响应那些事件
+net_mgmt_init_event_callback(&amp;wifi_mgmt_cb,
+			     wifi_mgmt_event_handler,
+			     (NET_EVENT_WIFI_SCAN_RESULT |		\
+				NET_EVENT_WIFI_SCAN_DONE |		\
+				NET_EVENT_WIFI_CONNECT_RESULT |		\
+				NET_EVENT_WIFI_DISCONNECT_RESULT));
+
+net_mgmt_add_event_callback(&amp;wifi_mgmt_cb);
+</code></pre><p>回调内依照event的不同分别处理</p>
+<pre tabindex="0"><code>static void wifi_mgmt_event_handler(struct net_mgmt_event_callback *cb,
+				    uint32_t mgmt_event, struct net_if *iface)
+{
+	switch (mgmt_event) {
+	case NET_EVENT_WIFI_SCAN_RESULT:
+		{
+            //CB中的信息就是scan的结果
+            const struct wifi_scan_result *entry =	(const struct wifi_scan_result *)cb-&gt;info;
+        }
+		break;
+	case NET_EVENT_WIFI_SCAN_DONE:
+		{
+            //CB中的信息是wifi状态
+            const struct wifi_status *status = (const struct wifi_status *)cb-&gt;info;
+        }
+		break;
+	case NET_EVENT_WIFI_CONNECT_RESULT:
+		{
+            //CB中的信息是wifi状态
+            const struct wifi_status *status = (const struct wifi_status *)cb-&gt;info;
+        }
+		break;
+	case NET_EVENT_WIFI_DISCONNECT_RESULT:
+		{
+            //CB中的信息是wifi状态
+            const struct wifi_status *status = (const struct wifi_status *)cb-&gt;info;
+        }
+		break;
+	default:
+		break;
+	}
+}
+</code></pre><p>不同的事件按照不同的结构来解析<code>cb-&gt;info</code>, <code>NET_EVENT_WIFI_SCAN_RESULT</code>按照<code>struct wifi_scan_result</code>进行解析</p>
+<pre tabindex="0"><code>struct wifi_scan_result {
+    //SSID
+	uint8_t ssid[WIFI_SSID_MAX_LEN];
+	uint8_t ssid_length;
+
+    // AP带宽
+	uint8_t band;
+
+    // AP的工作channel
+	uint8_t channel;
+
+    //密码验证方式
+	enum wifi_security_type security;
+
+    // 管理帧保护
+	enum wifi_mfp_options mfp;
+
+    //信号强度
+	int8_t rssi;
+
+    //BSSID
+	uint8_t mac[WIFI_MAC_ADDR_LEN];
+	uint8_t mac_length;
+};
+</code></pre><p>wifi的状态按照如下结构解析</p>
+<pre tabindex="0"><code>struct wifi_status {
+	int status;
+};
+</code></pre><p>不同的事件<code>status</code>含义不一样：</p>
+<ul>
+<li><code>NET_EVENT_WIFI_SCAN_DONE</code> 0表示扫描正常结束，其它为不正常结束</li>
+<li><code>NET_EVENT_WIFI_CONNECT_RESULT</code> 0表示连接成功，其它为连接失败</li>
+<li><code>NET_EVENT_WIFI_DISCONNECT_RESULT</code> 0表示断开连接成功，其它为断开连接失败</li>
+</ul>
+<h2 id="代码分析指南">
+  代码分析指南
+  <a class="heading-link" href="#%e4%bb%a3%e7%a0%81%e5%88%86%e6%9e%90%e6%8c%87%e5%8d%97">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>目前zephyr中wifi的控制都是通过驱动注册的<code>struct net_wifi_mgmt_offload</code>的API来进行，因此wifi的管理实现并不复杂，主要实现在<code>subsys/net/l2/wifi/wifi_mgmt.c</code>中，例如：
+由mgmt的宏包装实现函数</p>
+<pre tabindex="0"><code>NET_MGMT_REGISTER_REQUEST_HANDLER(NET_REQUEST_WIFI_CONNECT, wifi_connect);
+</code></pre><p>再由实现函数调用offload API</p>
+<pre tabindex="0"><code>static int wifi_connect(uint32_t mgmt_request, struct net_if *iface,
+			void *data, size_t len)
+{
+    //找到驱动的device
+    const struct device *dev = net_if_get_device(iface);
+    //加载驱动的offload API
+	struct net_wifi_mgmt_offload *off_api =
+		(struct net_wifi_mgmt_offload *) dev-&gt;api
+
+    //调用驱动的offload API
+    return off_api-&gt;connect(dev, params);
+}
+</code></pre><p>offload api再向下就对接到驱动中，esp32c3对接到的是<code>drivers/wifi/esp32/src/esp_wifi_drv.c</code>的<code>esp32_wifi_scan</code></p>
+<pre tabindex="0"><code>static const struct net_wifi_mgmt_offload esp32_api = {
+	.wifi_iface.iface_api.init = esp32_wifi_init,
+	.wifi_iface.send = esp32_wifi_send,
+	.wifi_iface.get_stats = esp32_wifi_stats,
+	.scan				 = esp32_wifi_scan,
+	.connect			 = esp32_wifi_connect,
+	.disconnect			 = esp32_wifi_disconnect,
+	.ap_enable			 = esp32_wifi_ap_enable,
+	.ap_disable			 = esp32_wifi_ap_disable,
+};
+</code></pre><p>对上<code>net_mgmt(NET_REQUEST_WIFI_CONNECT, iface, &amp;cnx_params, sizeof(struct wifi_connect_req_params))</code>如何调用到<code>wifi_connect</code>可以参考<a href="/zephyr/zephyr%E7%BD%91%E7%BB%9C%E7%AE%A1%E7%90%86%E6%A8%A1%E5%9D%97%E5%88%86%E6%9E%90-%E6%B3%A8%E5%86%8C%E8%AF%B7%E6%B1%82%E6%9C%BA%E5%88%B6/" >Zephyr网络管理模块分析-注册请求机制</a>一文.</p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%85%8d%e7%bd%ae">配置</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-代码" aria-label="展开「代码」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e4%bb%a3%e7%a0%81">代码</a>
+    </div>
+    <ul id="toc-代码">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#wifi%e6%8e%a7%e5%88%b6%e8%af%b7%e6%b1%82">wifi控制请求</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%93%8d%e5%ba%94%e4%ba%8b%e4%bb%b6">响应事件</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-使用方法" aria-label="展开「使用方法」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e4%bd%bf%e7%94%a8%e6%96%b9%e6%b3%95">使用方法</a>
+    </div>
+    <ul id="toc-使用方法">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%89%ab%e6%8f%8fap%e8%8a%82%e7%82%b9">扫描AP节点</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%bf%9e%e6%8e%a5%e5%92%8c%e6%96%ad%e5%bc%80ap%e8%8a%82%e7%82%b9">连接和断开AP节点</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%90%af%e7%94%a8%e5%92%8c%e7%a6%81%e7%94%a8ap%e6%a8%a1%e5%bc%8f">启用和禁用AP模式</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%8e%b7%e5%8f%96wifi%e7%9a%84%e6%8e%a5%e5%8f%a3%e7%8a%b6%e6%80%81">获取WIFI的接口状态</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%b3%a8%e5%86%8c%e4%ba%8b%e4%bb%b6%e5%a4%84%e7%90%86%e5%9b%9e%e8%b0%83">注册事件处理回调</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%bb%a3%e7%a0%81%e5%88%86%e6%9e%90%e6%8c%87%e5%8d%97">代码分析指南</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2022-10-13</span>
+      <a href="/zephyr/zephyr%E7%BD%91%E7%BB%9C%E5%88%86%E6%9E%90-%E8%BD%AF%E4%BB%B6%E5%88%86%E5%B1%82%E6%9E%B6%E6%9E%84/">Zephyr网络分析-软件分层架构</a>
+    </li>
+    <li>
+      <span class="date">2022-10-12</span>
+      <a href="/zephyr/zephyr%E7%BD%91%E7%BB%9C%E5%88%86%E6%9E%90-%E5%8A%9F%E8%83%BD%E6%A6%82%E8%BF%B0/">Zephyr网络分析-功能概述</a>
+    </li>
+    <li>
+      <span class="date">2021-05-26</span>
+      <a href="/zephyr/zephyr-esp32-wifi%E4%BD%BF%E7%94%A8%E7%AE%80%E8%BF%B0/">Zephyr esp32 wifi使用简述</a>
+    </li>
+    <li>
+      <span class="date">2021-05-25</span>
+      <a href="/zephyr/zephyr-esp32-wifi%E9%A9%B1%E5%8A%A8%E7%AE%80%E6%9E%90/">Zephyr ESP32 wifi驱动简析</a>
+    </li>
+    <li>
+      <span class="date">2022-09-10</span>
+      <a href="/zephyr/zephyr%E7%B3%BB%E7%BB%9F%E7%BA%BF%E7%A8%8B/">Zephyr系统线程</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

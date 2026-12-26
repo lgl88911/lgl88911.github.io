@@ -1,0 +1,1902 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr网络数据流 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文简要分析Zephyr网络部分从应用层到驱动层的纵向数据流,以作为分析了解Zephyr网络协议栈的基础。">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr网络数据流">
+  <meta name="twitter:description" content="本文简要分析Zephyr网络部分从应用层到驱动层的纵向数据流,以作为分析了解Zephyr网络协议栈的基础。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E6%95%B0%E6%8D%AE%E6%B5%81/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr网络数据流">
+  <meta property="og:description" content="本文简要分析Zephyr网络部分从应用层到驱动层的纵向数据流,以作为分析了解Zephyr网络协议栈的基础。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2018-09-12T21:06:13+08:00">
+    <meta property="article:modified_time" content="2018-09-12T21:06:13+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="Net_if">
+    <meta property="article:tag" content="Device">
+    <meta property="article:tag" content="Net_context">
+    <meta property="article:tag" content="L2">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E6%95%B0%E6%8D%AE%E6%B5%81/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2018-09-12T13:06:13" data-pagefind-meta="date:2018-09-12"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E6%95%B0%E6%8D%AE%E6%B5%81/">
+              Zephyr网络数据流
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2018-09-12T21:06:13&#43;08:00">
+                  2018-09-12
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：12 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/net_if/">Net_if</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/device/">Device</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/net_context/">Net_context</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/l2/">L2</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文简要分析Zephyr网络部分从应用层到驱动层的纵向数据流,以作为分析了解Zephyr网络协议栈的基础。</p>
+<h2 id="概述">
+  概述
+  <a class="heading-link" href="#%e6%a6%82%e8%bf%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>zephyr抽象出net_if提供一般性的API给ip layer使用,本文分析net_if如何基于L2将device drv和ip layer相连。
+zephyr使用net_context/net_conn组织tcp/ip stack API,并提供一般性的API给app使用使用,本文分析net_context/net_conn如何和ip layer相连并传递数据。</p>
+<h2 id="关联">
+  关联
+  <a class="heading-link" href="#%e5%85%b3%e8%81%94">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>下图说明了net_if如何和其它部分进行关联</p>
+<p><img src="/zephyr/zephyr%E7%BD%91%E7%BB%9C%E6%95%B0%E6%8D%AE%E6%B5%81/iface_hu_bf6fbde65253889a.webp"
+       srcset="/zephyr/zephyr%E7%BD%91%E7%BB%9C%E6%95%B0%E6%8D%AE%E6%B5%81/iface_hu_4d34417d67fd1cba.webp 480w, /zephyr/zephyr%E7%BD%91%E7%BB%9C%E6%95%B0%E6%8D%AE%E6%B5%81/iface_hu_a12d8dcbe2efd243.webp 768w, /zephyr/zephyr%E7%BD%91%E7%BB%9C%E6%95%B0%E6%8D%AE%E6%B5%81/iface_hu_bf6fbde65253889a.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="1018"
+       alt="iface"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<p>说明如下</p>
+<ul>
+<li>net_if是上下层连接层</li>
+<li>编译期，通过NET_DEVICE_INIT，将device drv, l2注册入net_if(iface)</li>
+<li>运行时，通过device drv init将net_if(iface)注册入device drv</li>
+<li>运行时，通过net_if_ipv4_addr_add/net_if_ipv6_addr_add为net_if(iface)配置ip地址</li>
+<li>net_context是ip layer操作网络的句柄，net_context实例化为一个context</li>
+<li>运行时，通过net_context_bind为context配置ip地址，配置的同时会将该ip地址的net_if(iface)注册入context</li>
+<li>当ip layer通过context收发数据，而context会使用自己拥有的net_if(iface)来收发数据</li>
+</ul>
+<h3 id="编译期">
+  编译期
+  <a class="heading-link" href="#%e7%bc%96%e8%af%91%e6%9c%9f">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>编译期使用NET_DEVICE_INIT 完成了device的初始化并调用NET_IF_INIT完成net_if到l2&amp;device drv的关联</p>
+<pre tabindex="0"><code>#define NET_DEVICE_INIT(dev_name, drv_name, init_fn,		\
+			data, cfg_info, prio, api, l2,		\
+			l2_ctx_type, mtu)			\
+	DEVICE_AND_API_INIT(dev_name, drv_name, init_fn, data,	\
+			    cfg_info, POST_KERNEL, prio, api);	\
+	NET_L2_DATA_INIT(dev_name, 0, l2_ctx_type);		\
+	NET_IF_INIT(dev_name, 0, l2, mtu, NET_IF_MAX_CONFIGS)
+</code></pre><p>上面代码中DEVICE_AND_API_INIT是初始化一个网络设备驱动, 最后生成一个struct device结构体变量，详细参考<a href="" >zephyr驱动模型</a>，这里说明一下和关联相关的部分
+DEVICE_AND_API_INIT 会注册api和data</p>
+<ul>
+<li>api最开始的成员是struct net_if_api,其中init是device用于设置自己的net_if(iface)</li>
+<li>通常情况下data在device drv实现时会在起内部预留字段用于保存net_if(iface), 运行时执行net_if_api的init就将net_if(iface)设置给device drv，让device drv知道自己归属于哪个net_if(iface)</li>
+</ul>
+<pre tabindex="0"><code>struct net_if_api {
+	void (*init)(struct net_if *iface);
+	int (*send)(struct net_if *iface, struct net_pkt *pkt);
+};
+</code></pre><p>编译期使用NET_L2_INIT定义一个net_l2结构体变量，将定义好的5个l2函数注册进去</p>
+<pre tabindex="0"><code>struct net_l2 {
+	enum net_verdict (*recv)(struct net_if *iface, struct net_pkt *pkt);    //接收封包
+	enum net_verdict (*send)(struct net_if *iface, struct net_pkt *pkt);    //发送封包
+	u16_t (*reserve)(struct net_if *iface, void *data);                     //返回该L2 link layer header占用的字节大小
+	int (*enable)(struct net_if *iface, bool state);                        //enable/disable l2
+	enum net_l2_flags (*get_flags)(struct net_if *iface);                   //获取l2标记(多播，支援混杂模式等)
+};
+
+#define NET_L2_INIT(_name, _recv_fn, _send_fn, _reserve_fn, _enable_fn, \
+		    _get_flags_fn)					\
+	const struct net_l2 (NET_L2_GET_NAME(_name)) __used		\
+	__attribute__((__section__(&#34;.net_l2.init&#34;))) = {		\
+		.recv = (_recv_fn),					\
+		.send = (_send_fn),					\
+		.reserve = (_reserve_fn),				\
+		.enable = (_enable_fn),					\
+		.get_flags = (_get_flags_fn),				\
+	}
+</code></pre><p>NET_IF_INIT主要完成一个net_if(iface)和device drv, l2的绑定. net_if可以找到device和l2</p>
+<pre tabindex="0"><code>#define NET_IF_INIT(dev_name, sfx, _l2, _mtu, _num_configs)		\
+//net_if_dev的建立为了保存l2的相关信息和操作API，同时也保存device drv的相关信息
+static struct net_if_dev (NET_IF_DEV_GET_NAME(dev_name, sfx))	\       
+	__used __attribute__((__section__(&#34;.net_if_dev.data&#34;))) = {	\
+		.dev = &amp;(DEVICE_NAME_GET(dev_name)),			\ 
+		.l2 = &amp;(NET_L2_GET_NAME(_l2)),				\
+		.l2_data = &amp;(NET_L2_GET_DATA(dev_name, sfx)),		\
+		.mtu = _mtu,						\
+	};								\
+//建立net_if，将net_if_dev的信息注册进入，并预留if_config用于绑定IP地址
+	static struct net_if						\
+	(NET_IF_GET_NAME(dev_name, sfx))[_num_configs] __used		\
+	__attribute__((__section__(&#34;.net_if.data&#34;))) = {		\
+		[0 ... (_num_configs - 1)] = {				\
+			.if_dev = &amp;(NET_IF_DEV_GET_NAME(dev_name, sfx)), \
+			NET_IF_CONFIG_INIT				\
+		}							\
+	}
+</code></pre><h3 id="运行期">
+  运行期
+  <a class="heading-link" href="#%e8%bf%90%e8%a1%8c%e6%9c%9f">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>运行期完成net_if(iface)到device的关联(device可以找到自己的iface)
+运行期完成context到net_if(iface)的关联，二者的桥梁是ip地址</p>
+<h4 id="device到net_if的管理">
+  device到net_if的管理
+  <a class="heading-link" href="#device%e5%88%b0net_if%e7%9a%84%e7%ae%a1%e7%90%86">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>device drv内部要知道自己所属的net_if(iface)，尤其是在收到packet后，需要将packet送到对应的net_if(iface), net_if是在net初始化时被设置到device drv的</p>
+<pre tabindex="0"><code>SYS_INIT(net_init, POST_KERNEL, CONFIG_NET_INIT_PRIO);
+</code></pre><p>系统初始化定义了net_init在POST_KERNEL level时被调用,参考<a href="" >zephyr驱动模型</a>
+net_init内按照下面的调用顺序执行到net_if(iface)被设置到device内
+net_init-&gt;init_rx_queues-&gt;net_if_init</p>
+<pre tabindex="0"><code>void net_if_init(void)
+{
+    ...
+    //变量所有的net_if，并进行初始化
+    for (iface = __net_if_start, if_count = 0; iface != __net_if_end;
+	     iface++, if_count++) {
+		init_iface(iface);
+	}
+    ...
+}
+
+
+static inline void init_iface(struct net_if *iface)
+{
+    //取出net_if-&gt;device的api
+	const struct net_if_api *api = net_if_get_device(iface)-&gt;driver_api;
+
+	NET_ASSERT(api &amp;&amp; api-&gt;init &amp;&amp; api-&gt;send);
+
+	NET_DBG(&#34;On iface %p&#34;, iface);
+    //通过api的init函数将iface设置给device drv，device drv内部自行保存iface
+	api-&gt;init(iface);
+}
+</code></pre><h4 id="context到net_ififace的关联">
+  context到net_if(iface)的关联
+  <a class="heading-link" href="#context%e5%88%b0net_ififace%e7%9a%84%e5%85%b3%e8%81%94">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<h5 id="net_if和ip地址绑定">
+  net_if和ip地址绑定
+  <a class="heading-link" href="#net_if%e5%92%8cip%e5%9c%b0%e5%9d%80%e7%bb%91%e5%ae%9a">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h5>
+<p>通过net_if_ipv4_addr_add/net_if_ipv6_addr_add，将ip地址保存存iface(net_if),以ipv6为例</p>
+<pre tabindex="0"><code>struct net_if_addr *net_if_ipv6_addr_add(struct net_if *iface,
+					 struct in6_addr *addr,
+					 enum net_addr_type addr_type,
+					 u32_t vlifetime)
+{
+	struct net_if_addr *ifaddr;
+	struct net_if_ipv6 *ipv6;
+	int i;
+    
+    //从ipv6_addresses数组中寻找未使用单元提供给iface，用于存储up地址
+	if (net_if_config_ipv6_get(iface, &amp;ipv6) &lt; 0) {
+		return NULL;
+	}
+    
+    	for (i = 0; i &lt; NET_IF_MAX_IPV6_ADDR; i++) {
+
+		if (ipv6-&gt;unicast[i].is_used) {
+			continue;
+		}
+        //将ip地址存放在iface内
+		net_if_addr_init(&amp;ipv6-&gt;unicast[i], addr, addr_type,
+				 vlifetime);
+                 
+		net_if_ipv6_start_dad(iface, &amp;ipv6-&gt;unicast[i]);
+
+
+		net_mgmt_event_notify(NET_EVENT_IPV6_ADDR_ADD, iface);
+
+		return &amp;ipv6-&gt;unicast[i];
+	}
+...
+}
+
+int net_if_config_ipv6_get(struct net_if *iface, struct net_if_ipv6 **ipv6)
+{
+	int i;
+
+	if (iface-&gt;config.ip.ipv6) {
+        //iface已经配置了ipv6地址，返回之前用的单元
+		if (ipv6) {
+			*ipv6 = iface-&gt;config.ip.ipv6;
+		}
+
+		return 0;
+	}
+
+	for (i = 0; i &lt; ARRAY_SIZE(ipv6_addresses); i++) {
+		if (ipv6_addresses[i].iface) {  //寻找未使用的单元
+			continue;
+		}
+        //将未使用的单元提供给iface，用于保存iface的ip地址
+		iface-&gt;config.ip.ipv6 = &amp;ipv6_addresses[i].ipv6;
+        
+        //ip地址反向映射到iface(ip可以找到iface)
+		ipv6_addresses[i].iface = iface;
+
+		if (ipv6) {
+			*ipv6 = &amp;ipv6_addresses[i].ipv6;
+		}
+
+		return 0;
+	}
+
+	return -ESRCH;
+}
+</code></pre><h5 id="context和ip地址绑定">
+  context和ip地址绑定
+  <a class="heading-link" href="#context%e5%92%8cip%e5%9c%b0%e5%9d%80%e7%bb%91%e5%ae%9a">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h5>
+<p>通过net_context_bind将ip地址和context绑定时，会根据ip地址查找对应的iface，同时将iface和context绑定</p>
+<pre tabindex="0"><code>int net_context_bind(struct net_context *context, const struct sockaddr *addr,
+		     socklen_t addrlen)
+{
+    ...
+    if (addr-&gt;sa_family == AF_INET6) {
+        struct sockaddr_in6 *addr6 = (struct sockaddr_in6 *)addr;
+        //通过ip地址查到对应的iface
+        ifaddr = net_if_ipv6_addr_lookup(&amp;addr6-&gt;sin6_addr,
+							 &amp;iface);
+        //将iface和context绑定
+        net_context_set_iface(context, iface);
+    }
+}
+
+static inline void net_context_set_iface(struct net_context *context,
+					 struct net_if *iface)
+{
+	NET_ASSERT(iface);
+    //context中iface是以其在.net_if.data section的index进行保存的
+	context-&gt;iface = net_if_get_by_iface(iface);    
+}
+</code></pre><h3 id="关联总结">
+  关联总结
+  <a class="heading-link" href="#%e5%85%b3%e8%81%94%e6%80%bb%e7%bb%93">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>编译期：
+定义device
+定义l2
+定义net_if
+net_if -&gt; device
+net_if -&gt; l2</p>
+<p>运行期：
+device-&gt;net_if(iface)
+net_if-&gt;ip address
+ip_address-&gt;net_if(iface)
+context-&gt;ip_address
+context-&gt;net_if(iface)</p>
+<p>经过上面两个时期的关联：
+上层通过context发送数据，可以找到net_if，再找到l2,经过l2的处理再找到device drv发送数据
+device 接收数据可以通过device找到net_if</p>
+<h2 id="数据通路">
+  数据通路
+  <a class="heading-link" href="#%e6%95%b0%e6%8d%ae%e9%80%9a%e8%b7%af">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>网络上数据通路我们比较关心的收发，Zephyr将TCP/IP Stack进行包装成context(Network Connectivity API)和socket(BSD Sockets compatible API)两种形式, 这里基于context分析网络数据流向。
+Zephyr官网上给出了数据流向图如下,可以看到最后数据的接收全部都是依赖callback</p>
+<p><img src="/zephyr/zephyr%E7%BD%91%E7%BB%9C%E6%95%B0%E6%8D%AE%E6%B5%81/flow_hu_1d78b9f9c982d8fe.webp"
+       srcset="/zephyr/zephyr%E7%BD%91%E7%BB%9C%E6%95%B0%E6%8D%AE%E6%B5%81/flow_hu_1d78b9f9c982d8fe.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="400"
+       alt="flow"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<h3 id="发送">
+  发送
+  <a class="heading-link" href="#%e5%8f%91%e9%80%81">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="数据包形成">
+  数据包形成
+  <a class="heading-link" href="#%e6%95%b0%e6%8d%ae%e5%8c%85%e5%bd%a2%e6%88%90">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>从Network Connectivity API的应用者来看发送数据的数据包都是使用struct net_pkt *net_pkt_get_tx(struct net_context *context, s32_t timeout)来申请的，在申请的时候就为其指定了context。该context和对应的iface(net_if)被保存在pkt内。之后发送数据时会根据pkt内的context来选择发送数据通路</p>
+<h4 id="数据包发送">
+  数据包发送
+  <a class="heading-link" href="#%e6%95%b0%e6%8d%ae%e5%8c%85%e5%8f%91%e9%80%81">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>从Network Connectivity API的应用者来看发送数据都是基于TCP/UDP,二者最后都是走到net_send_data
+UDP
+net_context_send(struct net_pkt *pkt,&hellip;)-&gt;sendto(pkt, &hellip;)-&gt;net_send_data(pkt)
+TCP
+net_tcp_send_data(struct net_pkt *pkt,&hellip;)-&gt;net_tcp_send_pkt(pkt)-&gt;net_send_data(pkt)</p>
+<pre tabindex="0"><code>int net_send_data(struct net_pkt *pkt)
+{
+    ...
+    //从pkt内取出iface，并将数据报通过该iface发送出去
+    if (net_if_send_data(net_pkt_iface(pkt), pkt) == NET_DROP) {
+		return -EIO;
+	}
+    ...
+}
+
+enum net_verdict net_if_send_data(struct net_if *iface, struct net_pkt *pkt)
+{
+    ...
+    //取出iface的l2并通过l2发送数据
+    verdict = net_if_l2(iface)-&gt;send(iface, pkt);
+    ...
+}
+</code></pre><p>在不同的l2中会对pkt做不同的处理(这里不对l2函数进行分析可以参考net_bt_send &amp; ethernet_send内实现)，在l2函数中调用net_if_queue_tx进行发送, 这里的发送实际只是将pkt放入work queue</p>
+<pre tabindex="0"><code>void net_if_queue_tx(struct net_if *iface, struct net_pkt *pkt)
+{
+    //将pkt和pkt的处理函数放入work Queue，等待被处理
+    k_work_init(net_pkt_work(pkt), process_tx_packet);
+    net_tc_submit_to_tx_queue(tc, pkt);
+}
+</code></pre><p>work queue的main thread收到work queue时使用process_tx_packet接收pkt</p>
+<pre tabindex="0"><code>static void process_tx_packet(struct k_work *work)
+{
+	struct net_pkt *pkt;
+
+	pkt = CONTAINER_OF(work, struct net_pkt, work);
+    //从pkt中取出iface，将pkt发送到指定的iface
+	net_if_tx(net_pkt_iface(pkt), pkt);
+}
+
+static bool net_if_tx(struct net_if *iface, struct net_pkt *pkt)
+{
+    //从iface取出device drv api，并发送数据，这里之后就已经进入到device drv内的发送阶段
+    const struct net_if_api *api = net_if_get_device(iface)-&gt;driver_api;
+    api-&gt;send(iface, pkt);
+}
+</code></pre><h4 id="arpicmp">
+  ARP/ICMP
+  <a class="heading-link" href="#arpicmp">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>ARP/ICMP是TC/IP内的协议，不用Network Connectivity API来处理，而是在ip内就处理了，其直接通过net_if_queue_tx/net_send_data来发送数据</p>
+<h3 id="接收">
+  接收
+  <a class="heading-link" href="#%e6%8e%a5%e6%94%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="数据包形成-1">
+  数据包形成
+  <a class="heading-link" href="#%e6%95%b0%e6%8d%ae%e5%8c%85%e5%bd%a2%e6%88%90-1">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>在device drv内获取的数据都是网络封包净数据，device drv通过net_pkt_get_reserve_rx申请pkt，并将净数据放入其内，之后发送到自己所拥有的iface上, drv内的代码不做分析，可参见ipsp_recv &amp; eth_enc28j60_rx</p>
+<h4 id="数据包接收">
+  数据包接收
+  <a class="heading-link" href="#%e6%95%b0%e6%8d%ae%e5%8c%85%e6%8e%a5%e6%94%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>device准备好接收的pkt后调用net_recv_data把数据向上送</p>
+<pre tabindex="0"><code>int net_recv_data(struct net_if *iface, struct net_pkt *pkt)
+{
+    ...
+    //标记pkt所属的iface
+    net_pkt_set_iface(pkt, iface);
+    //将pkt加入到work q中
+    net_queue_rx(iface, pkt);
+}
+
+static void net_queue_rx(struct net_if *iface, struct net_pkt *pkt)
+{
+    //将pkt和pkt的处理函数放入work Queue，等待被处理
+    k_work_init(net_pkt_work(pkt), process_rx_packet);
+    net_tc_submit_to_rx_queue(tc, pkt);
+}
+</code></pre><p>work queue的main thread收到work queue时使用process_rx_packet接收pkt</p>
+<pre tabindex="0"><code>static void process_rx_packet(struct k_work *work)
+{
+	struct net_pkt *pkt;
+
+	pkt = CONTAINER_OF(work, struct net_pkt, work);
+    //从pkt中取出iface，指定iface处理pkt
+	net_rx(net_pkt_iface(pkt), pkt);
+}
+</code></pre><p>之后经过几层函数包装调用到process_data
+net_rx(struct net_if *iface, struct net_pkt *pkt) -&gt; processing_data(pkt, &hellip;) -&gt; process_data(net_pkt, &hellip;)</p>
+<pre tabindex="0"><code>static inline enum net_verdict process_data(struct net_pkt *pkt,
+					    bool is_loopback)
+{
+    ...
+    // net_if 处理pkt,主要是让l2处理pkt
+    ret = net_if_recv_data(net_pkt_iface(pkt), pkt);
+    ...
+    
+    //将l2处理后的pkt送到ip层处理
+    switch (NET_IPV6_HDR(pkt)-&gt;vtc &amp; 0xf0) {
+#if defined(CONFIG_NET_IPV6)
+	case 0x60:
+		...
+		return net_ipv6_process_pkt(pkt);
+#endif
+#if defined(CONFIG_NET_IPV4)
+	case 0x40:
+		...
+		return net_ipv4_process_pkt(pkt);
+#endif
+	}
+    ...
+}    
+</code></pre><h4 id="ip层数据接收">
+  ip层数据接收
+  <a class="heading-link" href="#ip%e5%b1%82%e6%95%b0%e6%8d%ae%e6%8e%a5%e6%94%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>ipv4和ipv6的数据接收主流程类似，最后都是分为icmp/udp/tcp，这里以ipv6代码示例,可以看到icmp使用process_icmpv6_pkt处理，而TCP/UDP统一使用net_conn_input处理</p>
+<pre tabindex="0"><code>enum net_verdict net_ipv6_process_pkt(struct net_pkt *pkt)
+{
+    //IP协议处理代码，不列出
+    ...
+    switch (next) {
+	case IPPROTO_ICMPV6:
+		return process_icmpv6_pkt(pkt, hdr);
+	case IPPROTO_UDP:
+		return net_conn_input(IPPROTO_UDP, pkt);
+		return NET_DROP;
+	case IPPROTO_TCP:
+		return net_conn_input(IPPROTO_TCP, pkt);
+	}
+    ...
+
+}
+</code></pre><h4 id="icmp">
+  ICMP
+  <a class="heading-link" href="#icmp">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>icmp处理可分为2部分来看, icmpv4和v6的处理流程相似，这里分析ipv6的代码</p>
+<h5 id="注册处理函数">
+  注册处理函数
+  <a class="heading-link" href="#%e6%b3%a8%e5%86%8c%e5%a4%84%e7%90%86%e5%87%bd%e6%95%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h5>
+<p>net_init-&gt;l3_init-&gt;net_icmpv6_init-&gt;net_icmpv6_register_handler(&amp;echo_request_handler)
+实际icmp的处理函数是handle_echo_request</p>
+<pre tabindex="0"><code>static struct net_icmpv6_handler echo_request_handler = {
+	.type = NET_ICMPV6_ECHO_REQUEST,
+	.code = 0,
+	.handler = handle_echo_request,
+};
+
+void net_icmpv6_register_handler(struct net_icmpv6_handler *handler)
+{
+    将handle注册入handlers list
+	sys_slist_prepend(&amp;handlers, &amp;handler-&gt;node);
+}
+</code></pre><h5 id="icmp数据处理">
+  ICMP数据处理
+  <a class="heading-link" href="#icmp%e6%95%b0%e6%8d%ae%e5%a4%84%e7%90%86">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h5>
+<pre tabindex="0"><code>enum net_verdict net_icmpv6_input(struct net_pkt *pkt,
+				  u8_t type, u8_t code)
+{
+    //寻找handle并处理
+    SYS_SLIST_FOR_EACH_CONTAINER(&amp;handlers, cb, node) {
+	if (cb-&gt;type == type &amp;&amp; (cb-&gt;code == code || cb-&gt;code == 0)) {
+		return cb-&gt;handler(pkt);    //这里调用的就是handle_echo_request
+	}	
+}
+</code></pre><h4 id="tcpudp">
+  TCP/UDP
+  <a class="heading-link" href="#tcpudp">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>TCP/UDP都是使用net_conn_input进行接收数据的处理, 涉及到conn和context的横向涉及这里不做分析，只说明数据的垂直流向
+net_conn_input要处理数据也分为2部分</p>
+<h5 id="注册处理函数-1">
+  注册处理函数
+  <a class="heading-link" href="#%e6%b3%a8%e5%86%8c%e5%a4%84%e7%90%86%e5%87%bd%e6%95%b0-1">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h5>
+<p>TCP和UDP都是将cb保存在context中，但之后的包装方式不太相同</p>
+<pre tabindex="0"><code>int net_context_recv(struct net_context *context,
+		     net_context_recv_cb_t cb,
+		     s32_t timeout,
+		     void *user_data)
+{
+    ...
+    switch (net_context_get_ip_proto(context)) {
+	case IPPROTO_UDP:
+        //注册udp callback
+		ret = recv_udp(context, cb, timeout, user_data);
+		break;
+	case IPPROTO_TCP:
+        //注册tcp callback
+		ret = net_tcp_recv(context, cb, user_data);
+		break;
+	default:
+		ret = -EPROTOTYPE;
+		break;
+	}
+    ...
+}
+
+static int recv_udp(struct net_context *context,
+		    net_context_recv_cb_t cb,
+		    s32_t timeout,
+		    void *user_data)
+{
+    ...
+    //将处理
+    context-&gt;recv_cb = cb;
+    ret = net_conn_register(net_context_get_ip_proto(context),
+			context-&gt;flags &amp; NET_CONTEXT_REMOTE_ADDR_SET ?
+						&amp;context-&gt;remote : NULL,
+			laddr,
+			ntohs(net_sin(&amp;context-&gt;remote)-&gt;sin_port),
+			ntohs(lport),
+			net_context_packet_received,
+			user_data,
+			&amp;context-&gt;conn_handler);
+}
+
+int net_tcp_recv(struct net_context *context, net_context_recv_cb_t cb,
+		 void *user_data)
+{
+    ...
+    context-&gt;recv_cb = cb;
+    ...
+}
+</code></pre><p>对于UDP来说</p>
+<pre tabindex="0"><code>static int recv_udp(struct net_context *context,
+		    net_context_recv_cb_t cb,
+		    s32_t timeout,
+		    void *user_data)
+{
+    ...
+    //将callback放入 context
+    context-&gt;recv_cb = cb;
+    //callback被net_context_packet_received包装注册入conn
+    ret = net_conn_register(net_context_get_ip_proto(context),
+			context-&gt;flags &amp; NET_CONTEXT_REMOTE_ADDR_SET ?
+						&amp;context-&gt;remote : NULL,
+			laddr,
+			ntohs(net_sin(&amp;context-&gt;remote)-&gt;sin_port),
+			ntohs(lport),
+			net_context_packet_received,
+			user_data,
+			&amp;context-&gt;conn_handler);
+}enum net_verdict net_context_packet_received(struct net_conn *conn,
+					     struct net_pkt *pkt,
+					     void *user_data)
+{
+    //更新context的iface
+    net_context_set_iface(context, net_pkt_iface(pkt));
+    //更新pkt的context
+	net_pkt_set_context(pkt, context);
+    
+    //调用上层注册到context的callback
+    context-&gt;recv_cb(context, pkt, 0, user_data);
+}
+
+int net_conn_register(enum net_ip_protocol proto,
+		      const struct sockaddr *remote_addr,
+		      const struct sockaddr *local_addr,
+		      u16_t remote_port,
+		      u16_t local_port,
+		      net_conn_cb_t cb,
+		      void *user_data,
+		      struct net_conn_handle **handle)
+{
+    //找到未使用的conns，设置入cb(net_context_packet_received)
+    conns[i].flags |= NET_CONN_IN_USE;
+	conns[i].cb = cb;
+	conns[i].user_data = user_data;
+	conns[i].rank = rank;
+	conns[i].proto = proto;
+    
+    //返回conn，会放入到context-&gt;conn_handler
+    *handle = (struct net_conn_handle *)&amp;conns[i];
+}
+</code></pre><p>对于TCP只将cb放入到context中不做其它注册动作</p>
+<pre tabindex="0"><code>int net_tcp_recv(struct net_context *context, net_context_recv_cb_t cb,
+		 void *user_data)
+{
+    ...
+    context-&gt;recv_cb = cb;
+    ...
+}
+</code></pre><p>但实际的注册动作纵向看相当曲折，这里简要列出
+context使用者使用net_context_connect进行tcp连接，其作用就是将tcp callback tcp_synack_received注册到conn内</p>
+<pre tabindex="0"><code>int net_context_connect(struct net_context *context,
+			const struct sockaddr *addr,
+			socklen_t addrlen,
+			net_context_connect_cb_t cb,
+			s32_t timeout,
+			void *user_data)
+{
+    ...
+    switch (net_context_get_type(context)) {
+	case SOCK_STREAM:
+        //进行TCP连接
+		return net_tcp_connect(context, addr, laddr, rport, lport,
+				       timeout, cb, user_data);
+
+	default:
+		return -ENOTSUP;
+	}
+
+	return 0;
+}
+
+int net_tcp_connect(struct net_context *context,
+		    const struct sockaddr *addr,
+		    struct sockaddr *laddr,
+		    u16_t rport,
+		    u16_t lport,
+		    s32_t timeout,
+		    net_context_connect_cb_t cb,
+		    void *user_data)
+{
+    ....
+    //注册tcp_synack_received callback
+    ret = net_tcp_register(addr,
+			       laddr,
+			       ntohs(rport),
+			       ntohs(lport),
+			       tcp_synack_received,
+			       context,
+			       &amp;context-&gt;conn_handler);
+}
+
+static inline int net_tcp_register(const struct sockaddr *remote_addr,
+				   const struct sockaddr *local_addr,
+				   u16_t remote_port,
+				   u16_t local_port,
+				   net_conn_cb_t cb,
+				   void *user_data,
+				   struct net_conn_handle **handle)
+{
+    //将callback注册到conn
+	return net_conn_register(IPPROTO_TCP, remote_addr, local_addr,
+				 remote_port, local_port, cb, user_data,
+				 handle);
+}
+</code></pre><p>直到这里tcp的conn还没有和net_tcp_recv注册的cb挂钩，继续看tcp_synack_received</p>
+<pre tabindex="0"><code>NET_CONN_CB(tcp_synack_received)
+{
+    ...
+    //在tcp_synack_received callback中会将tcp_established注册到conn
+    ret = net_tcp_register(&amp;remote_addr,
+		&amp;local_addr,
+		ntohs(tcp_hdr-&gt;src_port),
+		ntohs(tcp_hdr-&gt;dst_port),
+		tcp_established,
+		context,
+		&amp;context-&gt;conn_handler);
+}
+
+NET_CONN_CB(tcp_established)
+{
+    ...
+    if (data_len &gt; 0) {
+        //在tcp_established中实际处理数据
+		ret = net_context_packet_received(conn, pkt,
+						  context-&gt;tcp-&gt;recv_user_data);
+	} else if (data_len == 0) {
+		net_pkt_unref(pkt);
+	}
+
+    ...
+}
+</code></pre><h5 id="数据处理">
+  数据处理
+  <a class="heading-link" href="#%e6%95%b0%e6%8d%ae%e5%a4%84%e7%90%86">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h5>
+<pre tabindex="0"><code>enum net_verdict net_conn_input(enum net_ip_protocol proto, struct net_pkt *pkt)
+{
+    //查找最匹配的conn
+    for (i = 0; i &lt; CONFIG_NET_MAX_CONN; i++) {
+        ...
+        if (best_match &gt;= 0 &amp;&amp;
+		    net_sin(&amp;conns[best_match].remote_addr)-&gt;sin_port) {
+			continue;
+		}
+
+		if (best_rank &lt; conns[i].rank) {
+			best_rank = conns[i].rank;
+			best_match = i;
+		}
+    }
+    
+    if (conns[best_match].cb(&amp;conns[best_match], pkt,
+            conns[best_match].user_data) == NET_DROP) {
+		goto drop;
+	}
+}
+</code></pre><p>对于UDP: conns[best_match].cb 调用callback处理函数就是net_context_packet_received，然后在该函数内调用recv_udp注册到context的context-&gt;recv_cb 进行处理
+对于TCP：
+conns[best_match].cb 第一次调用tcp_synack_received 注册tcp_established到conns
+conns[best_match].cb 第二次调用tcp_established, 在tcp_established内调用net_context_packet_received，然后在该函数内调用net_tcp_recv注册到context的context-&gt;recv_cb 进行处理</p>
+<h5 id="总结">
+  总结
+  <a class="heading-link" href="#%e6%80%bb%e7%bb%93">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h5>
+<p>UDP接收数据直接调用net_context_recv注册数据接收callback即可
+TCP接收数据需要先net_context_connect建立连接，收到数据时net_context_recv注册的callback才会被调用</p>
+<h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://docs.zephyrproject.org/latest/subsystems/networking/ip-stack-architecture.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/subsystems/networking/ip-stack-architecture.html</a></p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%a6%82%e8%bf%b0">概述</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-关联" aria-label="展开「关联」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%85%b3%e8%81%94">关联</a>
+    </div>
+    <ul id="toc-关联">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%bc%96%e8%af%91%e6%9c%9f">编译期</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-运行期" aria-label="展开「运行期」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e8%bf%90%e8%a1%8c%e6%9c%9f">运行期</a>
+    </div>
+    <ul id="toc-运行期">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#device%e5%88%b0net_if%e7%9a%84%e7%ae%a1%e7%90%86">device到net_if的管理</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#context%e5%88%b0net_ififace%e7%9a%84%e5%85%b3%e8%81%94">context到net_if(iface)的关联</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%85%b3%e8%81%94%e6%80%bb%e7%bb%93">关联总结</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-数据通路" aria-label="展开「数据通路」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e6%95%b0%e6%8d%ae%e9%80%9a%e8%b7%af">数据通路</a>
+    </div>
+    <ul id="toc-数据通路">
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-发送" aria-label="展开「发送」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%8f%91%e9%80%81">发送</a>
+    </div>
+    <ul id="toc-发送">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%95%b0%e6%8d%ae%e5%8c%85%e5%bd%a2%e6%88%90">数据包形成</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%95%b0%e6%8d%ae%e5%8c%85%e5%8f%91%e9%80%81">数据包发送</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#arpicmp">ARP/ICMP</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-接收" aria-label="展开「接收」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e6%8e%a5%e6%94%b6">接收</a>
+    </div>
+    <ul id="toc-接收">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%95%b0%e6%8d%ae%e5%8c%85%e5%bd%a2%e6%88%90-1">数据包形成</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%95%b0%e6%8d%ae%e5%8c%85%e6%8e%a5%e6%94%b6">数据包接收</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#ip%e5%b1%82%e6%95%b0%e6%8d%ae%e6%8e%a5%e6%94%b6">ip层数据接收</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#icmp">ICMP</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#tcpudp">TCP/UDP</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2018-04-10</span>
+      <a href="/zephyr/zephyr%E9%A9%B1%E5%8A%A8%E6%A8%A1%E5%9E%8B/">zephyr驱动模型</a>
+    </li>
+    <li>
+      <span class="date">2018-08-11</span>
+      <a href="/zephyr/%E5%8D%87%E7%BA%A7zephyr-sdk/">升级Zephyr&amp;SDK</a>
+    </li>
+    <li>
+      <span class="date">2018-08-09</span>
+      <a href="/zephyr/zephyr-rtos-awareness%E9%85%8D%E7%BD%AE/">Zephyr RTOS Awareness配置</a>
+    </li>
+    <li>
+      <span class="date">2018-08-03</span>
+      <a href="/zephyr/zephyr%E9%A9%B1%E5%8A%A8%E6%A8%A1%E5%9E%8B%E5%AE%9E%E7%8E%B0%E6%96%B9%E5%BC%8F/">Zephyr驱动模型实现方式</a>
+    </li>
+    <li>
+      <span class="date">2018-07-12</span>
+      <a href="/zephyr/zephyr%E4%BC%A0%E6%84%9F%E5%99%A8%E9%A9%B1%E5%8A%A8%E6%A8%A1%E5%9E%8B/">Zephyr传感器驱动模型</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Hcitool on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/hcitool/</link>
+    <description>Recent content in Hcitool on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Wed, 24 Oct 2018 11:38:42 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/hcitool/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Bluez for BLE</title>
+      <link>https://lgl88911.github.io/posts/bluez-for-ble/</link>
+      <pubDate>Wed, 24 Oct 2018 11:38:42 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/bluez-for-ble/</guid>
+      <description>&lt;p&gt;本文说明如何编译和修改和使用bluez的btgatt-client&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>BLE GATT Tool</title>
+      <link>https://lgl88911.github.io/posts/ble-gatt-tool/</link>
+      <pubDate>Mon, 22 Oct 2018 14:49:14 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/ble-gatt-tool/</guid>
+      <description>&lt;p&gt;本文分别介绍Ubuntu和Android下操作BLE GATT的两个工具。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

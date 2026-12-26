@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Esp32c3 on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/esp32c3/</link>
+    <description>Recent content in Esp32c3 on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Mon, 26 Feb 2024 17:37:45 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/esp32c3/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr 在 esp32c3 上的启动流程</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%9C%A8esp32c3%E4%B8%8A%E7%9A%84%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/</link>
+      <pubDate>Mon, 26 Feb 2024 17:37:45 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%9C%A8esp32c3%E4%B8%8A%E7%9A%84%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/</guid>
+      <description>&lt;h2 id=&#34;回顾&#34;&gt;&#xA;  回顾&#xA;  &lt;a class=&#34;heading-link&#34; href=&#34;#%e5%9b%9e%e9%a1%be&#34;&gt;&#xA;    &lt;i class=&#34;fa fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;链接到标题&#34;&gt;&lt;/i&gt;&#xA;    &lt;span class=&#34;sr-only&#34;&gt;链接到标题&lt;/span&gt;&#xA;  &lt;/a&gt;&#xA;&lt;/h2&gt;&#xA;&lt;p&gt;在 &lt;a href=&#34;https://lgl88911.github.io/zephyr/zephyr%E4%B8%8Besp32c3%E6%9E%84%E5%BB%BA%E5%BC%95%E5%AF%BC%E4%B9%8Besp-bootloader/&#34; &gt;Zephyr 下 esp32c3 构建引导之 ESP Bootloader&lt;/a&gt;和 &lt;a href=&#34;https://lgl88911.github.io/zephyr/zephyr%E4%B8%8Besp32c3%E6%9E%84%E5%BB%BA%E5%BC%95%E5%AF%BC%E4%B9%8Bmcuboot/&#34; &gt;Zephyr 下 esp32c3 构建引导之 MCUBoot&lt;/a&gt;两篇文章中我们详细说明了 Zephyr 的启动过程，启动过程可以简要为下面两种：&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr 下 esp32c3 构建引导之 MCUBoot</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E4%B8%8Besp32c3%E6%9E%84%E5%BB%BA%E5%BC%95%E5%AF%BC%E4%B9%8Bmcuboot/</link>
+      <pubDate>Wed, 06 Dec 2023 00:00:00 +0000</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E4%B8%8Besp32c3%E6%9E%84%E5%BB%BA%E5%BC%95%E5%AF%BC%E4%B9%8Bmcuboot/</guid>
+      <description>&lt;p&gt;在 &lt;a href=&#34;&#34; &gt;Zephyr 下 esp32c3 构建引导之 ESP Bootloader&lt;/a&gt; 一文中提到 Zephyr 对 esp32c3 也支持从 MCUBoot 引导：&lt;/p&gt;&#xA;&lt;p&gt;ROM-&amp;gt; MCUboot -&amp;gt; Zephyr.bin ( App )&lt;/p&gt;&#xA;&lt;p&gt;ROM 在前文已经说明，本文着重分析 MCUboot 的构建引导部分。&lt;/p&gt;&#xA;&lt;h2 id=&#34;构建&#34;&gt;&#xA;  构建&#xA;  &lt;a class=&#34;heading-link&#34; href=&#34;#%e6%9e%84%e5%bb%ba&#34;&gt;&#xA;    &lt;i class=&#34;fa fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;链接到标题&#34;&gt;&lt;/i&gt;&#xA;    &lt;span class=&#34;sr-only&#34;&gt;链接到标题&lt;/span&gt;&#xA;  &lt;/a&gt;&#xA;&lt;/h2&gt;&#xA;&lt;p&gt;使用 &lt;code&gt;west -v build -b esp32c3_zgp --sysbuild zephyr_sample/ -- -DBOARD_ROOT=/mnt/g/project/v3.4.0/zephyr_sample/ -Dmcuboot_BOARD_ROOT=/mnt/g/project/v3.4.0/zephyr_sample/&lt;/code&gt; 构建，会编译出 mcuboot 和 app 两部分 image. 主要流程如下：&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr 下 esp32c3 构建引导之 ESP Bootloader</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E4%B8%8Besp32c3%E6%9E%84%E5%BB%BA%E5%BC%95%E5%AF%BC%E4%B9%8Besp-bootloader/</link>
+      <pubDate>Tue, 05 Dec 2023 00:00:00 +0000</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E4%B8%8Besp32c3%E6%9E%84%E5%BB%BA%E5%BC%95%E5%AF%BC%E4%B9%8Besp-bootloader/</guid>
+      <description>&lt;p&gt;在 Zephyr 中针对 ESP32 系列的 SOC 都可以有两种引导流程：&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;无 mcuboot: ROM-&amp;gt; ESP Bootloader-&amp;gt; Zephyr.bin（App）&lt;/li&gt;&#xA;&lt;li&gt;有 mcuboot: ROM-&amp;gt; MCUboot -&amp;gt; Zephyr.bin（App）&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;本文着重分析无 mcuboot 部分。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>为esp-hosted添加私有命令</title>
+      <link>https://lgl88911.github.io/embedded/%E4%B8%BAesp-hosted%E6%B7%BB%E5%8A%A0%E7%A7%81%E6%9C%89%E5%91%BD%E4%BB%A4/</link>
+      <pubDate>Tue, 04 Oct 2022 20:52:32 +0800</pubDate>
+      <guid>https://lgl88911.github.io/embedded/%E4%B8%BAesp-hosted%E6%B7%BB%E5%8A%A0%E7%A7%81%E6%9C%89%E5%91%BD%E4%BB%A4/</guid>
+      <description>&lt;p&gt;本文说明如何为ESP-hosted添加私有命令.&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

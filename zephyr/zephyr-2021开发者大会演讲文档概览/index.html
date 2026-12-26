@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr 2021开发者大会演讲文档概览 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文记录Zephyr 2021开发者大会演讲文档阅读的内容。">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr 2021开发者大会演讲文档概览">
+  <meta name="twitter:description" content="本文记录Zephyr 2021开发者大会演讲文档阅读的内容。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr-2021%E5%BC%80%E5%8F%91%E8%80%85%E5%A4%A7%E4%BC%9A%E6%BC%94%E8%AE%B2%E6%96%87%E6%A1%A3%E6%A6%82%E8%A7%88/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr 2021开发者大会演讲文档概览">
+  <meta property="og:description" content="本文记录Zephyr 2021开发者大会演讲文档阅读的内容。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2021-06-26T22:11:27+08:00">
+    <meta property="article:modified_time" content="2021-06-26T22:11:27+08:00">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr-2021%E5%BC%80%E5%8F%91%E8%80%85%E5%A4%A7%E4%BC%9A%E6%BC%94%E8%AE%B2%E6%96%87%E6%A1%A3%E6%A6%82%E8%A7%88/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2021-06-26T14:11:27" data-pagefind-meta="date:2021-06-26"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr-2021%E5%BC%80%E5%8F%91%E8%80%85%E5%A4%A7%E4%BC%9A%E6%BC%94%E8%AE%B2%E6%96%87%E6%A1%A3%E6%A6%82%E8%A7%88/">
+              Zephyr 2021开发者大会演讲文档概览
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2021-06-26T22:11:27&#43;08:00">
+                  2021-06-26
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：9 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            
+          </div>
+        
+      </header>
+
+      <p>本文记录Zephyr 2021开发者大会演讲文档阅读的内容。</p>
+<p>zephyr第一次开发者大会结束快有1个月了，当时因为：时间不友好，几项会议同时开，个人英语水平差，听了两堂就没听了。好在最近Zephyr开发者大会的演讲文档已经发布出来，全部下载下来阅读了一遍，这里将阅读的内容做一个记录。
+因为演讲的主题的范围太广，记录有如下问题：
+* 做了简单分类，有一些演讲内容跨度太大，分类可能不准。
+* 感兴趣和能看懂的，或者打算深入学习的记录得多一点。
+* 个人水平有限，对演讲文件的理解会出错，欢迎大家讨论指正。</p>
+<p>目前所有的演讲文档都可以在文末链接下载到，考虑到小伙伴们下载可能不方便，大家可以在下面地址下载：
+<a href="https://pan.baidu.com/s/1cm1wSMIyaHrBlBk1nVZysA"  class="external-link" target="_blank" rel="noopener">https://pan.baidu.com/s/1cm1wSMIyaHrBlBk1nVZysA</a>
+提取码：bymd
+当中文档的文件名是和后文的小结名是一一对应的。
+之后Zephyr project可能会发布演讲视频，内容细节会比演讲文档详细(特别是讨论会议的文档，只是guide，干货都在讨论过程中)，到时候再选择感兴趣的内容深入一下。</p>
+<h2 id="1-功能设计和原理介绍">
+  1 功能设计和原理介绍
+  <a class="heading-link" href="#1-%e5%8a%9f%e8%83%bd%e8%ae%be%e8%ae%a1%e5%92%8c%e5%8e%9f%e7%90%86%e4%bb%8b%e7%bb%8d">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="a-deep-dive-into-the-zephyr-25-and-26-device-model">
+  A deep dive into the zephyr 2.5 and 2.6 device model
+  <a class="heading-link" href="#a-deep-dive-into-the-zephyr-25-and-26-device-model">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>介绍说明Zephyr device模型的基本框架，设备有统一抽象的API，对于API有不同驱动的实现，不同的驱动下可以挂不同的外设。
+说明了设备驱动的基本使用方法，介绍了目前抽象出来的API。
+以BME280在SPI和I2C上为例介绍了devicetree中device的基本概念，说明了devicetree的使用方法。
+设备树节点的依赖关系。</p>
+<h3 id="coredump">
+  Coredump
+  <a class="heading-link" href="#coredump">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>介绍Zephyr Coredump的实现原理和现状。</p>
+<h3 id="demand_paging">
+  Demand_Paging
+  <a class="heading-link" href="#demand_paging">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>When software is bigger than available memory
+说明Zephyr分页机制的算法/流程，目前只有x86实现了分页机制。</p>
+<h3 id="zds-2021-risc-v-pmp">
+  ZDS-2021 RISC-V PMP
+  <a class="heading-link" href="#zds-2021-risc-v-pmp">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Zephyr userspace简介，将实现的关键点说得很清晰。
+说明了Risc-v 实现userspace的架构/硬件基础。
+说明了Risc-v如何使用PMP实现Zephyr的userspace。</p>
+<h3 id="zds2021_logging_overview">
+  ZDS2021_logging_overview
+  <a class="heading-link" href="#zds2021_logging_overview">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Logging subsystem overview
+比较说明v1和v2两版log系统的实现机制，说明了设计时的考虑和因应方法，值得学习。</p>
+<h3 id="zds-realtimerealworld-andyross">
+  ZDS-RealTimeRealWorld-AndyRoss
+  <a class="heading-link" href="#zds-realtimerealworld-andyross">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Real Time in the Real World
+介绍Zephyr内核调度，总结得非常到位，简单明了。最后P17的总结非常好。
+说明了线程调度的时机，优先级和调度的关系，调度锁。说明了thread在调度列队的管理方法(backend)
+MetaIRQ, 中断下半段的处理，比协助线程的优先级还要高，会抢占协助线程，处理完后会总是返回到被抢占的协助线程中(不会有额外的调度)，MetaIRQ支持多各level，可以相互抢占. 没有使用协作线程就没必要使用MetaIRQ, 只能用于驱动不能用于应用。
+SMP下调度的情况。
+Work queue, P4 work queue的介绍，线程池分担work，支持并行，抢占，优先级。支持SMP, EDF Deadline.</p>
+<h3 id="zds2021_usb">
+  zds2021_usb
+  <a class="heading-link" href="#zds2021_usb">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>USB support in Zephyr OS
+只支持USB device, 支持USB2.0 spec，常见USB Class都支援, 支持USB Composite， 驱动支持全速和高速，不支持运行时配置，只支持一个device控制器实例。
+基于LPCUSB stack。
+支持的class: Audio/CDC ACM/CDC ECM,EEM,RNDIS/USB DFU/USB HID/BT HSI over USB/MSC，class可以组合，由驱动和端点决定。
+提供USB使用的示例/USB协议栈框图/代码目录结构/协议栈介绍。
+驱动API和协议栈缺点说明
+USB当前的开发情况，改进说明
+USB stack测试简介
+USB IP现状简介
+USB host进度(已经有PR，还是实验性的)</p>
+<h3 id="zephyr_devsummit-pm101">
+  Zephyr_DevSummit-PM101
+  <a class="heading-link" href="#zephyr_devsummit-pm101">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Zephyr Power Management - 101
+低功耗框架目标：</p>
+<ul>
+<li>尽可能减少能耗，可定制(提供机制，不是策略)</li>
+<li>跨平台(架构/板子/SOC)</li>
+<li>使用和不部署方便</li>
+</ul>
+<p>说明了PM的设计架构，通过提供机制如何做到跨平台。
+系统电源管理：</p>
+<ul>
+<li>Idle thread是电源管理的入口，由策列管理器决定进入那种低功耗状态，并调用SOC的实现进行操作。</li>
+<li>应用程序也可以定义自己的电源管理策略。</li>
+</ul>
+<p>设备电源管理：</p>
+<ul>
+<li>两种方式：中央控制由系统电源管理来挂起/恢复设备，设备运行时自己决定是否进入挂起或者恢复。</li>
+<li>驱动维护设备的电源状态，提供设备的电源管理接口</li>
+</ul>
+<p>介绍如何配置启动电源管理，介绍在SOC上如何实现电源管理(系统)，介绍在驱动上如何实现电源管理(设备)，介绍如何实现电源管理策略。
+电源管理的状态已经在设备树中定义.</p>
+<h2 id="2-移植和使用实例">
+  2 移植和使用实例
+  <a class="heading-link" href="#2-%e7%a7%bb%e6%a4%8d%e5%92%8c%e4%bd%bf%e7%94%a8%e5%ae%9e%e4%be%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="zds_2021_tfm_zephyr">
+  ZDS_2021_TFM_Zephyr
+  <a class="heading-link" href="#zds_2021_tfm_zephyr">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Trusted Firmware M in Zephyr
+TF-M介绍，说明Zephyr内支持的TF-M的板子和示例</p>
+<h3 id="circuit-dojo---jared-wolff----developing-hardware-on-zephyr---slides-with-notes">
+  Circuit Dojo - Jared Wolff -  Developing Hardware on Zephyr - Slides with Notes
+  <a class="heading-link" href="#circuit-dojo---jared-wolff----developing-hardware-on-zephyr---slides-with-notes">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>作者以自己的nRF9160 Feather为例，说明如何将该board加入到zpehyr中</p>
+<h3 id="circuit-dojo---jared-wolff---securing-mcuboot-in-5-minutes-or-less---slides-with-notes">
+  Circuit Dojo - Jared Wolff - Securing MCUBoot in 5 minutes or less - Slides with Notes
+  <a class="heading-link" href="#circuit-dojo---jared-wolff---securing-mcuboot-in-5-minutes-or-less---slides-with-notes">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>作者说明如何在nRF9160 Feather 上启用MCUBoot</p>
+<h3 id="zds-xtensayarns-andyross">
+  ZDS-XtensaYarns-AndyRoss
+  <a class="heading-link" href="#zds-xtensayarns-andyross">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Weaving Xtensa Yarns with Zephyr
+介绍Xtensa 指令集架构，Zephyr针对该架构移植要做的细节. SMP的支持(ESP32/Intel DSP)。L1 cache，展望：内存管理(MMU), 用户空间的实现</p>
+<h3 id="zephyr_devsummit21_esp32">
+  Zephyr_DevSummit21_esp32
+  <a class="heading-link" href="#zephyr_devsummit21_esp32">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>ESP32 Family Support Status
+介绍目前ESP32对Zephyr的支持情况和计划。
+ESP32的外设在Zephyr上已经实现超过50%, Q3/21将支持mcuboot，并对IRQ/I2C重构， Q4/21将支持OTA+update和硬件加密。
+Q3/21 ESP32-S2/C3将开始支持Zephyr， PPT中有时间节点表。
+最早Q4/21,最晚Q1/22 ESP32-S3/C6将支持zephyr
+将基于ESP32系列的SOC持续对Zephyr进行支持。
+正在研究的项目：</p>
+<ul>
+<li>Zephyr上ESP32系列SOC动态调整频率节能</li>
+<li>Zephyr上进行片上wifi native集成</li>
+<li>MCU Manager</li>
+<li>UpdateHUB</li>
+<li>ESP-Rainmaker</li>
+</ul>
+<h3 id="zephyr_devsummit21_miklankova">
+  Zephyr_DevSummit21_miklankova
+  <a class="heading-link" href="#zephyr_devsummit21_miklankova">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Micropython binding to LVGL in Zephyr OS
+PPT内容源自于作者的论文，在rt1050平台上将micropython和lvgl绑定后做为zephyr的app进行编译运行，和直接使用zephyr内的lvgl编译运行。将二者的二进制大小，内存使用，运行效能进行比较。</p>
+<h2 id="3-应用案例">
+  3 应用案例
+  <a class="heading-link" href="#3-%e5%ba%94%e7%94%a8%e6%a1%88%e4%be%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="golioth--zephyr-dev-summit-slides">
+  Golioth + Zephyr Dev Summit slides
+  <a class="heading-link" href="#golioth--zephyr-dev-summit-slides">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Connecting Zephyr-based devices to the cloud
+介绍云平台Golioth和Zephyr的对接</p>
+<h3 id="how_to_perform_zephyr_ota_update_over_lorawanpptx">
+  how_to_perform_zephyr_ota_update_over_lorawan.pptx
+  <a class="heading-link" href="#how_to_perform_zephyr_ota_update_over_lorawanpptx">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>LoRa搭配MCUboot进行OTA升级，主要介绍了MCUBoot的工作原理和LoRa约束下的处理方式/解决方案</p>
+<h3 id="zds_2021_libre-solar_slides">
+  zds_2021_libre-solar_slides
+  <a class="heading-link" href="#zds_2021_libre-solar_slides">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>IoT-enabled Solar Power Converters with Zephyr
+Libre Solar Project简介在Zephyr上太阳能管理应用实例</p>
+<h3 id="lemonbeat_end_to_end_ipv6">
+  Lemonbeat_end_to_end_ipv6
+  <a class="heading-link" href="#lemonbeat_end_to_end_ipv6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Using Zephyr RTOS in an end-to-end IPv6 IoT solution
+说明LB无线网络架构和需求，说明OS/SW Stack选型原因。
+介绍Zephyr上实施情况和Zephyr上L2集成方法。以及Zephyr使用的经验总结。</p>
+<h3 id="zephyr_devsummit_systerel_opc_ua_a">
+  Zephyr_DevSummit_Systerel_OPC_UA_A
+  <a class="heading-link" href="#zephyr_devsummit_systerel_opc_ua_a">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Using OPC UA with Zephyr
+OPC UA:新的工业互操作性标准， 介绍OPC UA
+说明S2OPC在zephyr上的状态和计划
+提及使用Renode做OPC的CI</p>
+<h3 id="zephyr_devsummit21_anjay">
+  Zephyr_DevSummit21_Anjay
+  <a class="heading-link" href="#zephyr_devsummit21_anjay">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Simplifying sensor management using LwM2M and Zephyr API
+LwM2M介绍
+针对传感器网络和M2M/物联网环境的需求而设计的设备管理协议，消息层基于CoAP (RFC 7252)，Server/Client之间基于请求响应模型。
+为引导和管理设计了4个接口：BOOTSTRAP/CLIENT REGISTRATION/DEVICE MANAGEMENT &amp; SERVICE ENABLEMENT/INFORMATION REPORTING。
+LwM2M数据模型：最深4层的树，对象-&gt;对象实例-&gt;资源-&gt;资源实例
+IPSO对象介绍。
+Zephyr传感器API简介，说明如何使用API实现IPSO对象
+anjay的使用示例</p>
+<h3 id="zephyr-hard-real-time-applications-motor-control">
+  zephyr-hard-real-time-applications-motor-control
+  <a class="heading-link" href="#zephyr-hard-real-time-applications-motor-control">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Using Zephyr for hard real-time applications: motor control
+介绍基于Zephyr的电机控制项目SPINNER，说明了选择Zephyr的原因。</p>
+<h2 id="4-会议讨论">
+  4 会议讨论
+  <a class="heading-link" href="#4-%e4%bc%9a%e8%ae%ae%e8%ae%a8%e8%ae%ba">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="zephyr_developer_summit_slides_birds_of_a_feather">
+  Zephyr_Developer_Summit_Slides_Birds_of_a_Feather
+  <a class="heading-link" href="#zephyr_developer_summit_slides_birds_of_a_feather">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Zephyr Developer Environments
+开发环境的讨论会议，ppt内容不多，等视频内容。
+有一个vscode插件的列表可以参考。</p>
+<h3 id="zephyr_devsummit21_commonapplicationconfiguration">
+  Zephyr_DevSummit21_CommonApplicationConfiguration
+  <a class="heading-link" href="#zephyr_devsummit21_commonapplicationconfiguration">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Common application configuration for boards
+会议讨论,说明当前RAM/ROM在linker文件，devicetree, Kconfig同时配置存在的问题和要讨论的解决方案</p>
+<h2 id="5-人工智能">
+  5 人工智能
+  <a class="heading-link" href="#5-%e4%ba%ba%e5%b7%a5%e6%99%ba%e8%83%bd">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="zephyr-developer-summit-2021---using-ci-based-workflow-with-renode-in-bringing-tensorflow-lite-to-zephyr">
+  Zephyr Developer Summit 2021 - Using CI-based workflow with Renode in bringing TensorFlow Lite to Zephyr
+  <a class="heading-link" href="#zephyr-developer-summit-2021---using-ci-based-workflow-with-renode-in-bringing-tensorflow-lite-to-zephyr">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Machine Learn简介，有一些有趣的数据。
+TENSORFLOW/Lite/Lite Mico 介绍(Google ML的框架)，Renode介绍(硬件模拟器，可以模拟SOC和外设)
+Zephyr的测试框架使用Renode，可以基于Renode建立CI。</p>
+<h3 id="zephyr_developer_summit_slides">
+  Zephyr_Developer_Summit_Slides
+  <a class="heading-link" href="#zephyr_developer_summit_slides">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>TensorFlow, Meet Zephyr
+TFLM介绍，TFLM以module的形式被集成在Zephyr中，Zephyr 2.6开始支持，以lib的形式导入。应用开发者和贡献值的tips。</p>
+<h2 id="6-虚拟化">
+  6 虚拟化
+  <a class="heading-link" href="#6-%e8%99%9a%e6%8b%9f%e5%8c%96">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="taking-zephyr-rtos-to-the-virtual-edge">
+  Taking Zephyr RTOS to the Virtual Edge
+  <a class="heading-link" href="#taking-zephyr-rtos-to-the-virtual-edge">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>边缘虚拟化介绍，Virtio简介, Zephyr在边缘虚拟化的现状和计划</p>
+<h3 id="zephyr_devsummit21_ppt_jmw_acrn_iiot">
+  Zephyr_DevSummit21_PPT_jmw_ACRN_IIoT
+  <a class="heading-link" href="#zephyr_devsummit21_ppt_jmw_acrn_iiot">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>ACRN Hypervisor and Zephyr RTOS for Industrial IoT Applications
+介绍基于x86的虚拟化平台ACRN，可以跑Zephyr RTOS。有Zephyr的简单示例。</p>
+<h2 id="7-认证质量与安全项目管理">
+  7 认证，质量与安全，项目管理
+  <a class="heading-link" href="#7-%e8%ae%a4%e8%af%81%e8%b4%a8%e9%87%8f%e4%b8%8e%e5%ae%89%e5%85%a8%e9%a1%b9%e7%9b%ae%e7%ae%a1%e7%90%86">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="zephyr_devsummit21_fmea_enjimai">
+  Zephyr_DevSummit21_FMEA_enjimai
+  <a class="heading-link" href="#zephyr_devsummit21_fmea_enjimai">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Conduct FMEA in the safety analysis of Zephyr
+FMEA简介，为什么要将FMEA导入到Zephyr：
+功能安全认证
+Zephyr项目质量
+如何实施SW FMEA， FMEA实施流程
+以信号量为例实施FMEA
+RPN = Severity x Occurrence x Detectability
+最新手册： AIAG / VDA FMEA handbook (2019)</p>
+<h3 id="zephyr_devsummit21_fusa_vv">
+  Zephyr_DevSummit21_FuSa_V&amp;V
+  <a class="heading-link" href="#zephyr_devsummit21_fusa_vv">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Functional Safety Verification &amp; Validation T est Case Development and the Challenges
+介绍FuSa认证测试方法，Zephyr上面的测试方法和管理追溯方式。</p>
+<h3 id="bagnara_slides_zephyr">
+  Bagnara_Slides_Zephyr
+  <a class="heading-link" href="#bagnara_slides_zephyr">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>The Status of Zephyr with respect to MISRA Compliance
+安全编程相关</p>
+<h3 id="zephyr-sw_safety_quality_iso26262">
+  Zephyr-SW_Safety_Quality_ISO26262
+  <a class="heading-link" href="#zephyr-sw_safety_quality_iso26262">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Software Quality vs Safety in ISO 26262
+介绍软件质量/安全的基本概念，ISO 26262的软件开发模型和质量/安全章节内容</p>
+<h3 id="zephyr_devsummit21_ppt---sw-product-lines">
+  Zephyr_DevSummit21_PPT - SW Product Lines
+  <a class="heading-link" href="#zephyr_devsummit21_ppt---sw-product-lines">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Field Report: Setting up a Software Product Line (SPL) Architecture
+软件产品线的定义说明及作用。
+基于Zephyr实施SPL的策略，介绍说明Zephyr的各项技术时如何支持SPL的。</p>
+<h2 id="8-测试">
+  8 测试
+  <a class="heading-link" href="#8-%e6%b5%8b%e8%af%95">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="zephyr_devsummit21_maciejperkowski_twister_onhardware">
+  Zephyr_DevSummit21_MaciejPerkowski_twister_onhardware
+  <a class="heading-link" href="#zephyr_devsummit21_maciejperkowski_twister_onhardware">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>On-target testing with Twister and the process of results publishing
+说明如何使用Zephyr测试框架Twister</p>
+<h3 id="zephyr_devsummit21_ppt">
+  Zephyr_DevSummit21_PPT
+  <a class="heading-link" href="#zephyr_devsummit21_ppt">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Twister, a Powerful Test Runner for Zephyr OS Automation Testing
+Twister作用说明，使用简介。
+Twister硬件环境，测试流程介绍。
+Intel使用Twister案例</p>
+<h2 id="9-分析与调试">
+  9 分析与调试
+  <a class="heading-link" href="#9-%e5%88%86%e6%9e%90%e4%b8%8e%e8%b0%83%e8%af%95">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="zephyr_devsummit21_memfault_irnas_connectivitydebug">
+  Zephyr_DevSummit21_Memfault_IRNAS_ConnectivityDebug
+  <a class="heading-link" href="#zephyr_devsummit21_memfault_irnas_connectivitydebug">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Best Practices for Debugging Connected Applications running Zephyr
+调试方式简介：
+本地调试： JTAG和打印调试
+Zepyhr调试配置项说明：线程信息，PRINTK, LOG系统的使用
+远程监控：使用Memfault，Zephyr上ARM base都可以用，说明如何集成Memfault到Zephyr
+分别从Reboot Reason/Watchdogs/Faults &amp; Asserts/Connectivity Metrics/自动测试说明如何使用Memfault进行调试分析和测试，有很丰富的实例。</p>
+<h3 id="zephyr_devsummit21_percepio">
+  Zephyr_DevSummit21_Percepio
+  <a class="heading-link" href="#zephyr_devsummit21_percepio">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Using Visual Trace Diagnostics on Zephyr Applications
+Tracealyzer在Zephyr上的使用介绍和演示。
+Zephyr 2.6 Tracealyzer v4.5</p>
+<h2 id="10-其它">
+  10 其它
+  <a class="heading-link" href="#10-%e5%85%b6%e5%ae%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="connecting-zephyr-to-students">
+  Connecting Zephyr To Students
+  <a class="heading-link" href="#connecting-zephyr-to-students">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>如何向学生推广Zephyr</p>
+<h3 id="zephyr-introduction--20210604">
+  Zephyr Introduction- 20210604
+  <a class="heading-link" href="#zephyr-introduction--20210604">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Zephyr Project:Unlocking Innovation with an Open Source RTOS
+Zephyr项目情况简介</p>
+<h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://github.com/zephyrproject-rtos/zephyr/wiki/2021-Zephyr-Developer-Summit"  class="external-link" target="_blank" rel="noopener">https://github.com/zephyrproject-rtos/zephyr/wiki/2021-Zephyr-Developer-Summit</a></p>
+<p><a href="https://docs.google.com/document/d/1b_KSNuEyCT0OhMVXaf87Nq7WbW6eg13pUHJh2vNECTs/edit#heading=h.x36xe8bnwr9r"  class="external-link" target="_blank" rel="noopener">https://docs.google.com/document/d/1b_KSNuEyCT0OhMVXaf87Nq7WbW6eg13pUHJh2vNECTs/edit#heading=h.x36xe8bnwr9r</a></p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-1-功能设计和原理介绍" aria-label="展开「1 功能设计和原理介绍」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#1-%e5%8a%9f%e8%83%bd%e8%ae%be%e8%ae%a1%e5%92%8c%e5%8e%9f%e7%90%86%e4%bb%8b%e7%bb%8d">1 功能设计和原理介绍</a>
+    </div>
+    <ul id="toc-1-功能设计和原理介绍">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#a-deep-dive-into-the-zephyr-25-and-26-device-model">A deep dive into the zephyr 2.5 and…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#coredump">Coredump</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#demand_paging">Demand_Paging</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zds-2021-risc-v-pmp">ZDS-2021 RISC-V PMP</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zds2021_logging_overview">ZDS2021_logging_overview</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zds-realtimerealworld-andyross">ZDS-RealTimeRealWorld-AndyRoss</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zds2021_usb">zds2021_usb</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr_devsummit-pm101">Zephyr_DevSummit-PM101</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-2-移植和使用实例" aria-label="展开「2 移植和使用实例」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#2-%e7%a7%bb%e6%a4%8d%e5%92%8c%e4%bd%bf%e7%94%a8%e5%ae%9e%e4%be%8b">2 移植和使用实例</a>
+    </div>
+    <ul id="toc-2-移植和使用实例">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#zds_2021_tfm_zephyr">ZDS_2021_TFM_Zephyr</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#circuit-dojo---jared-wolff----developing-hardware-on-zephyr---slides-with-notes">Circuit Dojo - Jared Wolff -…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#circuit-dojo---jared-wolff---securing-mcuboot-in-5-minutes-or-less---slides-with-notes">Circuit Dojo - Jared Wolff -…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zds-xtensayarns-andyross">ZDS-XtensaYarns-AndyRoss</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr_devsummit21_esp32">Zephyr_DevSummit21_esp32</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr_devsummit21_miklankova">Zephyr_DevSummit21_miklankova</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-3-应用案例" aria-label="展开「3 应用案例」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#3-%e5%ba%94%e7%94%a8%e6%a1%88%e4%be%8b">3 应用案例</a>
+    </div>
+    <ul id="toc-3-应用案例">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#golioth--zephyr-dev-summit-slides">Golioth + Zephyr Dev Summit slides</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#how_to_perform_zephyr_ota_update_over_lorawanpptx">how_to_perform_zephyr_ota_update_ove…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zds_2021_libre-solar_slides">zds_2021_libre-solar_slides</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#lemonbeat_end_to_end_ipv6">Lemonbeat_end_to_end_ipv6</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr_devsummit_systerel_opc_ua_a">Zephyr_DevSummit_Systerel_OPC_UA_A</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr_devsummit21_anjay">Zephyr_DevSummit21_Anjay</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr-hard-real-time-applications-motor-control">zephyr-hard-real-time-applications-m…</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-4-会议讨论" aria-label="展开「4 会议讨论」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#4-%e4%bc%9a%e8%ae%ae%e8%ae%a8%e8%ae%ba">4 会议讨论</a>
+    </div>
+    <ul id="toc-4-会议讨论">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr_developer_summit_slides_birds_of_a_feather">Zephyr_Developer_Summit_Slides_Birds…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr_devsummit21_commonapplicationconfiguration">Zephyr_DevSummit21_CommonApplication…</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-5-人工智能" aria-label="展开「5 人工智能」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#5-%e4%ba%ba%e5%b7%a5%e6%99%ba%e8%83%bd">5 人工智能</a>
+    </div>
+    <ul id="toc-5-人工智能">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr-developer-summit-2021---using-ci-based-workflow-with-renode-in-bringing-tensorflow-lite-to-zephyr">Zephyr Developer Summit 2021 - Using…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr_developer_summit_slides">Zephyr_Developer_Summit_Slides</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-6-虚拟化" aria-label="展开「6 虚拟化」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#6-%e8%99%9a%e6%8b%9f%e5%8c%96">6 虚拟化</a>
+    </div>
+    <ul id="toc-6-虚拟化">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#taking-zephyr-rtos-to-the-virtual-edge">Taking Zephyr RTOS to the Virtual…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr_devsummit21_ppt_jmw_acrn_iiot">Zephyr_DevSummit21_PPT_jmw_ACRN_IIoT</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-7-认证质量与安全项目管理" aria-label="展开「7 认证，质量与安全，项目管理」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#7-%e8%ae%a4%e8%af%81%e8%b4%a8%e9%87%8f%e4%b8%8e%e5%ae%89%e5%85%a8%e9%a1%b9%e7%9b%ae%e7%ae%a1%e7%90%86">7 认证，质量与安全，项目管理</a>
+    </div>
+    <ul id="toc-7-认证质量与安全项目管理">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr_devsummit21_fmea_enjimai">Zephyr_DevSummit21_FMEA_enjimai</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr_devsummit21_fusa_vv">Zephyr_DevSummit21_FuSa_V&amp;V</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#bagnara_slides_zephyr">Bagnara_Slides_Zephyr</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr-sw_safety_quality_iso26262">Zephyr-SW_Safety_Quality_ISO26262</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr_devsummit21_ppt---sw-product-lines">Zephyr_DevSummit21_PPT - SW Product…</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-8-测试" aria-label="展开「8 测试」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#8-%e6%b5%8b%e8%af%95">8 测试</a>
+    </div>
+    <ul id="toc-8-测试">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr_devsummit21_maciejperkowski_twister_onhardware">Zephyr_DevSummit21_MaciejPerkowski_t…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr_devsummit21_ppt">Zephyr_DevSummit21_PPT</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-9-分析与调试" aria-label="展开「9 分析与调试」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#9-%e5%88%86%e6%9e%90%e4%b8%8e%e8%b0%83%e8%af%95">9 分析与调试</a>
+    </div>
+    <ul id="toc-9-分析与调试">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr_devsummit21_memfault_irnas_connectivitydebug">Zephyr_DevSummit21_Memfault_IRNAS_Co…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr_devsummit21_percepio">Zephyr_DevSummit21_Percepio</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-10-其它" aria-label="展开「10 其它」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#10-%e5%85%b6%e5%ae%83">10 其它</a>
+    </div>
+    <ul id="toc-10-其它">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#connecting-zephyr-to-students">Connecting Zephyr To Students</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr-introduction--20210604">Zephyr Introduction- 20210604</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2026-12-26</span>
+      <a href="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-24-%E6%9C%9F/">Zephyr 爱好者月刊第 24 期</a>
+    </li>
+    <li>
+      <span class="date">2026-11-26</span>
+      <a href="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-23-%E6%9C%9F/">Zephyr 爱好者月刊第 23 期</a>
+    </li>
+    <li>
+      <span class="date">2026-10-29</span>
+      <a href="/zephyr/zephyr-v4.5.0%E5%8F%91%E5%B8%83/">Zephyr V4.5.0发布</a>
+    </li>
+    <li>
+      <span class="date">2026-10-27</span>
+      <a href="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-22-%E6%9C%9F/">Zephyr 爱好者月刊第 22 期</a>
+    </li>
+    <li>
+      <span class="date">2026-10-17</span>
+      <a href="/zephyr/zephyr2026%E5%BC%80%E5%8F%91%E8%80%85%E5%A4%A7%E4%BC%9A%E6%BC%94%E8%AE%B2%E6%96%87%E6%A1%A3%E6%A6%82%E8%A7%88/">Zephyr 2026 开发者大会演讲文档概览</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

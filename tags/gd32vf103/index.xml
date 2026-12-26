@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Gd32vf103 on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/gd32vf103/</link>
+    <description>Recent content in Gd32vf103 on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Fri, 26 Feb 2021 23:17:09 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/gd32vf103/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>实际risc-v实验环境-longan nano</title>
+      <link>https://lgl88911.github.io/embedded/%E5%AE%9E%E9%99%85risc-v%E5%AE%9E%E9%AA%8C%E7%8E%AF%E5%A2%83-longan-nano/</link>
+      <pubDate>Fri, 26 Feb 2021 23:17:09 +0800</pubDate>
+      <guid>https://lgl88911.github.io/embedded/%E5%AE%9E%E9%99%85risc-v%E5%AE%9E%E9%AA%8C%E7%8E%AF%E5%A2%83-longan-nano/</guid>
+      <description>&lt;p&gt;本文说明如何搭建longan nano编译调试环境。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

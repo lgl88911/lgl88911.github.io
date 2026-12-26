@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Android on Half Coder</title>
+    <link>https://lgl88911.github.io/categories/android/</link>
+    <description>Recent content in Android on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sat, 02 Feb 2019 14:32:45 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/categories/android/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Android 9 APK迁移</title>
+      <link>https://lgl88911.github.io/posts/android-9-apk%E8%BF%81%E7%A7%BB/</link>
+      <pubDate>Sat, 02 Feb 2019 14:32:45 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/android-9-apk%E8%BF%81%E7%A7%BB/</guid>
+      <description>&lt;p&gt;本文说明如何解决Android 8迁移到Android 9时 AOSP内过Android.mk &amp;amp; make命令的自研APK运行错误的问题。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Android CallStack</title>
+      <link>https://lgl88911.github.io/posts/android-callstack/</link>
+      <pubDate>Sat, 02 Feb 2019 14:30:50 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/android-callstack/</guid>
+      <description>&lt;p&gt;在Android代码中可以通过了解函数的CallStack加速调试和分析过程，本文说明如何在Android运行时加入CallStack及Android P上的注意点。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Android BLE 读写</title>
+      <link>https://lgl88911.github.io/posts/android-ble-%E8%AF%BB%E5%86%99/</link>
+      <pubDate>Fri, 19 Oct 2018 16:09:28 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/android-ble-%E8%AF%BB%E5%86%99/</guid>
+      <description>&lt;p&gt;本文简要介绍如何在Android中进行BLE device的读写,实验平台Android 7, 编译SDK 28(android 9).&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Android BLE Connect</title>
+      <link>https://lgl88911.github.io/posts/android-ble-connect/</link>
+      <pubDate>Thu, 18 Oct 2018 16:04:16 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/android-ble-connect/</guid>
+      <description>&lt;p&gt;本文简要介绍如何在Android中进行BLE device的Connect,实验平台Android 7, 编译SDK 28(android 9).&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Android BLE Scan</title>
+      <link>https://lgl88911.github.io/posts/android-ble-scan/</link>
+      <pubDate>Wed, 17 Oct 2018 15:26:23 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/android-ble-scan/</guid>
+      <description>&lt;p&gt;本文简要介绍如何在Android中进行BLE device的Scan,实验平台Android 7, 编译SDK 28(android 9).&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>APK反编译</title>
+      <link>https://lgl88911.github.io/posts/apk%E5%8F%8D%E7%BC%96%E8%AF%91/</link>
+      <pubDate>Fri, 12 Oct 2018 14:55:40 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/apk%E5%8F%8D%E7%BC%96%E8%AF%91/</guid>
+      <description>&lt;p&gt;本文说明如何在ubuntu下进行apk的反编译&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

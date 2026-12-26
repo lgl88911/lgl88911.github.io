@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Categories on Half Coder</title>
+    <link>https://lgl88911.github.io/categories/</link>
+    <description>Recent content in Categories on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sat, 26 Dec 2026 23:57:56 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/categories/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr</title>
+      <link>https://lgl88911.github.io/categories/zephyr/</link>
+      <pubDate>Sat, 26 Dec 2026 23:57:56 +0800</pubDate>
+      <guid>https://lgl88911.github.io/categories/zephyr/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Iot</title>
+      <link>https://lgl88911.github.io/categories/iot/</link>
+      <pubDate>Wed, 12 Aug 2026 10:00:00 +0800</pubDate>
+      <guid>https://lgl88911.github.io/categories/iot/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Reading</title>
+      <link>https://lgl88911.github.io/categories/reading/</link>
+      <pubDate>Thu, 30 Apr 2026 20:26:04 +0800</pubDate>
+      <guid>https://lgl88911.github.io/categories/reading/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>LVGL</title>
+      <link>https://lgl88911.github.io/categories/lvgl/</link>
+      <pubDate>Fri, 12 Dec 2025 10:56:30 +0800</pubDate>
+      <guid>https://lgl88911.github.io/categories/lvgl/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Zephyr月刊</title>
+      <link>https://lgl88911.github.io/categories/zephyr%E6%9C%88%E5%88%8A/</link>
+      <pubDate>Sat, 25 Oct 2025 09:35:25 +0800</pubDate>
+      <guid>https://lgl88911.github.io/categories/zephyr%E6%9C%88%E5%88%8A/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Embedded</title>
+      <link>https://lgl88911.github.io/categories/embedded/</link>
+      <pubDate>Thu, 22 Feb 2024 10:35:50 +0800</pubDate>
+      <guid>https://lgl88911.github.io/categories/embedded/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Journal</title>
+      <link>https://lgl88911.github.io/categories/journal/</link>
+      <pubDate>Fri, 22 Dec 2023 16:55:15 +0800</pubDate>
+      <guid>https://lgl88911.github.io/categories/journal/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Zephyr&#34;</title>
+      <link>https://lgl88911.github.io/categories/zephyr/</link>
+      <pubDate>Wed, 20 Dec 2023 15:58:39 +0800</pubDate>
+      <guid>https://lgl88911.github.io/categories/zephyr/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Note</title>
+      <link>https://lgl88911.github.io/categories/note/</link>
+      <pubDate>Sat, 16 Apr 2022 16:56:26 +0800</pubDate>
+      <guid>https://lgl88911.github.io/categories/note/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Riscv</title>
+      <link>https://lgl88911.github.io/categories/riscv/</link>
+      <pubDate>Sun, 28 Feb 2021 16:58:42 +0800</pubDate>
+      <guid>https://lgl88911.github.io/categories/riscv/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Android</title>
+      <link>https://lgl88911.github.io/categories/android/</link>
+      <pubDate>Sat, 02 Feb 2019 14:32:45 +0800</pubDate>
+      <guid>https://lgl88911.github.io/categories/android/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Ble</title>
+      <link>https://lgl88911.github.io/categories/ble/</link>
+      <pubDate>Thu, 27 Sep 2018 20:49:27 +0800</pubDate>
+      <guid>https://lgl88911.github.io/categories/ble/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Nrf52_moderate</title>
+      <link>https://lgl88911.github.io/categories/nrf52_moderate/</link>
+      <pubDate>Fri, 03 Aug 2018 22:17:12 +0800</pubDate>
+      <guid>https://lgl88911.github.io/categories/nrf52_moderate/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Tv</title>
+      <link>https://lgl88911.github.io/categories/tv/</link>
+      <pubDate>Tue, 22 May 2018 21:27:09 +0800</pubDate>
+      <guid>https://lgl88911.github.io/categories/tv/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Tran</title>
+      <link>https://lgl88911.github.io/categories/tran/</link>
+      <pubDate>Tue, 03 Apr 2018 22:27:04 +0800</pubDate>
+      <guid>https://lgl88911.github.io/categories/tran/</guid>
+      <description></description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Ubuntu on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/ubuntu/</link>
+    <description>Recent content in Ubuntu on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sun, 11 Jul 2021 22:19:07 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/ubuntu/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>手动删除python导致的问题和恢复</title>
+      <link>https://lgl88911.github.io/posts/%E6%89%8B%E5%8A%A8%E5%88%A0%E9%99%A4python%E5%AF%BC%E8%87%B4%E7%9A%84%E9%97%AE%E9%A2%98%E5%92%8C%E6%81%A2%E5%A4%8D/</link>
+      <pubDate>Sun, 11 Jul 2021 22:19:07 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/%E6%89%8B%E5%8A%A8%E5%88%A0%E9%99%A4python%E5%AF%BC%E8%87%B4%E7%9A%84%E9%97%AE%E9%A2%98%E5%92%8C%E6%81%A2%E5%A4%8D/</guid>
+      <description>&lt;p&gt;处理因删除python3.9导致的pip问题。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Python2和3切换</title>
+      <link>https://lgl88911.github.io/posts/python2%E5%92%8C3%E5%88%87%E6%8D%A2/</link>
+      <pubDate>Fri, 03 Jan 2020 19:54:37 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/python2%E5%92%8C3%E5%88%87%E6%8D%A2/</guid>
+      <description>&lt;p&gt;本文说明如何在ubuntu下快速切换python版本&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>lvgl linux模拟器</title>
+      <link>https://lgl88911.github.io/lvgl/lvgl-linux%E6%A8%A1%E6%8B%9F%E5%99%A8/</link>
+      <pubDate>Sun, 18 Aug 2019 10:44:38 +0800</pubDate>
+      <guid>https://lgl88911.github.io/lvgl/lvgl-linux%E6%A8%A1%E6%8B%9F%E5%99%A8/</guid>
+      <description>&lt;p&gt;本文说明如何在ubuntu下搭建lvgl模拟器&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Ubuntu cinnamon桌面setting出错解决</title>
+      <link>https://lgl88911.github.io/posts/ubuntu-cinnamon%E6%A1%8C%E9%9D%A2setting%E5%87%BA%E9%94%99%E8%A7%A3%E5%86%B3/</link>
+      <pubDate>Thu, 04 Jul 2019 11:44:18 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/ubuntu-cinnamon%E6%A1%8C%E9%9D%A2setting%E5%87%BA%E9%94%99%E8%A7%A3%E5%86%B3/</guid>
+      <description>&lt;p&gt;本文说明cinnamon-setting出错的处理。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>WSL体验</title>
+      <link>https://lgl88911.github.io/posts/wsl%E4%BD%93%E9%AA%8C/</link>
+      <pubDate>Sun, 26 May 2019 11:50:14 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/wsl%E4%BD%93%E9%AA%8C/</guid>
+      <description>&lt;p&gt;本文简介WSL的安装和使用体验&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>利用zephyr搭建ipv6实验环境</title>
+      <link>https://lgl88911.github.io/zephyr/%E5%88%A9%E7%94%A8zephyr%E6%90%AD%E5%BB%BAipv6%E5%AE%9E%E9%AA%8C%E7%8E%AF%E5%A2%83/</link>
+      <pubDate>Wed, 05 Dec 2018 11:32:26 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/%E5%88%A9%E7%94%A8zephyr%E6%90%AD%E5%BB%BAipv6%E5%AE%9E%E9%AA%8C%E7%8E%AF%E5%A2%83/</guid>
+      <description>&lt;p&gt;本文介绍如何基于zephyr提供的模拟net环境建立ipv6实验环境。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Linux使用杂记</title>
+      <link>https://lgl88911.github.io/posts/linux%E4%BD%BF%E7%94%A8%E6%9D%82%E8%AE%B0/</link>
+      <pubDate>Sat, 24 Nov 2018 21:06:10 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/linux%E4%BD%BF%E7%94%A8%E6%9D%82%E8%AE%B0/</guid>
+      <description>&lt;p&gt;本文记录使用linux操作系统的一些问题&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Ubuntu上抓图和录屏软件</title>
+      <link>https://lgl88911.github.io/posts/ubuntu%E4%B8%8A%E6%8A%93%E5%9B%BE%E5%92%8C%E5%BD%95%E5%B1%8F%E8%BD%AF%E4%BB%B6/</link>
+      <pubDate>Mon, 22 Oct 2018 17:45:02 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/ubuntu%E4%B8%8A%E6%8A%93%E5%9B%BE%E5%92%8C%E5%BD%95%E5%B1%8F%E8%BD%AF%E4%BB%B6/</guid>
+      <description>&lt;p&gt;介绍ubuntu下比较好用的几款抓图和录屏软件&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Ubuntu下安装android studio</title>
+      <link>https://lgl88911.github.io/posts/ubuntu%E4%B8%8B%E5%AE%89%E8%A3%85android-studio/</link>
+      <pubDate>Mon, 08 Oct 2018 16:11:51 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/ubuntu%E4%B8%8B%E5%AE%89%E8%A3%85android-studio/</guid>
+      <description>&lt;p&gt;本文说明如何在ubuntu下安装运行android studio&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Ubuntu下的开源仪器</title>
+      <link>https://lgl88911.github.io/posts/ubuntu%E4%B8%8B%E7%9A%84%E5%BC%80%E6%BA%90%E4%BB%AA%E5%99%A8/</link>
+      <pubDate>Thu, 23 Aug 2018 23:06:23 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/ubuntu%E4%B8%8B%E7%9A%84%E5%BC%80%E6%BA%90%E4%BB%AA%E5%99%A8/</guid>
+      <description>&lt;p&gt;本文介绍在ubuntu下安装配置虚拟示波器和逻辑分析仪&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>DAPLink&#43;VSCode调试nrf52_moderate</title>
+      <link>https://lgl88911.github.io/zephyr/daplink-vscode%E8%B0%83%E8%AF%95nrf52-moderate/</link>
+      <pubDate>Wed, 18 Jul 2018 21:19:22 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/daplink-vscode%E8%B0%83%E8%AF%95nrf52-moderate/</guid>
+      <description>&lt;p&gt;本文以CoreBoard为例，基于ubuntu18.04说明如何搭建DAPLink+VSCode环境来调试nrf52_moderate。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Ubuntu上使用VSCode</title>
+      <link>https://lgl88911.github.io/posts/ubuntu%E4%B8%8A%E4%BD%BF%E7%94%A8vscode/</link>
+      <pubDate>Sun, 06 May 2018 10:44:58 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/ubuntu%E4%B8%8A%E4%BD%BF%E7%94%A8vscode/</guid>
+      <description>&lt;p&gt;本文介绍如何在Ubuntu上安装配置VSCode，我的主要开发目标是嵌入式，因此配置主要是针对查看，编辑，调试C和汇编。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

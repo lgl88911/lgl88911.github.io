@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Level on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/level/</link>
+    <description>Recent content in Level on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Wed, 06 May 2020 19:56:55 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/level/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr GPIO逻辑电平</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-gpio%E9%80%BB%E8%BE%91%E7%94%B5%E5%B9%B3/</link>
+      <pubDate>Wed, 06 May 2020 19:56:55 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-gpio%E9%80%BB%E8%BE%91%E7%94%B5%E5%B9%B3/</guid>
+      <description>&lt;p&gt;本文简要介绍zephyr GPIO的驱动logic level的原理和实现&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

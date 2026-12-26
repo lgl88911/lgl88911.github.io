@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr电源管理-系统电源管理 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文描述Zephyr系统电源管理的实现">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr电源管理-系统电源管理">
+  <meta name="twitter:description" content="本文描述Zephyr系统电源管理的实现">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-%E7%B3%BB%E7%BB%9F%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr电源管理-系统电源管理">
+  <meta property="og:description" content="本文描述Zephyr系统电源管理的实现">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2019-12-08T19:23:20+08:00">
+    <meta property="article:modified_time" content="2019-12-08T19:23:20+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="Power Management">
+    <meta property="article:tag" content="System Power Management">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-%E7%B3%BB%E7%BB%9F%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2019-12-08T11:23:20" data-pagefind-meta="date:2019-12-08"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-%E7%B3%BB%E7%BB%9F%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86/">
+              Zephyr电源管理-系统电源管理
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2019-12-08T19:23:20&#43;08:00">
+                  2019-12-08
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：10 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/power-management/">Power Management</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/system-power-management/">System Power Management</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文描述Zephyr系统电源管理的实现</p>
+<h2 id="概述">
+  概述
+  <a class="heading-link" href="#%e6%a6%82%e8%bf%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>Zephyr系统电源管理可以看作是比Tickless Idle更进一步的省电手段，在满足一定的条件下让整个系统进入更深层次的睡眠以达到更省电的目的。更深层次的睡眠方式一般是由SOC定义，不同的SOC会有不同的方式，本文主要是介绍系统电源管理的架构，分析Zephyr框架是如何调用到SOC系统级别的省电功能，但不会深入分析具体SOC的省电方式。</p>
+<h2 id="系统电源状态">
+  系统电源状态
+  <a class="heading-link" href="#%e7%b3%bb%e7%bb%9f%e7%94%b5%e6%ba%90%e7%8a%b6%e6%80%81">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>和大多数做法一样Zephyr将电源状态分为：激活，睡眠，深度睡眠3种，并对这3种状态进行的定义，同时支持扩展了睡眠和深度睡眠的种类，以支持SOC更细粒度的电源控制能力，在include/power/power.h的enum power_states中可以看到zephyr定义的电源状态。</p>
+<h3 id="激活状态active-state">
+  激活状态(Active State)
+  <a class="heading-link" href="#%e6%bf%80%e6%b4%bb%e7%8a%b6%e6%80%81active-state">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>系统正常运行的状态，CPU和各外设时钟都上电，代码中对应SYS_POWER_STATE_ACTIVE</p>
+<h3 id="睡眠状态sleep-state">
+  睡眠状态(Sleep State)
+  <a class="heading-link" href="#%e7%9d%a1%e7%9c%a0%e7%8a%b6%e6%80%81sleep-state">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Zephyr要支援睡眠状态需要配置CONFIG_SYS_POWER_SLEEP_STATES
+CPU停止工作,内存保留上下文. 一些Soc时钟被关闭，外设配置被保留。唤醒时可以恢复上下文。 具体哪些Soc时钟会被关闭，取决于Soc的具体实现，一些SOC会有比较细粒度的睡眠控制，因此Zephyr的框架允许多个睡眠状态，最多可以支持3种睡眠状态</p>
+<pre tabindex="0"><code>SYS_POWER_STATE_SLEEP_1
+SYS_POWER_STATE_SLEEP_2
+SYS_POWER_STATE_SLEEP_3
+</code></pre><h3 id="深度睡眠状态deep-sleep-state">
+  深度睡眠状态(Deep Sleep State)
+  <a class="heading-link" href="#%e6%b7%b1%e5%ba%a6%e7%9d%a1%e7%9c%a0%e7%8a%b6%e6%80%81deep-sleep-state">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Zephyr要支援睡眠状态需要配置CONFIG_SYS_POWER_DEEP_SLEEP_STATES
+CPU掉电，丢失上下文，恢复将<strong>重新执行启动代码或者是有引导程序确定的恢复点开始执行</strong>, 相当于是进行了reset，只是一些RAM的特定的区域会被保留。和睡眠状态一样，一些SOC会有比较细粒度的深度睡眠控制，因此Zephyr的框架允许多个升读睡眠状态，最多可以支持3种睡眠状态</p>
+<pre tabindex="0"><code>SYS_POWER_STATE_DEEP_SLEEP_1
+SYS_POWER_STATE_DEEP_SLEEP_2
+SYS_POWER_STATE_DEEP_SLEEP_3
+</code></pre><h2 id="电源管理策略">
+  电源管理策略
+  <a class="heading-link" href="#%e7%94%b5%e6%ba%90%e7%ae%a1%e7%90%86%e7%ad%96%e7%95%a5">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>电源管理策略的代码在subsys/power/policy下面, 由sys_pm_policy_next_state函数根据要休眠的tick数来决定进入那种电源状态，Zephry支持3种系统电源策略，只能选择某一种作为系统电源管理的策略，如下</p>
+<h3 id="dummy">
+  Dummy
+  <a class="heading-link" href="#dummy">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>当配置CONFIG_SYS_PM_POLICY_DUMMY时会启用dummy策略，该策略会让系统在几个电源状态下轮流切换,一般只用于测试。例如加了一种电源状态的实现可以用dummy的轮流切换机制去测试到这种状态。
+可以在文件policy_dummy.c中的sys_pm_policy_next_state的实现，不再做详细说明</p>
+<h3 id="application">
+  Application
+  <a class="heading-link" href="#application">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>当配置CONFIG_SYS_PM_POLICY_APP时会启用Application策略，该策略下需要由app来实现sys_pm_policy_next_state，实现者可以根据实际情况在sys_pm_policy_next_state中决定系统进入何种电源状态，这里无需分析。</p>
+<h3 id="residency">
+  Residency
+  <a class="heading-link" href="#residency">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>当配置CONFIG_SYS_PM_POLICY_RESIDENCY时会启用Residency策略，对于每种电源状态需要配置一个最小Residency时间， 当系统idle的时间大于预定的Residency时间就进入对应的电源状态。下面分析是如何实现该策略的：</p>
+<h4 id="residency配置">
+  Residency配置
+  <a class="heading-link" href="#residency%e9%85%8d%e7%bd%ae">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>subsys/power/policy/policy_residency.c中pm_min_residency保存了每个睡眠状态的residency时间</p>
+<pre tabindex="0"><code>static const unsigned int pm_min_residency[] = {
+#ifdef CONFIG_SYS_POWER_SLEEP_STATES
+#ifdef CONFIG_HAS_SYS_POWER_STATE_SLEEP_1
+	CONFIG_SYS_PM_MIN_RESIDENCY_SLEEP_1 * SECS_TO_TICKS / MSEC_PER_SEC,
+#endif
+
+#ifdef CONFIG_HAS_SYS_POWER_STATE_SLEEP_2
+	CONFIG_SYS_PM_MIN_RESIDENCY_SLEEP_2 * SECS_TO_TICKS / MSEC_PER_SEC,
+#endif
+
+#ifdef CONFIG_HAS_SYS_POWER_STATE_SLEEP_3
+	CONFIG_SYS_PM_MIN_RESIDENCY_SLEEP_3 * SECS_TO_TICKS / MSEC_PER_SEC,
+#endif
+#endif /* CONFIG_SYS_POWER_SLEEP_STATES */
+
+#ifdef CONFIG_SYS_POWER_DEEP_SLEEP_STATES
+#ifdef CONFIG_HAS_SYS_POWER_STATE_DEEP_SLEEP_1
+	CONFIG_SYS_PM_MIN_RESIDENCY_DEEP_SLEEP_1 * SECS_TO_TICKS / MSEC_PER_SEC,
+#endif
+
+#ifdef CONFIG_HAS_SYS_POWER_STATE_DEEP_SLEEP_2
+	CONFIG_SYS_PM_MIN_RESIDENCY_DEEP_SLEEP_2 * SECS_TO_TICKS / MSEC_PER_SEC,
+#endif
+
+#ifdef CONFIG_HAS_SYS_POWER_STATE_DEEP_SLEEP_3
+	CONFIG_SYS_PM_MIN_RESIDENCY_DEEP_SLEEP_3 * SECS_TO_TICKS / MSEC_PER_SEC,
+#endif
+#endif /* CONFIG_SYS_POWER_DEEP_SLEEP_STATES */
+};
+</code></pre><p>该residency时间需要在配置支援的睡眠状态是一起配置，例如</p>
+<pre tabindex="0"><code>CONFIG_SYS_POWER_SLEEP_STATES=y
+CONFIG_HAS_SYS_POWER_STATE_SLEEP_1=y
+CONFIG_HAS_SYS_POWER_STATE_SLEEP_2=y
+CONFIG_HAS_SYS_POWER_STATE_SLEEP_3=y
+
+CONFIG_SYS_POWER_DEEP_SLEEP_STATES=y
+CONFIG_HAS_SYS_POWER_STATE_DEEP_SLEEP_1=y
+CONFIG_HAS_SYS_POWER_STATE_DEEP_SLEEP_2=y
+CONFIG_HAS_SYS_POWER_STATE_DEEP_SLEEP_3=y
+
+
+CONFIG_SYS_PM_MIN_RESIDENCY_SLEEP_1=30
+CONFIG_SYS_PM_MIN_RESIDENCY_SLEEP_2=50
+CONFIG_SYS_PM_MIN_RESIDENCY_SLEEP_3=80
+
+CONFIG_SYS_PM_MIN_RESIDENCY_DEEP_SLEEP_1=300
+CONFIG_SYS_PM_MIN_RESIDENCY_DEEP_SLEEP_2=500
+CONFIG_SYS_PM_MIN_RESIDENCY_DEEP_SLEEP_3=800
+</code></pre><p>以上的状态可以选其中的1种或者几种，但配置residency时间一定要满足DEEP_SLEEP_3&gt;DEEP_SLEEP_2&gt;DEEP_SLEEP_1&gt;SLEEP_3&gt;SLEEP_2&gt;SLEEP_1， 这和策略的实现有关，下面会分析到。这里可以确认的是pm_min_residency数组内的元素是从小到大排列的</p>
+<h4 id="residency匹配">
+  Residency匹配
+  <a class="heading-link" href="#residency%e5%8c%b9%e9%85%8d">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>再来看实际的sys_pm_policy_next_state策略函数，从前面的说明可以看到</p>
+<pre tabindex="0"><code>enum power_states sys_pm_policy_next_state(s32_t ticks)
+{
+	int i;
+
+    //到下一次调度idle的ticks比最小的residency都小(pm_min_residency[0])，说明不会进入系统电源省电状态
+	if ((ticks != K_FOREVER) &amp;&amp; (ticks &lt; pm_min_residency[0])) {
+		LOG_DBG(&#34;Not enough time for PM operations: %d&#34;, ticks);
+		return SYS_POWER_STATE_ACTIVE;
+	}
+
+    //将ticks和pm_min_residency内保存的时间，从大到小的匹配
+	for (i = ARRAY_SIZE(pm_min_residency) - 1; i &gt;= 0; i--) {
+    
+        //查看对应的系统电源状态是否被disable
+		if (!sys_pm_ctrl_is_state_enabled((enum power_states)(i))) {
+			continue;
+		}
+        
+        //挡ticks满足首先匹配到的residency条件，就返回对应的电源状态
+		if ((ticks == K_FOREVER) ||
+		    (ticks &gt;= pm_min_residency[i])) {
+			LOG_DBG(&#34;Selected power state %d &#34;
+					&#34;(ticks: %d, min_residency: %u)&#34;,
+					i, ticks, pm_min_residency[i]);
+			return (enum power_states)(i);
+		}
+	}
+
+    //没有匹配到，系统电源任然处于激活状态
+	LOG_DBG(&#34;No suitable power state found!&#34;);
+	return SYS_POWER_STATE_ACTIVE;
+}
+</code></pre><p>从上面的代码可以看到，idle的ticks是在pm_min_residency内从后向前匹配的，因此pm_min_residency内的residency一定要从小到大放置。例如定义两个睡眠状态SLEEP_1=30和DEEP_SLEEP_1=300：</p>
+<pre tabindex="0"><code>static const unsigned int pm_min_residency[] = {
+30,
+300
+}
+</code></pre><p>当要idle的ticks为400时，就要进入DEEP_SLEEP_1，ticks为50时就要进入SLEEP_1，当ticks为20时进行Tickless Idle。</p>
+<h4 id="系统电源控制">
+  系统电源控制
+  <a class="heading-link" href="#%e7%b3%bb%e7%bb%9f%e7%94%b5%e6%ba%90%e6%8e%a7%e5%88%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>Zephyr的系统电源在编译的时候会根据配置项决定支持哪些系统电源省电状态，在运行时也可以使用下面的函数动态的开启和关闭系统电源状态</p>
+<pre tabindex="0"><code>void sys_pm_ctrl_disable_state(enum power_states state)     //关闭指定的系统电源状态
+void sys_pm_ctrl_enable_state(enum power_states state)      //开启指定的系统电源状态
+bool sys_pm_ctrl_is_state_enabled(enum power_states state)  //获取指定的系统电源状态
+</code></pre><p>上一节的sys_pm_policy_next_state中可以看到会使用sys_pm_ctrl_is_state_enabled，开启和关闭的API会被应用或者其他组件调用。具体实现的原理是就是设置和读取power_state_disable_count数组变量，代码很简单这里贴出来说明，可以参看pm_ctrl.c</p>
+<h2 id="系统电源管理工作流程">
+  系统电源管理工作流程
+  <a class="heading-link" href="#%e7%b3%bb%e7%bb%9f%e7%94%b5%e6%ba%90%e7%ae%a1%e7%90%86%e5%b7%a5%e4%bd%9c%e6%b5%81%e7%a8%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>代码如下,和Tickless Idle一样的框架流程，都是在idle thread内sys_power_save_idle完成，但有了sleep和deep_sleep的代码最后可以简化为如下</p>
+<pre tabindex="0"><code>static void sys_power_save_idle(void)
+{
+	s32_t ticks = z_get_next_timeout_expiry();
+
+	z_set_timeout_expiry((ticks &lt; IDLE_THRESH) ? 1 : ticks, true);
+
+
+	set_kernel_idle_time_in_ticks(ticks);
+	sys_pm_idle_exit_notify = 1U;
+
+    //_sys_suspend根据要idle的ticks判断是否要进sleep/deep sleep
+    //如果进入了sleep/deep sleep将不会再从这里返回
+	if (_sys_suspend(ticks) == SYS_POWER_STATE_ACTIVE) {
+		sys_pm_idle_exit_notify = 0U;
+        
+        //不进sleep/deep sleep继续走Tickless Idle流程
+		k_cpu_idle();
+	}
+
+}
+</code></pre><h3 id="进入系统电源状态">
+  进入系统电源状态
+  <a class="heading-link" href="#%e8%bf%9b%e5%85%a5%e7%b3%bb%e7%bb%9f%e7%94%b5%e6%ba%90%e7%8a%b6%e6%80%81">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<pre tabindex="0"><code>enum power_states _sys_suspend(s32_t ticks)
+{
+	bool deep_sleep;
+
+    //由策略计算函数获取将要进入的系统电源状态
+	pm_state = (forced_pm_state == SYS_POWER_STATE_AUTO) ?
+		   sys_pm_policy_next_state(ticks) : forced_pm_state;
+
+    //如果计算出要进入的系统电源状态还是activie，直接返回
+	if (pm_state == SYS_POWER_STATE_ACTIVE) {
+		LOG_DBG(&#34;No PM operations done.&#34;);
+		return pm_state;
+	}
+
+    //检查是否为深度睡眠状态
+	deep_sleep = IS_ENABLED(CONFIG_SYS_POWER_DEEP_SLEEP_STATES) ?
+		     sys_pm_is_deep_sleep_state(pm_state) : 0;
+
+	post_ops_done = 0;
+    
+    //sys_pm_notify_power_state_entry是个weak符号，可以由应用重写，由应用决定进入系统电源状态要做的事情
+	sys_pm_notify_power_state_entry(pm_state);
+    
+    if (deep_sleep) {
+        //对于深度睡眠，在有device电源管理的情况下，还要让一些device进入低功耗状态，这里展开说明，之后在device电源管理的文章中说明
+#if CONFIG_DEVICE_POWER_MANAGEMENT
+		/* Suspend peripherals. */
+		if (sys_pm_suspend_devices()) {
+			LOG_ERR(&#34;System level device suspend failed!&#34;);
+			sys_pm_notify_power_state_exit(pm_state);
+			pm_state = SYS_POWER_STATE_ACTIVE;
+			return pm_state;
+		}
+#endif
+        //由于进入深度睡眠后再唤醒，系统需要重走初始化流程，因此设置标志，无需执行唤醒的nodify
+        _sys_pm_idle_exit_notification_disable();
+    }
+    
+    //进入系统电源状态，sys_set_power_state函数会被不同的soc根据实际情况实现
+    //注意如果在这里进入SOC深度睡眠后，将重周初始化流程，之后的代码将不会执行
+    sys_set_power_state(pm_state);
+
+#if CONFIG_DEVICE_POWER_MANAGEMENT
+    //对于深度睡眠，在有device电源管理的情况下device要退出深度睡眠
+	if (deep_sleep) {
+		/* Turn on peripherals and restore device states as necessary */
+		sys_pm_resume_devices();
+	}
+#endif
+    
+    //只有非深度睡眠才会走这里，理论上后面的z_sys_power_save_idle_exit-&gt;_sys_resume在中断中会做这件事，这里的流程应该是不必要的
+    if (!post_ops_done) {
+		post_ops_done = 1;
+        //sys_pm_notify_power_state_exit是个weak符号，可以由应用重写，由应用决定退出系统电源状态要做的事情
+		sys_pm_notify_power_state_exit(pm_state);
+        //退出当前系统电源状态，_sys_pm_power_state_exit_post_ops函数会被不同的soc根据实际情况实现
+		_sys_pm_power_state_exit_post_ops(pm_state);
+	}
+
+	return pm_state;
+}
+</code></pre><h3 id="退出系统电源状态">
+  退出系统电源状态
+  <a class="heading-link" href="#%e9%80%80%e5%87%ba%e7%b3%bb%e7%bb%9f%e7%94%b5%e6%ba%90%e7%8a%b6%e6%80%81">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>对于深度睡眠进行唤醒后会重走启动流程，所以不会走到这一步。该流程一般只针对退出睡眠状态.
+一般情况下中断会将SOC从睡眠状态中唤醒，因此在中断warpper函数中调用z_sys_power_save_idle_exit执行退出动作
+在软中断向量表中设置中断warpper函数
+arch/common/isr_tables.c</p>
+<pre tabindex="0"><code>u32_t __irq_vector_table _irq_vector_table[IRQ_TABLE_SIZE] = {
+	[0 ...(IRQ_TABLE_SIZE - 1)] = (u32_t)&amp;_isr_wrapper,
+};
+</code></pre><p>arch\arm\core\isr_wrapper.S 实现代码可以看到调用了睡眠退出函数z_sys_power_save_idle_exit</p>
+<pre tabindex="0"><code>SECTION_FUNC(TEXT, _isr_wrapper)
+    push {r0,lr}	
+    ittt ne
+	movne	r1, #0
+    /* clear kernel idle state */
+    strne	r1, [r2, #_kernel_offset_to_idle]       //清掉_kernel-&gt;idle
+    blne	z_sys_power_save_idle_exit              //调用睡眠退出函数
+</code></pre><p>退出函数如下</p>
+<pre tabindex="0"><code>void z_sys_power_save_idle_exit(s32_t ticks)
+{
+#if defined(CONFIG_SYS_POWER_SLEEP_STATES)
+    //退出睡眠
+	if (sys_pm_idle_exit_notify) {
+		_sys_resume();
+	}
+#endif
+
+    //退出Tickless idle，重设tick clock
+	z_clock_idle_exit();
+}
+
+void _sys_resume(void)
+{
+	if (!post_ops_done) {
+		post_ops_done = 1;
+        //sys_pm_notify_power_state_exit是个weak符号，可以由应用重写，由应用决定退出系统电源状态要做的事情
+		sys_pm_notify_power_state_exit(pm_state);
+        //退出当前系统电源状态，_sys_pm_power_state_exit_post_ops函数会被不同的soc根据实际情况实现
+		_sys_pm_power_state_exit_post_ops(pm_state);
+	}
+}
+</code></pre><p>关于z_clock_idle_exit()这里补充说明一下Tickless idle一文没有说明的内容：一般的中断也会唤醒Tickless idle，因此也会走到z_sys_power_save_idle_exit流程来执行z_clock_idle_exit，然后由IRQ恢复调度。</p>
+<h2 id="其它">
+  其它
+  <a class="heading-link" href="#%e5%85%b6%e5%ae%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="和tickless的关系">
+  和Tickless的关系
+  <a class="heading-link" href="#%e5%92%8ctickless%e7%9a%84%e5%85%b3%e7%b3%bb">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>要支援System power manage必须要开启Tickless, 当不满足System power manage的条件时仍然执行Tickless Idle.</p>
+<h3 id="soc省电功能的概览">
+  Soc省电功能的概览
+  <a class="heading-link" href="#soc%e7%9c%81%e7%94%b5%e5%8a%9f%e8%83%bd%e7%9a%84%e6%a6%82%e8%a7%88">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>虽然详细分析SOC的睡眠和深度睡眠省电实现，但还是以nrf为例大致看一下实现，在zephyr/soc/arm/nordic_nrf/nrf52/power.c中可以看到只支持SYS_POWER_STATE_DEEP_SLEEP_1省电，这是明显的soc相关实现</p>
+<pre tabindex="0"><code>void sys_set_power_state(enum power_states state)
+{
+	switch (state) {
+#ifdef CONFIG_SYS_POWER_DEEP_SLEEP_STATES
+ #ifdef CONFIG_HAS_SYS_POWER_STATE_DEEP_SLEEP_1
+	case SYS_POWER_STATE_DEEP_SLEEP_1:
+		nrf_power_system_off();
+		break;
+ #endif
+#endif
+	default:
+		LOG_DBG(&#34;Unsupported power state %u&#34;, state);
+		break;
+	}
+}
+</code></pre><p>进入DEEP_SLEEP_1省电是nrf_power_system_off，其是在hal_nordic中实现，代码是写SOC的省电功能的寄存器完成的</p>
+<pre tabindex="0"><code>__STATIC_INLINE void nrf_power_system_off(void)
+{
+    NRF_POWER-&gt;SYSTEMOFF = POWER_SYSTEMOFF_SYSTEMOFF_Enter;
+    __DSB();
+}
+</code></pre><p>具体的行为可以查看Nrf52832的参考手册&quot;System OFF mode&quot;章节</p>
+<h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="http://docs.zephyrproject.org/latest/reference/power_management/index.html"  class="external-link" target="_blank" rel="noopener">http://docs.zephyrproject.org/latest/reference/power_management/index.html</a></p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%a6%82%e8%bf%b0">概述</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-系统电源状态" aria-label="展开「系统电源状态」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e7%b3%bb%e7%bb%9f%e7%94%b5%e6%ba%90%e7%8a%b6%e6%80%81">系统电源状态</a>
+    </div>
+    <ul id="toc-系统电源状态">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%bf%80%e6%b4%bb%e7%8a%b6%e6%80%81active-state">激活状态(Active State)</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%9d%a1%e7%9c%a0%e7%8a%b6%e6%80%81sleep-state">睡眠状态(Sleep State)</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%b7%b1%e5%ba%a6%e7%9d%a1%e7%9c%a0%e7%8a%b6%e6%80%81deep-sleep-state">深度睡眠状态(Deep Sleep State)</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-电源管理策略" aria-label="展开「电源管理策略」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e7%94%b5%e6%ba%90%e7%ae%a1%e7%90%86%e7%ad%96%e7%95%a5">电源管理策略</a>
+    </div>
+    <ul id="toc-电源管理策略">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#dummy">Dummy</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#application">Application</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-residency" aria-label="展开「Residency」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#residency">Residency</a>
+    </div>
+    <ul id="toc-residency">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#residency%e9%85%8d%e7%bd%ae">Residency配置</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#residency%e5%8c%b9%e9%85%8d">Residency匹配</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%b3%bb%e7%bb%9f%e7%94%b5%e6%ba%90%e6%8e%a7%e5%88%b6">系统电源控制</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-系统电源管理工作流程" aria-label="展开「系统电源管理工作流程」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e7%b3%bb%e7%bb%9f%e7%94%b5%e6%ba%90%e7%ae%a1%e7%90%86%e5%b7%a5%e4%bd%9c%e6%b5%81%e7%a8%8b">系统电源管理工作流程</a>
+    </div>
+    <ul id="toc-系统电源管理工作流程">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%bf%9b%e5%85%a5%e7%b3%bb%e7%bb%9f%e7%94%b5%e6%ba%90%e7%8a%b6%e6%80%81">进入系统电源状态</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%80%80%e5%87%ba%e7%b3%bb%e7%bb%9f%e7%94%b5%e6%ba%90%e7%8a%b6%e6%80%81">退出系统电源状态</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-其它" aria-label="展开「其它」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%85%b6%e5%ae%83">其它</a>
+    </div>
+    <ul id="toc-其它">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%92%8ctickless%e7%9a%84%e5%85%b3%e7%b3%bb">和Tickless的关系</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#soc%e7%9c%81%e7%94%b5%e5%8a%9f%e8%83%bd%e7%9a%84%e6%a6%82%e8%a7%88">Soc省电功能的概览</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2019-12-07</span>
+      <a href="/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-tickless-idle/">Zephyr电源管理-Tickless Idle</a>
+    </li>
+    <li>
+      <span class="date">2019-12-06</span>
+      <a href="/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-%E7%AE%80%E4%BB%8B/">Zephyr电源管理-简介</a>
+    </li>
+    <li>
+      <span class="date">2019-11-25</span>
+      <a href="/zephyr/zephyr%E8%B0%83%E8%AF%95%E5%99%A8%E9%85%8D%E7%BD%AE%E5%8F%8A%E5%8E%9F%E7%90%86/">Zephyr调试器配置及原理</a>
+    </li>
+    <li>
+      <span class="date">2019-11-17</span>
+      <a href="/zephyr/zephyr%E6%96%87%E6%A1%A3%E7%94%9F%E6%88%90/">zephyr文档生成</a>
+    </li>
+    <li>
+      <span class="date">2019-10-29</span>
+      <a href="/zephyr/zephyr-libc%E7%AE%80%E4%BB%8B%E5%92%8Cmalloc%E5%88%86%E6%9E%90/">Zephyr libc简介和malloc分析</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

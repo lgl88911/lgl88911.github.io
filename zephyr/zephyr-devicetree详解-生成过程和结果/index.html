@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr Devicetree详解 生成过程和结果 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文详细描述Zephyr Devicetree处理过程和生成结果">
+<meta name="keywords" content="Zephyr">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr Devicetree详解 生成过程和结果">
+  <meta name="twitter:description" content="本文详细描述Zephyr Devicetree处理过程和生成结果">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr-devicetree%E8%AF%A6%E8%A7%A3-%E7%94%9F%E6%88%90%E8%BF%87%E7%A8%8B%E5%92%8C%E7%BB%93%E6%9E%9C/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr Devicetree详解 生成过程和结果">
+  <meta property="og:description" content="本文详细描述Zephyr Devicetree处理过程和生成结果">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2024-07-24T13:44:59+08:00">
+    <meta property="article:modified_time" content="2024-07-24T13:44:59+08:00">
+    <meta property="article:tag" content="Zephyr">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr-devicetree%E8%AF%A6%E8%A7%A3-%E7%94%9F%E6%88%90%E8%BF%87%E7%A8%8B%E5%92%8C%E7%BB%93%E6%9E%9C/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2024-07-24T05:44:59" data-pagefind-meta="date:2024-07-24"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr-devicetree%E8%AF%A6%E8%A7%A3-%E7%94%9F%E6%88%90%E8%BF%87%E7%A8%8B%E5%92%8C%E7%BB%93%E6%9E%9C/">
+              Zephyr Devicetree详解 生成过程和结果
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2024-07-24T13:44:59&#43;08:00">
+                  2024-07-24
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：7 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/zephyr/">Zephyr</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>前文提到过Zephyr Devicetree会在构建过程中被转化为C宏，本文将详细描述这一过程。</p>
+<h2 id="devicetree的输入和输出">
+  Devicetree的输入和输出
+  <a class="heading-link" href="#devicetree%e7%9a%84%e8%be%93%e5%85%a5%e5%92%8c%e8%be%93%e5%87%ba">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="输入文件">
+  输入文件
+  <a class="heading-link" href="#%e8%be%93%e5%85%a5%e6%96%87%e4%bb%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Zephyr中Devicetree文件分为4类</p>
+<ul>
+<li>source文件:.dts
+<ul>
+<li>board dts
+<ul>
+<li>各个厂商的开发板Devicetree, 描述了板级硬件信息，存放在zephyr/boards下各个厂商的开发板子目录下，例如<code>./zephyr/boards/madmachine/mm_feather/mm_feather.dts</code></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>include文件:.dtsi
+<ul>
+<li>.dtsi文件会被.dts文件include
+<ul>
+<li>soc dtsi
+<ul>
+<li>各个厂商提供的soc级dtsi文件，描述soc上的硬件信息，集中放在zephyr/dts下的各个厂商的子目录下，例如<code>./zephyr/dts/arm/nxp/nxp_rt1024.dtsi</code></li>
+</ul>
+</li>
+<li>pinctrl dtsi
+<ul>
+<li>各个厂商soc的pin mux的可选配置值，分散存放在
+<ul>
+<li>modules/hal下各个厂商的子目录，例如，<code>modules/hal/nxp/dts/nxp/nxp_imx/mimx8mn6dvtjz-pinctrl.dtsi</code></li>
+<li>zephyr/dts下各厂商的子目录，例如 <code>zephyr/dts/arm/adi/max32/max32680-pinctrl.dtsi</code></li>
+</ul>
+</li>
+<li>各个开发板的pin mux配置信息，将引用可选配置值配置pin，存放在zephyr/boards下各个厂商的开发板子目录下，例如<code>zephyr/boards/madmachine/mm_feather/mm_feather-pinctrl.dtsi</code></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>overlay文件: .overlay
+<ul>
+<li>​ 针对板级dts，需要新增/修改/禁用一些和硬件相关的功能时，通过overlay文件将原来dts内的配置覆盖达到这一目的. 通常zephyr/boards/下各个厂商与shields的子目录下和zephyr/sample下会放,例如
+<ul>
+<li>./zephyr/boards/nxp/mimxrt1170_evk/mimxrt1170_evk_mimxrt1176_cm7_B.overlay</li>
+<li>./zephyr/boards/nxp/mimxrt1170_evk/mimxrt1170_evk_mimxrt1176_cm4_B.overlay</li>
+<li>./zephyr/boards/shields/esp_8266/esp_8266_arduino.overlay</li>
+<li>./zephyr/samples/subsys/zbus/uart_bridge/boards/hifive1_fe310_B.overlay</li>
+<li>./zephyr/samples/subsys/zbus/uart_bridge/boards/nrf52840dk_nrf52840.overlay</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<h2 id="--描述-dtsdtsi和overlay需要遵守的规则zephyrdtsbindings目录包含所有的绑定文件">
+  绑定文件: .yaml
+- 描述 dts、dtsi和overlay需要遵守的规则。 zephyr/dts/bindings 目录包含所有的绑定文件
+  <a class="heading-link" href="#--%e6%8f%8f%e8%bf%b0-dtsdtsi%e5%92%8coverlay%e9%9c%80%e8%a6%81%e9%81%b5%e5%ae%88%e7%9a%84%e8%a7%84%e5%88%99zephyrdtsbindings%e7%9b%ae%e5%bd%95%e5%8c%85%e5%90%ab%e6%89%80%e6%9c%89%e7%9a%84%e7%bb%91%e5%ae%9a%e6%96%87%e4%bb%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+</li>
+</ul>
+<h3 id="输出文件">
+  输出文件
+  <a class="heading-link" href="#%e8%be%93%e5%87%ba%e6%96%87%e4%bb%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Zephyr中Devicetree文件的输出
+- build/zephyr/zephyr.dts.pre：预处理的后的dts。是一个中间输出文件，它是 gen_defines.py 的输入并用于创建 zephyr.dts 和 devicetree_generated.h
+- build/zephyr/include/generated/zephyr/devicetree_generated.h 生成的宏，会被devicetree.h include，Zephyr的source code中都是以C宏来访问Devicetree
+- build/zephyr/zephyr.dts 由dts,dtsi,overlay合并而成的最终dts。由 gen_defines.py 输出。对于调试很有用。
+- build/zephyr/edt.pickle, 由 gen_defines.py 输出，可被python识别，用于生成dts.cmake</p>
+<h3 id="devicetree的脚本">
+  Devicetree的脚本：
+  <a class="heading-link" href="#devicetree%e7%9a%84%e8%84%9a%e6%9c%ac">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>脚本完成Zephyr从Devicetree输入到Devicetree输出的转换，这些脚本存放在zephyr/script/dts下, 主要文件如下</p>
+<pre tabindex="0"><code>.
+├── gen_defines.py
+├── gen_driver_kconfig_dts.py
+├── gen_dts_cmake.py
+├── python-devicetree
+│   ├── requirements.txt
+│   ├── setup.py
+│   ├── src
+│   │   └── devicetree
+│   │       ├── dtlib.py
+│   │       ├── edtlib.py
+│   │       ├── grutils.py
+</code></pre><ul>
+<li><code>python-devicetree/</code>下是python解析Devicetree的脚本，可以用到任何Devicetree上</li>
+<li><code>gen_defines.py</code> 使用 edtlib 从Devicetree和绑定生成 C 预处理器宏</li>
+<li><code>gen_driver_kconfig_dts.py</code> 从Devicetree生成Kconfig选项</li>
+<li><code>gen_dts_cmake.py</code> 从Devicetree生成cmake配置信息</li>
+</ul>
+<p>下图描述了Zephyr的转化过程</p>
+<p><img src="/zephyr/zephyr-devicetree%E8%AF%A6%E8%A7%A3-%E7%94%9F%E6%88%90%E8%BF%87%E7%A8%8B%E5%92%8C%E7%BB%93%E6%9E%9C/image_hu_7eb9e7f4ddaaf211.webp"
+       srcset="/zephyr/zephyr-devicetree%E8%AF%A6%E8%A7%A3-%E7%94%9F%E6%88%90%E8%BF%87%E7%A8%8B%E5%92%8C%E7%BB%93%E6%9E%9C/image_hu_7eb9e7f4ddaaf211.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="389"
+       alt="alt text"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<p><strong>图片摘自Zephyr官方文档</strong></p>
+<h2 id="zephyr-devicetree构建过程">
+  Zephyr Devicetree构建过程
+  <a class="heading-link" href="#zephyr-devicetree%e6%9e%84%e5%bb%ba%e8%bf%87%e7%a8%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>在Zerphyr中Devicetree在构建过程中被转化为C宏，整个构建过程由CMake控制，体现到Devicetree的CMake处理流程如下：</p>
+<ul>
+<li>app/CMakeLists.txt
+<ul>
+<li>zephyr/share/zephyr-package/cmake/ZephyrConfigVersion.cmake
+<ul>
+<li>zephyr/share/zephyr-package/cmake/ZephyrConfig.cmake
+<ul>
+<li>zephyr/cmake/modules/zephyr_default.cmake
+<ul>
+<li>zephyr/cmake/modules/dts.cmake</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p>从应用的CMakeLists.txt开始，最后进入到<code>zephyr/cmake/modules/dts.cmake</code>, dts.cmake 处理Zephyr的Devicetree, 它让Zephyr Devicetree中的信息能够被各个构建阶段和其他的Python脚本所访问和使用。</p>
+<h3 id="devicetree生成结果的使用">
+  Devicetree生成结果的使用
+  <a class="heading-link" href="#devicetree%e7%94%9f%e6%88%90%e7%bb%93%e6%9e%9c%e7%9a%84%e4%bd%bf%e7%94%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>各个阶段使用Devicetree的手段和内容:
+- 对于Zephyr和应用程序源代码文件：调用<code>zephyr/devicetree.h</code>中定义的C宏API访问Devicetree
+- 访问生成内容<code>build/zephyr/include/generated/zephyr/devicetree_generated.h</code>
+- 对于其他任意的Python脚本(如twister),使用Python pickle格式<a href="https://docs.python.org/3/library/pickle.html"  class="external-link" target="_blank" rel="noopener">序列化的edtlib.EDT对象</a>
+- 访问生成内容<code>build/zephyr/edt.pickle</code>
+- 对于开发者,可以阅读Devicetree合成后的完整.dts文件,可用于调试
+- 访问生成内容<code>build/zephyr/zephyr.dts</code>
+- 对于CMake文件, 使用cmake/modules/extensions.cmake中定义的Devicetree扩展访问
+- 对于Kconfig文件,既使用生成的一些Kconfig符号,也使用scripts/kconfig/kconfigfunctions.py中定义的扩展函数</p>
+<h3 id="devicetree生成依赖的工具">
+  Devicetree生成依赖的工具
+  <a class="heading-link" href="#devicetree%e7%94%9f%e6%88%90%e4%be%9d%e8%b5%96%e7%9a%84%e5%b7%a5%e5%85%b7">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>dts.cmake 转换Zephyr的Devicetree，依赖下面工具
+- 使用pre_dt.cmake进行预先处理
+- 遍历app,board,shield,arch,dts,dts/common,include, include/zephyr目录生成<code>DTS_ROOT</code>和<code>DTS_ROOT_SYSTEM_INCLUDE_DIRS</code>变量
+- C预处理器
+- devicetree python
+- scripts/dts脚本
+- dtc工具</p>
+<h3 id="devicetree生成过程">
+  Devicetree生成过程
+  <a class="heading-link" href="#devicetree%e7%94%9f%e6%88%90%e8%bf%87%e7%a8%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Devicetree的生成过程由<code>zephyr/cmake/modules/dts.cmake</code>控制，具体步骤如下</p>
+<ol>
+<li>获取dts/overlay文件列表：
+<ul>
+<li>
+<h2 id="找到board下的dts文件结果放在dts_source中">
+  找到board下的dts文件，结果放在<code>DTS_SOURCE</code>中
+  <a class="heading-link" href="#%e6%89%be%e5%88%b0board%e4%b8%8b%e7%9a%84dts%e6%96%87%e4%bb%b6%e7%bb%93%e6%9e%9c%e6%94%be%e5%9c%a8dts_source%e4%b8%ad">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<pre><code>```
+  set(DTS_SOURCE ${BOARD_DIR}/${board_string}.dts)
+
+  zephyr_file(CONF_FILES ${BOARD_DIR} DTS DTS_SOURCE)
+```
+</code></pre>
+</li>
+<li>
+<h2 id="找boardextension下的dts文件结果放在board_extension_dts_files中">
+  找board/extension下的dts文件，结果放在<code>board_extension_dts_files</code>中
+  <a class="heading-link" href="#%e6%89%beboardextension%e4%b8%8b%e7%9a%84dts%e6%96%87%e4%bb%b6%e7%bb%93%e6%9e%9c%e6%94%be%e5%9c%a8board_extension_dts_files%e4%b8%ad">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<pre><code>  ```
+  zephyr_file(CONF_FILES ${BOARD_EXTENSION_DIRS} DTS board_extension_dts_files)
+  ```
+</code></pre>
+</li>
+<li>
+<h2 id="将要处理的dts文件列表放到dts_files中下面的shield_dts_files变量由shieldcmake输出">
+  将要处理的dts文件列表放到<code>dts_files</code>中，下面的<code>shield_dts_files</code>变量由shield.cmake输出
+  <a class="heading-link" href="#%e5%b0%86%e8%a6%81%e5%a4%84%e7%90%86%e7%9a%84dts%e6%96%87%e4%bb%b6%e5%88%97%e8%a1%a8%e6%94%be%e5%88%b0dts_files%e4%b8%ad%e4%b8%8b%e9%9d%a2%e7%9a%84shield_dts_files%e5%8f%98%e9%87%8f%e7%94%b1shieldcmake%e8%be%93%e5%87%ba">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<pre><code>  ```
+  set(dts_files
+  ${DTS_SOURCE}
+  ${board_extension_dts_files}
+  ${shield_dts_files}
+  )
+  ```
+</code></pre>
+</li>
+<li>
+<p>将overlay dts和extension下的overlay dts文件列表放到<code>dts_files</code>中，<code>DTC_OVERLAY_FILE</code>和<code>EXTRA_DTC_OVERLAY_FILE</code>变量由
+-
+```
+if(DTC_OVERLAY_FILE)
+zephyr_list(TRANSFORM DTC_OVERLAY_FILE NORMALIZE_PATHS
+OUTPUT_VARIABLE DTC_OVERLAY_FILE_AS_LIST)
+list(APPEND
+dts_files
+${DTC_OVERLAY_FILE_AS_LIST}
+)
+endif()</p>
+<pre><code>    if(EXTRA_DTC_OVERLAY_FILE)
+      zephyr_list(TRANSFORM EXTRA_DTC_OVERLAY_FILE NORMALIZE_PATHS
+                  OUTPUT_VARIABLE EXTRA_DTC_OVERLAY_FILE_AS_LIST)
+      list(APPEND
+        dts_files
+        ${EXTRA_DTC_OVERLAY_FILE_AS_LIST}
+        )
+    endif()
+    ```
+</code></pre>
+</li>
+</ul>
+</li>
+<li>获取绑定文件列表：
+<ul>
+<li>从<code>dts_root</code>中获取绑定文件的列表放在变量<code>DTS_ROOT_BINDINGS</code>中</li>
+<li>
+<pre tabindex="0"><code>unset(DTS_ROOT_BINDINGS)
+foreach(dts_root ${DTS_ROOT})
+set(bindings_path ${dts_root}/dts/bindings)
+if(EXISTS ${bindings_path})
+    list(APPEND
+    DTS_ROOT_BINDINGS
+    ${bindings_path}
+    )
+endif()
+
+set(vendor_prefixes ${dts_root}/${VENDOR_PREFIXES})
+if(EXISTS ${vendor_prefixes})
+    list(APPEND EXTRA_GEN_DEFINES_ARGS --vendor-prefixes ${vendor_prefixes})
+endif()
+endforeach()
+</code></pre></li>
+</ul>
+</li>
+<li>预处理dts：
+<ul>
+<li>
+<h2 id="设置预处理器dts_preprocessor-一般情况都是c预处理器">
+  设置预处理器<code>dts_preprocessor</code>, 一般情况都是C预处理器
+  <a class="heading-link" href="#%e8%ae%be%e7%bd%ae%e9%a2%84%e5%a4%84%e7%90%86%e5%99%a8dts_preprocessor-%e4%b8%80%e8%88%ac%e6%83%85%e5%86%b5%e9%83%bd%e6%98%afc%e9%a2%84%e5%a4%84%e7%90%86%e5%99%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<pre><code>  ```
+  set(dts_preprocessor ${CMAKE_C_COMPILER})
+  ```
+</code></pre>
+</li>
+<li>
+<h2 id="对dts_files进行预处理预处理相当于是将dts_files列出的各种文件整合为一个文件zephyrdtspredts_post_cpp并将其依赖的dtsi和头文件路径列表在zephyrdtsddts_deps内">
+  对<code>dts_files</code>进行预处理,预处理相当于是将<code>dts_files</code>列出的各种文件整合为一个文件zephyr.dts.pre（<code>DTS_POST_CPP</code>）并将其依赖的dtsi和头文件路径列表在zephyr.dts.d(<code>DTS_DEPS</code>)内
+  <a class="heading-link" href="#%e5%af%b9dts_files%e8%bf%9b%e8%a1%8c%e9%a2%84%e5%a4%84%e7%90%86%e9%a2%84%e5%a4%84%e7%90%86%e7%9b%b8%e5%bd%93%e4%ba%8e%e6%98%af%e5%b0%86dts_files%e5%88%97%e5%87%ba%e7%9a%84%e5%90%84%e7%a7%8d%e6%96%87%e4%bb%b6%e6%95%b4%e5%90%88%e4%b8%ba%e4%b8%80%e4%b8%aa%e6%96%87%e4%bb%b6zephyrdtspredts_post_cpp%e5%b9%b6%e5%b0%86%e5%85%b6%e4%be%9d%e8%b5%96%e7%9a%84dtsi%e5%92%8c%e5%a4%b4%e6%96%87%e4%bb%b6%e8%b7%af%e5%be%84%e5%88%97%e8%a1%a8%e5%9c%a8zephyrdtsddts_deps%e5%86%85">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<pre><code>  ```
+  zephyr_dt_preprocess(
+  CPP ${dts_preprocessor}
+  SOURCE_FILES ${dts_files}
+  OUT_FILE ${DTS_POST_CPP}
+  DEPS_FILE ${DTS_DEPS}
+  EXTRA_CPPFLAGS ${DTS_EXTRA_CPPFLAGS}
+  INCLUDE_DIRECTORIES ${DTS_ROOT_SYSTEM_INCLUDE_DIRS}
+  WORKING_DIRECTORY ${APPLICATION_SOURCE_DIR}
+  )
+  ```
+</code></pre>
+<ul>
+<li></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>使用gen_defines.py转换得到C和Python可用的文件：
+<ul>
+<li>输入：
+<ul>
+<li>预处理产生的zephyr.dts.pre</li>
+<li>Devicetree绑定文件</li>
+</ul>
+</li>
+<li>输出：
+<ul>
+<li>并转化生成Devicetree的C宏头文件devicetree_generated.h</li>
+<li>合成后的Devicetree文件zephyr.dts</li>
+<li>python可用的edt.pickle</li>
+</ul>
+</li>
+<li>
+<pre tabindex="0"><code>#设置命令变量
+set(CMD_GEN_DEFINES ${PYTHON_EXECUTABLE} ${GEN_DEFINES_SCRIPT}
+--dts ${DTS_POST_CPP}
+--dtc-flags &#39;${EXTRA_DTC_FLAGS_RAW}&#39;
+--bindings-dirs ${DTS_ROOT_BINDINGS}
+--header-out ${DEVICETREE_GENERATED_H}.new
+--dts-out ${ZEPHYR_DTS}.new # for debugging and dtc
+--edt-pickle-out ${EDT_PICKLE}
+${EXTRA_GEN_DEFINES_ARGS}
+)
+
+#执行命令
+execute_process(
+COMMAND ${CMD_GEN_DEFINES}
+WORKING_DIRECTORY ${PROJECT_BINARY_DIR}
+RESULT_VARIABLE ret
+)
+#移除过程文件
+#命令生成的是devicetree.h.new和zephyr.dts.new,将起拷贝为devicetree.h和zephyr.dts
+zephyr_file_copy(${ZEPHYR_DTS}.new ${ZEPHYR_DTS} ONLY_IF_DIFFERENT)
+zephyr_file_copy(${DEVICETREE_GENERATED_H}.new ${DEVICETREE_GENERATED_H} ONLY_IF_DIFFERENT)
+file(REMOVE ${ZEPHYR_DTS}.new ${DEVICETREE_GENERATED_H}.new)
+</code></pre></li>
+</ul>
+</li>
+<li>使用gen_driver_kconfig_dts.py转换得到Kconfig可用的文件：
+<ul>
+<li>输入：
+<ul>
+<li>Devicetree绑定文件</li>
+</ul>
+</li>
+<li>输出：
+<ul>
+<li>build/Kconfig/Kconfig.dts, 从Devicetree转换成Kconfig的配置项</li>
+</ul>
+</li>
+<li>
+<ul>
+<li>
+<pre tabindex="0"><code>execute_process(
+COMMAND ${PYTHON_EXECUTABLE} ${GEN_DRIVER_KCONFIG_SCRIPT}
+--kconfig-out ${DTS_KCONFIG}
+--bindings-dirs ${DTS_ROOT_BINDINGS}
+WORKING_DIRECTORY ${PROJECT_BINARY_DIR}
+RESULT_VARIABLE ret
+)
+</code></pre></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>使用gen_dts_cmake.py转换得到CMake可用的文件：
+<ul>
+<li>输入
+<ul>
+<li>edt.pickle</li>
+</ul>
+</li>
+<li>输出
+<ul>
+<li>build/zephyr/dts.cmake，该文件包含了的Devicetree中各节点的属性，方便被CMake系统访问判断节点属性</li>
+</ul>
+</li>
+<li>
+<pre tabindex="0"><code>execute_process(
+COMMAND ${PYTHON_EXECUTABLE} ${GEN_DTS_CMAKE_SCRIPT}
+--edt-pickle ${EDT_PICKLE}
+--cmake-out ${DTS_CMAKE}
+WORKING_DIRECTORY ${PROJECT_BINARY_DIR}
+RESULT_VARIABLE ret
+)
+
+#使用前面生成的dts.cmake
+include(${DTS_CMAKE})
+</code></pre></li>
+</ul>
+</li>
+</ol>
+<ul>
+<li>
+<h2 id="使用dtc检查前面生成的zephyrdts是否合法">
+  使用dtc检查前面生成的zephyr.dts是否合法：
+  <a class="heading-link" href="#%e4%bd%bf%e7%94%a8dtc%e6%a3%80%e6%9f%a5%e5%89%8d%e9%9d%a2%e7%94%9f%e6%88%90%e7%9a%84zephyrdts%e6%98%af%e5%90%a6%e5%90%88%e6%b3%95">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<pre><code>  ```
+  execute_process(
+  COMMAND ${DTC}
+  -O dts
+  -o - # Write output to stdout, which we discard below
+  -b 0
+  -E unit_address_vs_reg
+  ${DTC_NO_WARN_UNIT_ADDR}
+  ${DTC_WARN_UNIT_ADDR_IF_ENABLED}
+  ${EXTRA_DTC_FLAGS} # User settable
+  ${ZEPHYR_DTS}
+  OUTPUT_QUIET # Discard stdout
+  WORKING_DIRECTORY ${PROJECT_BINARY_DIR}
+  RESULT_VARIABLE ret
+  )
+  ```
+</code></pre>
+</li>
+</ul>
+<h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://docs.zephyrproject.org/latest/build/dts/intro-input-output.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/build/dts/intro-input-output.html</a></p>
+
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-devicetree的输入和输出" aria-label="展开「Devicetree的输入和输出」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#devicetree%e7%9a%84%e8%be%93%e5%85%a5%e5%92%8c%e8%be%93%e5%87%ba">Devicetree的输入和输出</a>
+    </div>
+    <ul id="toc-devicetree的输入和输出">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%be%93%e5%85%a5%e6%96%87%e4%bb%b6">输入文件</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc---描述-dtsdtsi和overlay需要遵守的规则zephyrdtsbindings目录包含所有的绑定文件" aria-label="展开「绑定文件: .yaml
+- 描述 dts、dtsi和overlay需要遵守的规则。 zephyr/dts/bindings 目录包含所有的绑定文件」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#--%e6%8f%8f%e8%bf%b0-dtsdtsi%e5%92%8coverlay%e9%9c%80%e8%a6%81%e9%81%b5%e5%ae%88%e7%9a%84%e8%a7%84%e5%88%99zephyrdtsbindings%e7%9b%ae%e5%bd%95%e5%8c%85%e5%90%ab%e6%89%80%e6%9c%89%e7%9a%84%e7%bb%91%e5%ae%9a%e6%96%87%e4%bb%b6">绑定文件: .yaml
+- 描述 dts、dtsi和overlay需要遵…</a>
+    </div>
+    <ul id="toc---描述-dtsdtsi和overlay需要遵守的规则zephyrdtsbindings目录包含所有的绑定文件">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%be%93%e5%87%ba%e6%96%87%e4%bb%b6">输出文件</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#devicetree%e7%9a%84%e8%84%9a%e6%9c%ac">Devicetree的脚本：</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-zephyr-devicetree构建过程" aria-label="展开「Zephyr Devicetree构建过程」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#zephyr-devicetree%e6%9e%84%e5%bb%ba%e8%bf%87%e7%a8%8b">Zephyr Devicetree构建过程</a>
+    </div>
+    <ul id="toc-zephyr-devicetree构建过程">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#devicetree%e7%94%9f%e6%88%90%e7%bb%93%e6%9e%9c%e7%9a%84%e4%bd%bf%e7%94%a8">Devicetree生成结果的使用</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#devicetree%e7%94%9f%e6%88%90%e4%be%9d%e8%b5%96%e7%9a%84%e5%b7%a5%e5%85%b7">Devicetree生成依赖的工具</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#devicetree%e7%94%9f%e6%88%90%e8%bf%87%e7%a8%8b">Devicetree生成过程</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%89%be%e5%88%b0board%e4%b8%8b%e7%9a%84dts%e6%96%87%e4%bb%b6%e7%bb%93%e6%9e%9c%e6%94%be%e5%9c%a8dts_source%e4%b8%ad">找到board下的dts文件，结果放在…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%89%beboardextension%e4%b8%8b%e7%9a%84dts%e6%96%87%e4%bb%b6%e7%bb%93%e6%9e%9c%e6%94%be%e5%9c%a8board_extension_dts_files%e4%b8%ad">找board/extension下的dts文件，结果放在…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%b0%86%e8%a6%81%e5%a4%84%e7%90%86%e7%9a%84dts%e6%96%87%e4%bb%b6%e5%88%97%e8%a1%a8%e6%94%be%e5%88%b0dts_files%e4%b8%ad%e4%b8%8b%e9%9d%a2%e7%9a%84shield_dts_files%e5%8f%98%e9%87%8f%e7%94%b1shieldcmake%e8%be%93%e5%87%ba">将要处理的dts文件列表放到&lt;code&gt;dts_files&lt;/code&gt;…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%ae%be%e7%bd%ae%e9%a2%84%e5%a4%84%e7%90%86%e5%99%a8dts_preprocessor-%e4%b8%80%e8%88%ac%e6%83%85%e5%86%b5%e9%83%bd%e6%98%afc%e9%a2%84%e5%a4%84%e7%90%86%e5%99%a8">设置预处理器&lt;code&gt;dts_preprocessor&lt;/code&gt;,…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%af%b9dts_files%e8%bf%9b%e8%a1%8c%e9%a2%84%e5%a4%84%e7%90%86%e9%a2%84%e5%a4%84%e7%90%86%e7%9b%b8%e5%bd%93%e4%ba%8e%e6%98%af%e5%b0%86dts_files%e5%88%97%e5%87%ba%e7%9a%84%e5%90%84%e7%a7%8d%e6%96%87%e4%bb%b6%e6%95%b4%e5%90%88%e4%b8%ba%e4%b8%80%e4%b8%aa%e6%96%87%e4%bb%b6zephyrdtspredts_post_cpp%e5%b9%b6%e5%b0%86%e5%85%b6%e4%be%9d%e8%b5%96%e7%9a%84dtsi%e5%92%8c%e5%a4%b4%e6%96%87%e4%bb%b6%e8%b7%af%e5%be%84%e5%88%97%e8%a1%a8%e5%9c%a8zephyrdtsddts_deps%e5%86%85">对&lt;code&gt;dts_files&lt;/code&gt;进行预处理,预处理相当于是…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%bd%bf%e7%94%a8dtc%e6%a3%80%e6%9f%a5%e5%89%8d%e9%9d%a2%e7%94%9f%e6%88%90%e7%9a%84zephyrdts%e6%98%af%e5%90%a6%e5%90%88%e6%b3%95">使用dtc检查前面生成的zephyr.dts是否合法：</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2024-07-23</span>
+      <a href="/zephyr/zephyr-devicetree%E8%AF%A6%E8%A7%A3-%E6%A6%82%E8%BF%B0/">Zephyr Devicetree详解 概述</a>
+    </li>
+    <li>
+      <span class="date">2024-06-25</span>
+      <a href="/zephyr/zephyr%E6%9E%84%E5%BB%BA%E7%B3%BB%E7%BB%9F-%E9%85%8D%E7%BD%AE%E8%BF%87%E7%A8%8B%E8%AF%A6%E8%A7%A3/">Zephyr构建系统-配置过程详解</a>
+    </li>
+    <li>
+      <span class="date">2024-05-23</span>
+      <a href="/zephyr/zephyr%E4%B8%8Besp32c3%E5%BC%95%E5%AF%BC%E6%96%B9%E5%BC%8F%E5%8F%98%E5%8C%96%E5%92%8C%E9%97%AE%E9%A2%98%E5%A4%84%E7%90%86/">Zephyr 下 esp32c3 引导方式变化和问题处理</a>
+    </li>
+    <li>
+      <span class="date">2024-04-17</span>
+      <a href="/zephyr/zephyr2024%E5%BC%80%E5%8F%91%E8%80%85%E5%A4%A7%E4%BC%9A%E6%BC%94%E8%AE%B2%E6%96%87%E6%A1%A3%E6%A6%82%E8%A7%88/">Zephyr 2024 开发者大会演讲文档概览</a>
+    </li>
+    <li>
+      <span class="date">2024-03-24</span>
+      <a href="/zephyr/zephyr%E7%A1%AC%E4%BB%B6%E6%A8%A1%E5%9E%8Bv2%E4%BB%8B%E7%BB%8D/">Zephyr 硬件模型 v2 介绍</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

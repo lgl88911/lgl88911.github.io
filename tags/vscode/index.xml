@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Vscode on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/vscode/</link>
+    <description>Recent content in Vscode on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Fri, 26 Jun 2020 18:19:32 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/vscode/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr烧写调试环境切换到Windows</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%83%A7%E5%86%99%E8%B0%83%E8%AF%95%E7%8E%AF%E5%A2%83%E5%88%87%E6%8D%A2%E5%88%B0windows/</link>
+      <pubDate>Fri, 26 Jun 2020 18:19:32 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%83%A7%E5%86%99%E8%B0%83%E8%AF%95%E7%8E%AF%E5%A2%83%E5%88%87%E6%8D%A2%E5%88%B0windows/</guid>
+      <description>&lt;p&gt;本文说明如何在Windows10下搭建烧写和调试Zephyr的环境。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>pyocd搭配vscode native-debug插件调试zephyr</title>
+      <link>https://lgl88911.github.io/zephyr/pyocd%E6%90%AD%E9%85%8Dvscode-native-debug%E6%8F%92%E4%BB%B6%E8%B0%83%E8%AF%95zephyr/</link>
+      <pubDate>Sun, 31 Mar 2019 22:02:42 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/pyocd%E6%90%AD%E9%85%8Dvscode-native-debug%E6%8F%92%E4%BB%B6%E8%B0%83%E8%AF%95zephyr/</guid>
+      <description>&lt;p&gt;本文说明如何使用vscode的native-debug连接pyocd调试zephyr.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr RTOS Awareness配置</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-rtos-awareness%E9%85%8D%E7%BD%AE/</link>
+      <pubDate>Thu, 09 Aug 2018 23:09:54 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-rtos-awareness%E9%85%8D%E7%BD%AE/</guid>
+      <description>&lt;p&gt;本文说明Zephyr RTOS Awareness的配置和使用，并演示VSCode中显示zephyr运行的各个thread。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>DAPLink&#43;VSCode调试nrf52_moderate</title>
+      <link>https://lgl88911.github.io/zephyr/daplink-vscode%E8%B0%83%E8%AF%95nrf52-moderate/</link>
+      <pubDate>Wed, 18 Jul 2018 21:19:22 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/daplink-vscode%E8%B0%83%E8%AF%95nrf52-moderate/</guid>
+      <description>&lt;p&gt;本文以CoreBoard为例，基于ubuntu18.04说明如何搭建DAPLink+VSCode环境来调试nrf52_moderate。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>使用VSCode调试Zephyr</title>
+      <link>https://lgl88911.github.io/zephyr/%E4%BD%BF%E7%94%A8vscode%E8%B0%83%E8%AF%95zephyr/</link>
+      <pubDate>Sun, 06 May 2018 17:13:29 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/%E4%BD%BF%E7%94%A8vscode%E8%B0%83%E8%AF%95zephyr/</guid>
+      <description>&lt;p&gt;本文介绍如何在ubuntu 18.04环境下使用zephyr+gdb配置调试zephyr qemu&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Ubuntu上使用VSCode</title>
+      <link>https://lgl88911.github.io/posts/ubuntu%E4%B8%8A%E4%BD%BF%E7%94%A8vscode/</link>
+      <pubDate>Sun, 06 May 2018 10:44:58 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/ubuntu%E4%B8%8A%E4%BD%BF%E7%94%A8vscode/</guid>
+      <description>&lt;p&gt;本文介绍如何在Ubuntu上安装配置VSCode，我的主要开发目标是嵌入式，因此配置主要是针对查看，编辑，调试C和汇编。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

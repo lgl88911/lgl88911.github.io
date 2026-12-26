@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Device Tree on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/device-tree/</link>
+    <description>Recent content in Device Tree on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Fri, 23 Mar 2018 21:16:37 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/device-tree/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr Device Tree简介</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-device-tree%E7%AE%80%E4%BB%8B/</link>
+      <pubDate>Fri, 23 Mar 2018 21:16:37 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-device-tree%E7%AE%80%E4%BB%8B/</guid>
+      <description>&lt;p&gt;本文说明了Zephyr对device tree的使用方法，并分析了Qemu_cortex_m3的device tree和对应生成的#define. 本文旨在帮助理解Zephyr的代码,不说明如何添加Zephyr的Device Tree和yaml,不分析python script.&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

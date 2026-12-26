@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr 2026 开发者大会演讲文档概览 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="2026 Zephyr 开发者大会 10 月 7 至 9 日在捷克布拉格举办，ZDS 已经连续 4 年作为嵌入式开源峰会（EOSS）的一部分举办。">
+<meta name="keywords" content="Zephyr">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr 2026 开发者大会演讲文档概览">
+  <meta name="twitter:description" content="2026 Zephyr 开发者大会 10 月 7 至 9 日在捷克布拉格举办，ZDS 已经连续 4 年作为嵌入式开源峰会（EOSS）的一部分举办。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr2026%E5%BC%80%E5%8F%91%E8%80%85%E5%A4%A7%E4%BC%9A%E6%BC%94%E8%AE%B2%E6%96%87%E6%A1%A3%E6%A6%82%E8%A7%88/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr 2026 开发者大会演讲文档概览">
+  <meta property="og:description" content="2026 Zephyr 开发者大会 10 月 7 至 9 日在捷克布拉格举办，ZDS 已经连续 4 年作为嵌入式开源峰会（EOSS）的一部分举办。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2026-10-17T10:52:13+08:00">
+    <meta property="article:modified_time" content="2026-10-17T10:52:13+08:00">
+    <meta property="article:tag" content="Zephyr">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr2026%E5%BC%80%E5%8F%91%E8%80%85%E5%A4%A7%E4%BC%9A%E6%BC%94%E8%AE%B2%E6%96%87%E6%A1%A3%E6%A6%82%E8%A7%88/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2026-10-17T02:52:13" data-pagefind-meta="date:2026-10-17"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr2026%E5%BC%80%E5%8F%91%E8%80%85%E5%A4%A7%E4%BC%9A%E6%BC%94%E8%AE%B2%E6%96%87%E6%A1%A3%E6%A6%82%E8%A7%88/">
+              Zephyr 2026 开发者大会演讲文档概览
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2026-10-17T10:52:13&#43;08:00">
+                  2026-10-17
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：25 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/zephyr/">Zephyr</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>2026 Zephyr 开发者大会 10 月 7 至 9 日在捷克布拉格举办，ZDS 已经连续 4 年作为嵌入式开源峰会（EOSS）的一部分举办。</p>
+<p>本次开发者大会一共有 42 个演讲/会议，截至发文时 4 个没有文档。另外今年举行了一场社区颁奖，同时连续 3 天都有专门的场地全天开放用作 Zephyr Community Hub，为社区成员提供了一个交流平台，用于交流心得、分享研究成果、提出问题，和志同道合的人聊天。</p>
+<h2 id="内容总结">
+  内容总结
+  <a class="heading-link" href="#%e5%86%85%e5%ae%b9%e6%80%bb%e7%bb%93">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>本届 ZDS 最集中的大方向是</p>
+<ul>
+<li>功能安全认证（IEC 61508 / ISO 26262 / IEC 60730，多个演讲从不同角度推进）</li>
+<li>虚拟化与混合 OS（Xen + Zephyr Dom0/DomD、Linux + Zephyr 异构协作）</li>
+<li>可测试性与可观测性（假驱动、硬件 CI、FPGA 路由、PMU、运行时观测工具、静态栈分析）</li>
+<li>AI 不只是代码生成工具，也是工程治理议题</li>
+</ul>
+<p>从整个演讲内容来看，2026 ZDS 的关注点不局限于「Zephyr 支持哪些芯片、有哪些驱动」，而是转向如何构建一个可验证、可移植、可协作、可长期维护的嵌入式平台。</p>
+<h2 id="ai-与-zephyr">
+  AI 与 Zephyr
+  <a class="heading-link" href="#ai-%e4%b8%8e-zephyr">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>AI 是本次 ZDS 中一个值得单独看待的主题。AI 削弱的是项目代码规模的优势，这对所有的软件项目都一样，但不会削弱 Zephyr 生态的价值，统一的标准平台与接口和自动化验证。从 ZDS 议程只能看出社区正在讨论和尝试 AI 工具，并不代表 Zephyr 已经有成熟的 AI 开发模式和架构。</p>
+<table>
+  <thead>
+      <tr>
+          <th>AI 的用途</th>
+          <th>议程中的信号</th>
+          <th>未来可能方向</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>辅助开发与代码审查</td>
+          <td>AI 生成驱动的价值讨论、DALI 开发中的 AI 辅助评审</td>
+          <td>编码速度提高后，接口设计、代码质量、跨硬件验证和上游评审将更加重要</td>
+      </tr>
+      <tr>
+          <td>安全响应与维护</td>
+          <td>AI in Zephyr PSIRT、AI 辅助文档工作</td>
+          <td>以源代码为依据自动分类和生成内容、可追溯结果及人工监督</td>
+      </tr>
+      <tr>
+          <td>Zephyr 上的 AI 应用</td>
+          <td>Zephelin 模型执行分析</td>
+          <td>对内存、CPU、缓存、实时延迟和推理开销的分析工具会更有价值</td>
+      </tr>
+      <tr>
+          <td>AI 与平台价值</td>
+          <td>AI Ready? 的讨论</td>
+          <td>AI 环境下 Zephyr 的价值更可能在于提供标准平台、验证机制和可维护生态，而不仅是提供代码</td>
+      </tr>
+  </tbody>
+</table>
+<h2 id="值得关注的趋势">
+  值得关注的趋势
+  <a class="heading-link" href="#%e5%80%bc%e5%be%97%e5%85%b3%e6%b3%a8%e7%9a%84%e8%b6%8b%e5%8a%bf">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<table>
+  <thead>
+      <tr>
+          <th>方向</th>
+          <th>开发者</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>功能安全与可追溯性</td>
+          <td>学习测试设计、静态分析、需求追溯及安全开发流程</td>
+      </tr>
+      <tr>
+          <td>CI 与自动化测试</td>
+          <td>将 native_sim、Twister、测试替身和硬件测试纳入日常开发</td>
+      </tr>
+      <tr>
+          <td>架构与隔离</td>
+          <td>深入理解 userspace、SMP、内存域、IPC 及故障处理</td>
+      </tr>
+      <tr>
+          <td>上游通用 API</td>
+          <td>不仅实现驱动，还要理解设备模型、API 设计和社区评审</td>
+      </tr>
+      <tr>
+          <td>性能与运行时诊断</td>
+          <td>掌握 tracing、性能计数器、内存分析和崩溃诊断</td>
+      </tr>
+      <tr>
+          <td>AI 辅助工程</td>
+          <td>将 AI 用于开发、测试、文档和代码审查，同时进行验证</td>
+      </tr>
+  </tbody>
+</table>
+<h2 id="演讲文档分类--概览">
+  演讲文档分类 &amp; 概览
+  <a class="heading-link" href="#%e6%bc%94%e8%ae%b2%e6%96%87%e6%a1%a3%e5%88%86%e7%b1%bb--%e6%a6%82%e8%a7%88">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>今年不再提供演讲文档的网盘链接，文档可以通过会议链接在页面中下载，再过段时间官网应该会发布演讲视频。</p>
+<h3 id="01-项目战略生态治理与社区协作-x3">
+  01 项目战略、生态治理与社区协作 x3
+  <a class="heading-link" href="#01-%e9%a1%b9%e7%9b%ae%e6%88%98%e7%95%a5%e7%94%9f%e6%80%81%e6%b2%bb%e7%90%86%e4%b8%8e%e7%a4%be%e5%8c%ba%e5%8d%8f%e4%bd%9c-x3">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>项目长期发展、社区治理与协作方式，以及 AI 对 Zephyr 生态定位和文档工作的影响。</p>
+<h4 id="zephyr-at-10-scaling-an-open-source-rtos-for-the-next-decade---anas-nashif-intel">
+  <a href="https://osselceu2026.sched.com/event/2RaWI/zephyr-at-10-scaling-an-open-source-rtos-for-the-next-decade-anas-nashif-intel"  class="external-link" target="_blank" rel="noopener">Zephyr at 10: Scaling an Open Source RTOS for the Next Decade - Anas Nashif, Intel</a>
+  <a class="heading-link" href="#zephyr-at-10-scaling-an-open-source-rtos-for-the-next-decade---anas-nashif-intel">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>无文档</p>
+<p>Zephyr 项目 TSC 主席 Anas Nashif 关于 Zephyr 十周年发展的战略演讲。从项目可持续性的角度探讨 Zephyr 的发展历程。演讲重点阐述当前模式的优势所在、扩展压力显现之处，以及社区需要解决哪些问题才能确保 Zephyr 在未来十年保持健康发展。演讲内容涵盖维护人员的精力、代码审查延迟、基础设施负载、测试和样本增长、供应商支持、下游兼容性、长期支持、安全更新、依赖管理，以及如何在统一的上游需求与产品和平台特定创新需求之间取得平衡。</p>
+<h4 id="sponsored-panel-if-ai-can-write-drivers-why-do-we-need-zephyr-and-should-we-make-zephyr-ai-ready-moderated-by-andrei-aldea--khasim-syed-mohammed-texas-instruments-inc">
+  <a href="https://osselceu2026.sched.com/event/2UkHa/sponsored-panel-if-ai-can-write-drivers-why-do-we-need-zephyr-and-should-we-make-zephyr-ai-ready-moderated-by-andrei-aldea-khasim-syed-mohammed-texas-instruments-inc"  class="external-link" target="_blank" rel="noopener">Sponsored Panel: If AI Can Write Drivers, Why Do We Need Zephyr and Should We Make Zephyr AI Ready? Moderated by Andrei Aldea &amp; Khasim Syed Mohammed, Texas Instruments Inc</a>
+  <a class="heading-link" href="#sponsored-panel-if-ai-can-write-drivers-why-do-we-need-zephyr-and-should-we-make-zephyr-ai-ready-moderated-by-andrei-aldea--khasim-syed-mohammed-texas-instruments-inc">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>研讨会，无有效文档</p>
+<p>讨论生成式 AI 对嵌入式开发领域的冲击，重新定义 Zephyr 在 AI 时代的存在价值。承认 AI 已能高效生成驱动、BSP、设备树等底层代码，「编写代码」本身趋于廉价化；这并不意味着 Zephyr 可被取代：当代码生成门槛降低，标准化、可移植性、可维护性、测试体系、社区协作与长期生态支持反而更能放大 AI 的价值。</p>
+<h4 id="zephyr-documentation-bof---benjamin-cabé-linux-foundation">
+  <a href="https://osselceu2026.sched.com/event/2Raaq/zephyr-documentation-bof-benjamin-cabe-linux-foundation"  class="external-link" target="_blank" rel="noopener">Zephyr Documentation BoF - Benjamin Cabé, Linux Foundation</a>
+  <a class="heading-link" href="#zephyr-documentation-bof---benjamin-cab%c3%a9-linux-foundation">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>最近一年 Zephyr 文档变化的回顾，以及文档工作中 AI 的应用情况。</p>
+<h3 id="02-功能安全合规与安全响应-x6">
+  02 功能安全、合规与安全响应 x6
+  <a class="heading-link" href="#02-%e5%8a%9f%e8%83%bd%e5%ae%89%e5%85%a8%e5%90%88%e8%a7%84%e4%b8%8e%e5%ae%89%e5%85%a8%e5%93%8d%e5%ba%94-x6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>功能安全机制、认证证据、软件架构独立性、SBOM/法规合规与漏洞响应。</p>
+<h4 id="practical-end-to-end-traceability-for-zephyrs-path-to-safety-certification---tobias-kästner--andreas-kurz-inovex-gmbh">
+  <a href="https://osselceu2026.sched.com/event/2RaXk/practical-end-to-end-traceability-for-zephyrs-path-to-safety-certification-tobias-kastner-andreas-kurz-inovex-gmbh"  class="external-link" target="_blank" rel="noopener">Practical End-to-End Traceability for Zephyr’s Path To Safety Certification - Tobias Kästner &amp; Andreas Kurz, inovex GmbH</a>
+  <a class="heading-link" href="#practical-end-to-end-traceability-for-zephyrs-path-to-safety-certification---tobias-k%c3%a4stner--andreas-kurz-inovex-gmbh">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>Zephyr 虽已开始 IEC 61508 认证的需求收集工作，但需求-测试-代码三者间的追溯链路缺失是阻碍安全文档生成的关键瓶颈。演讲者提出不引入新工具、不增加开发者负担的解决思路——复用 Zephyr 社区已有的 Doxygen/Sphinx 文档基础设施，通过源码与测试的结构化注释自动提取信息，构建从需求到实现再到验证的端到端可追溯链，并生成认证所需的审计文档（需求规范、测试报告、可追溯性矩阵等）。</p>
+<ul>
+<li>可追溯性模型：需求用 StrictDoc 管理（reqmgmt 仓库），测试用 @verifies Doxygen 注解关联需求，设计文档用 Sphinx <code>.. design::</code> 指令回链需求。</li>
+<li>zdocs 工具：以声明式 documents.yaml 构建可审计文档集，可从 Twister 测试结果生成测试报告。</li>
+<li>affirmatrix 工具：用边哈希检测追溯，git 历史即审计记录。</li>
+</ul>
+<h4 id="cra-readiness-with-spdx-3-sboms-in-zephyr---benjamin-cabé-the-linux-foundation">
+  <a href="https://osselceu2026.sched.com/event/2RaYi/cra-readiness-with-spdx-3-sboms-in-zephyr-benjamin-cabe-the-linux-foundation"  class="external-link" target="_blank" rel="noopener">CRA Readiness With SPDX 3 SBOMs in Zephyr - Benjamin Cabé, The Linux Foundation</a>
+  <a class="heading-link" href="#cra-readiness-with-spdx-3-sboms-in-zephyr---benjamin-cab%c3%a9-the-linux-foundation">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>Zephyr 固件的复杂性远超普通软件——其构建涉及上游代码、厂商 HAL、二进制 blob、Kconfig/devicetree 配置及生成文件等多层组件，且并不是所有构建时依赖都进入最终镜像。Zephyr 集成的 SPDX 3.0 SBOM 方案，记录「哪些组件存在」，同时通过构建系统深入展示「为何被引入」及「组件间如何关联」，实现构建感知的精准软件物料追踪。该技术支撑两大目标：一是高效漏洞管理，消除未使用组件导致的误报；二是 CRA 法规就绪，以机器可读的标准格式提供产品透明度、漏洞响应能力与安全更新追溯所需的完整技术文档，为嵌入式设备厂商提供可落地的合规基础架构。</p>
+<h4 id="ai-in-zephyr-psirt-lessons-from-the-front-line---flavio-vinicius-alvares-ceolin-hubble-network--david-brown-linaro">
+  <a href="https://osselceu2026.sched.com/event/2RaYE/ai-in-zephyr-psirt-lessons-from-the-front-line-flavio-vinicius-alvares-ceolin-hubble-network-david-brown-linaro"  class="external-link" target="_blank" rel="noopener">AI in Zephyr PSIRT: Lessons From the Front Line - Flavio Vinicius Alvares Ceolin, Hubble Network &amp; David Brown, Linaro</a>
+  <a class="heading-link" href="#ai-in-zephyr-psirt-lessons-from-the-front-line---flavio-vinicius-alvares-ceolin-hubble-network--david-brown-linaro">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>Zephyr RTOS 安全响应团队（PSIRT）应用 AI 的专题演讲。Zephyr 的安全响应由小型志愿者团队承担，面对百万行代码库中持续增长的漏洞报告，传统的人工流程——漏洞分类、源码确认、CWE 映射、CVE 记录撰写及多分支跟踪——使维护者压力极大。</p>
+<p>演讲分享了将 AI 引入该高风险领域的实践经验：</p>
+<ul>
+<li>通过源代码树 grounding 实现精确到文件行号引用的分析</li>
+<li>依据严格模式自动生成 CVE 记录以防止 AI 幻觉</li>
+</ul>
+<p>发布漏洞的时间从数小时压缩至数分钟。同时也讨论了失败案例，强调建立「人工在环」（human in the loop）防护机制的必要性。演讲提供了一套可复用的实施蓝图与检查清单，为其他开源项目整合 AI 辅助安全流程提供重要参考。</p>
+<h4 id="demystifying-functional-safety-in-zephyr-rtos---alexandre-bailon-baylibre">
+  <a href="https://osselceu2026.sched.com/event/2RaZa/demystifying-functional-safety-in-zephyr-rtos-alexandre-bailon-baylibre"  class="external-link" target="_blank" rel="noopener">Demystifying Functional Safety in Zephyr RTOS - Alexandre Bailon, BayLibre</a>
+  <a class="heading-link" href="#demystifying-functional-safety-in-zephyr-rtos---alexandre-bailon-baylibre">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>演讲解释什么是功能安全，以及为什么功能安全对于 Zephyr 至关重要。演讲谈到安全工作组，以及该工作组如何在满足认证要求的同时，尽可能减轻贡献者和维护者的负担。讨论目前在推进 Zephyr 功能安全支持方面，社区参与的举措和机会。</p>
+<ul>
+<li>Zephyr 只是「组件」而非最终产品；认证 Zephyr ≠ 认证产品，系统集成（危害分析、编译器鉴定）由集成方完成。</li>
+<li>长期独立分支维护安全修改的策略在 Zephyr 高速开发节奏下失败；新策略是安全改动直接进 main，之后切出 auditable 分支产出认证快照。</li>
+<li>需求管理用 StrictDoc 放在独立 reqmgmt 仓库，写需求的过程甚至发现了真实 bug（内存屏障在部分平台编译为空）。</li>
+<li>目标 2027 年完成 IEC 61508 和 ISO 26262 首次认证；大多数贡献者不受影响。</li>
+</ul>
+<h4 id="bringing-iec-60730-class-b-functional-safety-to-zephyr---andrej-butok-nxp-semiconductors">
+  <a href="https://osselceu2026.sched.com/event/2RaaA/bringing-iec-60730-class-b-functional-safety-to-zephyr-andrej-butok-nxp-semiconductors"  class="external-link" target="_blank" rel="noopener">Bringing IEC 60730 Class B Functional Safety To Zephyr - Andrej Butok, NXP Semiconductors</a>
+  <a class="heading-link" href="#bringing-iec-60730-class-b-functional-safety-to-zephyr---andrej-butok-nxp-semiconductors">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>IEC 60730 B 类标准规定了家用电器自动电气控制的安全要求，强制要求诊断机制，以确保在故障情况下安全运行。尽管 IEC 60730 标准已被广泛采用，但各大 MCU 厂商各自提供封闭、重复造轮子的预认证 Class B 库，无法协作。NXP 解决方案：</p>
+<ul>
+<li>提出统一 <code>iec60730b_test_*()</code> API + Kconfig 使能，后端可切换：NXP 认证裸机库 / 基于 Zephyr 标准驱动的可移植未认证版本。</li>
+<li>以外部 West 模块交付（mcux-safety-iec60730b），附上电自检 + 运行时周期性安全测试线程的参考示例。</li>
+<li>目标上游化到 <code>subsys/safety/iec60730b_test</code>，并推动 NXP 库改为宽松许可证，成为跨厂商社区项目。</li>
+</ul>
+<h4 id="reverse-engineering-zephyr">
+  <a href="https://osselceu2026.sched.com/event/2Raan/reverse-engineering-zephyrs-software-architecture-for-safety-critical-use-roberto-bagnara-bugseng-university-of-parma"  class="external-link" target="_blank" rel="noopener">Reverse Engineering Zephyr&rsquo;s Software Architecture for Safety-Critical Use - Roberto Bagnara, BUGSENG / University of Parma</a>
+  <a class="heading-link" href="#reverse-engineering-zephyr">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>无文档</p>
+<p>演讲介绍一项正在进行的研究工作：利用静态分析技术，逆向分析 Zephyr 实际的软件架构约束。该方法从具体的 Zephyr 配置出发，对软件组件进行建模，分析组件之间的函数调用和数据访问，识别组件间的依赖关系，并将分析结果与项目预期的分层架构进行比较。</p>
+<p>演讲展示这种分析方法如何通过明确化、可验证的软件层面独立性，为安全论证提供支持。同时介绍如何利用同一模型开展变更影响分析（Change Impact Analysis）：当已通过资格认证的 Zephyr 版本或配置发生演进时，该模型能够帮助确定哪些组件、假设、测试以及安全性证据会受到影响。</p>
+<h3 id="03-系统架构操作系统协同与隔离-x8">
+  03 系统架构、操作系统协同与隔离 x8
+  <a class="heading-link" href="#03-%e7%b3%bb%e7%bb%9f%e6%9e%b6%e6%9e%84%e6%93%8d%e4%bd%9c%e7%b3%bb%e7%bb%9f%e5%8d%8f%e5%90%8c%e4%b8%8e%e9%9a%94%e7%a6%bb-x8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Zephyr 的系统定位、与 Linux/Xen 的协作、应用隔离、扩展机制、多核与应用处理器架构。</p>
+<h4 id="ten-years-of-zephyr-replace-linux-or-work-with-it---iuliana-prodan-nxp-semiconductors">
+  <a href="https://osselceu2026.sched.com/event/2RaWm/ten-years-of-zephyr-replace-linux-or-work-with-it-iuliana-prodan-nxp-semiconductors"  class="external-link" target="_blank" rel="noopener">Ten Years of Zephyr: Replace Linux, or Work With It? - Iuliana Prodan, NXP Semiconductors</a>
+  <a class="heading-link" href="#ten-years-of-zephyr-replace-linux-or-work-with-it---iuliana-prodan-nxp-semiconductors">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>演讲展示如何在同一芯片上并行运行 Linux 和 Zephyr，所用组件均来自 Zephyr 目前提供的版本：IPC 服务层、用于两核间消息传递的 OpenAMP 和 RPMsg、邮箱和共享内存后端，以及用于 Linux 启动和停止 Zephyr 固件的机制。基于 NXP i.MX 和 i.MX RT 平台说明这些组件如何协同工作，以及难点所在——内存布局、缓冲区大小、地址转换和关机顺序。</p>
+<p>观点：「Zephyr 取代 Linux」是误解：RTOS 适合固定功能/即时启动/易认证产品，Linux 保留在富 UI/大生态场景。</p>
+<h4 id="where-zephyr-fits-in-space-computer-architecture---yasushi-shoji-space-cubics-inc">
+  <a href="https://osselceu2026.sched.com/event/2RaZC/where-zephyr-fits-in-space-computer-architecture-yasushi-shoji-space-cubics-inc"  class="external-link" target="_blank" rel="noopener">Where Zephyr Fits in Space Computer Architecture - Yasushi Shoji, Space Cubics Inc.</a>
+  <a class="heading-link" href="#where-zephyr-fits-in-space-computer-architecture---yasushi-shoji-space-cubics-inc">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>从系统架构的角度探讨 Zephyr。基于 Space Cubics 的 OBC 开发经验以及近期关于太空级 Linux 的讨论，探讨 Zephyr 在未来空间系统中的应用方向：任务实时操作系统（RTOS）、有效载荷控制器操作系统、监控/控制平面操作系统，或是 Linux 的配套操作系统。目前太空领域已有一些可靠的 RTOS 选择，但如果整个生态系统能够围绕启动、恢复、可观测性、硬件控制和职责边界构建清晰的架构，Zephyr 就能发挥其价值。</p>
+<p>Zephyr 的三种角色：主飞行 RTOS、异构 SoC 中「伴飞」Linux 的监督与恢复 MCU。</p>
+<h4 id="zephyr-and-xen-in-automotive-mixed-os-systems-building-safety-readiness-and-upstream---harunobu-kurokawa-renesas-electronics-corporation">
+  <a href="https://osselceu2026.sched.com/event/2RaZp/zephyr-and-xen-in-automotive-mixed-os-systems-building-safety-readiness-and-upstream-harunobu-kurokawa-renesas-electronics-corporation"  class="external-link" target="_blank" rel="noopener">Zephyr and Xen in Automotive Mixed-OS Systems: Building Safety Readiness and Upstream - Harunobu Kurokawa, Renesas Electronics Corporation</a>
+  <a class="heading-link" href="#zephyr-and-xen-in-automotive-mixed-os-systems-building-safety-readiness-and-upstream---harunobu-kurokawa-renesas-electronics-corporation">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>在汽车系统领域，Zephyr 可以作为一个功能有限且定义明确的小型 RTOS 域来使用。演讲将 Zephyr 和 Xen 视为互补组件。Xen 提供域隔离和资源分区，Linux 托管高级服务和集成层，而 Zephyr 处理特定的实时操作系统（RTOS）功能。会议概述了基于开源软件的汽车软件中的角色划分。</p>
+<p>以 Linux/AGL 混合操作系统集成的案例研究，探讨将 Zephyr 和 Xen 应用于汽车系统时需要解决哪些问题，以及如何与社区共同推进这些工作。</p>
+<h4 id="apps-not-firmware-a-service-oriented-application-layer-for-zephyr---sylvio-alves-espressif-systems">
+  <a href="https://osselceu2026.sched.com/event/2RaeT/apps-not-firmware-a-service-oriented-application-layer-for-zephyr-sylvio-alves-espressif-systems"  class="external-link" target="_blank" rel="noopener">Apps, Not Firmware: A Service-Oriented Application Layer for Zephyr - Sylvio Alves, Espressif Systems</a>
+  <a class="heading-link" href="#apps-not-firmware-a-service-oriented-application-layer-for-zephyr---sylvio-alves-espressif-systems">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>无文档</p>
+<p>介绍一种面向 Zephyr 的面向服务的应用层架构：多个应用以受管理的独立单元运行，并通过内存隔离彼此保护。每个应用只能通过受能力权限控制的服务代理（service broker）访问硬件和网络，从而确保某个行为异常的应用不会破坏其他应用的内存、耗尽其他应用的资源，或导致其他应用崩溃。</p>
+<p>在现有 Zephyr 的基础上，构建应用组生命周期管理机制（app-group lifecycle）和服务代理（service broker），并现场演示：</p>
+<ul>
+<li>两个相互隔离的应用共享同一个 Wi-Fi 协议栈，同时各自独立发起网络请求。</li>
+<li>其中一个应用发生挂起，另一个应用触发故障。</li>
+<li>系统分别终止这两个异常应用并回收其占用的资源，而运行正常的应用继续工作，不受影响。</li>
+</ul>
+<h4 id="multiple-cores-one-zephyr-the-path-to-cortex-m-smp-in-zephyr---sanjay-vallimanalan-linumiz">
+  <a href="https://osselceu2026.sched.com/event/2Rage/multiple-cores-one-zephyr-the-path-to-cortex-m-smp-in-zephyr-sanjay-vallimanalan-linumiz"  class="external-link" target="_blank" rel="noopener">Multiple Cores, One Zephyr: The Path To Cortex-M SMP in Zephyr - Sanjay Vallimanalan, Linumiz</a>
+  <a class="heading-link" href="#multiple-cores-one-zephyr-the-path-to-cortex-m-smp-in-zephyr---sanjay-vallimanalan-linumiz">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>Zephyr RTOS 尚不支持基于 ARM Cortex-M 的 SoC 使用 SMP，因此这类多核设备只能采用 AMP 配置。本次分享介绍一个概念验证（Proof of Concept，PoC）实现：在英飞凌（Infineon）Traveo T2G 系列的 CYT4DN SoC 上，为双核 Cortex-M7 实现 SMP 支持。该方案运行单一 Zephyr 固件映像，并让两个核心并行执行任务。</p>
+<p>方案面临的主要框架挑战包括：</p>
+<ul>
+<li>缺少辅助核心启动路径：Zephyr 需要建立一种机制，使主核心能够正确启动并初始化辅助核心。</li>
+<li>统一时间管理的复杂性：每个核心都有独立的 SysTick 定时器，如何在这种硬件条件下实现统一、可靠的系统时间管理，是一项重要挑战。</li>
+</ul>
+<p>详细介绍目前已经实现的功能、在基于超时机制的上下文切换与任务调度方面存在的限制，以及未来如何逐步完善实现，推动面向 Cortex-M 的 SMP 支持达到可合并至 Zephyr 上游代码库的水平。</p>
+<p>通过该演讲可了解在 Cortex-M 多核平台上实现 SMP 的关键技术难点，以及从概念验证走向正式上游支持所需解决的问题。</p>
+<h4 id="zephyr-based-virtio-backend-on-xen-from-tiny-driver-domains-to-real-hardware-integration---hiroshi-tokita-independent">
+  <a href="https://osselceu2026.sched.com/event/2RahZ/zephyr-based-virtio-backend-on-xen-from-tiny-driver-domains-to-real-hardware-integration-hiroshi-tokita-independent"  class="external-link" target="_blank" rel="noopener">Zephyr-Based VIRTIO Backend on Xen: From Tiny Driver Domains To Real Hardware Integration - Hiroshi Tokita, Independent</a>
+  <a class="heading-link" href="#zephyr-based-virtio-backend-on-xen-from-tiny-driver-domains-to-real-hardware-integration---hiroshi-tokita-independent">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>用 Zephyr 作为 Xen 的 VIRTIO 后端（DomD），从微型驱动域走向真实硬件集成。</p>
+<p>常规 Linux 充当 DomD 过于臃肿；用多个 Zephyr DomD 替代，实现路径：XenStore 配置 → ioreq server 虚拟 MMIO → 事件通道中断 → VirtIO 寄存器解析 → virtqueue 处理。</p>
+<p>QEMU 演示成功：Zephyr DomD 约 87 KB vs Linux DomD 约 832 MB，小约 4 个数量级。真实硬件（R-Car V4H）难点：4 KB 页内多外设寄存器共享、pinctrl/clock 共享基础设施、TrustZone 专有初始化。</p>
+<h4 id="linkable-loadable-extensions-and-the-extension-developer-kit---lauren-murphy-independent">
+  <a href="https://osselceu2026.sched.com/event/2WJs8/linkable-loadable-extensions-and-the-extension-developer-kit-lauren-murphy-independent"  class="external-link" target="_blank" rel="noopener">Linkable Loadable Extensions and the Extension Developer Kit - Lauren Murphy, Independent</a>
+  <a class="heading-link" href="#linkable-loadable-extensions-and-the-extension-developer-kit---lauren-murphy-independent">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>可链接可加载扩展（Linkable Loadable Extensions，LLEXT）子系统支持在运行时加载和链接 ELF 文件，使开发者能够为 Zephyr 应用程序添加类似插件的功能，并在沙箱隔离环境中运行这些扩展。</p>
+<p>演讲介绍 LLEXT 的工作原理、它能够为开发者带来的优势，以及如何在实际项目中使用它。同时介绍扩展开发工具包（Extension Developer Kit，EDK）。EDK 允许在无需重新构建主程序二进制文件的情况下，独立构建扩展模块。这使得开发复杂固件的团队能够将开发工作划分为两部分：一部分负责主程序，另一部分负责各个可独立加载的模块。</p>
+<h4 id="zephyr-on-the-big-core-real-time-on-the-imx93-cortex-a55-with-zephyr---ryan-erickson-ezurio">
+  <a href="https://osselceu2026.sched.com/event/2RaiL/zephyr-on-the-big-core-real-time-on-the-imx93-cortex-a55-with-zephyr-ryan-erickson-ezurio"  class="external-link" target="_blank" rel="noopener">Zephyr on the Big Core: Real-Time on the I.MX93 Cortex-A55 With Zephyr - Ryan Erickson, Ezurio</a>
+  <a class="heading-link" href="#zephyr-on-the-big-core-real-time-on-the-imx93-cortex-a55-with-zephyr---ryan-erickson-ezurio">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>在 i.MX93 的 Cortex-A55 大核上直接运行 Zephyr 实现实时计算。</p>
+<ul>
+<li>打破「Linux 占 A55、M33 做实时」的常规划分：U-Boot 直接将 Zephyr 启动到 A55 上。</li>
+<li>SMARC 载板抽象为独立 shield 便于复用；SMP 验证：16 线程 Pi 计算单核 4 ms、双核 2 ms，应用零改动。</li>
+<li>大量修复回馈上游（NXP HAL ARM64、Wi-Fi NX611、LE Audio、USB device 时钟）；以太网/Wi-Fi/蓝牙/USB 已可用。</li>
+<li>明确指出 Zephyr 目前完全没有 HDMI 支持，是社区贡献机会。</li>
+</ul>
+<h3 id="04-架构移植socbsp-与硬件底层-x3">
+  04 架构移植、SoC、BSP 与硬件底层 x3
+  <a class="heading-link" href="#04-%e6%9e%b6%e6%9e%84%e7%a7%bb%e6%a4%8dsocbsp-%e4%b8%8e%e7%a1%ac%e4%bb%b6%e5%ba%95%e5%b1%82-x3">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>CPU 架构支持、时钟、引脚复用及 BSP/底层硬件适配。</p>
+<h4 id="from-reset-to-main-porting-infineon-tricore-aurix-to-zephyr---parthiban-n-linumiz--christoph-seitz-infineon-technologies-ag">
+  <a href="https://osselceu2026.sched.com/event/2RaXJ/from-reset-to-main-porting-infineon-tricore-aurix-to-zephyr-parthiban-n-linumiz-christoph-seitz-infineon-technologies-ag"  class="external-link" target="_blank" rel="noopener">From Reset To Main(): Porting Infineon TriCore AURIX To Zephyr - Parthiban N, Linumiz &amp; Christoph Seitz, Infineon Technologies AG</a>
+  <a class="heading-link" href="#from-reset-to-main-porting-infineon-tricore-aurix-to-zephyr---parthiban-n-linumiz--christoph-seitz-infineon-technologies-ag">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>演讲介绍在 Zephyr 中添加 TriCore 架构支持并使英飞凌 AURIX TC3x 和 TC4x 器件得以实现的上游工作（https://github.com/zephyrproject-rtos/zephyr/pull/107516）。从 CPU 复位开始，逐步介绍启动第一个 Zephyr 线程所需的关键架构步骤，包括陷阱和中断处理、基于上下文保存区（CSA）的上下文切换以及系统定时器集成。还介绍架构层之外所需的工作，包括 SoC 支持、板级启用以及基于 QEMU 的开发和测试。最后，讨论将新架构引入 Zephyr 面临的挑战，从工具链和 CI 集成到 HAL 依赖项和生态系统支持，以及汽车和安全关键系统所需的剩余工作。</p>
+<h4 id="clocks-in-zephyr-a-practical-guide-for-bsp-developers-lesson-learned-from-a-real-porting---martin-hoff-silicon-laboratories">
+  <a href="https://osselceu2026.sched.com/event/2RaeB/clocks-in-zephyr-a-practical-guide-for-bsp-developers-lesson-learned-from-a-real-porting-martin-hoff-silicon-laboratories"  class="external-link" target="_blank" rel="noopener">Clocks in Zephyr: A Practical Guide for BSP Developers (Lesson Learned From a Real Porting) - Martin Hoff, Silicon Laboratories</a>
+  <a class="heading-link" href="#clocks-in-zephyr-a-practical-guide-for-bsp-developers-lesson-learned-from-a-real-porting---martin-hoff-silicon-laboratories">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>面向初学者的分享，讲解 Zephyr 当前的时钟工作机制：时钟如何以 phandle 数组的形式表示（类似于 pwms 和 gpios），#clock-cells 的含义是什么，以及设备树（DT）宏如何将 DTS 配置与驱动代码连接起来。</p>
+<p>区分日常开发中三个常见的问题：使能时钟、选择时钟源，以及读取时钟频率，并分别介绍与之对应的 API：clock_control_on()、clock_control_configure() 和 get_rate()。</p>
+<p>探讨 SoC 开发者在移植过程中必须做出的实际决策：启动时应该在设备树中描述哪些信息，哪些工作应该留给运行时处理（例如电源管理），以及一些常见错误——包括单元格（cells）配置错误、混淆时钟门控（gates）与时钟多路复用器（muxes），以及在设备树中对硬件进行过度建模。</p>
+<p>展望 Zephyr 的未来发展方向：有关**时钟管理子系统（Clock Management Subsystem）**的 RFC 提案，计划引入更丰富的时钟树结构和预定义时钟状态，使软件中的时钟描述更加贴近芯片实际的硬件连接方式。</p>
+<h4 id="demystifying-pinctrl-pin-multiplexing-in-zephyr---roy-jamil-ac6">
+  <a href="https://osselceu2026.sched.com/event/2Raer/demystifying-pinctrl-pin-multiplexing-in-zephyr-roy-jamil-ac6"  class="external-link" target="_blank" rel="noopener">Demystifying Pinctrl: Pin Multiplexing in Zephyr - Roy Jamil, Ac6</a>
+  <a class="heading-link" href="#demystifying-pinctrl-pin-multiplexing-in-zephyr---roy-jamil-ac6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>通俗讲解 Zephyr 引脚复用（Pinctrl）模型、各厂商策略与调试方法。</p>
+<ul>
+<li>设备节点通过 <code>pinctrl-N</code> + <code>pinctrl-names</code> 声明引脚状态，驱动调用 <code>pinctrl_apply_state()</code> 切换。</li>
+<li>配置分散在 4 层（SoC dtsi → HAL → 板级 → 应用 overlay），最终在 <code>zephyr.dts</code> 中看到全貌。</li>
+<li>厂商策略各异但设备侧写法统一（STM32 点菜单 / NXP 自己写组 / i.MX 预制菜）。</li>
+<li>Zephyr 不检查引脚冲突，「编译通过不等于引脚正常工作」；给出 6 步调试清单，并演示 Devicetree Manager 可视化工具。</li>
+</ul>
+<h3 id="05-网络无线连接与通信协议-x7">
+  05 网络、无线连接与通信协议 x7
+  <a class="heading-link" href="#05-%e7%bd%91%e7%bb%9c%e6%97%a0%e7%ba%bf%e8%bf%9e%e6%8e%a5%e4%b8%8e%e9%80%9a%e4%bf%a1%e5%8d%8f%e8%ae%ae-x7">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>网络子系统、网络缓冲区、确定性网络、Matter、无线 PHY API、机器人通信与 DALI。</p>
+<h4 id="network-subsystem-status-and-overview---jukka-rissanen-nordic-semiconductor">
+  <a href="https://osselceu2026.sched.com/event/2RaZd/network-subsystem-status-and-overview-jukka-rissanen-nordic-semiconductor"  class="external-link" target="_blank" rel="noopener">Network Subsystem Status and Overview - Jukka Rissanen, Nordic Semiconductor</a>
+  <a class="heading-link" href="#network-subsystem-status-and-overview---jukka-rissanen-nordic-semiconductor">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>Zephyr 网络子系统自 v4.0 以来的状态总览与演进。</p>
+<ul>
+<li>规模：v4.0 以来 4828 次提交、465 位作者；网络代码量增长 65%，v4.5 单版本 +98000 行（超 1/3 是测试）。</li>
+<li>新传输协议：WireGuard（v4.4）、QUIC（v4.5，支撑 HTTP/3）、SSH（v4.5 原生 SSH-2）。</li>
+<li>协议栈：IPv4 路由转发与 NAT、IPv6 路由器角色、TCP SACK；v4.5 UDP 吞吐 +10%、TCP +18%。</li>
+<li>测试升级：基于 TTCN-3 的协议一致性测试套件在 native_sim 上夜间 CI 执行，已修复多个 RFC 偏差。</li>
+<li>Wi-Fi：hostap 2.12（Wi-Fi 7 EHT、企业级认证、漫游、AP 模式），驱动族 8→16。</li>
+</ul>
+<h4 id="from-ttethernet-to-tsn-on-zephyr-what-space-systems-teach-us-about-deterministic-networking---yasushi-shoji-space-cubics-inc">
+  <a href="https://osselceu2026.sched.com/event/2RaZs/from-ttethernet-to-tsn-on-zephyr-what-space-systems-teach-us-about-deterministic-networking-yasushi-shoji-space-cubics-inc"  class="external-link" target="_blank" rel="noopener">From TTEthernet To TSN on Zephyr: What Space Systems Teach Us About Deterministic Networking - Yasushi Shoji, Space Cubics Inc.</a>
+  <a class="heading-link" href="#from-ttethernet-to-tsn-on-zephyr-what-space-systems-teach-us-about-deterministic-networking---yasushi-shoji-space-cubics-inc">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>演讲者介绍 TSN 对 Zephyr 的重要性，为什么 Zephyr 不能简单地复制 Linux 工具，以及支持 TSN 的终端还存在哪些设计问题。</p>
+<p>基于演讲者在 TTEthernet、Zephyr、micro-ROS 和空间 OBC 开发方面的经验，探讨 Zephyr 上的 TSN 应该发展成什么样子。TSN 并非单一功能：流量整形、调度传输、冗余、监管、配置、时间同步和硬件支持都至关重要。Linux 已经围绕 tc 和 linuxptp 等用户空间工具构建了成熟的 TSN 运维模型。Zephyr 没有 Linux 风格的用户空间，因此 TSN 需要 Zephyr 原生 API、shell 命令、示例、诊断工具和管理接口。</p>
+<h4 id="zephyr-network-buffers---johan-hedberg-silicon-labs">
+  <a href="https://osselceu2026.sched.com/event/2RaaD/zephyr-network-buffers-johan-hedberg-silicon-labs"  class="external-link" target="_blank" rel="noopener">Zephyr Network Buffers - Johan Hedberg, Silicon Labs</a>
+  <a class="heading-link" href="#zephyr-network-buffers---johan-hedberg-silicon-labs">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>Zephyr 网络缓冲区（net_buf）的起源、设计与十一年经验教训。</p>
+<ul>
+<li>2015 年借鉴 Linux sk_buff 模型（reserve/push/pull/clone），从蓝牙 HCI 起家，现为约 50 个 API 头文件的公共类型。</li>
+<li>四类池（FIXED/VAR/VAR_ALIGN/HEAP）覆盖确定性、变长、DMA 对齐、零拷贝需求。</li>
+<li>六大常见错误：所有权丢失（双 unref 断言）、API 所有权转移要显式、SMP 下「一次只有一个写者」、headroom 误用、池要按数据流拆分、user_data 需约定。</li>
+<li>4.5 新增原子引用计数、harden 配置；未来讨论突破 64KB 限制。</li>
+</ul>
+<h4 id="enabling-matter-on-zephyr---aksel-mellbye-silicon-labs">
+  <a href="https://osselceu2026.sched.com/event/2Racy/enabling-matter-on-zephyr-aksel-mellbye-silicon-labs"  class="external-link" target="_blank" rel="noopener">Enabling Matter on Zephyr - Aksel Mellbye, Silicon Labs</a>
+  <a class="heading-link" href="#enabling-matter-on-zephyr---aksel-mellbye-silicon-labs">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>在 Zephyr 上启用 Matter 智能家居协议——集成方式、改进与路线图。</p>
+<p>Matter 运行于 IPv6（Thread/Wi-Fi/Ethernet，BLE 配网），Zephyr 平台层源自 Nordic 2020 年工作，现被 NXP 和 Silicon Labs 使用。构建通过 Zephyr 模块以 ExternalProject 封装 GN/Ninja，最终链接 libCHIP.a；2026 年 3 月 TSC RFC 确定继续走「外部项目」路线。</p>
+<p>关键改进：与 Mbed TLS 上游合作拆分 PSA Crypto 驱动分发，Zephyr 4.5 将支持 NXP/ST/Sil Labs 硬件加密加速，大幅缩短配网时间。</p>
+<p>愿景：<code>submanifests/matter.yaml</code> + <code>west update</code> + <code>west build</code> 三步构建；推出不依赖 ZAP 的 all-devices-app 通用示例。</p>
+<h4 id="a-generic-rf-phy-driver-api-for-proprietary-protocols-in-zephyr---sean-lyons--david-fosca-gamarra-texas-instruments">
+  <a href="https://osselceu2026.sched.com/event/2Rade/a-generic-rf-phy-driver-api-for-proprietary-protocols-in-zephyr-sean-lyons-david-fosca-gamarra-texas-instruments"  class="external-link" target="_blank" rel="noopener">A Generic RF PHY Driver API for Proprietary Protocols in Zephyr - Sean Lyons &amp; David Fosca Gamarra, Texas Instruments</a>
+  <a class="heading-link" href="#a-generic-rf-phy-driver-api-for-proprietary-protocols-in-zephyr---sean-lyons--david-fosca-gamarra-texas-instruments">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>为 Zephyr 新增 prop_rf 模块——面向私有无线协议的通用 RF PHY 驱动 API。</p>
+<ul>
+<li>私有 sub-1GHz/2.4GHz 市场庞大，但 Zephyr 缺少私有协议抽象；prop_rf 严格限定物理层，链路层交给应用。</li>
+<li>分层可配置：设备树默认 → 板级 overlay → 每操作参数 → 可选操作（get_caps 门控）→ 厂商扩展。</li>
+<li>已实现 ti_cc23x0 和 ti_cc140x_trx 两个后端，提供 shell 命令与收发/CW 测试示例；RFC 已开放（issue #119337）。</li>
+</ul>
+<h4 id="zenbedded-bringing-ros2_">
+  <a href="https://osselceu2026.sched.com/event/2Raeo/zenbedded-bringing-ros2control-closer-to-the-embedded-world-christoph-froehlich-ait-austrian-institute-of-technology-gmbh"  class="external-link" target="_blank" rel="noopener">Zenbedded: Bringing Ros2_control Closer To the Embedded World - Christoph Froehlich, AIT Austrian Institute of Technology GmbH</a>
+  <a class="heading-link" href="#zenbedded-bringing-ros2_">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>Zenbedded 项目——Zephyr + Zenoh 把 ros2_control 带入 MCU 世界。</p>
+<ul>
+<li>用 Zenoh（含面向 MCU 的 Zenoh-Pico）作为统一传输层，MCU 直连 ROS 2 网络，无需 agent，最小开销 5 字节。</li>
+<li>「一应用、两序列化」：Tier 1 标准 ROS 2 CDR（互操作）+ Tier 2 紧凑打包二进制（性能）；提供 <code>zenbedded_rcl</code> 嵌入式客户端库。</li>
+<li>基准：native_sim 上 Tier 1 约 450 Hz / Tier 2 约 1250 Hz；ESP32 真机 Tier 1 约 140 Hz。</li>
+<li>演示 Furuta 倒立摆（ESP32-S3，400 Hz 控制线程）</li>
+</ul>
+<h4 id="from-specification-to-merge-implementing-a-standards-compliant-dali-driver-for-zephyr---sven-hädrich-sevenlab-engineering-gmbh">
+  <a href="https://osselceu2026.sched.com/event/2RajA/from-specification-to-merge-implementing-a-standards-compliant-dali-driver-for-zephyr-sven-hadrich-sevenlab-engineering-gmbh"  class="external-link" target="_blank" rel="noopener">From Specification To Merge: Implementing a Standards-Compliant DALI Driver for Zephyr - Sven Hädrich, sevenlab engineering GmbH</a>
+  <a class="heading-link" href="#from-specification-to-merge-implementing-a-standards-compliant-dali-driver-for-zephyr---sven-h%c3%a4drich-sevenlab-engineering-gmbh">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>为 Zephyr 实现符合 IEC 62386 标准的 DALI 灯光控制驱动。</p>
+<p>DALI 物理层为双线总线、1200 bps 曼彻斯特编码，时序要求苛刻（416.7 ± 16.7 µs），使用 PWM/捕获计数器等硬件外设完成时间关键部分。驱动 API 经多轮迭代，2025 年 4 月提交 PR #88128 后最终合并；后续增加总线碰撞检测、更多平台支持。</p>
+<h3 id="06-外设传感器usb音频与工业-io-x5">
+  06 外设、传感器、USB、音频与工业 I/O x5
+  <a class="heading-link" href="#06-%e5%a4%96%e8%ae%be%e4%bc%a0%e6%84%9f%e5%99%a8usb%e9%9f%b3%e9%a2%91%e4%b8%8e%e5%b7%a5%e4%b8%9a-io-x5">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>USB 主机/设备、传感器固件、音频输出、工业 I/O 统一接口等外设功能。</p>
+<h4 id="usb-development-and-testing-on-native-simulator---johann-fischer-nordic-semiconductor">
+  <a href="https://osselceu2026.sched.com/event/2RabZ/usb-development-and-testing-on-native-simulator-johann-fischer-nordic-semiconductor"  class="external-link" target="_blank" rel="noopener">USB Development and Testing on Native Simulator - Johann Fischer, Nordic Semiconductor</a>
+  <a class="heading-link" href="#usb-development-and-testing-on-native-simulator---johann-fischer-nordic-semiconductor">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>在 native_sim 原生模拟器上进行 USB 开发与测试。</p>
+<p>USB 主机/设备栈与驱动 API 清晰地分离；在事务/传输级别（而非信号级别）模拟 USB，简单且快速。虚拟 UHC（含 root hub）+ 虚拟 UDC + UVB 虚拟总线消息机制；v4.5 将带来主机 hub 支持。USB/IP 协议让 Linux 主机直接使用 Zephyr 模拟器中导出的 USB 设备（URB 序列化走 TCP/IP）。</p>
+<h4 id="evolving-zephyr-usb-host-stack-enabling-uvc-cdc-ecm-and-hub-with-real-world-lessons---mark-wang-nxp-semiconductors">
+  <a href="https://osselceu2026.sched.com/event/2RacC/evolving-zephyr-usb-host-stack-enabling-uvc-cdc-ecm-and-hub-with-real-world-lessons-mark-wang-nxp-semiconductors"  class="external-link" target="_blank" rel="noopener">Evolving Zephyr USB Host Stack: Enabling UVC, CDC-ECM and Hub With Real-World Lessons - Mark Wang, NXP Semiconductors</a>
+  <a class="heading-link" href="#evolving-zephyr-usb-host-stack-enabling-uvc-cdc-ecm-and-hub-with-real-world-lessons---mark-wang-nxp-semiconductors">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>Zephyr USB host stack 演进</p>
+<ul>
+<li>host 比 device 难在「检测、识别、驱动、移除」四步反应；栈分层：应用 → 类驱动 → USBH core → UHC API → 控制器驱动。</li>
+<li>缺口 1/2 已入 main：动态类匹配（支持复合设备）、配置选择（依次尝试到能绑定类驱动的配置）。</li>
+<li>缺口 3/4 审查中：pipe/endpoint 资源管理、移除生命周期（removed() 回调后不得再触碰设备对象）。</li>
+<li>class 支持：UVC、HUB 已入 main；CDC-ECM/ACM、Audio、MSC、HID 等在审查 PR 中；演示 FRDM-MCXN947 作 host 经 hub 连摄像头与网卡。</li>
+</ul>
+<h4 id="from-zero-hardware-to-production-high-performance-sensors-with-zephyr---jan-germer-fluke-deutschland-gmbh">
+  <a href="https://osselceu2026.sched.com/event/2RaeE/from-zero-hardware-to-production-high-performance-sensors-with-zephyr-jan-germer-fluke-deutschland-gmbh"  class="external-link" target="_blank" rel="noopener">From Zero Hardware To Production: High-Performance Sensors With Zephyr - Jan Germer, Fluke Deutschland GmbH</a>
+  <a class="heading-link" href="#from-zero-hardware-to-production-high-performance-sensors-with-zephyr---jan-germer-fluke-deutschland-gmbh">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>分享基于 Zephyr RTOS 为工业对准工具开发多平台传感器固件过程中积累的实践经验。如何在严格的时间约束下实现确定性的事件处理，以及如何利用 DMA 驱动的 ADC 数据采集流水线，实现无需 CPU 持续参与的数据采集。了解如何设计具有良好扩展性的 Zephyr 固件架构、如何在缺乏实际硬件的情况下加速开发，以及如何更有把握地构建高性能嵌入式系统。</p>
+<h4 id="playing-audio-on-a-soc-dac-output-with-zephyr---eve-redero-redero-tech--ugo-marchand-cloudexmachina">
+  <a href="https://osselceu2026.sched.com/event/2RaeW/playing-audio-on-a-soc-dac-output-with-zephyr-eve-redero-redero-tech-ugo-marchand-cloudexmachina"  class="external-link" target="_blank" rel="noopener">Playing Audio on a SoC DAC Output With Zephyr - Eve Redero, Redero Tech &amp; Ugo Marchand, CloudExMachina</a>
+  <a class="heading-link" href="#playing-audio-on-a-soc-dac-output-with-zephyr---eve-redero-redero-tech--ugo-marchand-cloudexmachina">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>分享实现音频输出所需的几个关键要素：</p>
+<ul>
+<li>DAC：介绍 DAC 的工作原理，以及它与 PWM 音频输出和 I²S 外设之间的区别。</li>
+<li>DMA——DAC 的最佳搭档：讲解如何利用 DMA 实现连续、稳定的数据传输，避免音频播放过程中出现数据中断或丢失。</li>
+<li>借助跟踪机制进行快速实时调试：介绍如何利用 tracing 快速定位问题，同时满足实时性要求。</li>
+</ul>
+<p>结合 Zephyr 的 Codec 子系统，探讨具体的实现方式。采用 STM32F7 系列和 ATSAM3X8E 进行演示。</p>
+<h4 id="libiio-on-zephyr-a-unified-api-for-industrial-io-across-linux-and-rtos-targets---maureen-helm--pete-johanson-analog-devices">
+  <a href="https://osselceu2026.sched.com/event/2Rafm/libiio-on-zephyr-a-unified-api-for-industrial-io-across-linux-and-rtos-targets-maureen-helm-pete-johanson-analog-devices"  class="external-link" target="_blank" rel="noopener">Libiio on Zephyr: A Unified API for Industrial I/O Across Linux and RTOS Targets - Maureen Helm &amp; Pete Johanson, Analog Devices</a>
+  <a class="heading-link" href="#libiio-on-zephyr-a-unified-api-for-industrial-io-across-linux-and-rtos-targets---maureen-helm--pete-johanson-analog-devices">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p><code>libiio</code> 是由 Analog Devices 开发的开源 C 语言库，用于与工业输入/输出（Industrial I/O，IIO）设备进行交互，包括 ADC（模数转换器）、DAC（数模转换器）、IMU（惯性测量单元）、射频收发器、温度传感器等。它为主机端工具提供了底层支持，包括 Scopy、pyadi-iio 和 MATLAB。这些工具都可以通过网络、串口或 USB 等传输方式连接到目标设备。</p>
+<p>该演讲介绍 <code>libiio</code> 移植到 Zephyr 的整体架构与具体实现机制。重点内容如下：</p>
+<ul>
+<li>外部后端与 Zephyr 设备模型的集成：<code>libiio</code> 的外部后端如何与 Zephyr 设备模型对接，使实现 IIO 设备驱动 API 的驱动程序，作为标准的 IIO 设备被识别和使用。</li>
+<li>内置桥接驱动：介绍如何通过桥接驱动，将 Zephyr ADC、DAC 或传感器设备封装为 IIO 设备，接入 IIO 生态系统。</li>
+<li>与 Zephyr 构建系统的集成：讲解该模块利用 Kconfig、设备树（Devicetree）和 snippets 机制进行配置，应用程序只需进行少量的修改，就能启用 <code>libiio</code>。</li>
+</ul>
+<h3 id="07-测试自动化仿真与硬件-ci-x4">
+  07 测试自动化、仿真与硬件 CI x4
+  <a class="heading-link" href="#07-%e6%b5%8b%e8%af%95%e8%87%aa%e5%8a%a8%e5%8c%96%e4%bb%bf%e7%9c%9f%e4%b8%8e%e7%a1%ac%e4%bb%b6-ci-x4">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>native_sim、测试替身、硬件信号路由，以及跨地域硬件持续集成。</p>
+<h4 id="no-board-no-problem-testing-zephyr-applications-with-native_">
+  <a href="https://osselceu2026.sched.com/event/2RabW/no-board-no-problem-testing-zephyr-applications-with-nativesim-marco-widmer-bytes-at-work-ag"  class="external-link" target="_blank" rel="noopener">No Board, No Problem: Testing Zephyr Applications With Native_sim - Marco Widmer, bytes at work AG</a>
+  <a class="heading-link" href="#no-board-no-problem-testing-zephyr-applications-with-native_">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>分享在对多个真实应用项目进行结构设计、测试和调试的过程中积累的经验，内容包括：</p>
+<ul>
+<li>native_sim 的执行模型：如何处理时间。</li>
+<li>如何模拟硬件：包括模拟驱动程序（Fake Drivers）、虚拟蓝牙控制器、网络、通过 PTY 实现的 UART，以及各类仿真器。</li>
+<li>利用这些基础功能可以实现的应用示例：
+<ul>
+<li>通过 BLE 与 Android 模拟器建立连接。</li>
+<li>使用 Cucumber 测试框架编写 Zephyr 测试。</li>
+</ul>
+</li>
+<li>native_sim 相关工具链：包括 Twister、内存与未定义行为检测工具（Sanitizers）、GDB 调试器以及代码覆盖率工具。</li>
+<li>通过 pytest 测试框架集成外部二进制程序：将外部二进制程序接入 Twister。</li>
+<li>面向可测试性的设计：将业务逻辑与依赖硬件的软件单元分离。</li>
+<li>native_sim 无法满足需求时的替代方案：在 QEMU 仿真环境或真实硬件上运行测试。</li>
+</ul>
+<p>本次演讲旨在全面介绍 native_sim 所能实现的各种功能，希望借此激发新思路，探索如何在完全不接触真实硬件的情况下测试代码。</p>
+<h4 id="fake-drivers-a-practical-guide-to-zephyr-test-doubles---henrik-brix-andersen-vestas-wind-systems-as">
+  <a href="https://osselceu2026.sched.com/event/2Rac9/fake-drivers-a-practical-guide-to-zephyr-test-doubles-henrik-brix-andersen-vestas-wind-systems-as"  class="external-link" target="_blank" rel="noopener">Fake Drivers: A Practical Guide To Zephyr Test Doubles - Henrik Brix Andersen, Vestas Wind Systems A/S</a>
+  <a class="heading-link" href="#fake-drivers-a-practical-guide-to-zephyr-test-doubles---henrik-brix-andersen-vestas-wind-systems-as">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>基于 FFF 框架的「假驱动」（fake drivers）实现无需硬件的单元测试。</p>
+<ul>
+<li>测试替身模式解耦被测单元与硬件依赖；假驱动基于 Fake Function Framework（FFF），支持参数捕获、返回值设置、调用历史检查。</li>
+<li>假驱动完整解剖：devicetree binding + Kconfig + CMake + FFF 宏 + 设备 API 绑定。</li>
+<li>上游已有 fake-can、fake-eeprom、fake-leds、fake-pwm、fake-rtc、fake-regulator 等可用。</li>
+<li>常见问题：FFF 全局变量定义、用 <code>ZTEST_RULE</code> 重置状态、未初始化内存用 custom delegate。</li>
+</ul>
+<h4 id="stop-rewiring-scale-embedded-hardware-testing---franklin-cooper-texas-instruments">
+  <a href="https://osselceu2026.sched.com/event/2Racv/stop-rewiring-scale-embedded-hardware-testing-franklin-cooper-texas-instruments"  class="external-link" target="_blank" rel="noopener">Stop Rewiring: Scale Embedded Hardware Testing - Franklin Cooper, Texas Instruments</a>
+  <a class="heading-link" href="#stop-rewiring-scale-embedded-hardware-testing---franklin-cooper-texas-instruments">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>本次演讲介绍一个开源测试框架。该框架使用一块价格低廉的 FPGA 开发板作为可编程信号路由平台。FPGA 位于被测设备与测试环境中的其他设备之间，负责将引脚信号路由到回环连接、其他外设、其他开发板或测试工具。</p>
+<p>该框架与软件平台无关，可用于 Zephyr、Linux、裸机环境以及芯片厂商 SDK 的测试。测试用例只需声明所需的连接关系，元数据则描述 FPGA 与被测设备之间的实际接线方式。随后，框架会自动为每个测试用例生成相应的 Verilog 代码，调用开源 FPGA 工具链，并将生成的设计烧录到 FPGA 中。</p>
+<p>演示展示整个框架的工作方式，以及如何在个人工作台、实验室或持续集成（CI）环境中复现这套测试方案。</p>
+<h4 id="scaling-zephyr-hardware-ci-across-continents---anıl-özrenk-analog-devices">
+  <a href="https://osselceu2026.sched.com/event/2Raj7/scaling-zephyr-hardware-ci-across-continents-anil-ozrenk-analog-devices"  class="external-link" target="_blank" rel="noopener">Scaling Zephyr Hardware CI Across Continents - Anıl Özrenk, Analog Devices</a>
+  <a class="heading-link" href="#scaling-zephyr-hardware-ci-across-continents---an%c4%b1l-%c3%b6zrenk-analog-devices">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>跨区域扩展 Zephyr 硬件 CI——ADI 统一测试分布多国的 30+ 设备。</p>
+<ul>
+<li>挑战：7 个团队、多国 30+ 设备、部分硬件依赖 Windows 工具、「板子半夜挂掉且 5000 公里外没人能处理」。</li>
+<li>统一方案：每台 runner 一个 YAML 配置 + 三个可复用 GitHub Actions workflow + 容器化工具链。</li>
+<li>「Shift left」：每次 PR 同时在虚拟平台、SoC 仿真、FPGA、真实硅片上测试；另有 footprint 回归流水线。</li>
+<li>经验：远程板子默认不可靠，连接硬件前先定义团队间技术接口，把板卡健康度当一等信号。</li>
+</ul>
+<p>通过该分享，可以了解如何构建跨国家、跨操作系统、跨团队的 Zephyr 自动化测试体系，让真实硬件测试成为日常开发流程的一部分，而不只是发布前才执行的验证步骤。</p>
+<h3 id="08-调试可观测性性能分析与可靠性-x6">
+  08 调试、可观测性、性能分析与可靠性 x6
+  <a class="heading-link" href="#08-%e8%b0%83%e8%af%95%e5%8f%af%e8%a7%82%e6%b5%8b%e6%80%a7%e6%80%a7%e8%83%bd%e5%88%86%e6%9e%90%e4%b8%8e%e5%8f%af%e9%9d%a0%e6%80%a7-x6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>运行时观测、性能计数器、AI 应用跟踪、构建性能、栈溢出预警和崩溃转储。</p>
+<h4 id="zview-non-intrusive-runtime-observability-for-zephyr---paulo-santos-edge-ufal">
+  <a href="https://osselceu2026.sched.com/event/2Radb/zview-non-intrusive-runtime-observability-for-zephyr-paulo-santos-edge-ufal"  class="external-link" target="_blank" rel="noopener">ZView: Non-Intrusive Runtime Observability for Zephyr - Paulo Santos, EDGE-UFAL</a>
+  <a class="heading-link" href="#zview-non-intrusive-runtime-observability-for-zephyr---paulo-santos-edge-ufal">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>ZView 通过调试口非侵入式读取 Zephyr 运行时状态的 TUI 观测工具。</p>
+<ul>
+<li>沿用「虚拟屏幕读内存」技巧，通过 SWD 轮询内核线程链表实现实时观测，目标端零代码改动。</li>
+<li>功能：线程 CPU 占比、栈水位、负载曲线、堆碎片化热图、内核对象状态与等待队列。</li>
+<li>开销极小：任意构建 +0 开销；启用模块仅 +640 B flash / +440 B RAM；只读不暂停目标。</li>
+<li>与 trace 工具互补（非 trace）；未来计划 MCP 服务器让 AI agent 直接读取开发板实时状态。</li>
+</ul>
+<h4 id="measuring-what-matters-introducing-hardware-performance-counters-in-zephyr-rtos---kedareswara-rao-appana-amd">
+  <a href="https://osselceu2026.sched.com/event/2Rafp/measuring-what-matters-introducing-hardware-performance-counters-in-zephyr-rtos-kedareswara-rao-appana-amd"  class="external-link" target="_blank" rel="noopener">Measuring What Matters: Introducing Hardware Performance Counters in Zephyr RTOS - Kedareswara Rao Appana, AMD</a>
+  <a class="heading-link" href="#measuring-what-matters-introducing-hardware-performance-counters-in-zephyr-rtos---kedareswara-rao-appana-amd">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>为 Zephyr 引入硬件性能计数器（PMU）可移植 API，实现近零开销性能测量。</p>
+<ul>
+<li>硬件 PMU 计数器近乎零开销，回答「为什么慢」而非只有「多慢」；新 PR #107016 提供架构无关 <code>include/zephyr/pmu.h</code>。</li>
+<li>首个后端 ARMv8-A PMUv3；已在 Versal NET（4× Cortex-A78）验证。</li>
+<li>新增基准测试可测量上下文切换、IRQ 延迟、缓存行为、分支预测，并可在 CI 中捕获性能回退。</li>
+<li>PC 采样与 shell 命令（PR #119581）、类 Linux <code>perf stat</code> 的统一性能子系统（RFC #119608）。</li>
+</ul>
+<h4 id="amalgamation---tom-burdick-infineon-technologies">
+  <a href="https://osselceu2026.sched.com/event/2Ragb/amalgamation-tom-burdick-infineon-technologies"  class="external-link" target="_blank" rel="noopener">Amalgamation - Tom Burdick, Infineon Technologies</a>
+  <a class="heading-link" href="#amalgamation---tom-burdick-infineon-technologies">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>无文档</p>
+<p>Amalgamation（源码合并）是一种构建策略，SQLite 等项目会使用这种方法将多个 C 源文件合并为一个源文件。这样做可以让编译器能够更全面地了解整个程序，从而提升性能。SQLite 提到采用这种方式可以带来 5%–10% 的净性能提升。</p>
+<p>该演讲探讨如果将这种技术应用于 Zephyr 的部分模块，是否会带来性能收益；如果可以，收益来自哪里、在哪些模块中最明显，这种方法又需要付出哪些代价和权衡。</p>
+<h4 id="in-depth-ai-application-analysis-in-zephyr-with-zephelin-and-the-instrumentation-subsystem---greg-latosinski-antmicro">
+  <a href="https://osselceu2026.sched.com/event/2WJs0/in-depth-ai-application-analysis-in-zephyr-with-zephelin-and-the-instrumentation-subsystem-greg-latosinski-antmicro"  class="external-link" target="_blank" rel="noopener">In-depth AI Application Analysis in Zephyr with Zephelin and the Instrumentation Subsystem - Greg Latosinski, Antmicro</a>
+  <a class="heading-link" href="#in-depth-ai-application-analysis-in-zephyr-with-zephelin-and-the-instrumentation-subsystem---greg-latosinski-antmicro">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>Zephelin 工具与 Zephyr 新增 Instrumentation 子系统，用于 AI 应用运行时性能追踪。</p>
+<ul>
+<li>Zephelin 采集追踪（CTF）、堆/CPU/内存/温度等指标；新 Instrumentation 子系统基于 GCC <code>-finstrument-functions</code> 函数级插桩。</li>
+<li>自动追踪 AI 运行时事件：TFLite Micro 逐层耗时、microTVM 按图定义跟踪模型。</li>
+<li>提供 Web Trace Viewer、<code>zpl-live-server</code> 实时预览、VSCode 扩展；已发布 Zephelin 1.0.0。</li>
+</ul>
+<h4 id="let-your-ci-catch-your-stack-overflows-before-they-hit-your-testing-or-the-field---paul-würtz-independent">
+  <a href="https://osselceu2026.sched.com/event/2RaiI/let-your-ci-catch-your-stack-overflows-before-they-hit-your-testing-or-the-field-paul-wurtz-independent"  class="external-link" target="_blank" rel="noopener">Let Your CI Catch Your Stack Overflows, Before They Hit Your Testing or the Field - Paul Würtz, Independent</a>
+  <a class="heading-link" href="#let-your-ci-catch-your-stack-overflows-before-they-hit-your-testing-or-the-field---paul-w%c3%bcrtz-independent">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>基于 ELF 的静态固件分析，调用图构建与线程栈用量估算（pexplorer + sELFperf）。</p>
+<ul>
+<li>解析 ELF/汇编获取函数栈用量与调用关系，或利用 GCC <code>-fstack-usage</code>/<code>-fcallgraph-info</code>，构建调用树得到线程最坏情况栈需求。</li>
+<li>对比 puncover、avstack.pl 等四大工具差异；pexplorer 为 Go+Svelte 实现，支持多目标。</li>
+<li>CI 集成：在 MR/PR 中评论各目标板栈用量对比，检测到栈溢出使流水线失败（CANnectivity 项目实例）。</li>
+<li>通过解析 <code>_static_thread_data_area</code> 与 device struct 补全间接调用；相关 RFC 已开在 zephyr#112163。</li>
+</ul>
+<h4 id="crash-dumps-without-cables-live-coredump-capture-over-udpethernet-in-zephyr-rtos---kedareswara-rao-appana-amd">
+  <a href="https://osselceu2026.sched.com/event/2Raiv/crash-dumps-without-cables-live-coredump-capture-over-udpethernet-in-zephyr-rtos-kedareswara-rao-appana-amd"  class="external-link" target="_blank" rel="noopener">Crash Dumps Without Cables: Live Coredump Capture Over UDP/Ethernet in Zephyr RTOS - Kedareswara Rao Appana, AMD</a>
+  <a class="heading-link" href="#crash-dumps-without-cables-live-coredump-capture-over-udpethernet-in-zephyr-rtos---kedareswara-rao-appana-amd">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>通过 UDP/Ethernet 流式输出 Zephyr coredump（已合并 PR #108410）。</p>
+<ul>
+<li>现场密封设备崩溃时无 JTAG/UART 访问。</li>
+<li>「垂死系统中的网络发送」（中断屏蔽、不能阻塞、不能分配内存），四个技巧：小中断窗口、非阻塞 sendto + 有界重试、启动时预创建 socket、自定义 ZCDU 帧主机端乱序重组。</li>
+<li>一个 Kconfig 开关；已在 AMD Versal NET（Cortex-A78 4 核 SMP）验证。</li>
+<li>局限：若以太网本身崩溃则无法保证捕获，建议与 Flash 后端配合。</li>
+</ul>
+<h2 id="往年-zds">
+  往年 ZDS
+  <a class="heading-link" href="#%e5%be%80%e5%b9%b4-zds">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="/zephyr/zephyr2025%E5%BC%80%E5%8F%91%E8%80%85%E5%A4%A7%E4%BC%9A%E6%BC%94%E8%AE%B2%E6%96%87%E6%A1%A3%E6%A6%82%E8%A7%88/" >Zephyr 2025 开发者大会演讲文档概览</a></p>
+<p><a href="/zephyr/zephyr2024%E5%BC%80%E5%8F%91%E8%80%85%E5%A4%A7%E4%BC%9A%E6%BC%94%E8%AE%B2%E6%96%87%E6%A1%A3%E6%A6%82%E8%A7%88/" >Zephyr 2024 开发者大会演讲文档概览</a></p>
+<p><a href="/zephyr/zephyr-2023%E5%BC%80%E5%8F%91%E8%80%85%E5%A4%A7%E4%BC%9A%E6%BC%94%E8%AE%B2%E6%96%87%E6%A1%A3%E6%A6%82%E8%A7%88/" >Zephyr 2023 开发者大会演讲文档概览</a></p>
+<p><a href="/zephyr/zephyr-2022%E5%BC%80%E5%8F%91%E8%80%85%E5%A4%A7%E4%BC%9A%E6%BC%94%E8%AE%B2%E6%96%87%E6%A1%A3%E6%A6%82%E8%A7%88/" >Zephyr-2022 开发者大会演讲文档概览</a></p>
+<p><a href="/zephyr/zephyr-2021%E5%BC%80%E5%8F%91%E8%80%85%E5%A4%A7%E4%BC%9A%E6%BC%94%E8%AE%B2%E6%96%87%E6%A1%A3%E6%A6%82%E8%A7%88/" >Zephyr-2021 开发者大会演讲文档概览</a></p>
+
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%86%85%e5%ae%b9%e6%80%bb%e7%bb%93">内容总结</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#ai-%e4%b8%8e-zephyr">AI 与 Zephyr</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%80%bc%e5%be%97%e5%85%b3%e6%b3%a8%e7%9a%84%e8%b6%8b%e5%8a%bf">值得关注的趋势</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-演讲文档分类--概览" aria-label="展开「演讲文档分类 &amp; 概览」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e6%bc%94%e8%ae%b2%e6%96%87%e6%a1%a3%e5%88%86%e7%b1%bb--%e6%a6%82%e8%a7%88">演讲文档分类 &amp; 概览</a>
+    </div>
+    <ul id="toc-演讲文档分类--概览">
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-01-项目战略生态治理与社区协作-x3" aria-label="展开「01 项目战略、生态治理与社区协作 x3」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#01-%e9%a1%b9%e7%9b%ae%e6%88%98%e7%95%a5%e7%94%9f%e6%80%81%e6%b2%bb%e7%90%86%e4%b8%8e%e7%a4%be%e5%8c%ba%e5%8d%8f%e4%bd%9c-x3">01 项目战略、生态治理与社区协作 x3</a>
+    </div>
+    <ul id="toc-01-项目战略生态治理与社区协作-x3">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr-at-10-scaling-an-open-source-rtos-for-the-next-decade---anas-nashif-intel">Zephyr at 10: Scaling an Open Source…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#sponsored-panel-if-ai-can-write-drivers-why-do-we-need-zephyr-and-should-we-make-zephyr-ai-ready-moderated-by-andrei-aldea--khasim-syed-mohammed-texas-instruments-inc">Sponsored Panel: If AI Can Write…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr-documentation-bof---benjamin-cab%c3%a9-linux-foundation">Zephyr Documentation BoF - Benjamin…</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-02-功能安全合规与安全响应-x6" aria-label="展开「02 功能安全、合规与安全响应 x6」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#02-%e5%8a%9f%e8%83%bd%e5%ae%89%e5%85%a8%e5%90%88%e8%a7%84%e4%b8%8e%e5%ae%89%e5%85%a8%e5%93%8d%e5%ba%94-x6">02 功能安全、合规与安全响应 x6</a>
+    </div>
+    <ul id="toc-02-功能安全合规与安全响应-x6">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#practical-end-to-end-traceability-for-zephyrs-path-to-safety-certification---tobias-k%c3%a4stner--andreas-kurz-inovex-gmbh">Practical End-to-End Traceability…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#cra-readiness-with-spdx-3-sboms-in-zephyr---benjamin-cab%c3%a9-the-linux-foundation">CRA Readiness With SPDX 3 SBOMs in…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#ai-in-zephyr-psirt-lessons-from-the-front-line---flavio-vinicius-alvares-ceolin-hubble-network--david-brown-linaro">AI in Zephyr PSIRT: Lessons From the…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#demystifying-functional-safety-in-zephyr-rtos---alexandre-bailon-baylibre">Demystifying Functional Safety in…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#bringing-iec-60730-class-b-functional-safety-to-zephyr---andrej-butok-nxp-semiconductors">Bringing IEC 60730 Class B…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#reverse-engineering-zephyr">Reverse Engineering Zephyr’s…</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-03-系统架构操作系统协同与隔离-x8" aria-label="展开「03 系统架构、操作系统协同与隔离 x8」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#03-%e7%b3%bb%e7%bb%9f%e6%9e%b6%e6%9e%84%e6%93%8d%e4%bd%9c%e7%b3%bb%e7%bb%9f%e5%8d%8f%e5%90%8c%e4%b8%8e%e9%9a%94%e7%a6%bb-x8">03 系统架构、操作系统协同与隔离 x8</a>
+    </div>
+    <ul id="toc-03-系统架构操作系统协同与隔离-x8">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#ten-years-of-zephyr-replace-linux-or-work-with-it---iuliana-prodan-nxp-semiconductors">Ten Years of Zephyr: Replace Linux,…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#where-zephyr-fits-in-space-computer-architecture---yasushi-shoji-space-cubics-inc">Where Zephyr Fits in Space Computer…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr-and-xen-in-automotive-mixed-os-systems-building-safety-readiness-and-upstream---harunobu-kurokawa-renesas-electronics-corporation">Zephyr and Xen in Automotive…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#apps-not-firmware-a-service-oriented-application-layer-for-zephyr---sylvio-alves-espressif-systems">Apps, Not Firmware: A…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#multiple-cores-one-zephyr-the-path-to-cortex-m-smp-in-zephyr---sanjay-vallimanalan-linumiz">Multiple Cores, One Zephyr: The Path…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr-based-virtio-backend-on-xen-from-tiny-driver-domains-to-real-hardware-integration---hiroshi-tokita-independent">Zephyr-Based VIRTIO Backend on Xen:…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#linkable-loadable-extensions-and-the-extension-developer-kit---lauren-murphy-independent">Linkable Loadable Extensions and the…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr-on-the-big-core-real-time-on-the-imx93-cortex-a55-with-zephyr---ryan-erickson-ezurio">Zephyr on the Big Core: Real-Time on…</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-04-架构移植socbsp-与硬件底层-x3" aria-label="展开「04 架构移植、SoC、BSP 与硬件底层 x3」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#04-%e6%9e%b6%e6%9e%84%e7%a7%bb%e6%a4%8dsocbsp-%e4%b8%8e%e7%a1%ac%e4%bb%b6%e5%ba%95%e5%b1%82-x3">04 架构移植、SoC、BSP 与硬件底层 x3</a>
+    </div>
+    <ul id="toc-04-架构移植socbsp-与硬件底层-x3">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#from-reset-to-main-porting-infineon-tricore-aurix-to-zephyr---parthiban-n-linumiz--christoph-seitz-infineon-technologies-ag">From Reset To Main(): Porting…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#clocks-in-zephyr-a-practical-guide-for-bsp-developers-lesson-learned-from-a-real-porting---martin-hoff-silicon-laboratories">Clocks in Zephyr: A Practical Guide…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#demystifying-pinctrl-pin-multiplexing-in-zephyr---roy-jamil-ac6">Demystifying Pinctrl: Pin…</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-05-网络无线连接与通信协议-x7" aria-label="展开「05 网络、无线连接与通信协议 x7」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#05-%e7%bd%91%e7%bb%9c%e6%97%a0%e7%ba%bf%e8%bf%9e%e6%8e%a5%e4%b8%8e%e9%80%9a%e4%bf%a1%e5%8d%8f%e8%ae%ae-x7">05 网络、无线连接与通信协议 x7</a>
+    </div>
+    <ul id="toc-05-网络无线连接与通信协议-x7">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#network-subsystem-status-and-overview---jukka-rissanen-nordic-semiconductor">Network Subsystem Status and…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#from-ttethernet-to-tsn-on-zephyr-what-space-systems-teach-us-about-deterministic-networking---yasushi-shoji-space-cubics-inc">From TTEthernet To TSN on Zephyr:…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zephyr-network-buffers---johan-hedberg-silicon-labs">Zephyr Network Buffers - Johan…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#enabling-matter-on-zephyr---aksel-mellbye-silicon-labs">Enabling Matter on Zephyr - Aksel…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#a-generic-rf-phy-driver-api-for-proprietary-protocols-in-zephyr---sean-lyons--david-fosca-gamarra-texas-instruments">A Generic RF PHY Driver API for…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#zenbedded-bringing-ros2_">Zenbedded: Bringing Ros2_control…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#from-specification-to-merge-implementing-a-standards-compliant-dali-driver-for-zephyr---sven-h%c3%a4drich-sevenlab-engineering-gmbh">From Specification To Merge:…</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-06-外设传感器usb音频与工业-io-x5" aria-label="展开「06 外设、传感器、USB、音频与工业 I/O x5」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#06-%e5%a4%96%e8%ae%be%e4%bc%a0%e6%84%9f%e5%99%a8usb%e9%9f%b3%e9%a2%91%e4%b8%8e%e5%b7%a5%e4%b8%9a-io-x5">06 外设、传感器、USB、音频与工业 I/O x5</a>
+    </div>
+    <ul id="toc-06-外设传感器usb音频与工业-io-x5">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#usb-development-and-testing-on-native-simulator---johann-fischer-nordic-semiconductor">USB Development and Testing on…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#evolving-zephyr-usb-host-stack-enabling-uvc-cdc-ecm-and-hub-with-real-world-lessons---mark-wang-nxp-semiconductors">Evolving Zephyr USB Host Stack:…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#from-zero-hardware-to-production-high-performance-sensors-with-zephyr---jan-germer-fluke-deutschland-gmbh">From Zero Hardware To Production:…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#playing-audio-on-a-soc-dac-output-with-zephyr---eve-redero-redero-tech--ugo-marchand-cloudexmachina">Playing Audio on a SoC DAC Output…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#libiio-on-zephyr-a-unified-api-for-industrial-io-across-linux-and-rtos-targets---maureen-helm--pete-johanson-analog-devices">Libiio on Zephyr: A Unified API for…</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-07-测试自动化仿真与硬件-ci-x4" aria-label="展开「07 测试自动化、仿真与硬件 CI x4」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#07-%e6%b5%8b%e8%af%95%e8%87%aa%e5%8a%a8%e5%8c%96%e4%bb%bf%e7%9c%9f%e4%b8%8e%e7%a1%ac%e4%bb%b6-ci-x4">07 测试自动化、仿真与硬件 CI x4</a>
+    </div>
+    <ul id="toc-07-测试自动化仿真与硬件-ci-x4">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#no-board-no-problem-testing-zephyr-applications-with-native_">No Board, No Problem: Testing Zephyr…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#fake-drivers-a-practical-guide-to-zephyr-test-doubles---henrik-brix-andersen-vestas-wind-systems-as">Fake Drivers: A Practical Guide To…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#stop-rewiring-scale-embedded-hardware-testing---franklin-cooper-texas-instruments">Stop Rewiring: Scale Embedded…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#scaling-zephyr-hardware-ci-across-continents---an%c4%b1l-%c3%b6zrenk-analog-devices">Scaling Zephyr Hardware CI Across…</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-08-调试可观测性性能分析与可靠性-x6" aria-label="展开「08 调试、可观测性、性能分析与可靠性 x6」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#08-%e8%b0%83%e8%af%95%e5%8f%af%e8%a7%82%e6%b5%8b%e6%80%a7%e6%80%a7%e8%83%bd%e5%88%86%e6%9e%90%e4%b8%8e%e5%8f%af%e9%9d%a0%e6%80%a7-x6">08 调试、可观测性、性能分析与可靠性 x6</a>
+    </div>
+    <ul id="toc-08-调试可观测性性能分析与可靠性-x6">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#zview-non-intrusive-runtime-observability-for-zephyr---paulo-santos-edge-ufal">ZView: Non-Intrusive Runtime…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#measuring-what-matters-introducing-hardware-performance-counters-in-zephyr-rtos---kedareswara-rao-appana-amd">Measuring What Matters: Introducing…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#amalgamation---tom-burdick-infineon-technologies">Amalgamation - Tom Burdick, Infineon…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#in-depth-ai-application-analysis-in-zephyr-with-zephelin-and-the-instrumentation-subsystem---greg-latosinski-antmicro">In-depth AI Application Analysis in…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#let-your-ci-catch-your-stack-overflows-before-they-hit-your-testing-or-the-field---paul-w%c3%bcrtz-independent">Let Your CI Catch Your Stack…</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#crash-dumps-without-cables-live-coredump-capture-over-udpethernet-in-zephyr-rtos---kedareswara-rao-appana-amd">Crash Dumps Without Cables: Live…</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%be%80%e5%b9%b4-zds">往年 ZDS</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2026-09-29</span>
+      <a href="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-21-%E6%9C%9F/">Zephyr 爱好者月刊第 21 期</a>
+    </li>
+    <li>
+      <span class="date">2026-08-27</span>
+      <a href="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-20-%E6%9C%9F/">Zephyr 爱好者月刊第 20 期</a>
+    </li>
+    <li>
+      <span class="date">2026-07-26</span>
+      <a href="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-19-%E6%9C%9F/">Zephyr 爱好者月刊第 19 期</a>
+    </li>
+    <li>
+      <span class="date">2026-06-27</span>
+      <a href="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-18-%E6%9C%9F/">Zephyr 爱好者月刊第 18 期</a>
+    </li>
+    <li>
+      <span class="date">2026-05-31</span>
+      <a href="/zephyr/zephyr-%E7%88%B1%E5%A5%BD%E8%80%85%E6%9C%88%E5%88%8A%E7%AC%AC-17-%E6%9C%9F/">Zephyr 爱好者月刊第 17 期</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

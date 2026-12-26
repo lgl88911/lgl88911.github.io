@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr软件版本号引用 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="文本说明 Zephyr 版本号系统。">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr软件版本号引用">
+  <meta name="twitter:description" content="文本说明 Zephyr 版本号系统。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E8%BD%AF%E4%BB%B6%E7%89%88%E6%9C%AC%E5%8F%B7%E5%BC%95%E7%94%A8/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr软件版本号引用">
+  <meta property="og:description" content="文本说明 Zephyr 版本号系统。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2023-09-11T00:00:00+00:00">
+    <meta property="article:modified_time" content="2023-09-11T00:00:00+00:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="V3.4.0">
+    <meta property="article:tag" content="Version">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E8%BD%AF%E4%BB%B6%E7%89%88%E6%9C%AC%E5%8F%B7%E5%BC%95%E7%94%A8/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2023-09-11T00:00:00" data-pagefind-meta="date:2023-09-11"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E8%BD%AF%E4%BB%B6%E7%89%88%E6%9C%AC%E5%8F%B7%E5%BC%95%E7%94%A8/">
+              Zephyr软件版本号引用
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2023-09-11T00:00:00Z">
+                  2023-09-11
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：9 分钟
+              </span>
+            </div>
+            
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/zephyr/">Zephyr</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/v3.4.0/">V3.4.0</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/version/">Version</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>版本号管理是软件开发中至关重要的一环，它有助于标识和跟踪软件的发布历史、功能改进和修复。在本篇博客中，我们将探索Zephyr的版本号的管理和引用。
+Zephyr支持两种版本号，一种是标识Zephyr内核的版本，内核版本随着Zephyr的发布而修改，另一种是应用版本号，Zephyr提供应用版本号的生成机制，通过该机制应用开发者设定的应用版本号可以被Zephyr识别并引用。</p>
+<h2 id="版本号构成">
+  版本号构成
+  <a class="heading-link" href="#%e7%89%88%e6%9c%ac%e5%8f%b7%e6%9e%84%e6%88%90">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>无论是内核还是应用的版本都由下面字段构成</p>
+<ul>
+<li>VERSION_MAJOR: 主版本号，表示软件的重大功能改进和结构性变化，只能是数字</li>
+<li>VERSION_MINOR = 次版本号，表示较小的功能增加、改进或修复，只能是数字</li>
+<li>PATCHLEVEL = 补丁级别，表示针对软件中的错误或问题进行的修复，只能是数字</li>
+<li>VERSION_TWEAK = 微调版本号，表示对软件进行微小的调整或修订，通常不包含重大变化，只能是数字</li>
+<li>EXTRAVERSION = 额外版本信息，用于标识特殊版本或预发布版本，由数字和小写字母(a-z)构成</li>
+</ul>
+<p>例如下面内容对应的版本号就是3.4.0-rc3, 在Zephyr中一般不将VERSION_TWEAK显示在版本号字符串中</p>
+<pre tabindex="0"><code>VERSION_MAJOR = 3
+VERSION_MINOR = 4
+PATCHLEVEL = 0
+VERSION_TWEAK = 0
+EXTRAVERSION = rc3
+</code></pre><h2 id="zephyr内核版本">
+  Zephyr内核版本
+  <a class="heading-link" href="#zephyr%e5%86%85%e6%a0%b8%e7%89%88%e6%9c%ac">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>Zephyr内核版本被定义在文件<code>zephyr/VERSION</code>中，目前的版本号如下</p>
+<pre tabindex="0"><code>VERSION_MAJOR = 3
+VERSION_MINOR = 4
+PATCHLEVEL = 99
+VERSION_TWEAK = 0
+EXTRAVERSION =
+</code></pre><p>也就是3.4.99</p>
+<h3 id="管理方式">
+  管理方式
+  <a class="heading-link" href="#%e7%ae%a1%e7%90%86%e6%96%b9%e5%bc%8f">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>每次LTS发布后<code>VERSION_MAJOR</code>变化一次，例如第一个LTS为1.14.1，之后就开始发布2.0.0, 第二个LTS为2.7.0，之后就发布3.0.0，按计划下一个LTS是3.7.0, 之后就升到4.0.0
+每次发布<code>VERSION_MINOR</code>变化一次，例如目前最新的发布版本3.4.0，下一个发布版本就是3.5.0
+开发周期内<code>PATCHLEVEL</code>为99，例如现在最新的发布版本是3.4.0，下一个要发布的版本是3.5.0，目前处于3.5.0的开发周期，目前VERSION文件中PATCHLEVEL就是99.LTS发布后，LTS内维护Patch的发布一次<code>PATCHLEVEL</code>，例如LTS2中目前已经到了2.7.5
+<code>VERSION_TWEAK</code>在zephyr中基本没有使用
+<code>EXTRAVERSION</code> 正式发布前使用，例如3.4.0发布前，有3.4.0-rc1, 3.4.0-rc2, 3.4.0-rc3</p>
+<h3 id="引用访问">
+  引用访问
+  <a class="heading-link" href="#%e5%bc%95%e7%94%a8%e8%ae%bf%e9%97%ae">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Zephyr在构建期通过cmake脚本将<code>zephyr/VERSION</code>文件中设置的版本号信息生成为c头文件<code>build/zephyr/include/generated/version.h</code>, 通过包含<code>version.h</code>文件引用版本信息。
+对于下面<code>VERSION</code>文件</p>
+<pre tabindex="0"><code>VERSION_MAJOR = 3
+VERSION_MINOR = 4
+PATCHLEVEL = 0
+VERSION_TWEAK = 0
+EXTRAVERSION = rc3
+</code></pre><p>生成的<code>version.h</code>文件内容为：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#ifndef _KERNEL_VERSION_H_
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define _KERNEL_VERSION_H_
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="cm">/*  values come from cmake/version.cmake
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * BUILD_VERSION related  values will be &#39;git describe&#39;,
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * alternatively user defined BUILD_VERSION.
+</span></span></span><span class="line"><span class="cl"><span class="cm"> */</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="cp">#define ZEPHYR_VERSION_CODE 197632
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define ZEPHYR_VERSION(a,b,c) (((a) &lt;&lt; 16) + ((b) &lt;&lt; 8) + (c))
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="cp">#define KERNELVERSION          0x3040000
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define KERNEL_VERSION_NUMBER  0x30400
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define KERNEL_VERSION_MAJOR   3
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define KERNEL_VERSION_MINOR   4
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define KERNEL_PATCHLEVEL      0
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define KERNEL_VERSION_STRING  &#34;3.4.0-rc3&#34;
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="cp">#define BUILD_VERSION v3.4.0-rc3
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="cp">#endif </span><span class="cm">/* _KERNEL_VERSION_H_ */</span><span class="cp">
+</span></span></span></code></pre></div><p><code>zephyr/include/zephyr/kernel_version.h</code>提供对外接口，访问这些信息</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="c1">//取版本号中的信息
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define SYS_KERNEL_VER_MAJOR(ver) (((ver) &gt;&gt; 24) &amp; 0xFF)
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define SYS_KERNEL_VER_MINOR(ver) (((ver) &gt;&gt; 16) &amp; 0xFF)
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define SYS_KERNEL_VER_PATCHLEVEL(ver) (((ver) &gt;&gt; 8) &amp; 0xFF)
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//获取版本号
+</span></span></span><span class="line"><span class="cl"><span class="k">extern</span> <span class="kt">uint32_t</span> <span class="nf">sys_kernel_version_get</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+</span></span></code></pre></div><p><code>sys_kernel_version_get</code>实现在<code>zephyr/kernel/version.c</code>中就是直接返回<code>KERNEL_VERSION_STRING</code></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="kt">uint32_t</span> <span class="nf">sys_kernel_version_get</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="k">return</span> <span class="n">KERNELVERSION</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p>也可以不使用Zephyr提供的API，在应用代码中<code>#include &quot;version.h&quot;</code>就可以直接访问里面的版本信息。</p>
+<h2 id="zephyr应用版本号">
+  Zephyr应用版本号
+  <a class="heading-link" href="#zephyr%e5%ba%94%e7%94%a8%e7%89%88%e6%9c%ac%e5%8f%b7">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>Zephyr提供应用程序版本管理系统，该系统和Zephyr内核版本系统管理方式相同。在应用代码的文件夹下放置<code>VERSION</code>文件，格式和内核的一致</p>
+<pre tabindex="0"><code>VERSION_MAJOR = 1
+VERSION_MINOR = 0
+PATCHLEVEL = 0
+VERSION_TWEAK = 0
+EXTRAVERSION = rc1
+</code></pre><h3 id="引用访问-1">
+  引用访问
+  <a class="heading-link" href="#%e5%bc%95%e7%94%a8%e8%ae%bf%e9%97%ae-1">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>应用的版本号可以在源代码，CMake, Kconfig中被引用。
+<strong>源代码中引用</strong>
+Zephyr在构建期通过脚本<code>zephyr/cmake/module/version.cmake</code>将应用文件夹下的<code>VERSION</code>文件中设置的版本号信息生成为c头文件<code>build/zephyr/include/generated/app_version.h</code>, 通过包含<code>app_version.h</code>文件引用版本信息。上面示例<code>VERSION</code>产生的文件如下</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#ifndef _APP_VERSION_H_
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define _APP_VERSION_H_
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="cm">/*  values come from cmake/version.cmake
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * BUILD_VERSION related  values will be &#39;git describe&#39;,
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * alternatively user defined BUILD_VERSION.
+</span></span></span><span class="line"><span class="cl"><span class="cm"> */</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="cm">/* #undef ZEPHYR_VERSION_CODE */</span>
+</span></span><span class="line"><span class="cl"><span class="cm">/* #undef ZEPHYR_VERSION */</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="cp">#define APPVERSION          0x1000000
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define APP_VERSION_NUMBER  0x10000
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define APP_VERSION_MAJOR   1
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define APP_VERSION_MINOR   0
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define APP_PATCHLEVEL      0
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define APP_VERSION_STRING  &#34;1.0.0&#34;
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="cp">#define APP_BUILD_VERSION 26645bfa6b53
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="cp">#endif </span><span class="cm">/* _APP_VERSION_H_ */</span><span class="cp">
+</span></span></span></code></pre></div><p>包含<code>app_version.h</code>文件即可使用，对应关系如下</p>
+<ul>
+<li><code>APPVERSION</code>: <code>(VERSION_MAJOR&lt;&lt;24)|(VERSION_MINOR&lt;&lt;16)|(PATCHLEVEL&lt;&lt;8)| VERSION_TWEAK</code></li>
+<li><code>APP_VERSION_NUMBER</code>: <code>(VERSION_MAJOR&lt;&lt;16)|(VERSION_MINOR&lt;&lt;8)| PATCHLEVEL</code></li>
+<li><code>APP_VERSION_MAJOR</code>: <code>VERSION_MAJOR</code></li>
+<li><code>APP_VERSION_MINOR</code>: <code>VERSION_MINOR</code></li>
+<li><code>APP_PATCHLEVEL</code>: <code>PATCHLEVEL</code></li>
+<li><code>APP_VERSION_STRING</code>: <code>&quot;VERSION_MAJOR.VERSION_MINOR.PATCHLEVEL-EXTRAVERSION&quot;</code></li>
+<li><code>APP_BUILD_VERSION</code>: app所在git仓库当前的版本号</li>
+</ul>
+<p><strong>Kconfig中引用</strong>
+Kconfig通过访问下面变量访问应用版本信息</p>
+<ul>
+<li><code>$(VERSION_MAJOR)</code>: <code>VERSION_MAJOR</code>， 1</li>
+<li><code>$(VERSION_MINOR)</code>: <code>VERSION_MINOR</code>， 0</li>
+<li><code>$(PATCHLEVEL)</code>: <code>PATCHLEVEL</code>， 0</li>
+<li><code>$(VERSION_TWEAK)</code>: <code>VERSION_TWEAK</code>， 0</li>
+<li><code>$(APPVERSION)</code>: <code>VERSION_MAJOR.VERSION_MINOR.PATCHLEVEL-EXTRAVERSION</code>，&ldquo;1.0.0-rc1&rdquo;</li>
+</ul>
+<p>**<em>Cmake中引用</em>
+Cmake通过访问下面变量访问应用版本信息</p>
+<ul>
+<li><code>APPVERSION</code>: <code>(VERSION_MAJOR&lt;&lt;24)|(VERSION_MINOR&lt;&lt;16)|(PATCHLEVEL&lt;&lt;8)| VERSION_TWEAK</code> , 16进制, 0x1000000</li>
+<li><code>APP_VERSION_NUMBER</code>: <code>(VERSION_MAJOR&lt;&lt;16)|(VERSION_MINOR&lt;&lt;8)| PATCHLEVEL</code>, 16进制, 0x10000</li>
+<li><code>APP_VERSION_MAJOR</code>: <code>VERSION_MAJOR</code>, 10进制， 1</li>
+<li><code>APP_VERSION_MINOR</code>: <code>VERSION_MINOR</code>, 10进制， 0</li>
+<li><code>APP_PATCHLEVEL</code>: <code>PATCHLEVEL</code>, 10进制， 0</li>
+<li><code>APP_VERSION_TWEAK</code> : <code>VERSION_TWEAK</code>, 10进制， 0</li>
+<li><code>APP_VERSION_STRING</code>: <code>&quot;VERSION_MAJOR.VERSION_MINOR.PATCHLEVEL-EXTRAVERSION&quot;</code>, 字符串，&ldquo;1.0.0-rc1&rdquo;</li>
+</ul>
+<h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://docs.zephyrproject.org/latest/kernel/services/other/version.html#version"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/kernel/services/other/version.html#version</a></p>
+<p><a href="https://docs.zephyrproject.org/latest/build/version/index.html#version-file"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/build/version/index.html#version-file</a></p>
+<h2 id="版本生成分析">
+  版本生成分析
+  <a class="heading-link" href="#%e7%89%88%e6%9c%ac%e7%94%9f%e6%88%90%e5%88%86%e6%9e%90">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>前面提到过版本信息的生成是通过cmake脚本读取VERSION文件转化完成c头文件，下面这幅图说明了这一过程</p>
+<p><img src="/zephyr/zephyr%E8%BD%AF%E4%BB%B6%E7%89%88%E6%9C%AC%E5%8F%B7%E5%BC%95%E7%94%A8/version_hu_79a65a1bbd63eecc.webp"
+       srcset="/zephyr/zephyr%E8%BD%AF%E4%BB%B6%E7%89%88%E6%9C%AC%E5%8F%B7%E5%BC%95%E7%94%A8/version_hu_79a65a1bbd63eecc.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="397"
+       alt="VERSION 文件生成版本头文件的流程"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<p>图中涉及代码的作用和路径：</p>
+<ul>
+<li><code>zephyr/CMakeLists.txt</code>  根CMakeList，调用gen_version_h.cmake脚本</li>
+<li><code>zephyr/cmake/gen_version_h.cmake</code> 版本头文件生成脚本，读取模板zephyr/version.h.in，并按照模板将版本CMake变量写入头文件</li>
+<li><code>zephyr/cmake/modules/version.cmake</code> 读取VERSION文件生成CMake变量</li>
+<li><code>VERSION_TYPE</code>：生成版本文件的类型，决定<code>VERSION_FILE</code>从何处读取VERSION和生成那种版本头文件的名称
+<ul>
+<li>KERNEL: 读取<code>zephyr/VERSION</code>, 生成version.h</li>
+<li>APP: 读取<code>${APPLICATION_SOURCE_DIR}/VERSION</code>,生成app_version.h</li>
+</ul>
+</li>
+</ul>
+<p>上面为分析版本生成的简要指南，下面的付费内容将详细解释这一流程：</p>
+<h3 id="顶级cmake">
+  顶级CMake
+  <a class="heading-link" href="#%e9%a1%b6%e7%ba%a7cmake">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Zephyr的顶级CMake文件<code>zephyr/CMakeLists.txt</code>指定执行的生成版本信息命令脚本<code>gen_version_h.cmake</code>,其它参数信息通过-D进行变量设置传递</p>
+<pre tabindex="0"><code># 生成内核版本信息
+add_custom_command(
+  OUTPUT ${PROJECT_BINARY_DIR}/include/generated/version.h
+  COMMAND ${CMAKE_COMMAND} -DZEPHYR_BASE=${ZEPHYR_BASE}                   # 执行cmake命令
+    -DOUT_FILE=${PROJECT_BINARY_DIR}/include/generated/version.h          # 指定输出文件路径
+    -DVERSION_TYPE=KERNEL                                                 # 指定生成版本信息的类型为内核
+    -DVERSION_FILE=${ZEPHYR_BASE}/VERSION                                 # 指定要读取的VERSION文件路径为zephyr/VERSION
+    ${build_version_argument}                                             # 指定build版本参数
+    -P ${ZEPHYR_BASE}/cmake/gen_version_h.cmake                           # 要执行的cmake脚本
+  DEPENDS ${ZEPHYR_BASE}/VERSION ${git_dependency}
+)
+add_custom_target(version_h DEPENDS ${PROJECT_BINARY_DIR}/include/generated/version.h)
+
+# 生成应用版本信息
+if(EXISTS ${APPLICATION_SOURCE_DIR}/VERSION)
+  add_custom_command(
+    OUTPUT ${PROJECT_BINARY_DIR}/include/generated/app_version.h
+    COMMAND ${CMAKE_COMMAND} -DZEPHYR_BASE=${ZEPHYR_BASE}                 # 执行cmake命令
+      -DOUT_FILE=${PROJECT_BINARY_DIR}/include/generated/app_version.h    # 指定输出文件路径
+      -DVERSION_TYPE=APP                                                  # 指定生成版本信息的类型为应用
+      -DVERSION_FILE=${APPLICATION_SOURCE_DIR}/VERSION                    # 指定要读取的VERSION文件路径为应用下面的VERSION
+      ${build_version_argument}                                           # 指定build版本参数
+      -P ${ZEPHYR_BASE}/cmake/gen_version_h.cmake                         # 要执行的cmake脚本
+    DEPENDS ${APPLICATION_SOURCE_DIR}/VERSION ${git_dependency}
+  )
+  add_custom_target(app_version_h DEPENDS ${PROJECT_BINARY_DIR}/include/generated/app_version.h)
+  add_dependencies(zephyr_interface app_version_h)
+endif()
+</code></pre><p>可以看到内核和应用都是使用通一个脚本<code>zephyr/cmake/gen_version_h.cmake</code>来生成，只是指定的参数不一样而已。</p>
+<h3 id="cmake生成脚本">
+  cmake生成脚本
+  <a class="heading-link" href="#cmake%e7%94%9f%e6%88%90%e8%84%9a%e6%9c%ac">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p><code>zephyr/cmake/gen_version_h.cmake</code>读取输入的版本文件VERSION通过包含<code>zephyr/cmake/modules/version.cmake</code>按照模板<code>zephyr/version.h.in</code>进行生成。</p>
+<pre tabindex="0"><code># SPDX-License-Identifier: Apache-2.0
+
+cmake_minimum_required(VERSION 3.20.0)
+
+# 设置BUILD_VERSION_NAME
+if(VERSION_TYPE STREQUAL KERNEL)
+  set(BUILD_VERSION_NAME BUILD_VERSION)
+else()
+  set(BUILD_VERSION_NAME ${VERSION_TYPE}_BUILD_VERSION)
+endif()
+
+# 如果不存在BUILD_VERSION_NAME，就通过git获取VERSION_FILE所在目录的git版本信息作为BUILD_VERSION_NAME
+if(NOT DEFINED ${BUILD_VERSION_NAME})
+  cmake_path(GET VERSION_FILE PARENT_PATH work_dir)
+  find_package(Git QUIET)
+  if(GIT_FOUND)
+    execute_process(
+      COMMAND ${GIT_EXECUTABLE} describe --abbrev=12 --always
+      WORKING_DIRECTORY                ${work_dir}
+      OUTPUT_VARIABLE                  ${BUILD_VERSION_NAME}
+      OUTPUT_STRIP_TRAILING_WHITESPACE
+      ERROR_STRIP_TRAILING_WHITESPACE
+      ERROR_VARIABLE                   stderr
+      RESULT_VARIABLE                  return_code
+    )
+    if(return_code)
+      message(STATUS &#34;git describe failed: ${stderr}&#34;)
+    elseif(NOT &#34;${stderr}&#34; STREQUAL &#34;&#34;)
+      message(STATUS &#34;git describe warned: ${stderr}&#34;)
+    endif()
+  endif()
+endif()
+
+# 包含版本信息生成cmake，生成version.h.in中需要的变量
+include(${ZEPHYR_BASE}/cmake/modules/version.cmake)
+
+# 读取模板
+file(READ ${ZEPHYR_BASE}/version.h.in version_content)
+
+# 将模板内的变量进行替换
+string(CONFIGURE &#34;${version_content}&#34; version_content)
+string(CONFIGURE &#34;${version_content}&#34; version_content)
+
+# 将替换后的内容写到输出文件中
+file(WRITE ${OUT_FILE} &#34;${version_content}&#34;)
+</code></pre><h4 id="build_version_name">
+  BUILD_VERSION_NAME
+  <a class="heading-link" href="#build_version_name">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>对于内核来源于变量<code>BUILD_VERSION</code>,对应应用来源于<code>APP_BUILD_VERSION</code>, 按照正常的编译是不会为CMake指定这两个变量的，因此<code>BUILD_VERSION_NAME</code>也就不存在会去<code>VERSION</code>文件所在的文件夹下将<code>git describe --abbrev=12 --always</code>的结果保存在<code>BUILD_VERSION_NAME</code>内。
+也可以在编译的时候通过<code>-D</code>指定，但不推荐这种做法，例如:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-shell" data-lang="shell"><span class="line"><span class="cl">west build -b esp32c3_zgp -S remap-uart zephyr_sample/ -- -DBUILD_VERSION<span class="o">=</span><span class="s2">&#34;3.4.0-rc2&#34;</span> -DAPP_BUILD_VERSION<span class="o">=</span><span class="s2">&#34;1.0.0&#34;</span>
+</span></span></code></pre></div><h4 id="模板">
+  模板
+  <a class="heading-link" href="#%e6%a8%a1%e6%9d%bf">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p><code>version.h.in</code>是version.h和app_version.h的内容模板，version.cmake生成模板内变量的内容</p>
+<pre tabindex="0"><code>#ifndef _@VERSION_TYPE@_VERSION_H_
+#define _@VERSION_TYPE@_VERSION_H_
+
+/* @templates@ values come from cmake/version.cmake
+ * BUILD_VERSION related @template@ values will be &#39;git describe&#39;,
+ * alternatively user defined BUILD_VERSION.
+ */
+
+#cmakedefine ZEPHYR_VERSION_CODE @ZEPHYR_VERSION_CODE@
+#cmakedefine ZEPHYR_VERSION(a,b,c) (((a) &lt;&lt; 16) + ((b) &lt;&lt; 8) + (c))
+
+#define @VERSION_TYPE@VERSION          @@VERSION_TYPE@VERSION@
+#define @VERSION_TYPE@_VERSION_NUMBER  @@VERSION_TYPE@_VERSION_NUMBER@
+#define @VERSION_TYPE@_VERSION_MAJOR   @@VERSION_TYPE@_VERSION_MAJOR@
+#define @VERSION_TYPE@_VERSION_MINOR   @@VERSION_TYPE@_VERSION_MINOR@
+#define @VERSION_TYPE@_PATCHLEVEL      @@VERSION_TYPE@_PATCHLEVEL@
+#define @VERSION_TYPE@_VERSION_STRING  &#34;@@VERSION_TYPE@_VERSION_STRING@&#34;
+
+#define @BUILD_VERSION_NAME@ @@BUILD_VERSION_NAME@@
+
+#endif /* _@VERSION_TYPE@_VERSION_H_ */
+</code></pre><p><code>@变量@</code>表示要替换的变量，例如<code>VERSION_TYPE=KERNEL</code>, <code>KERNELVERSION=0x3040000</code>，对<code>#define @VERSION_TYPE@VERSION          @@VERSION_TYPE@VERSION@</code>进行替换。</p>
+<p>第一次替换<code>@VERSION_TYPE@</code>,结果为<code>#define KERNELVERSION          @KERNELVERSION@</code></p>
+<p>第二次替换<code>@KERNELVERSION@</code>,结果为<code>#define KERNELVERSION          0x3040000</code></p>
+<h4 id="变量生成">
+  变量生成
+  <a class="heading-link" href="#%e5%8f%98%e9%87%8f%e7%94%9f%e6%88%90">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>version.cmake生成模板内变量的内容</p>
+<pre tabindex="0"><code># 变量VERSION_TYPE和VERSION_FILE变量，这两个变量已经在前面的顶级CMakeLists.txt中指定
+foreach(type file IN ZIP_LISTS VERSION_TYPE VERSION_FILE)
+  if(NOT EXISTS ${file})
+    break()
+  endif()
+
+  # 读取VERSION文件
+  file(READ ${file} ver)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${file})
+
+  # 从VERSION文件中解析出VERSION_MAJOR,VERSION_MINOR,PATCHLEVEL,VERSION_TWEAK,EXTRAVERSION 并进行规则判断
+  string(REGEX MATCH &#34;VERSION_MAJOR = ([0-9]*)&#34; _ ${ver})
+  set(${type}_VERSION_MAJOR ${CMAKE_MATCH_1})
+
+  string(REGEX MATCH &#34;VERSION_MINOR = ([0-9]*)&#34; _ ${ver})
+  set(${type}_VERSION_MINOR ${CMAKE_MATCH_1})
+
+  string(REGEX MATCH &#34;PATCHLEVEL = ([0-9]*)&#34; _ ${ver})
+  set(${type}_PATCHLEVEL ${CMAKE_MATCH_1})
+
+  string(REGEX MATCH &#34;VERSION_TWEAK = ([0-9]*)&#34; _ ${ver})
+  set(${type}_VERSION_TWEAK ${CMAKE_MATCH_1})
+
+  string(REGEX MATCH &#34;EXTRAVERSION = ([a-z0-9]*)&#34; _ ${ver})
+  set(${type}_VERSION_EXTRA ${CMAKE_MATCH_1})
+
+  # 生成变量
+  set(${type}_VERSION_WITHOUT_TWEAK ${${type}_VERSION_MAJOR}.${${type}_VERSION_MINOR}.${${type}_PATCHLEVEL})
+
+
+  set(MAJOR ${${type}_VERSION_MAJOR}) # Temporary convenience variable
+  set(MINOR ${${type}_VERSION_MINOR}) # Temporary convenience variable
+  set(PATCH ${${type}_PATCHLEVEL})    # Temporary convenience variable
+  set(TWEAK ${${type}_VERSION_TWEAK}) # Temporary convenience variable
+
+  math(EXPR ${type}_VERSION_NUMBER_INT &#34;(${MAJOR} &lt;&lt; 16) + (${MINOR} &lt;&lt; 8)  + (${PATCH})&#34;)
+  math(EXPR ${type}VERSION_INT         &#34;(${MAJOR} &lt;&lt; 24) + (${MINOR} &lt;&lt; 16) + (${PATCH} &lt;&lt; 8) + (${TWEAK})&#34;)
+
+  to_hex(${${type}_VERSION_NUMBER_INT} ${type}_VERSION_NUMBER)
+  to_hex(${${type}VERSION_INT}         ${type}VERSION)
+
+  if(${type}_VERSION_EXTRA)
+    set(${type}_VERSION_STRING     &#34;${${type}_VERSION_WITHOUT_TWEAK}-${${type}_VERSION_EXTRA}&#34;)
+  else()
+    set(${type}_VERSION_STRING     &#34;${${type}_VERSION_WITHOUT_TWEAK}&#34;)
+  endif()
+
+  if(type STREQUAL KERNEL)
+    set(PROJECT_VERSION_MAJOR      ${${type}_VERSION_MAJOR})
+    set(PROJECT_VERSION_MINOR      ${${type}_VERSION_MINOR})
+    set(PROJECT_VERSION_PATCH      ${${type}_PATCHLEVEL})
+    set(PROJECT_VERSION_TWEAK      ${${type}_VERSION_TWEAK})
+    set(PROJECT_VERSION_EXTRA      ${${type}_VERSION_EXTRA})
+
+    if(PROJECT_VERSION_EXTRA)
+      set(PROJECT_VERSION_EXTRA_STR &#34;-${PROJECT_VERSION_EXTRA}&#34;)
+    endif()
+
+    if(${type}_VERSION_TWEAK)
+      set(PROJECT_VERSION ${${type}_VERSION_WITHOUT_TWEAK}.${${type}_VERSION_TWEAK})
+    else()
+      set(PROJECT_VERSION ${${type}_VERSION_WITHOUT_TWEAK})
+    endif()
+
+    set(PROJECT_VERSION_STR ${PROJECT_VERSION}${PROJECT_VERSION_EXTRA_STR})
+
+    set(ZEPHYR_VERSION_CODE ${${type}_VERSION_NUMBER_INT})
+    set(ZEPHYR_VERSION TRUE)
+
+    if(DEFINED BUILD_VERSION)
+      set(BUILD_VERSION_STR &#34;, build: ${BUILD_VERSION}&#34;)
+    endif()
+
+    # 构建期显示内核版本
+    if (NOT NO_PRINT_VERSION)
+        message(STATUS &#34;Zephyr version: ${PROJECT_VERSION_STR} (${ZEPHYR_BASE})${BUILD_VERSION_STR}&#34;)
+    endif()
+  endif()
+
+  # Cleanup convenience variables
+  unset(MAJOR)
+  unset(MINOR)
+  unset(PATCH)
+  unset(${type}_VERSION_WITHOUT_TWEAK)
+endforeach()
+</code></pre>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%89%88%e6%9c%ac%e5%8f%b7%e6%9e%84%e6%88%90">版本号构成</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-zephyr内核版本" aria-label="展开「Zephyr内核版本」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#zephyr%e5%86%85%e6%a0%b8%e7%89%88%e6%9c%ac">Zephyr内核版本</a>
+    </div>
+    <ul id="toc-zephyr内核版本">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%ae%a1%e7%90%86%e6%96%b9%e5%bc%8f">管理方式</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%bc%95%e7%94%a8%e8%ae%bf%e9%97%ae">引用访问</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-zephyr应用版本号" aria-label="展开「Zephyr应用版本号」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#zephyr%e5%ba%94%e7%94%a8%e7%89%88%e6%9c%ac%e5%8f%b7">Zephyr应用版本号</a>
+    </div>
+    <ul id="toc-zephyr应用版本号">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%bc%95%e7%94%a8%e8%ae%bf%e9%97%ae-1">引用访问</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-版本生成分析" aria-label="展开「版本生成分析」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e7%89%88%e6%9c%ac%e7%94%9f%e6%88%90%e5%88%86%e6%9e%90">版本生成分析</a>
+    </div>
+    <ul id="toc-版本生成分析">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%a1%b6%e7%ba%a7cmake">顶级CMake</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-cmake生成脚本" aria-label="展开「cmake生成脚本」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#cmake%e7%94%9f%e6%88%90%e8%84%9a%e6%9c%ac">cmake生成脚本</a>
+    </div>
+    <ul id="toc-cmake生成脚本">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#build_version_name">BUILD_VERSION_NAME</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%a8%a1%e6%9d%bf">模板</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%98%e9%87%8f%e7%94%9f%e6%88%90">变量生成</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2023-08-17</span>
+      <a href="/zephyr/%E5%9F%BA%E4%BA%8Ezephyr-v3-4-0%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E5%A2%9E%E8%A1%A5%E8%AF%B4%E6%98%8E/">基于Zephyr v3.4.0内存管理增补说明</a>
+    </li>
+    <li>
+      <span class="date">2023-08-16</span>
+      <a href="/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8B%E5%85%B1%E4%BA%ABblock/">Zephyr内存管理之Block</a>
+    </li>
+    <li>
+      <span class="date">2023-08-07</span>
+      <a href="/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8B%E5%85%B1%E4%BA%ABheap/">Zephyr内存管理之共享Heap</a>
+    </li>
+    <li>
+      <span class="date">2023-07-20</span>
+      <a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E4%B9%8Bcpu%E4%BD%BF%E7%94%A8%E7%8E%87/">Zephyr内核之CPU使用率</a>
+    </li>
+    <li>
+      <span class="date">2023-07-13</span>
+      <a href="/zephyr/zephyr%E8%BE%93%E5%85%A5%E5%AD%90%E7%B3%BB%E7%BB%9F-2%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86/">Zephyr输入子系统-2实现原理</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

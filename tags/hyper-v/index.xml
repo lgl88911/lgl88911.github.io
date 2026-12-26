@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Hyper-V on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/hyper-v/</link>
+    <description>Recent content in Hyper-V on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Wed, 17 Nov 2021 20:07:35 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/hyper-v/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>openEuler安装与简单试用</title>
+      <link>https://lgl88911.github.io/posts/openeuler%E5%AE%89%E8%A3%85%E4%B8%8E%E7%AE%80%E5%8D%95%E8%AF%95%E7%94%A8/</link>
+      <pubDate>Wed, 17 Nov 2021 20:07:35 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/openeuler%E5%AE%89%E8%A3%85%E4%B8%8E%E7%AE%80%E5%8D%95%E8%AF%95%E7%94%A8/</guid>
+      <description>&lt;p&gt;本文说明如何在虚拟机hyper-v下安装配置openEuler.&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

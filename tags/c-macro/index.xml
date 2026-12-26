@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>C Macro on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/c-macro/</link>
+    <description>Recent content in C Macro on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sat, 21 Mar 2020 21:19:36 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/c-macro/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr设备树生成C宏规则</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E8%AE%BE%E5%A4%87%E6%A0%91%E7%94%9F%E6%88%90c%E5%AE%8F%E8%A7%84%E5%88%99/</link>
+      <pubDate>Sat, 21 Mar 2020 21:19:36 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E8%AE%BE%E5%A4%87%E6%A0%91%E7%94%9F%E6%88%90c%E5%AE%8F%E8%A7%84%E5%88%99/</guid>
+      <description>&lt;p&gt;本文说明Zephyr下设备树生成C宏的规则。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr设备树生成流程</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E8%AE%BE%E5%A4%87%E6%A0%91%E7%94%9F%E6%88%90%E6%B5%81%E7%A8%8B/</link>
+      <pubDate>Sat, 14 Mar 2020 19:52:55 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E8%AE%BE%E5%A4%87%E6%A0%91%E7%94%9F%E6%88%90%E6%B5%81%E7%A8%8B/</guid>
+      <description>&lt;p&gt;本文说明zephyr的dts生成C宏的主要流程。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

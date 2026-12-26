@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Touch on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/touch/</link>
+    <description>Recent content in Touch on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sun, 05 Jul 2020 10:55:51 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/touch/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr上添加触屏驱动</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E4%B8%8A%E6%B7%BB%E5%8A%A0%E8%A7%A6%E5%B1%8F%E9%A9%B1%E5%8A%A8/</link>
+      <pubDate>Sun, 05 Jul 2020 10:55:51 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E4%B8%8A%E6%B7%BB%E5%8A%A0%E8%A7%A6%E5%B1%8F%E9%A9%B1%E5%8A%A8/</guid>
+      <description>&lt;p&gt;本文简要介绍Zephyr下kscan驱动模型，并说明如何在kscan模型下实现触屏驱动。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

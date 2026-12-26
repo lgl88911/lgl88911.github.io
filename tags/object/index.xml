@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Object on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/object/</link>
+    <description>Recent content in Object on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sat, 26 Oct 2019 20:03:56 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/object/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr用户模式-内核对象</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%94%A8%E6%88%B7%E6%A8%A1%E5%BC%8F-%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1/</link>
+      <pubDate>Sat, 26 Oct 2019 20:03:56 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%94%A8%E6%88%B7%E6%A8%A1%E5%BC%8F-%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1/</guid>
+      <description>&lt;p&gt;本文简要说明zephyr内核对象原理&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

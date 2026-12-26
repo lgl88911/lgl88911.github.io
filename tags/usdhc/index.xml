@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Usdhc on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/usdhc/</link>
+    <description>Recent content in Usdhc on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sun, 11 Apr 2021 17:05:52 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/usdhc/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr usdhc调试记录</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-usdhc%E8%B0%83%E8%AF%95%E8%AE%B0%E5%BD%95/</link>
+      <pubDate>Sun, 11 Apr 2021 17:05:52 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-usdhc%E8%B0%83%E8%AF%95%E8%AE%B0%E5%BD%95/</guid>
+      <description>&lt;p&gt;本文记录Zephyr下rt1052平台usdhc的使用过程中遇到的一些问题和处理方式。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

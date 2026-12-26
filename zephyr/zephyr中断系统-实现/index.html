@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr中断系统-实现 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文简要介绍Zephyr中断系统是如何实现的。">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr中断系统-实现">
+  <meta name="twitter:description" content="本文简要介绍Zephyr中断系统是如何实现的。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E4%B8%AD%E6%96%AD%E7%B3%BB%E7%BB%9F-%E5%AE%9E%E7%8E%B0/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr中断系统-实现">
+  <meta property="og:description" content="本文简要介绍Zephyr中断系统是如何实现的。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2020-03-02T20:30:43+08:00">
+    <meta property="article:modified_time" content="2020-03-02T20:30:43+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="Interrupt">
+    <meta property="article:tag" content="Isr_table">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E4%B8%AD%E6%96%AD%E7%B3%BB%E7%BB%9F-%E5%AE%9E%E7%8E%B0/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2020-03-02T12:30:43" data-pagefind-meta="date:2020-03-02"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E4%B8%AD%E6%96%AD%E7%B3%BB%E7%BB%9F-%E5%AE%9E%E7%8E%B0/">
+              Zephyr中断系统-实现
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2020-03-02T20:30:43&#43;08:00">
+                  2020-03-02
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：10 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/interrupt/">Interrupt</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/isr_table/">Isr_table</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文简要介绍Zephyr中断系统是如何实现的。</p>
+<p>中断的系统实现和芯片架构紧密相关，分析一个中断系统离不开实际的架构，本文以cortex-m7系列为例分析说明Zephyr如何实现中断系统。</p>
+<h2 id="基础概念">
+  基础概念
+  <a class="heading-link" href="#%e5%9f%ba%e7%a1%80%e6%a6%82%e5%bf%b5">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>对于cortex-m7内核的芯片，当中断发生时会自动从中断向量表中load中断向量到pc中开始执行，中断向量表放置的地方有架构决定，对于cortex-m7的芯片系统上电时默认中断向量表在image最开始的地方，也可以通过relocate重新设置中断向量表的位置，cortex-m7的中断向量表如下图：</p>
+<p><img src="/zephyr/zephyr%E4%B8%AD%E6%96%AD%E7%B3%BB%E7%BB%9F-%E5%AE%9E%E7%8E%B0/vector_hu_b5562dca89832dae.webp"
+       srcset="/zephyr/zephyr%E4%B8%AD%E6%96%AD%E7%B3%BB%E7%BB%9F-%E5%AE%9E%E7%8E%B0/vector_hu_b5562dca89832dae.webp 402w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="402" height="536"
+       alt="vector"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<p>其中exception number 1~15是cortex-m7内核的中断向量，16开始的由芯片设计者自行绑定对应外设，例如nxp rt1052就将exception number 20(IRQ4)和UART1绑定，如果我们定义了一个函数uart1_isr, 将其地址放入到IRQ4中，那么当UART1产生中断时，就会执行uart1_isr。</p>
+<h2 id="zephyr中断向量表">
+  Zephyr中断向量表
+  <a class="heading-link" href="#zephyr%e4%b8%ad%e6%96%ad%e5%90%91%e9%87%8f%e8%a1%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>下图示例了Zephyr中断向量表的管理：</p>
+<p><img src="/zephyr/zephyr%E4%B8%AD%E6%96%AD%E7%B3%BB%E7%BB%9F-%E5%AE%9E%E7%8E%B0/zephyrint_hu_94552b1ef2fe4d3e.webp"
+       srcset="/zephyr/zephyr%E4%B8%AD%E6%96%AD%E7%B3%BB%E7%BB%9F-%E5%AE%9E%E7%8E%B0/zephyrint_hu_94552b1ef2fe4d3e.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="156"
+       alt="zephyrint"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>Zephyr维护硬、软两张中断向量表，_irq_vector_table为硬中断向量表，也就是基础概念中提到的中断向量表，_irq_vector_table的起始地址和exception 16(IRQ0)对齐。通过IRQ_DIRECT_CONNECT安装的ISR会直接保存在该向量表中，当中断发生时直接执行中断向量表中保存的ISR函数。通过IRQ_CONNECT/irq_connect_dynamic安装的ISR会保存在软件中断向量表_sw_isr_table中，当中断发生时，会执行硬中断向量表中默认的_isr_wapper在软中断向量表_sw_isr_table中进行查表，查到对应的ISR函数并执行。如果某个IRQ没有安装任何ISR，硬中断向量表中默认放置_isr_wapper，软中断表中默认z_irq_spurious，当中断发生时会查表到z_irq_spurious执行，在z_irq_spurious进入fault异常。</p>
+<h3 id="普通isr">
+  普通ISR
+  <a class="heading-link" href="#%e6%99%ae%e9%80%9aisr">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>普通ISR可以分为编译期注册和运行期注册，普通的ISR函数都是放入软件中断表</p>
+<h4 id="软件中断表">
+  软件中断表
+  <a class="heading-link" href="#%e8%bd%af%e4%bb%b6%e4%b8%ad%e6%96%ad%e8%a1%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>软件中断表是名为_sw_isr_table的struct _isr_table_entry的结构体数组.
+数组中每一条都保存ISR的函数入口和参数</p>
+<pre tabindex="0"><code>struct _isr_table_entry {
+	void *arg;
+	void (*isr)(void *);
+};
+</code></pre><p>在这里我们先不介绍_sw_isr_table数组的定义位置，因为Zephyr特殊的两段链接过程，为避免混淆后面专门来分析_sw_isr_table。</p>
+<h4 id="运行期注册">
+  运行期注册
+  <a class="heading-link" href="#%e8%bf%90%e8%a1%8c%e6%9c%9f%e6%b3%a8%e5%86%8c">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>运行期间,使用irq_connect_dynamic进行注册ISR
+include/irq.h</p>
+<pre tabindex="0"><code>static inline int
+irq_connect_dynamic(unsigned int irq, unsigned int priority,
+		    void (*routine)(void *parameter), void *parameter,
+		    u32_t flags)
+{
+	return arch_irq_connect_dynamic(irq, priority, routine, parameter,
+					flags);
+}
+</code></pre><p>不同的架构会有不同的arch_irq_connect_dynamic实现，cortex-m7 32bit系列内核的实现</p>
+<pre tabindex="0"><code>int arch_irq_connect_dynamic(unsigned int irq, unsigned int priority,
+			     void (*routine)(void *parameter), void *parameter,
+			     u32_t flags)
+{
+	z_isr_install(irq, routine, parameter);	//将irq写到中断向量表
+	z_arm_irq_priority_set(irq, priority, flags);	//设置中断优先级
+	return irq;
+}
+</code></pre><p>从下面的代码可以看到动态注册就是改变_sw_isr_table对应条目中保存的ISR函数如何和参数</p>
+<pre tabindex="0"><code>void z_isr_install(unsigned int irq, void (*routine)(void *), void *param)
+{
+	unsigned int table_idx = irq - CONFIG_GEN_IRQ_START_VECTOR;
+
+	__ASSERT(!irq_is_enabled(irq), &#34;IRQ %d is enabled&#34;, irq);
+
+	/* If dynamic IRQs are enabled, then the _sw_isr_table is in RAM and
+	 * can be modified
+	 */
+	_sw_isr_table[table_idx].arg = param;
+	_sw_isr_table[table_idx].isr = routine;
+}
+</code></pre><h4 id="编译期注册">
+  编译期注册
+  <a class="heading-link" href="#%e7%bc%96%e8%af%91%e6%9c%9f%e6%b3%a8%e5%86%8c">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>使用宏IRQ_CONNECT进行编译期ISR注册，当所有的参数都已经决定时，采用编译IRQ_CONNECT，在<a href="/zephyr/zephyr%E4%B8%AD%E6%96%AD%E7%B3%BB%E7%BB%9F-%E4%BD%BF%E7%94%A8/" >Zephyr中断系统&ndash;使用</a>一文中已经说明了IRQ_CONNECT的参数，这里就不再展开说明了，先看一下IRQ_CONNECT如何实现
+include/irq.h</p>
+<pre tabindex="0"><code>#define IRQ_CONNECT(irq_p, priority_p, isr_p, isr_param_p, flags_p) \
+	ARCH_IRQ_CONNECT(irq_p, priority_p, isr_p, isr_param_p, flags_p)
+</code></pre><p>不同的架构会有不同的ARCH_IRQ_CONNECT实现，cortex-m7 32bit系列内核的实现如下
+include/arch/arm/aarch32/irq.h</p>
+<pre tabindex="0"><code>#define ARCH_IRQ_CONNECT(irq_p, priority_p, isr_p, isr_param_p, flags_p) \
+({ \
+	Z_ISR_DECLARE(irq_p, 0, isr_p, isr_param_p); \
+	z_arm_irq_priority_set(irq_p, priority_p, flags_p); \
+	irq_p; \
+})
+</code></pre><p>以上三局分别是生成中断向量表内容，设置中断向量优先级，和返回中断号，我们关注的是生成中断向量表内容,展开Z_ISR_DECLARE</p>
+<pre tabindex="0"><code>#define Z_ISR_DECLARE(irq, flags, func, param) \
+	static Z_DECL_ALIGN(struct _isr_list) Z_GENERIC_SECTION(.intList) \
+		__used _MK_ISR_NAME(func, __COUNTER__) = \
+			{irq, flags, &amp;func, (void *)param}
+</code></pre><p>上面的代码就是生成一个struct _isr_list结构体变量放入.intList段中，结构体变量中保持了中断号irq, 标志flags, 中断函数func和传入中断函数的参数param</p>
+<pre tabindex="0"><code>struct _isr_list {
+	/** IRQ line number */
+	s32_t irq;
+	/** Flags for this IRQ, see ISR_FLAG_* definitions */
+	s32_t flags;
+	/** ISR to call */
+	void *func;
+	/** Parameter for non-direct IRQs */
+	void *param;
+};
+</code></pre><p>如果传入的fun是uart_isr, 调用IRQ_CONNECT的次数是第5次，那么IRQ_CONNECT最终内容展开就是</p>
+<pre tabindex="0"><code>static  __aligned(__alignof(struct _ist_list))struct _ist_list  __attribute__((section(&#34;.intList&#34;)))
+	__used __isr_uart_isr_irq_5 = {
+		irq,
+		0,
+		uart_isr,
+		param
+	}
+</code></pre><p>结构体变量__isr_uart_isr_irq_5将被放入.initList。我们这里先记住IRQ_CONNECT注册的信息是保存在中断.initList Section中，后面有专门一节介绍如何initList如何进入软件中断向量表</p>
+<h3 id="直接isr">
+  直接ISR
+  <a class="heading-link" href="#%e7%9b%b4%e6%8e%a5isr">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="声明">
+  声明
+  <a class="heading-link" href="#%e5%a3%b0%e6%98%8e">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>和普通ISR不一样，直接ISR的函数需要先声明
+include/irq.h</p>
+<pre tabindex="0"><code>#define ISR_DIRECT_DECLARE(name) ARCH_ISR_DIRECT_DECLARE(name)
+#define ISR_DIRECT_HEADER() ARCH_ISR_DIRECT_HEADER()
+#define ISR_DIRECT_FOOTER(check_reschedule) \
+	ARCH_ISR_DIRECT_FOOTER(check_reschedule)
+</code></pre><p>cortex-m7 32bit系列内核的实现如下</p>
+<pre tabindex="0"><code>#define ARCH_ISR_DIRECT_HEADER() arch_isr_direct_header()
+#define ARCH_ISR_DIRECT_FOOTER(swap) arch_isr_direct_footer(swap)
+
+#define ARCH_ISR_DIRECT_DECLARE(name) \
+	static inline int name##_body(void); \
+	__attribute__ ((interrupt (&#34;IRQ&#34;))) void name(void) \
+	{ \
+		int check_reschedule; \
+		ISR_DIRECT_HEADER(); \
+		check_reschedule = name##_body(); \
+		ISR_DIRECT_FOOTER(check_reschedule); \
+	} \
+	static inline int name##_body(void)
+</code></pre><p>当声明一个pwm_isr时如下</p>
+<pre tabindex="0"><code>ARCH_ISR_DIRECT_DECLARE(pwm_isr)
+{
+	//isr process
+}
+</code></pre><p>将其展开如下，相当于是产生了一个子函数pwm_isr_body，pwm_isr_body是真正的isr处理程序</p>
+<pre tabindex="0"><code>	static inline int pwm_isr_body(void); \
+	__attribute__ ((interrupt (&#34;IRQ&#34;))) void pwm_isr_body(void) \
+	{ \
+		int check_reschedule; \
+		arch_isr_direct_header(); \
+		check_reschedule = pwm_isr_body(); \
+		arch_isr_direct_footer(check_reschedule); \
+	} \
+	static inline int pwm_isr_body(void)
+	{
+		//isr process
+
+        ISR_DIRECT_PM();
+
+        return 1;
+	}
+</code></pre><p>在pwm_isr_body的前后分别调用header和footer函数, 对于cortex-m7架构arch_isr_direct_header没有做什么实际的事情：</p>
+<pre tabindex="0"><code>static inline void arch_isr_direct_header(void)
+{
+#ifdef CONFIG_TRACING
+	sys_trace_isr_enter();
+#endif
+}
+</code></pre><p>pwm_isr_body的返回值决定在退出中断处理时是否要重新调度，将返回值传递给arch_isr_direct_footer由其判断是否进行调度</p>
+<pre tabindex="0"><code>static inline void arch_isr_direct_footer(int maybe_swap)
+{
+#ifdef CONFIG_TRACING
+	sys_trace_isr_exit();
+#endif
+	if (maybe_swap) {
+		z_arm_int_exit();   //这里是pwm_isr_body的返回值判断，为ture表示要重新调度
+	}
+}
+</code></pre><p>在pwm_isr_body中调用ISR_DIRECT_PM();在电源管理开启的情况下表示中断退出时要退出电源idle状态，调用顺序如下：
+ISR_DIRECT_PM-&gt;ARCH_ISR_DIRECT_PM-&gt;_arch_isr_direct_pm-&gt;z_sys_power_save_idle_exit</p>
+<h4 id="注册">
+  注册
+  <a class="heading-link" href="#%e6%b3%a8%e5%86%8c">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>直接ISR通过IRQ_DIRECT_CONNECT注册
+include/irq.h</p>
+<pre tabindex="0"><code>#define IRQ_DIRECT_CONNECT(irq_p, priority_p, isr_p, flags_p) \
+	ARCH_IRQ_DIRECT_CONNECT(irq_p, priority_p, isr_p, flags_p)
+</code></pre><p>不同的架构会有不同的ARCH_IRQ_DIRECT_CONNECT实现，cortex-m7 32bit系列内核的实现如下
+include/arch/arm/aarch32/irq.h</p>
+<pre tabindex="0"><code>#define ARCH_IRQ_DIRECT_CONNECT(irq_p, priority_p, isr_p, flags_p) \
+({ \
+	Z_ISR_DECLARE(irq_p, ISR_FLAG_DIRECT, isr_p, NULL); \
+	z_arm_irq_priority_set(irq_p, priority_p, flags_p); \
+	irq_p; \
+})
+</code></pre><p>看一下是不是和普通的ISR很像，只有一点差异就是flag = ISR_FLAG_DIRECT, 也就是说对于直接ISR最后还是产生一个struct _isr_list结构体变量放入.intList中。
+如果传入的fun是dma_isr, 调用IRQ_CONNECT的次数是第6次，那么IRQ_DIRECT_CONNECT最终内容展开就是</p>
+<pre tabindex="0"><code>static  __aligned(__alignof(struct _ist_list))struct _ist_list  __attribute__((section(&#34;.intList&#34;)))
+	__used __isr_dma_isr_irq_6 = {
+		irq,
+		ISR_FLAG_DIRECT,
+		uart_isr,
+		param
+	}
+</code></pre><p>前面有提到过直接ISR注册的ISR是放到硬件中断向量表中，这里怎么就放到.intList中了呢，接下来我们来分析如何生成中断向量表</p>
+<h3 id="生成中断向量表">
+  生成中断向量表
+  <a class="heading-link" href="#%e7%94%9f%e6%88%90%e4%b8%ad%e6%96%ad%e5%90%91%e9%87%8f%e8%a1%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>从前面的分析可以看到动态注册普通isr是在运行时改变软件向量表，这里再详细分析如何将保存在.initList内的ISR信息放入中断向量表。下图说明的整个装换过程:</p>
+<p><img src="/zephyr/zephyr%E4%B8%AD%E6%96%AD%E7%B3%BB%E7%BB%9F-%E5%AE%9E%E7%8E%B0/zephyrvector_hu_f498a6ff308d5b18.webp"
+       srcset="/zephyr/zephyr%E4%B8%AD%E6%96%AD%E7%B3%BB%E7%BB%9F-%E5%AE%9E%E7%8E%B0/zephyrvector_hu_cd1e4c927b2da2b.webp 480w, /zephyr/zephyr%E4%B8%AD%E6%96%AD%E7%B3%BB%E7%BB%9F-%E5%AE%9E%E7%8E%B0/zephyrvector_hu_f498a6ff308d5b18.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="215"
+       alt="zephyrvector"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>Zephyr采用了两阶段链接，第一阶段链接生成zephyr_prebuild.elf，该elf中中断向量由zephyr/arch/common/isr_tables.c生成，只是占位</p>
+<pre tabindex="0"><code>#ifdef CONFIG_GEN_IRQ_VECTOR_TABLE
+u32_t __irq_vector_table _irq_vector_table[IRQ_TABLE_SIZE] = {
+	[0 ...(IRQ_TABLE_SIZE - 1)] = (u32_t)&amp;_isr_wrapper,
+};
+#endif
+
+/* If there are no interrupts at all, or all interrupts are of the &#39;direct&#39;
+ * type and bypass the _sw_isr_table, then do not generate one.
+ */
+#ifdef CONFIG_GEN_SW_ISR_TABLE
+struct _isr_table_entry __sw_isr_table _sw_isr_table[IRQ_TABLE_SIZE] = {
+	[0 ...(IRQ_TABLE_SIZE - 1)] = {(void *)0x42, (void *)&amp;z_irq_spurious},
+};
+#endif
+</code></pre><p>在第一阶段ISR_CONNECT和ISR_DERICT_CONNECT注册的中断向量都放在zephyr_prebuild.elf的.intList段中，第二阶段链接时，会通过objcopy从zephyr_prebuild.elf中dump出.intList,然后由gen_isr_table.py解析生成新的isr_table.c，生成过程就是将direct isr放入新的硬件中断向量表_irq_vector_table，普通的isr放入新的软件中断向量表，生成新的isr_table.c示例如下：</p>
+<pre tabindex="0"><code>#define ISR_WRAPPER ((u32_t)&amp;_isr_wrapper)
+
+u32_t __irq_vector_table _irq_vector_table[160] = {
+	ISR_WRAPPER,
+	ISR_WRAPPER,
+	ISR_WRAPPER,
+	ISR_WRAPPER,
+	test_direct_isr,
+    ...
+    ISR_WRAPPER
+}
+
+
+struct _isr_table_entry __sw_isr_table   [160] = {
+	{(void *)0x0, (void *)&amp;z_irq_spurious},
+	{(void *)0x0, (void *)&amp;z_irq_spurious},
+	{(void *)0x0, (void *)&amp;z_irq_spurious},
+    {(void *)0x800029c8, (void *)0x6000ae61},
+	{(void *)0x0, (void *)&amp;z_irq_spurious},
+    {(void *)0x80002a04, (void *)0x6000adb7},
+	{(void *)0x80002a04, (void *)0x6000adb7},
+	{(void *)0x0, (void *)&amp;z_irq_spurious},
+	{(void *)0x0, (void *)&amp;z_irq_spurious},
+    ...
+}
+</code></pre><p>然后新的isr_table.c重新和zephyr的lib链接生成zephyr.elf，再该过程中就会替换掉之前的中断向量表。
+目前并不清楚为何Zephyr为何要用该种方式来生成中断向量表，猜测有两种原因：1.兼容其它架构的中断向量，2. userspace开启后会重新插入object会影响软件中断向量表的定址。</p>
+<h3 id="isr执行过程">
+  ISR执行过程
+  <a class="heading-link" href="#isr%e6%89%a7%e8%a1%8c%e8%bf%87%e7%a8%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="直接isr-1">
+  直接ISR
+  <a class="heading-link" href="#%e7%9b%b4%e6%8e%a5isr-1">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>以前面的中断向量表示例为例当IRQ4发生中断时，访问中断入口函数test_direct_isr，直接执行</p>
+<h4 id="普通isr-1">
+  普通ISR
+  <a class="heading-link" href="#%e6%99%ae%e9%80%9aisr-1">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>以前面的中断向量表示例为例当IRQ3发生中断时, 访问中断入口函数ISR_WRAPPER，也就是_isr_wrapper，列出主要代码
+zephyr/arch/arm/core/aarch32/isr_wrapper.S</p>
+<pre tabindex="0"><code>SECTION_FUNC(TEXT, _isr_wrapper)
+    mrs r0, IPSR	/* 获取exception号*/
+    sub r0, r0, #16	/* 计算出IRQ号，也就是3，放入r0*/
+	lsl r0, r0, #3	/* table is 8-byte wide */
+    ldr r1, =_sw_isr_table
+	add r1, r1, r0	/* 查表，获取ISR地址 */
+
+	ldm r1!,{r0,r3}	/* 获取ISR参数地址 */
+    blx r3		/* 执行ISR*/
+
+    pop {r0, lr}
+    ldr r1, =z_arm_int_exit     /*执行完ISR后重新调度*/
+	bx r1
+</code></pre><p>以上过程相当于是查表获得了 {(void *)0x800029c8, (void *)0x6000ae61},然后执行下面过程</p>
+<pre tabindex="0"><code>struct _isr_table_entry {
+	void *arg;
+	void (*isr)(void *);
+};
+
+void (*isr)(void *) = _sw_isr_table[3].isr;  //0x6000ae61
+void *arg = _sw_isr_table[3].arg;       //0x800029c8
+
+isr(arg);
+</code></pre><p>如果没有注册ISR则最后会查表到z_irq_spurious, 最后会调用z_arm_fault，大致流程如下
+zephyr/arch/arm/core/aarch32/irq_manage.c</p>
+<pre tabindex="0"><code>void z_irq_spurious(void *unused)
+{
+	ARG_UNUSED(unused);
+	z_arm_reserved();
+}
+</code></pre><p>zephyr/arch/arm/core/aarch32/fault_s.S</p>
+<pre tabindex="0"><code>SECTION_SUBSEC_FUNC(TEXT,__fault,z_arm_reserved)
+    ...
+    bl z_arm_fault     //zephyr/arch/arm/core/aarch32/cortex_m/fault.c
+    ...
+</code></pre><h2 id="控制操作">
+  控制操作
+  <a class="heading-link" href="#%e6%8e%a7%e5%88%b6%e6%93%8d%e4%bd%9c">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="lockunlock">
+  lock/unlock
+  <a class="heading-link" href="#lockunlock">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>lock/unlock都是架构相关的宏</p>
+<pre tabindex="0"><code>#define irq_lock() arch_irq_lock()
+#define irq_unlock(key) arch_irq_unlock(key)
+</code></pre><p>在cortex-m7的情况下是通过操作BASEPRI寄存器完成，该寄存器设置一个优先级，低于该优先级的IRQ都不会响应
+zephyr/include/arch/arm/aarch32/asm_inline_gcc.h</p>
+<pre tabindex="0"><code>static ALWAYS_INLINE unsigned int arch_irq_lock(void)
+{
+	unsigned int key;
+	unsigned int tmp;
+
+	__asm__ volatile(
+		&#34;mov %1, %2;&#34;                   //tmp = _EXC_IRQ_DEFAULT_PRIO,  该值一般为0
+		&#34;mrs %0, BASEPRI;&#34;          //读BASEPRI放到key
+		&#34;msr BASEPRI, %1;&#34;          //将_EXC_IRQ_DEFAULT_PRIO写入到BASEPRI
+		&#34;isb;&#34;
+		: &#34;=r&#34;(key), &#34;=r&#34;(tmp)
+		: &#34;i&#34;(_EXC_IRQ_DEFAULT_PRIO)
+		: &#34;memory&#34;);
+
+	return key;         //返回原本BASEPRI内的值为key值
+}
+
+static ALWAYS_INLINE void arch_irq_unlock(unsigned int key)
+{
+
+	__asm__ volatile(
+		&#34;cpsie i;&#34;
+		&#34;isb&#34;
+		: : : &#34;memory&#34;);
+
+	__asm__ volatile(
+		&#34;msr BASEPRI, %0;&#34;
+		&#34;isb;&#34;
+		:  : &#34;r&#34;(key) : &#34;memory&#34;);      //将Key值恢复到BASEPRI内
+
+}
+</code></pre><p>对于cortex-m7来说值越低，优先级越高，因此lock所有IRQ会把BASEPRI内的优先级设置为0。在<a href="/zephyr/zephyr%E4%B8%AD%E6%96%AD%E7%B3%BB%E7%BB%9F-%E4%BD%BF%E7%94%A8/" >Zephyr中断系统&ndash;使用</a>一文中曾经提到过，一些情况下我们不原因中断被延迟，因此引入了0延迟中断的概念，所以在配置了0延迟中断时，我们就会将0这个优先级留出来给0延迟中断用，而1会被写入到BASEPRI内</p>
+<pre tabindex="0"><code>
+#define _EXCEPTION_RESERVED_PRIO 0
+
+#ifdef CONFIG_ZERO_LATENCY_IRQS                 //配置了0言辞中断
+#define _EXC_ZERO_LATENCY_IRQS_PRIO 0
+#define _EXC_SVC_PRIO 1
+#define _IRQ_PRIO_OFFSET (_EXCEPTION_RESERVED_PRIO + 1) //将lock的最高优先级降一级
+#else
+#define _EXC_SVC_PRIO 0
+#define _IRQ_PRIO_OFFSET (_EXCEPTION_RESERVED_PRIO)
+#endif
+
+#define _EXC_IRQ_DEFAULT_PRIO Z_EXC_PRIO(_IRQ_PRIO_OFFSET)
+</code></pre><h3 id="enabledisable">
+  enable/disable
+  <a class="heading-link" href="#enabledisable">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>同样也是架构相关函数</p>
+<pre tabindex="0"><code>#define irq_enable(irq) arch_irq_enable(irq)
+#define irq_disable(irq) arch_irq_disable(irq)
+</code></pre><p>在cortex-m7的情况下是通过操作NVIC完成，不再做详细分析了</p>
+<pre tabindex="0"><code>void arch_irq_enable(unsigned int irq)
+{
+	NVIC_EnableIRQ((IRQn_Type)irq);
+}
+
+void arch_irq_disable(unsigned int irq)
+{
+	NVIC_DisableIRQ((IRQn_Type)irq);
+}
+</code></pre><h2 id="状态获取">
+  状态获取
+  <a class="heading-link" href="#%e7%8a%b6%e6%80%81%e8%8e%b7%e5%8f%96">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="架构相关">
+  架构相关
+  <a class="heading-link" href="#%e6%9e%b6%e6%9e%84%e7%9b%b8%e5%85%b3">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>判断当前irq是否enable中, 通过NVIC的寄存器判读
+zephyr/arch/arm/core/aarch32/irq_manage.c</p>
+<pre tabindex="0"><code>#define irq_is_enabled(irq) arch_irq_is_enabled(irq)
+
+int arch_irq_is_enabled(unsigned int irq)
+{
+	return NVIC-&gt;ISER[REG_FROM_IRQ(irq)] &amp; BIT(BIT_FROM_IRQ(irq));
+}
+</code></pre><p>判断当前代码是否在isr中，读取ipsr寄存器
+zephyr/arch/arm/include/aarch32/cortex_m/exc.h</p>
+<pre tabindex="0"><code>bool k_is_in_isr(void)
+{
+	return arch_is_in_isr();
+}
+
+static ALWAYS_INLINE bool arch_is_in_isr(void)
+{
+	return (__get_IPSR()) ? (true) : (false);
+}
+</code></pre><p>判断代码代码是否在isr中或者在协成中，读取ipsr寄存器和检查kernel preempt状态
+zephyr/kernel/sched.c</p>
+<pre tabindex="0"><code>int z_impl_k_is_preempt_thread(void)
+{
+	return !arch_is_in_isr() &amp;&amp; is_preempt(_current);
+}
+
+static inline int is_preempt(struct k_thread *thread)
+{
+#ifdef CONFIG_PREEMPT_ENABLED
+	/* explanation in kernel_struct.h */
+	return thread-&gt;base.preempt &lt;= _PREEMPT_THRESHOLD;
+#else
+	return 0;
+#endif
+}
+</code></pre><h3 id="架构无关">
+  架构无关
+  <a class="heading-link" href="#%e6%9e%b6%e6%9e%84%e6%97%a0%e5%85%b3">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>判断当前代码是否在post kernel之后，判断z_sys_post_kernel标志即可
+zephyr/include/kernel.h</p>
+<pre tabindex="0"><code>static inline bool k_is_pre_kernel(void)
+{
+	extern bool z_sys_post_kernel; /* in init.c */
+
+	return !z_sys_post_kernel;
+}
+</code></pre><p>z_sys_post_kernel标记在bg_thread_main中post kernel 初始化前设置为true的
+zephyr/kernel/init.c</p>
+<pre tabindex="0"><code>static void bg_thread_main(void *unused1, void *unused2, void *unused3)
+{
+    ...
+    z_sys_post_kernel = true;
+
+	z_sys_device_do_config_level(_SYS_INIT_LEVEL_POST_KERNEL);
+    ...
+}
+</code></pre><h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://docs.zephyrproject.org/latest/reference/kernel/other/interrupts.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/reference/kernel/other/interrupts.html</a></p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%9f%ba%e7%a1%80%e6%a6%82%e5%bf%b5">基础概念</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-zephyr中断向量表" aria-label="展开「Zephyr中断向量表」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#zephyr%e4%b8%ad%e6%96%ad%e5%90%91%e9%87%8f%e8%a1%a8">Zephyr中断向量表</a>
+    </div>
+    <ul id="toc-zephyr中断向量表">
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-普通isr" aria-label="展开「普通ISR」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e6%99%ae%e9%80%9aisr">普通ISR</a>
+    </div>
+    <ul id="toc-普通isr">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%bd%af%e4%bb%b6%e4%b8%ad%e6%96%ad%e8%a1%a8">软件中断表</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%bf%90%e8%a1%8c%e6%9c%9f%e6%b3%a8%e5%86%8c">运行期注册</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%bc%96%e8%af%91%e6%9c%9f%e6%b3%a8%e5%86%8c">编译期注册</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-直接isr" aria-label="展开「直接ISR」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e7%9b%b4%e6%8e%a5isr">直接ISR</a>
+    </div>
+    <ul id="toc-直接isr">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%a3%b0%e6%98%8e">声明</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%b3%a8%e5%86%8c">注册</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%94%9f%e6%88%90%e4%b8%ad%e6%96%ad%e5%90%91%e9%87%8f%e8%a1%a8">生成中断向量表</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-isr执行过程" aria-label="展开「ISR执行过程」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#isr%e6%89%a7%e8%a1%8c%e8%bf%87%e7%a8%8b">ISR执行过程</a>
+    </div>
+    <ul id="toc-isr执行过程">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%9b%b4%e6%8e%a5isr-1">直接ISR</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%99%ae%e9%80%9aisr-1">普通ISR</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-控制操作" aria-label="展开「控制操作」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e6%8e%a7%e5%88%b6%e6%93%8d%e4%bd%9c">控制操作</a>
+    </div>
+    <ul id="toc-控制操作">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#lockunlock">lock/unlock</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#enabledisable">enable/disable</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-状态获取" aria-label="展开「状态获取」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e7%8a%b6%e6%80%81%e8%8e%b7%e5%8f%96">状态获取</a>
+    </div>
+    <ul id="toc-状态获取">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%9e%b6%e6%9e%84%e7%9b%b8%e5%85%b3">架构相关</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%9e%b6%e6%9e%84%e6%97%a0%e5%85%b3">架构无关</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2020-03-01</span>
+      <a href="/zephyr/zephyr%E4%B8%AD%E6%96%AD%E7%B3%BB%E7%BB%9F-%E4%BD%BF%E7%94%A8/">Zephyr中断系统--使用</a>
+    </li>
+    <li>
+      <span class="date">2020-03-01</span>
+      <a href="/zephyr/zephyr%E4%B8%AD%E6%96%AD%E7%B3%BB%E7%BB%9F-%E6%A6%82%E8%BF%B0/">Zephyr中断系统-概述</a>
+    </li>
+    <li>
+      <span class="date">2020-02-11</span>
+      <a href="/zephyr/zephyr%E5%A2%9E%E5%8A%A0%E8%B0%83%E8%AF%95%E5%99%A8%E5%8F%82%E6%95%B0/">Zephyr增加调试器参数</a>
+    </li>
+    <li>
+      <span class="date">2020-01-06</span>
+      <a href="/zephyr/%E4%BD%BF%E7%94%A8zephyr%E7%9A%84%E9%9D%9E%E6%8A%80%E6%9C%AF%E9%A3%8E%E9%99%A9/">使用zephyr的非技术风险</a>
+    </li>
+    <li>
+      <span class="date">2019-12-15</span>
+      <a href="/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-%E8%AE%BE%E5%A4%87%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86/">Zephyr电源管理-设备电源管理</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

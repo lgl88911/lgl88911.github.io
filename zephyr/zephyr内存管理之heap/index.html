@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr内存管理之Heap · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文介绍Zephyr Heap内存管理的实现。">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr内存管理之Heap">
+  <meta name="twitter:description" content="本文介绍Zephyr Heap内存管理的实现。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bheap/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr内存管理之Heap">
+  <meta property="og:description" content="本文介绍Zephyr Heap内存管理的实现。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2020-09-06T22:50:22+08:00">
+    <meta property="article:modified_time" content="2020-09-06T22:50:22+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="Memory">
+    <meta property="article:tag" content="Heap">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bheap/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2020-09-06T14:50:22" data-pagefind-meta="date:2020-09-06"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bheap/">
+              Zephyr内存管理之Heap
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2020-09-06T22:50:22&#43;08:00">
+                  2020-09-06
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：11 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/memory/">Memory</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/heap/">Heap</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文介绍Zephyr Heap内存管理的实现。</p>
+<p>Heap分配器是一个Zephyr内核对象，Heap管理的是一片固定大小的连续内存区域，用户可以在Heap管理的内存区域中动态分配任意长度的内存。在Zephyr中lib/os/heap.c提供了底层的Heap内存管理算法，称作为<code>sys_heap</code>，该层级的API无法支持多线程。kernel/kheap.c建立在<code>sys_heap</code>之上实现了<code>k_heap</code>，<code>k_heap</code>提供多线程和同步等待内存管理功能，当线程在heap内存不足时申请heap内存，可以等待其它线程释放内存。</p>
+<h2 id="sys_heap">
+  sys_heap
+  <a class="heading-link" href="#sys_heap">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>作为最基础的内存分配管理算法，<code>sys_heap</code>并不是只能提供给Zephyr Kernel使用，因此<code>sys_heap</code>的源代码并没有放置在kernel/下，而是放在下列几个位置：</p>
+<ul>
+<li>include/sys/sys_heap.h : <code>sys_heap</code>对外数据结构和API</li>
+<li>lib/os/heap.h ：<code>sys_heap</code>内部数据结构和chuck管理函数</li>
+<li>lib/os/heap.c ：<code>sys_heap</code>实现代码</li>
+<li>lib/os/heap-validate.c ：<code>sys_heap</code>验证代码</li>
+</ul>
+<h3 id="chuck">
+  chuck
+  <a class="heading-link" href="#chuck">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p><code>sys_heap</code>将内存以chuck的形式进行管理，chuck的基本单位在代码内的定义是<code>CHUNK_UNIT</code>大小为8字节。一个chuck由1一个以上的<code>CHUNK_UNIT</code>组成。<strong>注意，当Heap小于256K时，CHUNK_UNIT为4，但实际上很上出现hea小于256K的情况，因此本文均已CHUNK_UNIT=8进行说明分析</strong>
+chunk在heap内的位置以Chunk ID标识，Chunk ID以<code>CHUNK_UNIT</code>为单位进行计算：</p>
+<p><img src="/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bheap/heap_hu_c2d7fec923f242bb.webp"
+       srcset="/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bheap/heap_hu_c2d7fec923f242bb.webp 472w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="472" height="162"
+       alt="chunk 在 heap 中的位置与 Chunk ID 标识"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<p>上图的chunk的Chunk ID为3。</p>
+<p>heap内的chuck分为两种形式，一种是已分配chunk，一种是空闲chunk，的结构如下：</p>
+<p><img src="/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bheap/chuck_hu_db0b70428acfb066.webp"
+       srcset="/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bheap/chuck_hu_db0b70428acfb066.webp 422w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="422" height="272"
+       alt="heap 内已分配与空闲 chunk 的组织形式"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>已分配的chunk是指通过该chunk已被提供给用户使用，已分配chunk的<strong>chunk header</strong>占用8个字节，开始4字节存储相邻的前一个chunk的大小，后4字节的高31位保存当前chunk的<code>CHUNK_UNIT</code>数量，最低位保存当前chunk是否被使用，1表示在使用，chunk header之后mem指向的位置是实际用户可访问的内存起始地址。</p>
+<p>空闲chunk是指未被分配给用户使用的chunk，空闲chunk的<strong>chunk header</strong>占用16个字节，开始8字节的定义和已分配chunk一致，但使用标识为0，表示该chunk未使用。空闲的chunk会被加入到空闲链表，其header的最后8个字节保存其的空闲链表中前后chunk的Chunk ID。</p>
+<h4 id="chunk的操作">
+  chunk的操作
+  <a class="heading-link" href="#chunk%e7%9a%84%e6%93%8d%e4%bd%9c">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>对chunk有分割和合并两种操作，当分配内存时如果有大小刚合适的空闲chunk则直接使用该chunk，将使用标记从0变为1，如果没有大小刚合适的空闲chunk，会将一个较大的chunk中分为2个chunk，其中一个的大小和要分配的内存匹配。当释放内存时chunk变为空闲，为了避免内存碎片如果有两个相邻的空闲chunk将被合并为一个空闲chunk。</p>
+<p><img src="/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bheap/split_hu_5f2ad293145f7270.webp"
+       srcset="/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bheap/split_hu_5f2ad293145f7270.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="451"
+       alt="chunk 的分割与合并操作"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<h4 id="chunk的操作函数">
+  chunk的操作函数
+  <a class="heading-link" href="#chunk%e7%9a%84%e6%93%8d%e4%bd%9c%e5%87%bd%e6%95%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>为了方便之后理解代码，列出chunk的基本操作函数
+<code>split_chunks(struct z_heap *h, chunkid_t lc, chunkid_t rc)</code> 分割chunk
+<code>void merge_chunks(struct z_heap *h, chunkid_t lc, chunkid_t rc)</code> 合并chunk
+<code>static inline void set_chunk_used(struct z_heap *h, chunkid_t c, bool used)</code> 标记chunk使用情况
+<code>static inline void set_chunk_size(struct z_heap *h, chunkid_t c, size_t size)</code>设置chunk的大小
+<code>static inline void set_prev_free_chunk(struct z_heap *h, chunkid_t c, chunkid_t prev)</code>设置chunk在空闲链表中前一个free chunk的CHUNK ID
+<code>static inline void set_next_free_chunk(struct z_heap *h, chunkid_t c, chunkid_t next)</code>设置chunk在空闲链表中后一个free chunk的CHUNK ID
+<code>static inline void set_left_chunk_size(struct z_heap *h, chunkid_t c, size_t size)</code>设置chunk前一个相邻chunk的chunk size
+<code>static inline chunkid_t prev_free_chunk(struct z_heap *h, chunkid_t c)</code>获取chunk在空闲链表中前一个free chunk的CHUNK ID
+<code>static inline chunkid_t next_free_chunk(struct z_heap *h, chunkid_t c)</code>获取chunk在空闲链表中后一个free chunk的CHUNK ID
+<code>static inline chunkid_t left_chunk(struct z_heap *h, chunkid_t c)</code>获取前一个相邻chunk(left chunk)
+<code>static inline chunkid_t right_chunk(struct z_heap *h, chunkid_t c)</code>获取后一个相邻的chunk(right chunk)
+<code>static inline size_t bytes_to_chunksz(struct z_heap *h, size_t bytes)</code>将字节转为chunk所需的chunk unit数量</p>
+<h3 id="sys_heap初始化">
+  sys_heap初始化
+  <a class="heading-link" href="#sys_heap%e5%88%9d%e5%a7%8b%e5%8c%96">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Heap管理的是一片连续内存，并以<code>CHUNK_UNIT</code>为最小单位对内存进行管理。Heap以chunk的形象对内存进行管理，Heap初始化将连续内存切为3个chunk，分别是一个Heap header chunk，一个空闲chunk，一个end chunk。其中空闲chunk中包含了heap所有可供分配的内存。在Header header chunk的末尾放置了桶，用于管理空闲chunk的链表。为了减少Heap内碎片的产生，在释放内存后，空闲chunk会被根据大小加入到对应的桶中，当分配内存时会先去合适的桶中找出合适大小空闲chunk，只有在找不到合适大小的空闲chunk，才会对大的chunk进行分裂动作。桶的数据结构如下：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="k">struct</span> <span class="n">z_heap_bucket</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">chunkid_t</span> <span class="n">next</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">};</span>
+</span></span></code></pre></div><p><code>next</code> 是桶链表中第一个节点的chunk id，如果没有空闲<code>next</code>的值为0。
+初始化完后Heap呈现为下面形式</p>
+<p><img src="/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bheap/heapinit_hu_8a51dbd36c6ff812.webp"
+       srcset="/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bheap/heapinit_hu_8a51dbd36c6ff812.webp 455w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="455" height="602"
+       alt="sys_heap 初始化后的 heap 结构"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p><code>sys_heap</code>初始化分析如下</p>
+<pre tabindex="0"><code>void sys_heap_init(struct sys_heap *heap, void *mem, size_t bytes)
+{
+    //保留end mark chunk
+	bytes -= heap_footer_bytes(bytes);
+
+	//计算Heap管理内存的总结CHUNK_UNIT数量
+	uintptr_t addr = ROUND_UP(mem, CHUNK_UNIT);
+	uintptr_t end = ROUND_DOWN((uint8_t *)mem + bytes, CHUNK_UNIT);
+	size_t buf_sz = (end - addr) / CHUNK_UNIT;
+
+    //给header chunk赋值
+	struct z_heap *h = (struct z_heap *)addr;   //header chunk放置在heap的最开始
+	heap-&gt;heap = h;
+	h-&gt;chunk0_hdr_area = 0;     //header chunk的chunk header预留
+	h-&gt;len = buf_sz;            //len当作放置的是总计CHUNK_UNIT的数量
+	h-&gt;avail_buckets = 0;       //此时还没有桶，桶标记为0
+
+    //计算总计需要桶的数量
+	int nb_buckets = bucket_idx(h, buf_sz) + 1;
+    //计算heap header chunk的大小
+	size_t chunk0_size = chunksz(sizeof(struct z_heap) +
+				     nb_buckets * sizeof(struct z_heap_bucket));
+
+    //初始化桶
+	for (int i = 0; i &lt; nb_buckets; i++) {
+		h-&gt;buckets[i].next = 0;
+	}
+
+	//设置heap header chunk的chunk header
+	set_chunk_size(h, 0, chunk0_size);
+	set_chunk_used(h, 0, true);
+
+	//设置第一个free chunk的chunk header
+	set_chunk_size(h, chunk0_size, buf_sz - chunk0_size);
+	set_left_chunk_size(h, chunk0_size, chunk0_size);
+
+	//设置第一个end marker chunk的chunk header
+	set_chunk_size(h, buf_sz, 0);
+	set_left_chunk_size(h, buf_sz, buf_sz - chunk0_size);
+	set_chunk_used(h, buf_sz, true);
+
+    //将free chunk加入到桶中
+	free_list_add(h, chunk0_size);
+}
+</code></pre><h3 id="从sys_heap分配内存">
+  从sys_heap分配内存
+  <a class="heading-link" href="#%e4%bb%8esys_heap%e5%88%86%e9%85%8d%e5%86%85%e5%ad%98">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>分配内存会先从桶中找到或者分割出合适的chunk，通过要分配的size计算出匹配的桶在链表中遍历找出匹配chunk，为了让分配内存花费时间是确定的，Zephyr可以通过<code>CONFIG_SYS_HEAP_ALLOC_LOOPS</code>配置指定查询的次数，而不是无限制的查找下去，只要查找到有 大于或者等于需求chunk大小的chunk就立即退出查找，不会去找最匹配的空闲chunk。如果在匹配的桶中没有找到合适的空闲chunk，就选择大于匹配桶的最小非空桶中第一个空闲chunk来使用。如果选择出来的空闲chunk将从桶中移除，如果比需求的chunk大，那么对空闲chunk进行分割，分割出来的left chunk用于分配内存，right chunk作为新的空闲chunk按照其大小重新加入到桶中。</p>
+<pre tabindex="0"><code>void *sys_heap_alloc(struct sys_heap *heap, size_t bytes)
+{
+	if (bytes == 0) {
+		return NULL;
+	}
+
+	struct z_heap *h = heap-&gt;heap;
+    //将size换算为chunk大小
+	size_t chunk_sz = bytes_to_chunksz(h, bytes);
+
+    //分配chunk，也就是从桶中找到匹配的chunk
+	chunkid_t c = alloc_chunk(h, chunk_sz);
+	if (c == 0) {
+		return NULL;
+	}
+
+	//如果找到的chunk比要分配的大进行分割chunk操作
+	if (chunk_size(h, c) &gt; chunk_sz) {
+		split_chunks(h, c, c + chunk_sz);
+        //分割出来的right chunk放入桶中
+		free_list_add(h, c + chunk_sz);
+	}
+
+    //分割出来的left chunk被标记为被使用
+	set_chunk_used(h, c, true);
+
+    //跳过chunk header, 将可用内存指针返回
+	return chunk_mem(h, c);
+}
+</code></pre><p>从桶中找到匹配chunk的函数</p>
+<pre tabindex="0"><code>static chunkid_t alloc_chunk(struct z_heap *h, size_t sz)
+{
+    //根据chunk大小，计算所在桶的index
+	int bi = bucket_idx(h, sz);
+	struct z_heap_bucket *b = &amp;h-&gt;buckets[bi];
+
+	if (bi &gt; bucket_idx(h, h-&gt;len)) {
+		return 0;
+	}
+
+    //如果桶中有空闲chunk，开始遍历查找
+	if (b-&gt;next) {
+		chunkid_t first = b-&gt;next;
+        //查找的次数不能超过CONFIG_SYS_HEAP_ALLOC_LOOPS
+		int i = CONFIG_SYS_HEAP_ALLOC_LOOPS;
+		do {
+			chunkid_t c = b-&gt;next;
+            //只要找到的空闲chunk大于或等于目标chunk，退出查找
+			if (chunk_size(h, c) &gt;= sz) {
+                //将找到的空闲chunk从桶中移除
+				free_list_remove_bidx(h, c, bi);
+				return c;
+			}
+			b-&gt;next = next_free_chunk(h, c);
+			CHECK(b-&gt;next != 0);
+		} while (--i &amp;&amp; b-&gt;next != first);
+	}
+
+	//如果没有在匹配的桶中找到匹配的chunk，将从非空的最小桶中取出第一个chunk来使用
+    //bmask为比匹配桶bi大的所有桶的标记
+	size_t bmask = h-&gt;avail_buckets &amp; ~((1 &lt;&lt; (bi + 1)) - 1);
+
+    //有效桶中有比bi大的桶
+	if ((bmask &amp; h-&gt;avail_buckets) != 0) {
+        //取出比bi大的桶中最小的一个，bmask是比bi大的所有桶的标记，__builtin_ctz是计算从低位开始连续0的个数，因此刚好是比bi大的桶中最小的一个
+		int minbucket = __builtin_ctz(bmask &amp; h-&gt;avail_buckets);
+
+        //直接取出第一个chunk
+		chunkid_t c = h-&gt;buckets[minbucket].next;
+
+        //将chunk移除桶
+		free_list_remove_bidx(h, c, minbucket);
+		CHECK(chunk_size(h, c) &gt;= sz);
+		return c;
+	}
+
+	return 0;
+}
+</code></pre><h3 id="释放sys_heap内存">
+  释放sys_heap内存
+  <a class="heading-link" href="#%e9%87%8a%e6%94%besys_heap%e5%86%85%e5%ad%98">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>提供给外部使用者的内存地址，是跳过了chunk header的内存地址，因此释放内存时会先通过<code>mem</code>减去<code>CHUNK_UNIT</code>并计算出chunk id。对chunk进行释放时先检查right chunk是否空闲，如果空闲将和right chunk进行合并，再检查其left chunk是否空闲，如果空闲再和left chunk进行合并。被合并的left/right chunk会从对应的桶中移除，最后合并完成的chunk将根据其大小重新加入新桶中。</p>
+<pre tabindex="0"><code>void sys_heap_free(struct sys_heap *heap, void *mem)
+{
+	if (mem == NULL) {
+		return; /* ISO C free() semantics */
+	}
+	struct z_heap *h = heap-&gt;heap;
+    //从mem的大小计算出使用chunk id
+	chunkid_t c = mem_to_chunkid(h, mem);
+
+	//将chunk标记为空闲
+	set_chunk_used(h, c, false);
+
+    //释放chunk
+	free_chunk(h, c);
+}
+</code></pre><p>释放chunk就是对chunk的合并及对桶的更新</p>
+<pre tabindex="0"><code>static void free_chunk(struct z_heap *h, chunkid_t c)
+{
+	//right chunk是空闲的
+	if (!chunk_used(h, right_chunk(h, c))) {
+		//将right chunk从桶中移除
+        free_list_remove(h, right_chunk(h, c));
+        //合并右chunk
+		merge_chunks(h, c, right_chunk(h, c));
+	}
+
+	//left chunk是空闲的
+	if (!chunk_used(h, left_chunk(h, c))) {
+        //left chunk从桶中移除
+		free_list_remove(h, left_chunk(h, c));
+        //合并左chunk
+		merge_chunks(h, left_chunk(h, c), c);
+        //左chunk的id是合并后的chunk id
+		c = left_chunk(h, c);
+	}
+    //将合并后的chunk加入到桶中
+	free_list_add(h, c);
+}
+</code></pre><h2 id="kheap">
+  kheap
+  <a class="heading-link" href="#kheap">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><code>sys_heap</code>提供的是基本的内存分配算法，无多线程安全。kheap对<code>sys_heap</code>进行包装提供多线程安全的API，以及同步分配等待的特性。从<code>struct k_heap</code>的结构就可以看出来：</p>
+<pre tabindex="0"><code>struct k_heap {
+	struct sys_heap heap;   //使用的sys_heap
+	_wait_q_t wait_q;       // waitq, 用于在分配时无内存进行等待
+	struct k_spinlock lock; // 分配/释放内存时上锁，保证多线程访问安全
+};
+</code></pre><h3 id="kheap初始化">
+  kheap初始化
+  <a class="heading-link" href="#kheap%e5%88%9d%e5%a7%8b%e5%8c%96">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>kheap初始化分为静态和动态两种，静态初始化使用下面宏定义K_HEAP, 在k_heap section中放置bytes大小的全局变量</p>
+<pre tabindex="0"><code>#define K_HEAP_DEFINE(name, bytes)				\
+	char __aligned(sizeof(void *)) kheap_##name[bytes];	\
+	Z_STRUCT_SECTION_ITERABLE(k_heap, name) = {		\
+		.heap = {					\
+			.init_mem = kheap_##name,		\
+			.init_bytes = (bytes),			\
+		 },						\
+	}
+</code></pre><p>然后代码中注册system init函数</p>
+<pre tabindex="0"><code>SYS_INIT(statics_init, PRE_KERNEL_1, CONFIG_KERNEL_INIT_PRIORITY_OBJECTS);
+</code></pre><p>Zephyr启动时在PRE_KERNEL_1阶段自动调用statics_init对heap进行初始化</p>
+<pre tabindex="0"><code>static int statics_init(struct device *unused)
+{
+	ARG_UNUSED(unused);
+	Z_STRUCT_SECTION_FOREACH(k_heap, h) {   //变量k_heap section找出静态定义的heap对其初始化
+		k_heap_init(h, h-&gt;heap.init_mem, h-&gt;heap.init_bytes);
+	}
+	return 0;
+}
+</code></pre><p>动态初始化，可以在代码执行过程中对任意内存使用k_heap_init进行初始化成heap</p>
+<pre tabindex="0"><code>void k_heap_init(struct k_heap *h, void *mem, size_t bytes)
+{
+	z_waitq_init(&amp;h-&gt;wait_q);   //初始化waitq
+	sys_heap_init(&amp;h-&gt;heap, mem, bytes);    //将指定内存初始化成sys_heap
+}
+</code></pre><h3 id="kheap分配内存">
+  kheap分配内存
+  <a class="heading-link" href="#kheap%e5%88%86%e9%85%8d%e5%86%85%e5%ad%98">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>kheap分配内存是对sys_heap进行包装，有内存是直接进行分配，没有内存时按照设置的超时参数进行等待</p>
+<pre tabindex="0"><code>void *k_heap_alloc(struct k_heap *h, size_t bytes, k_timeout_t timeout)
+{
+	int64_t now, end = z_timeout_end_calc(timeout);
+	void *ret = NULL;
+    //多线程保护
+	k_spinlock_key_t key = k_spin_lock(&amp;h-&gt;lock);
+
+    //irq中分配内存不允许等待
+	__ASSERT(!arch_is_in_isr() || K_TIMEOUT_EQ(timeout, K_NO_WAIT), &#34;&#34;);
+
+	while (ret == NULL) {
+        //从sys_heap分配内存
+		ret = sys_heap_alloc(&amp;h-&gt;heap, bytes);
+
+		now = z_tick_get();
+        //如果分配到或者等待超时，退出等待
+		if ((ret != NULL) || ((end - now) &lt;= 0)) {
+			break;
+		}
+
+        //等待其它线程释放内存
+		(void) z_pend_curr(&amp;h-&gt;lock, key, &amp;h-&gt;wait_q,
+				   K_TICKS(end - now));
+		key = k_spin_lock(&amp;h-&gt;lock);
+	}
+
+	k_spin_unlock(&amp;h-&gt;lock, key);
+	return ret;
+}
+</code></pre><h3 id="kheap释放内存">
+  kheap释放内存
+  <a class="heading-link" href="#kheap%e9%87%8a%e6%94%be%e5%86%85%e5%ad%98">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>kheap释放内存是对sys_heap进行包装，当释放内存时会让等待分配内存的线程全部退出等待</p>
+<pre tabindex="0"><code>void k_heap_free(struct k_heap *h, void *mem)
+{
+    //多线程保护
+	k_spinlock_key_t key = k_spin_lock(&amp;h-&gt;lock);
+
+    //释放内存
+	sys_heap_free(&amp;h-&gt;heap, mem);
+
+    //让所有等待从该heap分配内存的线程都退出等待
+	if (z_unpend_all(&amp;h-&gt;wait_q) != 0) {
+		z_reschedule(&amp;h-&gt;lock, key);
+	} else {
+		k_spin_unlock(&amp;h-&gt;lock, key);
+	}
+}
+</code></pre><h2 id="kernel-内存分配">
+  kernel 内存分配
+  <a class="heading-link" href="#kernel-%e5%86%85%e5%ad%98%e5%88%86%e9%85%8d">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>Zephyr中k_malloc/k_free是通过原本是通过pool来管理的，但Zephyr现在已经决定将废弃k_mem_pool，最新的代码k_mem_pool其后端可通过配置<code>CONFIG_MEM_POOL_HEAP_BACKEND=y</code>用heap实现。
+在mempool_heap.h中可以看到struct k_mem_pool使用的时strut k_heap。对POOL的定义也是使用K_HEAP_DEFINE完成</p>
+<pre tabindex="0"><code>struct k_mem_pool {
+	struct k_heap *heap;
+};
+
+#define Z_MEM_POOL_DEFINE(name, minsz, maxsz, nmax, align)		\
+		K_HEAP_DEFINE(poolheap_##name,				\
+			      ((maxsz) * (nmax))			\
+			      + 8 * ((maxsz) * (nmax) / (minsz))	\
+			      + 15 * sizeof(void *));			\
+		struct k_mem_pool name = {				\
+			.heap = &amp;poolheap_##name			\
+		}
+</code></pre><h3 id="kernel-pool的分配和释放">
+  kernel pool的分配和释放
+  <a class="heading-link" href="#kernel-pool%e7%9a%84%e5%88%86%e9%85%8d%e5%92%8c%e9%87%8a%e6%94%be">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>kernel pool的分配和释放是通过k_mem_pool_alloc和k_mem_pool_free_id完成，在<code>CONFIG_MEM_POOL_HEAP_BACKEND=y</code>的情况下这两个函数直接包装的是k_heap_alloc和k_heap_free</p>
+<h3 id="内核内存分配函数">
+  内核内存分配函数
+  <a class="heading-link" href="#%e5%86%85%e6%a0%b8%e5%86%85%e5%ad%98%e5%88%86%e9%85%8d%e5%87%bd%e6%95%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>在内核中k_malloc分配的内存将_HEAP_MEM_POOL中取得,配置<code>CONFIG_HEAP_MEM_POOL_SIZE</code>可以指定内核可用的heap pool大小</p>
+<pre tabindex="0"><code>K_MEM_POOL_DEFINE(_heap_mem_pool, CONFIG_HEAP_MEM_POOL_MIN_SIZE,
+		  CONFIG_HEAP_MEM_POOL_SIZE, 1, 4);
+#define _HEAP_MEM_POOL (&amp;_heap_mem_pool)
+</code></pre><h4 id="k_malloc的调用流程">
+  k_malloc的调用流程
+  <a class="heading-link" href="#k_malloc%e7%9a%84%e8%b0%83%e7%94%a8%e6%b5%81%e7%a8%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p><code>k_malloc-&gt;k_mem_pool_malloc-&gt;k_mem_pool_alloc-&gt;k_heap_alloc</code></p>
+<h4 id="k_free的调用流程">
+  k_free的调用流程
+  <a class="heading-link" href="#k_free%e7%9a%84%e8%b0%83%e7%94%a8%e6%b5%81%e7%a8%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p><code>k_free-&gt;k_mem_pool_free_id-&gt;k_heap_free</code></p>
+<h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://docs.zephyrproject.org/latest/reference/kernel/memory/heap.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/reference/kernel/memory/heap.html</a></p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-sys_heap" aria-label="展开「sys_heap」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#sys_heap">sys_heap</a>
+    </div>
+    <ul id="toc-sys_heap">
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-chuck" aria-label="展开「chuck」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#chuck">chuck</a>
+    </div>
+    <ul id="toc-chuck">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#chunk%e7%9a%84%e6%93%8d%e4%bd%9c">chunk的操作</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#chunk%e7%9a%84%e6%93%8d%e4%bd%9c%e5%87%bd%e6%95%b0">chunk的操作函数</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#sys_heap%e5%88%9d%e5%a7%8b%e5%8c%96">sys_heap初始化</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%bb%8esys_heap%e5%88%86%e9%85%8d%e5%86%85%e5%ad%98">从sys_heap分配内存</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%87%8a%e6%94%besys_heap%e5%86%85%e5%ad%98">释放sys_heap内存</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-kheap" aria-label="展开「kheap」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#kheap">kheap</a>
+    </div>
+    <ul id="toc-kheap">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#kheap%e5%88%9d%e5%a7%8b%e5%8c%96">kheap初始化</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#kheap%e5%88%86%e9%85%8d%e5%86%85%e5%ad%98">kheap分配内存</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#kheap%e9%87%8a%e6%94%be%e5%86%85%e5%ad%98">kheap释放内存</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-kernel-内存分配" aria-label="展开「kernel 内存分配」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#kernel-%e5%86%85%e5%ad%98%e5%88%86%e9%85%8d">kernel 内存分配</a>
+    </div>
+    <ul id="toc-kernel-内存分配">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#kernel-pool%e7%9a%84%e5%88%86%e9%85%8d%e5%92%8c%e9%87%8a%e6%94%be">kernel pool的分配和释放</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-内核内存分配函数" aria-label="展开「内核内存分配函数」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%86%85%e6%a0%b8%e5%86%85%e5%ad%98%e5%88%86%e9%85%8d%e5%87%bd%e6%95%b0">内核内存分配函数</a>
+    </div>
+    <ul id="toc-内核内存分配函数">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#k_malloc%e7%9a%84%e8%b0%83%e7%94%a8%e6%b5%81%e7%a8%8b">k_malloc的调用流程</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#k_free%e7%9a%84%e8%b0%83%e7%94%a8%e6%b5%81%e7%a8%8b">k_free的调用流程</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2020-08-29</span>
+      <a href="/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bslab/">Zephyr内存管理之slab</a>
+    </li>
+    <li>
+      <span class="date">2020-08-25</span>
+      <a href="/zephyr/zephyr%E5%A4%9A%E7%89%88%E6%9C%AC%E5%85%B1%E5%AD%98/">Zephyr多版本共存</a>
+    </li>
+    <li>
+      <span class="date">2020-08-23</span>
+      <a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E8%B0%83%E5%BA%A6%E4%B9%8B%E8%B0%83%E5%BA%A6%E6%96%B9%E5%BC%8F%E4%B8%8E%E6%97%B6%E6%9C%BA/">Zephyr内核调度之调度方式与时机</a>
+    </li>
+    <li>
+      <span class="date">2020-08-09</span>
+      <a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E8%B0%83%E5%BA%A6%E4%B9%8B%E5%88%97%E9%98%9F%E7%AE%A1%E7%90%86%E7%AE%97%E6%B3%95/">Zephyr内核调度之列队管理算法</a>
+    </li>
+    <li>
+      <span class="date">2020-07-31</span>
+      <a href="/zephyr/zephyr%E7%BA%BF%E7%A8%8B%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E5%8F%8A%E7%8A%B6%E6%80%81%E6%9C%BA/">Zephyr线程生命周期及状态机</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

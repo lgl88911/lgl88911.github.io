@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Github提交代码及冲突处理 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文简要说明如何对github上的项目进行代码提交">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Github提交代码及冲突处理">
+  <meta name="twitter:description" content="本文简要说明如何对github上的项目进行代码提交">
+
+<meta property="og:url" content="https://lgl88911.github.io/posts/github%E6%8F%90%E4%BA%A4%E4%BB%A3%E7%A0%81%E5%8F%8A%E5%86%B2%E7%AA%81%E5%A4%84%E7%90%86/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Github提交代码及冲突处理">
+  <meta property="og:description" content="本文简要说明如何对github上的项目进行代码提交">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2020-01-04T16:18:25+08:00">
+    <meta property="article:modified_time" content="2020-01-04T16:18:25+08:00">
+    <meta property="article:tag" content="Git">
+    <meta property="article:tag" content="Github">
+    <meta property="article:tag" content="Fork">
+    <meta property="article:tag" content="Commit">
+    <meta property="article:tag" content="Conflict">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/posts/github%E6%8F%90%E4%BA%A4%E4%BB%A3%E7%A0%81%E5%8F%8A%E5%86%B2%E7%AA%81%E5%A4%84%E7%90%86/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container post">
+    <article data-pagefind-body><time class="pf-date" hidden
+            datetime="2020-01-04T08:18:25" data-pagefind-meta="date:2020-01-04"
+            data-pagefind-sort="date[datetime]"></time><div class="post-main">
+        <header>
+          <div class="post-title">
+            <h1 class="title">
+              <a class="title-link" href="https://lgl88911.github.io/posts/github%E6%8F%90%E4%BA%A4%E4%BB%A3%E7%A0%81%E5%8F%8A%E5%86%B2%E7%AA%81%E5%A4%84%E7%90%86/">
+                Github提交代码及冲突处理
+              </a>
+            </h1>
+          </div>
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2020-01-04T16:18:25&#43;08:00">
+                  2020-01-04
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：6 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/note/">Note</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/git/">Git</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/github/">Github</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/fork/">Fork</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/commit/">Commit</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/conflict/">Conflict</a>
+    </span></div>
+
+          </div>
+        </header>
+
+        <div class="post-content">
+          
+          <p>本文简要说明如何对github上的项目进行代码提交</p>
+<p>当要向github上的开源项目提交代码时，一般遵循下面的流程：
+**本地化仓库(只做一次)：**fork项目-&gt;下载-&gt;配置upstream
+**修改提交(一个分支做一次)：**建立分支-&gt;修改代码-&gt;提交分支-&gt;创建PR
+**Review修改(循环该过程)：**Review/CI验证-&gt;从upstream更新代码-&gt;本地修改-&gt;再次提交</p>
+<p>下面已mcuboot为例说明一下整个流程，本文假设使用者已了解git的操作，已流程说明为主。</p>
+<h2 id="本地化仓库">
+  本地化仓库
+  <a class="heading-link" href="#%e6%9c%ac%e5%9c%b0%e5%8c%96%e4%bb%93%e5%ba%93">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>当你要为一个使用已久的一个开源项目共享时，例如添加一个新功能或是修正一个bug，首先需要将整个项目仓库一次下载到本地，并设置这个项目仓库的回流仓库(upstream)，这个过程只用做</p>
+<h3 id="fork项目">
+  fork项目
+  <a class="heading-link" href="#fork%e9%a1%b9%e7%9b%ae">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>在浏览器中打开要准备共享的项目https://github.com/JuulLabs-OSS/mcuboot，点击右上角的fork</p>
+<p><img src="/posts/github%E6%8F%90%E4%BA%A4%E4%BB%A3%E7%A0%81%E5%8F%8A%E5%86%B2%E7%AA%81%E5%A4%84%E7%90%86/fork_hu_78d25dcc2478be84.webp"
+       srcset="/posts/github%E6%8F%90%E4%BA%A4%E4%BB%A3%E7%A0%81%E5%8F%8A%E5%86%B2%E7%AA%81%E5%A4%84%E7%90%86/fork_hu_41fbd305bd16a590.webp 480w, /posts/github%E6%8F%90%E4%BA%A4%E4%BB%A3%E7%A0%81%E5%8F%8A%E5%86%B2%E7%AA%81%E5%A4%84%E7%90%86/fork_hu_78d25dcc2478be84.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="140"
+       alt="fork"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<p>mcuboot将会被fork到你的账号下https://github.com/lgl88911/mcuboot，点击绿色的&quot;Clone or download&quot;可以获取仓库地址https://github.com/lgl88911/mcuboot.git</p>
+<p><img src="/posts/github%E6%8F%90%E4%BA%A4%E4%BB%A3%E7%A0%81%E5%8F%8A%E5%86%B2%E7%AA%81%E5%A4%84%E7%90%86/done_hu_a7f6fff802cf1259.webp"
+       srcset="/posts/github%E6%8F%90%E4%BA%A4%E4%BB%A3%E7%A0%81%E5%8F%8A%E5%86%B2%E7%AA%81%E5%A4%84%E7%90%86/done_hu_e8584743b81a6b6d.webp 480w, /posts/github%E6%8F%90%E4%BA%A4%E4%BB%A3%E7%A0%81%E5%8F%8A%E5%86%B2%E7%AA%81%E5%A4%84%E7%90%86/done_hu_a7f6fff802cf1259.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="221"
+       alt="done"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<h3 id="下载">
+  下载
+  <a class="heading-link" href="#%e4%b8%8b%e8%bd%bd">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>通过下面命令下载mcuboot的代码</p>
+<pre tabindex="0"><code>git clone https://github.com/lgl88911/mcuboot.git
+</code></pre><p>下载后执行git remote -v，可以看到</p>
+<pre tabindex="0"><code>origin	https://github.com/lgl88911/mcuboot.git (fetch)
+origin	https://github.com/lgl88911/mcuboot.git (push)
+</code></pre><p>origin是你自己的repo，你的所有操作都是在origin repo上发生的。</p>
+<h3 id="配置upstream">
+  配置upstream
+  <a class="heading-link" href="#%e9%85%8d%e7%bd%aeupstream">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>upstream是用来拉取最新的代码，可以将upstream的代码sync到origin上，通过下面命令添加当前仓库的upstream</p>
+<pre tabindex="0"><code>git remote add upstream https://github.com/JuulLabs-OSS/mcuboot.git
+</code></pre><p>设置之后执行git remote -v可以看到</p>
+<pre tabindex="0"><code>origin	https://github.com/lgl88911/mcuboot.git (fetch)
+origin	https://github.com/lgl88911/mcuboot.git (push)
+upstream	https://github.com/JuulLabs-OSS/mcuboot.git (fetch)
+upstream	https://github.com/JuulLabs-OSS/mcuboot.git (push)
+</code></pre><h2 id="修改提交">
+  修改提交
+  <a class="heading-link" href="#%e4%bf%ae%e6%94%b9%e6%8f%90%e4%ba%a4">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>当有了代码仓库后就可以进行修改了，修改时是建立分支，在分支中修改，然后提交分支，将分支向upstream/master merge，一般来说一个bug或者一个新功能只需要建立一次分支只</p>
+<h3 id="建立分支">
+  建立分支
+  <a class="heading-link" href="#%e5%bb%ba%e7%ab%8b%e5%88%86%e6%94%af">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>首先确保你的项目处于origin/master分支, 执行git branch，如果看到如下说明是处于origin master下</p>
+<pre tabindex="0"><code>frank@:~/work/build/upload/mcuboot$ git branch
+* master
+</code></pre><p>在master下执行下面命令，将以master为基础建立出一个test_branch分支,并自动且到该分支下</p>
+<pre tabindex="0"><code>git checkout -b test_branch
+</code></pre><h3 id="修改提交-1">
+  修改提交
+  <a class="heading-link" href="#%e4%bf%ae%e6%94%b9%e6%8f%90%e4%ba%a4-1">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>创建好分支后，就可以修改并测试你的代码。确认代码已经修改完备就可以通过下面命令提交</p>
+<pre tabindex="0"><code>git add .
+git commit -s
+git push origin test_branch
+</code></pre><p>有注意到commit时加-s了吗，这会在commit信息中自动加入签名信息，一般项目都会有这个要求，如果不加提交PR后CI检查不过</p>
+<h3 id="创建pr">
+  创建pr
+  <a class="heading-link" href="#%e5%88%9b%e5%bb%bapr">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>当用git push将分支提交到github后，此时去访问upstream地址https://github.com/lgl88911/mcuboot会提示你有新的branch，点击绿色的&quot;Comapre &amp; pull request&quot;就可以提交PR了</p>
+<p><img src="/posts/github%E6%8F%90%E4%BA%A4%E4%BB%A3%E7%A0%81%E5%8F%8A%E5%86%B2%E7%AA%81%E5%A4%84%E7%90%86/pr_hu_3e5d0621ce2cf6e2.webp"
+       srcset="/posts/github%E6%8F%90%E4%BA%A4%E4%BB%A3%E7%A0%81%E5%8F%8A%E5%86%B2%E7%AA%81%E5%A4%84%E7%90%86/pr_hu_a7d0532e06d01ff6.webp 480w, /posts/github%E6%8F%90%E4%BA%A4%E4%BB%A3%E7%A0%81%E5%8F%8A%E5%86%B2%E7%AA%81%E5%A4%84%E7%90%86/pr_hu_3e5d0621ce2cf6e2.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="135"
+       alt="pr"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<h2 id="review修改">
+  Review修改
+  <a class="heading-link" href="#review%e4%bf%ae%e6%94%b9">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>一旦PR提交后，项目一般都会有自动的CI(continuous-integration)检查, 如果检查fail需要本地修改并提交，检查过了之后就会有人工review代码，提出修改意见，你需要根据修改意见进行修改或者讨论说明不修改的原因，这个过程将可能执行几次，直到reviewer merge为止</p>
+<h3 id="cireview检查">
+  CI/Review检查
+  <a class="heading-link" href="#cireview%e6%a3%80%e6%9f%a5">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>不同的项目会检查不同的CI检查内容，诸如commit格式，代码格式，license，自动化编译，自动化测试等等。下面是一个CI检查完但reviewer还没继续检查的状态：</p>
+<p><img src="/posts/github%E6%8F%90%E4%BA%A4%E4%BB%A3%E7%A0%81%E5%8F%8A%E5%86%B2%E7%AA%81%E5%A4%84%E7%90%86/cireview_hu_dc802eb786533d09.webp"
+       srcset="/posts/github%E6%8F%90%E4%BA%A4%E4%BB%A3%E7%A0%81%E5%8F%8A%E5%86%B2%E7%AA%81%E5%A4%84%E7%90%86/cireview_hu_dc802eb786533d09.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="251"
+       alt="cireview"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>人工检查通常会对代码修改的功能和方法提出询问和建议，然后根据建议进行修改。无论是根据CI还是人工检查的结果进行修改，都需要先回到本地，在本地分支修改，修改测试完后使用下面命令再次提交</p>
+<pre tabindex="0"><code>git add .
+git commit --amend
+git push origin test_branch --force
+</code></pre><p>可以看到这次commit使用了&ndash;amend的参数，这是因为一般项目一个分支merge后不希望产生多笔commit记录，&ndash;amend只是对上一次提交进行修改，因此不会新产生commit记录。在push的时候是用了&ndash;force，也是为了配合只更新commit。
+当CI和reviewer通过检查后，代码的owner(通常是reviewer中的一个)会merge代码，到此你的修改就完成了，这个连接就一个已经merge了的branch，有兴趣可以看看https://github.com/zephyrproject-rtos/zephyr/pull/18817</p>
+<h3 id="从upstream更新">
+  从upstream更新
+  <a class="heading-link" href="#%e4%bb%8eupstream%e6%9b%b4%e6%96%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>如果一个pr review过程比较长，此时upstream master的代码可能已经更新过多次，这就需要同步代码到origin的branch并merge测试</p>
+<h4 id="master代码同步">
+  master代码同步
+  <a class="heading-link" href="#master%e4%bb%a3%e7%a0%81%e5%90%8c%e6%ad%a5">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>通过下面命令进行upstream和origin同步, 第一个动作是从upstream拉取最新的代码，第二个动作是将upstream/master的代码同步给origin/master</p>
+<pre tabindex="0"><code>git pull upstream
+git merge upstream/master master
+</code></pre><h4 id="branch代码更新">
+  branch代码更新
+  <a class="heading-link" href="#branch%e4%bb%a3%e7%a0%81%e6%9b%b4%e6%96%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>前一个步骤只是保证了你仓库内的master是最新的，test_branch分支中还是老代码，但分支的老代码中又包含了你的修改，这里就要将master中的代码合并到test_branch中去，一般情况下我们都是想到将master merge到test_branch, 但这会让最后提交顺序显得混乱（当然也不排除有工作流会这样做）。我在github上遇到的项目都是使用rebase的方式，命令如下</p>
+<pre tabindex="0"><code>git checkout test_branch
+git rebase master
+</code></pre><p>此时git会自动merge 将test_branch的基点拉到master的HEAD，并将test_branch的几笔commit merge到HEAD之后产生新的commit，当然事情不总是一帆风顺，因此master中有新的代码，可能会和test_branch中的修改产生冲突，如下示例：</p>
+<pre tabindex="0"><code>uto-merging boot/zephyr/Kconfig
+CONFLICT (content): Merge conflict in boot/zephyr/Kconfig
+Auto-merging boot/bootutil/include/bootutil/bootutil_log.h
+CONFLICT (content): Merge conflict in boot/bootutil/include/bootutil/bootutil_log.h
+error: Failed to merge in the changes.
+</code></pre><p>去产生冲突的文件中修改冲突，如下示例</p>
+<pre tabindex="0"><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+
+# Workaround for not being able to have commas in macro arguments
+DT_CHOSEN_Z_CONSOLE := zephyr,console
+
+config RECOVERY_UART_DEV_NAME
+        string &#34;UART Device Name for Recovery UART&#34;
+        default &#34;$(dt_chosen_label,$(DT_CHOSEN_Z_CONSOLE))&#34; if HAS_DTS
+        default &#34;UART_0&#34;
+        depends on BOOT_SERIAL_UART
+        help
+          This option specifies the name of UART device to be used for
+          serial recovery.
+
+=======
+endif #BOOT_SERIAL_GPIO_DETECT
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; zephyr: support uart detect and go into recovery mode
+</code></pre><p>其中&laquo;&laquo;&laquo;是master的代码，&raquo;&raquo;&raquo;是分支上提交的代码，选择其中之一或者是按照你的需求修改冲突，修改完后执行</p>
+<pre tabindex="0"><code>git rebase --continue
+</code></pre><p>然后再次提交代码即可</p>
+        </div>
+
+
+        <footer>
+          
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2018-08-29</span>
+      <a href="/posts/git%E4%BD%BF%E7%94%A8%E6%9D%82%E8%AE%B0/">git使用杂记</a>
+    </li>
+    <li>
+      <span class="date">2018-04-03</span>
+      <a href="/zephyr/zephyr%E8%B4%A1%E7%8C%AE%E6%8C%87%E5%8D%97/">Zephyr贡献指南</a>
+    </li>
+    <li>
+      <span class="date">2022-04-16</span>
+      <a href="/posts/c%E5%8F%98%E5%8F%82%E5%87%BD%E6%95%B0%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86/">C变参函数实现原理</a>
+    </li>
+    <li>
+      <span class="date">2022-02-20</span>
+      <a href="/posts/android-native-service-%E6%AD%BB%E9%94%81%E5%88%86%E6%9E%90%E6%96%B9%E6%B3%95/">Android native service 死锁分析方法</a>
+    </li>
+    <li>
+      <span class="date">2021-11-17</span>
+      <a href="/posts/openeuler%E5%AE%89%E8%A3%85%E4%B8%8E%E7%AE%80%E5%8D%95%E8%AF%95%E7%94%A8/">openEuler安装与简单试用</a>
+    </li>
+  </ul>
+</nav>
+
+          
+
+
+          
+          
+          
+          
+          
+        </footer>
+      </div>
+
+      <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-本地化仓库" aria-label="展开「本地化仓库」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e6%9c%ac%e5%9c%b0%e5%8c%96%e4%bb%93%e5%ba%93">本地化仓库</a>
+    </div>
+    <ul id="toc-本地化仓库">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#fork%e9%a1%b9%e7%9b%ae">fork项目</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%b8%8b%e8%bd%bd">下载</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%85%8d%e7%bd%aeupstream">配置upstream</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-修改提交" aria-label="展开「修改提交」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e4%bf%ae%e6%94%b9%e6%8f%90%e4%ba%a4">修改提交</a>
+    </div>
+    <ul id="toc-修改提交">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%bb%ba%e7%ab%8b%e5%88%86%e6%94%af">建立分支</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%bf%ae%e6%94%b9%e6%8f%90%e4%ba%a4-1">修改提交</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%88%9b%e5%bb%bapr">创建pr</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-review修改" aria-label="展开「Review修改」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#review%e4%bf%ae%e6%94%b9">Review修改</a>
+    </div>
+    <ul id="toc-review修改">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#cireview%e6%a3%80%e6%9f%a5">CI/Review检查</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-从upstream更新" aria-label="展开「从upstream更新」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e4%bb%8eupstream%e6%9b%b4%e6%96%b0">从upstream更新</a>
+    </div>
+    <ul id="toc-从upstream更新">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#master%e4%bb%a3%e7%a0%81%e5%90%8c%e6%ad%a5">master代码同步</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#branch%e4%bb%a3%e7%a0%81%e6%9b%b4%e6%96%b0">branch代码更新</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+    </article>
+
+    
+  </section>
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

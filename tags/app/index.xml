@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>App on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/app/</link>
+    <description>Recent content in App on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Fri, 06 Aug 2021 23:01:44 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/app/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr应用的代码结构--自定义驱动</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%BA%94%E7%94%A8%E7%9A%84%E4%BB%A3%E7%A0%81%E7%BB%93%E6%9E%84-%E8%87%AA%E5%AE%9A%E4%B9%89%E9%A9%B1%E5%8A%A8/</link>
+      <pubDate>Fri, 06 Aug 2021 23:01:44 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%BA%94%E7%94%A8%E7%9A%84%E4%BB%A3%E7%A0%81%E7%BB%93%E6%9E%84-%E8%87%AA%E5%AE%9A%E4%B9%89%E9%A9%B1%E5%8A%A8/</guid>
+      <description>&lt;p&gt;本文说明如何将新增的驱动纳入到Zephyr应用的目录下进行管理。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr应用的代码结构--自定义开发板</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%BA%94%E7%94%A8%E7%9A%84%E4%BB%A3%E7%A0%81%E7%BB%93%E6%9E%84-%E8%87%AA%E5%AE%9A%E4%B9%89%E5%BC%80%E5%8F%91%E6%9D%BF/</link>
+      <pubDate>Fri, 06 Aug 2021 22:39:04 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%BA%94%E7%94%A8%E7%9A%84%E4%BB%A3%E7%A0%81%E7%BB%93%E6%9E%84-%E8%87%AA%E5%AE%9A%E4%B9%89%E5%BC%80%E5%8F%91%E6%9D%BF/</guid>
+      <description>&lt;p&gt;本文说明如何将新增的开发板纳入到Zephyr应用的目录下进行管理。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr应用的代码结构--West提货单</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%BA%94%E7%94%A8%E7%9A%84%E4%BB%A3%E7%A0%81%E7%BB%93%E6%9E%84-west%E6%8F%90%E8%B4%A7%E5%8D%95/</link>
+      <pubDate>Thu, 05 Aug 2021 22:37:51 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%BA%94%E7%94%A8%E7%9A%84%E4%BB%A3%E7%A0%81%E7%BB%93%E6%9E%84-west%E6%8F%90%E8%B4%A7%E5%8D%95/</guid>
+      <description>&lt;p&gt;本文简单介绍Zephyr的工作空间拓扑结构，并详细说明单一应用West提货单使用方法。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr应用链接第三方库</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%BA%94%E7%94%A8%E9%93%BE%E6%8E%A5%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93/</link>
+      <pubDate>Tue, 22 Sep 2020 22:28:56 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%BA%94%E7%94%A8%E9%93%BE%E6%8E%A5%E7%AC%AC%E4%B8%89%E6%96%B9%E5%BA%93/</guid>
+      <description>&lt;p&gt;本文说明如何在Zephyr中链接第三方库。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

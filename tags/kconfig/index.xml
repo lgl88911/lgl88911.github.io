@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Kconfig on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/kconfig/</link>
+    <description>Recent content in Kconfig on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Fri, 15 Apr 2022 20:02:22 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/kconfig/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr应用的代码结构--增加应用配置项</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%BA%94%E7%94%A8%E7%9A%84%E4%BB%A3%E7%A0%81%E7%BB%93%E6%9E%84-%E5%A2%9E%E5%8A%A0%E5%BA%94%E7%94%A8%E9%85%8D%E7%BD%AE%E9%A1%B9/</link>
+      <pubDate>Fri, 15 Apr 2022 20:02:22 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%BA%94%E7%94%A8%E7%9A%84%E4%BB%A3%E7%A0%81%E7%BB%93%E6%9E%84-%E5%A2%9E%E5%8A%A0%E5%BA%94%E7%94%A8%E9%85%8D%E7%BD%AE%E9%A1%B9/</guid>
+      <description>&lt;p&gt;本文说明如何为Zephyr应用增加Kconfig配置项。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

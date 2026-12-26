@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  使用gdbgui调试Zephyr · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文简要解释gdbgui以及如何用其调试zephyr.">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="使用gdbgui调试Zephyr">
+  <meta name="twitter:description" content="本文简要解释gdbgui以及如何用其调试zephyr.">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="使用gdbgui调试Zephyr">
+  <meta property="og:description" content="本文简要解释gdbgui以及如何用其调试zephyr.">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2020-10-17T10:16:16+08:00">
+    <meta property="article:modified_time" content="2020-10-17T10:16:16+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="Gdbgui">
+    <meta property="article:tag" content="Gdb">
+    <meta property="article:tag" content="Debug">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2020-10-17T02:16:16" data-pagefind-meta="date:2020-10-17"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/">
+              使用gdbgui调试Zephyr
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2020-10-17T10:16:16&#43;08:00">
+                  2020-10-17
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：3 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/gdbgui/">Gdbgui</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/gdb/">Gdb</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/debug/">Debug</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文简要解释gdbgui以及如何用其调试zephyr.</p>
+<h2 id="gdbgui">
+  gdbgui
+  <a class="heading-link" href="#gdbgui">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>gdbgui是一款用Python编写的gdb前端，能在浏览器中进行可视化调试。因此该工具是可以跨平台使用的。</p>
+<h3 id="安装方法">
+  安装方法
+  <a class="heading-link" href="#%e5%ae%89%e8%a3%85%e6%96%b9%e6%b3%95">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<blockquote>
+<p>python3 -m pip install &ndash;user pipx
+python3 -m userpath append ~/.local/bin</p>
+</blockquote>
+<h2 id="使用gdbgui调试zephyr">
+  使用gdbgui调试zephyr
+  <a class="heading-link" href="#%e4%bd%bf%e7%94%a8gdbgui%e8%b0%83%e8%af%95zephyr">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>从<a href="/zephyr/zephyr%E8%B0%83%E8%AF%95%E5%99%A8%E9%85%8D%E7%BD%AE%E5%8F%8A%E5%8E%9F%E7%90%86/" >Zephyr调试器配置及原理</a>一文的&quot;调试器简介&quot;可以了解到调试器的基本原理：无论是eclipse,vscode,ddd都是gdb本身的一个GUI前端工具，因此只要目标支持gdb调试，那么无论使用哪种gui前端都可以，而这里gdbgui也是gui前端。</p>
+<h3 id="启动目标板gdbserver">
+  启动目标板gdbserver
+  <a class="heading-link" href="#%e5%90%af%e5%8a%a8%e7%9b%ae%e6%a0%87%e6%9d%bfgdbserver">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>支援gdbserver的调试器有很多种，我使用的目标板上搭配的是DAPLink，其在PC上的Debug tool是pyocd， pyocd可以建立一个gdbserver让gdb来连接DAPLink对目标板进行调试。pyocd下启动gdbserver的命令如下</p>
+<blockquote>
+<p>pyocd gdbserver &ndash;persist -t mimxrt1050_quadspi -bh
+启动后可以看到下图，gdbserver的监听端口是在3333</p>
+</blockquote>
+<p><img src="/zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/gdbserver_hu_51b30e5c169b3254.webp"
+       srcset="/zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/gdbserver_hu_2eb001108529197f.webp 480w, /zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/gdbserver_hu_51b30e5c169b3254.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="357"
+       alt="gdbserver 启动后监听 3333 端口"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<h3 id="连接">
+  连接
+  <a class="heading-link" href="#%e8%bf%9e%e6%8e%a5">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="启动gdbgui-http-server">
+  启动gdbgui http server
+  <a class="heading-link" href="#%e5%90%af%e5%8a%a8gdbgui-http-server">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>安装好gdbgui后，直接执行下面命令就可以启动gdbgui的http server</p>
+<blockquote>
+<p>gdbgui
+默认情况下gdbgui会去启动gdb，由于我们是要调试zephyr，因此要用工具链中的gdb</p>
+</blockquote>
+<h4 id="启动gdb">
+  启动gdb
+  <a class="heading-link" href="#%e5%90%af%e5%8a%a8gdb">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>访问http://127.0.0.1:5000/dashboard</p>
+<p><img src="/zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/start_hu_f8d8262b631a56fa.webp"
+       srcset="/zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/start_hu_f532cca9d24e0849.webp 480w, /zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/start_hu_5c8f64aebeb8a0fa.webp 768w, /zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/start_hu_f8d8262b631a56fa.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="319"
+       alt="gdbgui 的 dashboard 首页"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<ol>
+<li>输入gdb所在的路径</li>
+<li>点击<strong>start new session</strong>
+将会启动一个新的gdb session，弹出一个新的session页面</li>
+</ol>
+<p><img src="/zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/start1_hu_926b1ddc53fb96ff.webp"
+       srcset="/zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/start1_hu_5aa6a81886efbea8.webp 480w, /zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/start1_hu_9775e398e4dc162.webp 768w, /zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/start1_hu_926b1ddc53fb96ff.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="582"
+       alt="新建 gdb session 的页面"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>在dashboard里面可以看到该session列表</p>
+<p><img src="/zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/session_hu_a31bf7833e7528d9.webp"
+       srcset="/zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/session_hu_43648be06de49992.webp 480w, /zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/session_hu_be28a1d904fccf98.webp 768w, /zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/session_hu_a31bf7833e7528d9.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="578"
+       alt="dashboard 中的 session 列表"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<h4 id="加载调试文件">
+  加载调试文件
+  <a class="heading-link" href="#%e5%8a%a0%e8%bd%bd%e8%b0%83%e8%af%95%e6%96%87%e4%bb%b6">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>按照下图方式加载要调试的zephyr.elf</p>
+<p><img src="/zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/load_hu_5457d0b2e23877f8.webp"
+       srcset="/zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/load_hu_5457d0b2e23877f8.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="74"
+       alt="在 gdbgui 中加载 zephyr.elf"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<ol>
+<li>输入zephyr.elf的绝对路径</li>
+<li>点击load binary
+load成功后会显示main函数，并自动在main的第一条指令设置断点</li>
+</ol>
+<p><img src="/zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/loadok_hu_9cff1974bf535490.webp"
+       srcset="/zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/loadok_hu_55935daf05a48244.webp 480w, /zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/loadok_hu_9cff1974bf535490.webp 768w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="768" height="309"
+       alt="加载成功后停在 main 函数断点"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<h4 id="远程连接gdbserver">
+  远程连接gdbserver
+  <a class="heading-link" href="#%e8%bf%9c%e7%a8%8b%e8%bf%9e%e6%8e%a5gdbserver">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>这里通过浏览器控制gdb去连接gdbserver，步骤如下图</p>
+<p><img src="/zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/remote_hu_d3d88e79757935df.webp"
+       srcset="/zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/remote_hu_d3d88e79757935df.webp 382w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="382" height="137"
+       alt="在 gdbgui 中连接远程 gdbserver 的步骤"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<ol>
+<li>点击左上角的下拉列表，选择connect to gdb server</li>
+<li>输入连接的gdbserver地址，前面知道gdbserver监听的是3333，因此这里输入127.0.0.1：3333</li>
+<li>点击connect to gdb server
+连接成功后,gdb将控制调试目标halt住，如下图：已经可以看到halt住时的backtrace了</li>
+</ol>
+<p><img src="/zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/run_hu_6c5f4cc1cd17c68a.webp"
+       srcset="/zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/run_hu_570d8cb5c9da5afb.webp 480w, /zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/run_hu_2bb62420f274ec49.webp 768w, /zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/run_hu_6c5f4cc1cd17c68a.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="413"
+       alt="连接成功后目标被 halt 住的状态"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<h3 id="调试">
+  调试
+  <a class="heading-link" href="#%e8%b0%83%e8%af%95">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>点击左上角的&quot;Fetch source files&quot; 将加载调试elf使用的所有source文件，然后选择要打断点的文件，打开后在行号前单击，变蓝后说明打好断点，之后进行调试即可</p>
+<p><img src="/zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/debug1_hu_2a7b2d80b08e4ac9.webp"
+       srcset="/zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/debug1_hu_fc298b136099dc2f.webp 480w, /zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/debug1_hu_609979f618a542ad.webp 768w, /zephyr/%E4%BD%BF%E7%94%A8gdbgui%E8%B0%83%E8%AF%95zephyr/debug1_hu_2a7b2d80b08e4ac9.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="495"
+       alt="加载源码文件后的调试视图"
+       
+       loading="lazy"
+       decoding="async"
+       ></p>
+<p>除了断点外，作为gdb的gui前端工具，gdbgui也提供了单步，查看变量，dump内存等功能。此外一些更复杂的功能也可通过左下方的gdb console进行cli操作。</p>
+<h2 id="其它">
+  其它
+  <a class="heading-link" href="#%e5%85%b6%e5%ae%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>有些使用我们的gdb可能会开到其它机器上，可以使用下面命令启动gdbgui,让其它机器可以远程访问gdbgui的http server:</p>
+<blockquote>
+<p>gdbgui -r</p>
+</blockquote>
+<p>默认情况下开启的http server的端口号是5000，可以使用下面命令指定其它端口号</p>
+<blockquote>
+<p>gdbgui -p 5001</p>
+</blockquote>
+<h2 id="小结">
+  小结
+  <a class="heading-link" href="#%e5%b0%8f%e7%bb%93">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>在不使用ide或者配置编辑器的情况下gdbgui提供了一种简单的gui调试方式。目前使用起来还有httpserver突然断链接的情况，但总体来说还算不错。</p>
+<h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://www.gdbgui.com/"  class="external-link" target="_blank" rel="noopener">https://www.gdbgui.com/</a></p>
+<p><a href="https://github.com/cs01/gdbgui"  class="external-link" target="_blank" rel="noopener">https://github.com/cs01/gdbgui</a></p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-gdbgui" aria-label="展开「gdbgui」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#gdbgui">gdbgui</a>
+    </div>
+    <ul id="toc-gdbgui">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%ae%89%e8%a3%85%e6%96%b9%e6%b3%95">安装方法</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-使用gdbgui调试zephyr" aria-label="展开「使用gdbgui调试zephyr」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e4%bd%bf%e7%94%a8gdbgui%e8%b0%83%e8%af%95zephyr">使用gdbgui调试zephyr</a>
+    </div>
+    <ul id="toc-使用gdbgui调试zephyr">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%90%af%e5%8a%a8%e7%9b%ae%e6%a0%87%e6%9d%bfgdbserver">启动目标板gdbserver</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-连接" aria-label="展开「连接」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e8%bf%9e%e6%8e%a5">连接</a>
+    </div>
+    <ul id="toc-连接">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%90%af%e5%8a%a8gdbgui-http-server">启动gdbgui http server</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%90%af%e5%8a%a8gdb">启动gdb</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8a%a0%e8%bd%bd%e8%b0%83%e8%af%95%e6%96%87%e4%bb%b6">加载调试文件</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%bf%9c%e7%a8%8b%e8%bf%9e%e6%8e%a5gdbserver">远程连接gdbserver</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%b0%83%e8%af%95">调试</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%85%b6%e5%ae%83">其它</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%b0%8f%e7%bb%93">小结</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2020-05-20</span>
+      <a href="/zephyr/zephyr%E4%B8%8A%E6%B7%BB%E5%8A%A0rgb%E6%8E%A5%E5%8F%A3%E5%B1%8F%E5%92%8C%E8%B0%83%E8%AF%95%E6%96%B9%E6%B3%95/">Zephyr上添加RGB接口屏和调试方法</a>
+    </li>
+    <li>
+      <span class="date">2019-11-25</span>
+      <a href="/zephyr/zephyr%E8%B0%83%E8%AF%95%E5%99%A8%E9%85%8D%E7%BD%AE%E5%8F%8A%E5%8E%9F%E7%90%86/">Zephyr调试器配置及原理</a>
+    </li>
+    <li>
+      <span class="date">2018-03-28</span>
+      <a href="/zephyr/%E4%BD%BF%E7%94%A8eclipse-%E8%B0%83%E8%AF%95zephyr/">使用eclipse 调试zephyr</a>
+    </li>
+    <li>
+      <span class="date">2020-09-27</span>
+      <a href="/zephyr/zephyr%E7%9A%84coredump%E6%9C%BA%E5%88%B6/">Zephyr的Coredump机制</a>
+    </li>
+    <li>
+      <span class="date">2020-09-26</span>
+      <a href="/zephyr/zephyr%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B9%8Bpool/">Zephyr内存管理之Pool</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

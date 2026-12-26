@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Instance on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/instance/</link>
+    <description>Recent content in Instance on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Tue, 03 May 2022 20:38:55 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/instance/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr日志使用指南-实例日志</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E6%97%A5%E5%BF%97%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97-%E5%AE%9E%E4%BE%8B%E6%97%A5%E5%BF%97/</link>
+      <pubDate>Tue, 03 May 2022 20:38:55 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E6%97%A5%E5%BF%97%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97-%E5%AE%9E%E4%BE%8B%E6%97%A5%E5%BF%97/</guid>
+      <description>&lt;p&gt;本文说明如何使用Zephyr实例日志。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

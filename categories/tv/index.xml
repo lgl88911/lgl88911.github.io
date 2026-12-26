@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Tv on Half Coder</title>
+    <link>https://lgl88911.github.io/categories/tv/</link>
+    <description>Recent content in Tv on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Tue, 22 May 2018 21:27:09 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/categories/tv/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>JTV节目指南格式</title>
+      <link>https://lgl88911.github.io/posts/jtv%E8%8A%82%E7%9B%AE%E6%8C%87%E5%8D%97%E6%A0%BC%E5%BC%8F/</link>
+      <pubDate>Tue, 22 May 2018 21:27:09 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/jtv%E8%8A%82%E7%9B%AE%E6%8C%87%E5%8D%97%E6%A0%BC%E5%BC%8F/</guid>
+      <description>&lt;p&gt;在TV的节目指南常用EPG, xmltv, jtv三种格式标准，本文简要介绍JTV格式&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr 数据结构 Iterable Sections · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文说明Zephyr的Iterable Sections使用方法和基本原理。">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr 数据结构 Iterable Sections">
+  <meta name="twitter:description" content="本文说明Zephyr的Iterable Sections使用方法和基本原理。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84iterable-sections/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr 数据结构 Iterable Sections">
+  <meta property="og:description" content="本文说明Zephyr的Iterable Sections使用方法和基本原理。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2023-12-28T17:44:11+08:00">
+    <meta property="article:modified_time" content="2023-12-28T17:44:11+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="V3.5.0">
+    <meta property="article:tag" content="Kernel">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84iterable-sections/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2023-12-28T09:44:11" data-pagefind-meta="date:2023-12-28"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84iterable-sections/">
+              Zephyr 数据结构 Iterable Sections
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2023-12-28T17:44:11&#43;08:00">
+                  2023-12-28
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：6 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/zephyr/">Zephyr</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/v3.5.0/">V3.5.0</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/kernel/">Kernel</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <h2 id="概述">
+  概述
+  <a class="heading-link" href="#%e6%a6%82%e8%bf%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>Iterable Sections 直译为可迭代段，在 Zephyr 中的作用是将相同数据结构的多条记录集中放在一个 section 内，方便遍历访问，在 Zephyr 的模块中大量使用这种机制，例如 shell, usb， 蓝牙，传感器等等。Iterable Sections 是利用链接脚本的特性完成，Zephyr 中通过 cmake 和头文件抽象出独立易用的接口，在不用修改 ld 文件的情况下可以很方便的加入 Iterable Sections。</p>
+<p>通常我们想要实现一个 Iterable Section 会通过下面几步来完成:</p>
+<ol>
+<li>修改 linker.ld 加入 Section</li>
+</ol>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="nl">iterables_my_struct_data_area</span> <span class="p">:</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">_iterables_my_struct_data_list_start</span> <span class="o">=</span> <span class="p">.;</span>
+</span></span><span class="line"><span class="cl">    <span class="nf">KEEP</span> <span class="p">(</span> <span class="o">*</span> <span class="p">(</span> <span class="nf">SORT_BY_NAME</span> <span class="p">(</span> <span class="p">.</span><span class="n">_iterables_my_struct_data</span><span class="p">.</span><span class="k">static</span><span class="p">.</span><span class="o">*</span> <span class="p">))</span> <span class="p">)</span> <span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">_iterables_my_struct_data_list_end</span> <span class="o">=</span> <span class="p">.;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span> <span class="o">&gt;</span> <span class="n">dram0_0_seg</span> <span class="n">AT</span> <span class="o">&gt;</span> <span class="n">ROM</span>
+</span></span></code></pre></div><ol start="2">
+<li>在源代码将需要放到_iterables 的变量进行定义</li>
+</ol>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="k">struct</span> <span class="n">my_struct_data</span><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">int</span> <span class="n">type</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">char</span> <span class="o">*</span><span class="n">en_str</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">char</span> <span class="o">*</span><span class="n">zh_str</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">struct</span> <span class="n">my_struct_data</span> <span class="n">volup</span> <span class="nf">__attribute__</span> <span class="p">((</span> <span class="nf">section</span> <span class="p">(</span> <span class="s">&#34;._iterables_my_struct_data.static&#34;</span> <span class="p">))</span> <span class="p">)</span> <span class="o">=</span> <span class="p">{</span><span class="n">VOL_UP</span><span class="p">,</span> <span class="s">&#34;VOL+&#34;</span><span class="p">,</span> <span class="s">&#34;音量加&#34;</span><span class="p">};</span>
+</span></span><span class="line"><span class="cl"><span class="k">struct</span> <span class="n">my_struct_data</span> <span class="n">voldown</span> <span class="nf">__attribute__</span> <span class="p">((</span> <span class="nf">section</span> <span class="p">(</span> <span class="s">&#34;._iterables_my_struct_data.static&#34;</span> <span class="p">))</span> <span class="p">)</span> <span class="o">=</span> <span class="p">{</span><span class="n">VOL_DOWN</span><span class="p">,</span> <span class="s">&#34;VOL-&#34;</span><span class="p">,</span> <span class="s">&#34;音量减&#34;</span><span class="p">};</span>
+</span></span><span class="line"><span class="cl"><span class="k">struct</span> <span class="n">my_struct_data</span> <span class="n">ok</span> <span class="nf">__attribute__</span> <span class="p">((</span> <span class="nf">section</span> <span class="p">(</span> <span class="s">&#34;._iterables_my_struct_data.static&#34;</span> <span class="p">))</span> <span class="p">)</span> <span class="o">=</span> <span class="p">{</span><span class="n">VOL_OK</span><span class="p">,</span> <span class="s">&#34;OK&#34;</span><span class="p">,</span> <span class="s">&#34;确认&#34;</span><span class="p">};</span>
+</span></span><span class="line"><span class="cl"><span class="k">struct</span> <span class="n">my_struct_data</span> <span class="n">cancel</span> <span class="nf">__attribute__</span> <span class="p">((</span> <span class="nf">section</span> <span class="p">(</span> <span class="s">&#34;._iterables_my_struct_data.static&#34;</span> <span class="p">))</span> <span class="p">)</span> <span class="o">=</span> <span class="p">{</span><span class="n">VOL_CANCEL</span><span class="p">,</span> <span class="s">&#34;CANCEL&#34;</span><span class="p">,</span> <span class="s">&#34;放弃&#34;</span><span class="p">};</span>
+</span></span></code></pre></div><ol start="3">
+<li>遍历整个区域，读取数据</li>
+</ol>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="kt">char</span> <span class="nf">get_str</span> <span class="p">(</span> <span class="kt">int</span> <span class="n">type</span><span class="p">,</span> <span class="kt">int</span> <span class="n">lang</span> <span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">for</span> <span class="p">(</span> <span class="k">struct</span> <span class="n">my_struct_data</span><span class="o">*</span> <span class="n">iter</span> <span class="o">=</span> <span class="n">_iterables_list_start</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">            <span class="n">iter</span><span class="o">&lt;</span><span class="n">_iterables_list_end</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">            <span class="n">iter</span><span class="o">++</span> <span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span> <span class="n">iter</span><span class="o">-&gt;</span><span class="n">type</span> <span class="o">==</span> <span class="n">type</span> <span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="k">if</span> <span class="p">(</span> <span class="n">lang</span> <span class="o">==</span> <span class="n">LANG_ZH</span> <span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                <span class="k">return</span> <span class="n">iter</span><span class="o">-&gt;</span><span class="n">zh_str</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">            <span class="p">}</span><span class="k">else</span><span class="p">{</span>
+</span></span><span class="line"><span class="cl">                <span class="k">return</span> <span class="n">iter</span><span class="o">-&gt;</span><span class="n">en_str</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">            <span class="p">}</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="nb">NULL</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p>在 Zephyr 中将上面的过程进行抽象，在 <code>zephyr/include/zephyr/linker/iterable_sections.h</code> 中提供一组宏，搭配 zephyr cmake 函数 <code>zephyr_linker_sources</code> 完成上面的第 1 步，修改 linker.ld。在 <code>zephyr/include/zephyr/sys/iterable_sections.h</code> 中提供一组宏，完成上面的 2,3 步。</p>
+<h2 id="使用">
+  使用
+  <a class="heading-link" href="#%e4%bd%bf%e7%94%a8">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="示例">
+  示例
+  <a class="heading-link" href="#%e7%a4%ba%e4%be%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>这个示例演示如何使用 Zephyr 的达到上面的目的</p>
+<ol>
+<li>使用 <code>ITERABLE_SECTION_RAM</code> 添加 section
+新建文件 <code>iter.ld</code>,内容如下</li>
+</ol>
+<pre tabindex="0"><code>ITERABLE_SECTION_RAM ( my_struct_data, 4 )
+</code></pre><p>修改 app 目录下的 CMakeList.txt，添加如下内容</p>
+<pre tabindex="0"><code>zephyr_linker_sources ( CONFIG_INTER_SAMPLE DATA_SECTIONS iter.ld )
+</code></pre><ol start="2">
+<li>使用 <code>STRUCT_SECTION_ITERABLE</code> 添加数据项</li>
+</ol>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="k">struct</span> <span class="n">my_struct_data</span><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">int</span> <span class="n">type</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">char</span> <span class="o">*</span><span class="n">en_str</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">char</span> <span class="o">*</span><span class="n">zh_str</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="cp"># define DEFINE_ITERABLE_RAM_DATA ( name, _type, _en, _zh ) \
+</span></span></span><span class="line"><span class="cl"><span class="cp">         STRUCT_SECTION_ITERABLE ( my_struct_data, name ) = { \
+</span></span></span><span class="line"><span class="cl"><span class="cp">                .type = _type,\
+</span></span></span><span class="line"><span class="cl"><span class="cp">                .en_str = _en, \
+</span></span></span><span class="line"><span class="cl"><span class="cp">                .zh_str = _zh, \
+</span></span></span><span class="line"><span class="cl"><span class="cp">         }
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nf">DEFINE_ITERABLE_RAM_DATA</span> <span class="p">(</span> <span class="n">volup</span><span class="p">,</span> <span class="n">VOL_UP</span><span class="p">,</span> <span class="s">&#34;VOL+&#34;</span><span class="p">,</span> <span class="s">&#34;音量加&#34;</span> <span class="p">)</span> <span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="nf">DEFINE_ITERABLE_RAM_DATA</span> <span class="p">(</span> <span class="n">voldown</span><span class="p">,</span> <span class="n">VOL_DOWN</span><span class="p">,</span> <span class="s">&#34;VOL-&#34;</span><span class="p">,</span> <span class="s">&#34;音量减&#34;</span> <span class="p">)</span> <span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="nf">DEFINE_ITERABLE_RAM_DATA</span> <span class="p">(</span> <span class="n">ok</span><span class="p">,</span> <span class="n">VOL_OK</span><span class="p">,</span> <span class="s">&#34;OK&#34;</span><span class="p">,</span> <span class="s">&#34;确认&#34;</span> <span class="p">)</span> <span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="nf">DEFINE_ITERABLE_RAM_DATA</span> <span class="p">(</span> <span class="n">cancel</span><span class="p">,</span> <span class="n">VOL_CANCEL</span><span class="p">,</span> <span class="s">&#34;CANCEL&#34;</span><span class="p">,</span> <span class="s">&#34;放弃&#34;</span> <span class="p">)</span> <span class="p">;</span>
+</span></span></code></pre></div><ol start="3">
+<li><code>STRUCT_SECTION_FOREACH</code> 遍历整个区域，读取数据</li>
+</ol>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="kt">char</span> <span class="nf">get_str</span> <span class="p">(</span> <span class="kt">int</span> <span class="n">type</span><span class="p">,</span> <span class="kt">int</span> <span class="n">lang</span> <span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nf">STRUCT_SECTION_FOREACH</span> <span class="p">(</span> <span class="n">my_struct_data</span><span class="p">,</span> <span class="n">iter</span> <span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span> <span class="n">iter</span><span class="o">-&gt;</span><span class="n">type</span> <span class="o">==</span> <span class="n">type</span> <span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="k">if</span> <span class="p">(</span> <span class="n">lang</span> <span class="o">==</span> <span class="n">LANG_ZH</span> <span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                <span class="k">return</span> <span class="n">iter</span><span class="o">-&gt;</span><span class="n">zh_str</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">            <span class="p">}</span><span class="k">else</span><span class="p">{</span>
+</span></span><span class="line"><span class="cl">                <span class="k">return</span> <span class="n">iter</span><span class="o">-&gt;</span><span class="n">en_str</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">            <span class="p">}</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="nb">NULL</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><h3 id="说明">
+  说明
+  <a class="heading-link" href="#%e8%af%b4%e6%98%8e">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<h4 id="链接宏">
+  链接宏
+  <a class="heading-link" href="#%e9%93%be%e6%8e%a5%e5%ae%8f">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>我们放置数据到 section 时，根据运行时是否需要改变会选择放 RAM 还是放 ROM，<code>zephyr/include/zephyr/link/iterable_sections.h</code> 提供不同的宏建立不同的 section。
+对于要放到 RAM 内的使用下面一组宏</p>
+<pre tabindex="0"><code>ITERABLE_SECTION_RAM ( struct_type, subalign )
+ITERABLE_SECTION_RAM_NUMERIC ( struct_type, subalign )
+ITERABLE_SECTION_RAM_GC_ALLOWED ( struct_type, subalign )
+</code></pre><p>例如我们建立文件 <code>iterables_ram.ld</code> 内容如下，表示 <code>struct struct_type_data_ram</code> 以 4 字节对齐放置到 section 内:</p>
+<pre tabindex="0"><code>ITERABLE_SECTION_RAM ( struct_type_data_ram, 4 )
+</code></pre><p>相应的，其对应的文件需要在 CMakeList.txt 中使用 <code>zephyr_linker_sources</code> 时参数要指定为 <code>DATA_SECTIONS</code> 表示放入 RAM：</p>
+<pre tabindex="0"><code>zephyr_linker_sources ( DATA_SECTIONS iterables_ram.ld )
+</code></pre><p>对于要放到 ROM 内的使用下面一组宏</p>
+<pre tabindex="0"><code>ITERABLE_SECTION_ROM ( struct_type, subalign )
+ITERABLE_SECTION_ROM_NUMERIC ( struct_type, subalign )
+ITERABLE_SECTION_ROM_GC_ALLOWED ( struct_type, subalign )
+</code></pre><p>例如我们建立文件 <code>iterables_ram.ld</code> 内容如下，表示 <code>struct struct_type_data_rom</code> 以 4 字节对齐放置到 section 内:</p>
+<pre tabindex="0"><code>ITERABLE_SECTION_ROM ( struct_type_data_rom, 4 )
+</code></pre><p>相应的，其对应的文件需要在 CMakeList.txt 中使用 <code>zephyr_linker_sources</code> 时参数要指定为 <code>SECTIONS</code> 表示放入 RoM：</p>
+<pre tabindex="0"><code>zephyr_linker_sources ( SECTIONS iterables_rom.ld )
+</code></pre><h4 id="结构放置顺序">
+  结构放置顺序
+  <a class="heading-link" href="#%e7%bb%93%e6%9e%84%e6%94%be%e7%bd%ae%e9%a1%ba%e5%ba%8f">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>前面看到 RAM/ROM 的链接宏都有三种，其对应的作用是在链接的时候指定结构体变量的排序和是否自动移除：
+**<code>ITERABLE_SECTION_RAM/ITERABLE_SECTION_ROM</code> **按照变量名字母顺序进行排序，例如前面 volup/voldown/ok/cancel 在 section 中的顺序就是：</p>
+<pre tabindex="0"><code>cancel
+ok
+voldown
+volup
+</code></pre><p><strong><code>ITERABLE_SECTION_RAM_NUMERIC/ITERABLE_SECTION_ROM_NUMERIC</code></strong> 按照编译时定义的顺序进行排序，例如前面 volup/voldown/ok/cancel 在 section 中的顺序就是：</p>
+<pre tabindex="0"><code>volup
+voldown
+ok
+cancel
+</code></pre><p><strong><code>ITERABLE_SECTION_RAM_GC_ALLOWED/ITERABLE_SECTION_ROM_GC_ALLOWED</code></strong> 在执行链接时只会保留被显示引用数据结构，其它的都会被链接优化掉。使用这两个宏要特别注意，例如下面的代码 <code>STRUCT_SECTION_FOREACH</code> 不会打印出任何东西：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="nf">STRUCT_SECTION_FOREACH</span> <span class="p">(</span> <span class="n">my_struct_data</span><span class="p">,</span> <span class="n">iter</span> <span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span> <span class="n">iter</span><span class="o">-&gt;</span><span class="n">type</span> <span class="o">==</span> <span class="n">type</span> <span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="k">if</span> <span class="p">(</span> <span class="n">lang</span> <span class="o">==</span> <span class="n">LANG_ZH</span> <span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                <span class="k">return</span> <span class="n">iter</span><span class="o">-&gt;</span><span class="n">zh_str</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">            <span class="p">}</span><span class="k">else</span><span class="p">{</span>
+</span></span><span class="line"><span class="cl">                <span class="k">return</span> <span class="n">iter</span><span class="o">-&gt;</span><span class="n">en_str</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">            <span class="p">}</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">        <span class="nf">printk</span> <span class="p">(</span> <span class="s">&#34;%d:%s-%s</span><span class="se">\r\n</span><span class="s">&#34;</span><span class="p">,</span><span class="n">iter</span><span class="o">-&gt;</span><span class="n">type</span><span class="p">,</span> <span class="n">iter</span><span class="o">-&gt;</span><span class="n">zh_str</span><span class="p">,</span> <span class="n">iter</span><span class="o">-&gt;</span><span class="n">en_str</span> <span class="p">)</span> <span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span></code></pre></div><h4 id="c-操作宏">
+  C 操作宏
+  <a class="heading-link" href="#c-%e6%93%8d%e4%bd%9c%e5%ae%8f">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h4>
+<p>在 C 代码中需要定义，访问 Iterable Sections 内的数据结构，这部分工作由 <code>zephyr/include/zephyr/sys/iterable_sections.h</code> 提供的宏来完成</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="c1">//定义一个新元素 varname 到段 struct_type 中
+</span></span></span><span class="line"><span class="cl"><span class="nf">STRUCT_SECTION_ITERABLE</span> <span class="p">(</span> <span class="n">struct_type</span><span class="p">,</span> <span class="n">varname</span> <span class="p">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//定义一组个数为 size 的新元素 varname 到段 struct_type 中，section 中符号的名称为 varname
+</span></span></span><span class="line"><span class="cl"><span class="nf">STRUCT_SECTION_ITERABLE_ARRAY</span> <span class="p">(</span> <span class="n">struct_type</span><span class="p">,</span> <span class="n">varname</span><span class="p">,</span> <span class="n">size</span> <span class="p">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//定义一个名称为 name 的元素 varname 到段 struct_type 中，section 中符号的名称为 name
+</span></span></span><span class="line"><span class="cl"><span class="nf">STRUCT_SECTION_ITERABLE_NAMED</span> <span class="p">(</span> <span class="n">struct_type</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">varname</span> <span class="p">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//遍历段 struct_type，每次遍历的结果都暂存在 iterator 中
+</span></span></span><span class="line"><span class="cl"><span class="nf">STRUCT_SECTION_FOREACH</span> <span class="p">(</span> <span class="n">struct_type</span><span class="p">,</span> <span class="n">iterator</span> <span class="p">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//获取段 struct_type 中第 i 个元素的地址，将其放到 dst 指向的内存中
+</span></span></span><span class="line"><span class="cl"><span class="nf">STRUCT_SECTION_GET</span> <span class="p">(</span> <span class="n">struct_type</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">dst</span> <span class="p">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//获取段 struct_type 中元素的个数，放在 dst 指向的内存中
+</span></span></span><span class="line"><span class="cl"><span class="nf">STRUCT_SECTION_COUNT</span> <span class="p">(</span> <span class="n">struct_type</span><span class="p">,</span> <span class="n">dst</span> <span class="p">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//获取段 struct_type 开始的位置
+</span></span></span><span class="line"><span class="cl"><span class="nf">STRUCT_SECTION_START</span> <span class="p">(</span> <span class="n">struct_type</span> <span class="p">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//外部引用段 struct_type 开始的位置
+</span></span></span><span class="line"><span class="cl"><span class="nf">STRUCT_SECTION_START_EXTERN</span> <span class="p">(</span> <span class="n">struct_type</span> <span class="p">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//获取段 struct_type 结束的位置
+</span></span></span><span class="line"><span class="cl"><span class="nf">STRUCT_SECTION_END</span> <span class="p">(</span> <span class="n">struct_type</span> <span class="p">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//外部引用段 struct_type 结束的位置
+</span></span></span><span class="line"><span class="cl"><span class="nf">STRUCT_SECTION_END_EXTERN</span> <span class="p">(</span> <span class="n">struct_type</span> <span class="p">)</span>
+</span></span></code></pre></div><p>在连接文件中放一个段 <code>sample_data</code>, 对应的访问示例：
+链接文件</p>
+<pre tabindex="0"><code>ITERABLE_SECTION_RAM ( sample_data, 4 )
+</code></pre><p>代码操作</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="k">struct</span> <span class="n">sample_data</span><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">int</span> <span class="n">type</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">};</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nf">STRUCT_SECTION_ITERABLE</span> <span class="p">(</span> <span class="n">sample_data</span><span class="p">,</span> <span class="n">va</span> <span class="p">)</span> <span class="o">=</span> <span class="p">{</span><span class="mi">1</span><span class="p">};</span>
+</span></span><span class="line"><span class="cl"><span class="nf">STRUCT_SECTION_ITERABLE_ARRAY</span> <span class="p">(</span> <span class="n">sample_data</span><span class="p">,</span> <span class="n">vb</span><span class="p">,</span> <span class="mi">3</span> <span class="p">)</span> <span class="o">=</span> <span class="p">{{</span><span class="mi">2</span><span class="p">},{</span><span class="mi">3</span><span class="p">},{</span><span class="mi">4</span><span class="p">}};</span>
+</span></span><span class="line"><span class="cl"><span class="nf">STRUCT_SECTION_ITERABLE_NAMED</span> <span class="p">(</span> <span class="n">sample_data</span><span class="p">,</span> <span class="n">realname</span><span class="p">,</span> <span class="n">vc</span> <span class="p">)</span> <span class="o">=</span> <span class="p">{</span><span class="mi">5</span><span class="p">};</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nf">STRUCT_SECTION_FOREACH</span> <span class="p">(</span> <span class="n">sample_data</span><span class="p">,</span> <span class="n">iter</span> <span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nf">printk</span> <span class="p">(</span> <span class="s">&#34;iter-&gt;type %d</span><span class="se">\r\n</span><span class="s">&#34;</span><span class="p">,</span> <span class="n">iter</span><span class="o">-&gt;</span><span class="n">type</span> <span class="p">)</span> <span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">struct</span> <span class="n">sample_data</span> <span class="o">*</span><span class="n">temp</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="nf">STRUCT_SECTION_GET</span> <span class="p">(</span> <span class="n">sample_data</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">temp</span> <span class="p">)</span> <span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="nf">printk</span> <span class="p">(</span> <span class="s">&#34;temp-&gt;type %d</span><span class="se">\r\n</span><span class="s">&#34;</span><span class="p">,</span> <span class="n">temp</span><span class="o">-&gt;</span><span class="n">type</span> <span class="p">)</span> <span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kt">uint32_t</span> <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nf">STRUCT_SECTION_COUNT</span> <span class="p">(</span> <span class="n">sample_data</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">count</span> <span class="p">)</span> <span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="nf">printk</span> <span class="p">(</span> <span class="s">&#34;Total %u</span><span class="se">\r\n</span><span class="s">&#34;</span><span class="p">,</span> <span class="n">count</span> <span class="p">)</span> <span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nf">printk</span> <span class="p">(</span> <span class="s">&#34;Section %p~%p</span><span class="se">\r\n</span><span class="s">&#34;</span><span class="p">,</span> <span class="nf">STRUCT_SECTION_START</span> <span class="p">(</span> <span class="n">sample_data</span> <span class="p">)</span> <span class="p">,</span> <span class="nf">STRUCT_SECTION_END</span> <span class="p">(</span> <span class="n">sample_data</span> <span class="p">))</span> <span class="p">;</span>
+</span></span></code></pre></div><p>得到的结果为：</p>
+<pre tabindex="0"><code>iter-&gt;type 5
+iter-&gt;type 1
+iter-&gt;type 2
+iter-&gt;type 3
+iter-&gt;type 4
+temp-&gt;type 3
+Total 5
+Section 0x3fc96b9c~0x3fc96bb0
+</code></pre><p>由于 <code>STRUCT_SECTION_ITERABLE_NAMED</code> 会使用 realname 作为符号名称，按名称排序后对应的元素被放到了最开始。</p>
+<h2 id="原理简介">
+  原理简介
+  <a class="heading-link" href="#%e5%8e%9f%e7%90%86%e7%ae%80%e4%bb%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>Zephyr 其本质就是利用链接的 section 属性来实现，原理比较简单， 这里不展开说明，只做简要分析</p>
+<h3 id="链接宏-1">
+  链接宏
+  <a class="heading-link" href="#%e9%93%be%e6%8e%a5%e5%ae%8f-1">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>定义在 <code>zephyr/include/zephyr/linker/iterable_sections.h</code> 内，前面列举的 6 个 <code>ITERABLE_SECTION_</code> 宏最后都由下面的 <code>Z_LINK_ITERABLE</code> 宏实现</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="c1">//ITERABLE_SECTION_ROM/ITERABLE_SECTION_RAM 使用
+</span></span></span><span class="line"><span class="cl"><span class="c1">//用 KEEP 不会被链接优化
+</span></span></span><span class="line"><span class="cl"><span class="c1">//用 SORT_BY_NAME 按名称进行排序
+</span></span></span><span class="line"><span class="cl"><span class="cp"># define Z_LINK_ITERABLE ( struct_type ) \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    _CONCAT ( _##struct_type, _list_start ) = .; \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    KEEP ( * ( SORT_BY_NAME ( ._##struct_type.static.* )) ) ; \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    _CONCAT ( _##struct_type, _list_end ) = .
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//ITERABLE_SECTION_ROM_NUMERIC/ITERABLE_SECTION_RAM_NUMERIC 使用
+</span></span></span><span class="line"><span class="cl"><span class="c1">//用 KEEP 不会被链接优化
+</span></span></span><span class="line"><span class="cl"><span class="c1">//用 SORT 按编译的顺序进行排序
+</span></span></span><span class="line"><span class="cl"><span class="cp"># define Z_LINK_ITERABLE_NUMERIC ( struct_type ) \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    _CONCAT ( _##struct_type, _list_start ) = .; \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    KEEP ( * ( SORT ( ._##struct_type.static.*_?_* )) ) ; \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    KEEP ( * ( SORT ( ._##struct_type.static.*_??_* )) ) ; \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    _CONCAT ( _##struct_type, _list_end ) = .
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//ITERABLE_SECTION_RAM_GC_ALLOWED/ITERABLE_SECTION_ROM_GC_ALLOWED 使用
+</span></span></span><span class="line"><span class="cl"><span class="c1">//没有指定 KEEP，只要代码中没被引用的都会被链接优化掉
+</span></span></span><span class="line"><span class="cl"><span class="c1">//用 SORT_BY_NAME 按名称进行排序
+</span></span></span><span class="line"><span class="cl"><span class="cp"># define Z_LINK_ITERABLE_GC_ALLOWED ( struct_type ) \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    _CONCAT ( _##struct_type, _list_start ) = .; \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    -   ( SORT_BY_NAME ( ._##struct_type.static.* )) ; \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    _CONCAT ( _##struct_type, _list_end ) = .
+</span></span></span></code></pre></div><p>Zephyr 为了方便使用者，其实际的 section name 用 <code>struct_type</code> 来生成，代码中引用也是通过 C 宏对 <code>struct_type</code> 进行操作。实际的 section name 对用户外并不开放，对于 <code>ITERABLE_SECTION_RAM ( sample_data, 4 )</code> 经过转换后在链接脚本中的实际形式如下：</p>
+<pre tabindex="0"><code>sample_data_area : ALIGN_WITH_INPUT SUBALIGN ( 4 )
+{
+    _sample_data_list_start = .;
+    KEEP ( * ( SORT_BY_NAME ( ._sample_data.static.* )) ) ;
+    _sample_data_list_end = .;
+} &gt; dram0_0_seg AT &gt; ROM
+</code></pre><h3 id="c-操作宏-1">
+  C 操作宏
+  <a class="heading-link" href="#c-%e6%93%8d%e4%bd%9c%e5%ae%8f-1">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>定义在 <code>zephyr/include/zephyr/sys/iterable_sections.h</code> 内，前面列举的一组 <code>STRUCT_SECTION_</code> 宏最后都由下面的 <code>TYPE_SECTION_</code> 宏实现</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="c1">//所有定义变量到 section 的宏都由这个宏封装而来
+</span></span></span><span class="line"><span class="cl"><span class="c1">//通过__attribute__将变量放到指定的 section 中
+</span></span></span><span class="line"><span class="cl"><span class="cp"># define TYPE_SECTION_ITERABLE ( type, varname, secname, section_postfix ) \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    Z_DECL_ALIGN ( type ) varname \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    __in_section ( _##secname, static, _CONCAT ( section_postfix, _ ))__used __noasan
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//section 开始地址
+</span></span></span><span class="line"><span class="cl"><span class="cp"># define TYPE_SECTION_START ( secname )_CONCAT ( _##secname, _list_start )
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//section 结束地址
+</span></span></span><span class="line"><span class="cl"><span class="cp"># define TYPE_SECTION_END ( secname )_CONCAT ( _##secname, _list_end )
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//外部声明 section 开始地址
+</span></span></span><span class="line"><span class="cl"><span class="cp"># define TYPE_SECTION_START_EXTERN ( type, secname ) \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    extern type TYPE_SECTION_START ( secname ) []
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//外部声明 section 结束地址
+</span></span></span><span class="line"><span class="cl"><span class="cp"># define TYPE_SECTION_END_EXTERN ( type, secname ) \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    extern type TYPE_SECTION_END ( secname ) []
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//通过 for 循环，从 section 开始地址变量到 section 结束地址
+</span></span></span><span class="line"><span class="cl"><span class="cp"># define TYPE_SECTION_FOREACH ( type, secname, iterator ) \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    TYPE_SECTION_START_EXTERN ( type, secname ) ;        \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    TYPE_SECTION_END_EXTERN ( type, secname ) ;        \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    for ( type * iterator = TYPE_SECTION_START ( secname ) ; ({    \
+</span></span></span><span class="line"><span class="cl"><span class="cp">        __ASSERT ( iterator &lt;= TYPE_SECTION_END ( secname ) ,\
+</span></span></span><span class="line"><span class="cl"><span class="cp">                  &#34;unexpected list end location&#34; ) ;    \
+</span></span></span><span class="line"><span class="cl"><span class="cp">             iterator &lt; TYPE_SECTION_END ( secname ) ;    \
+</span></span></span><span class="line"><span class="cl"><span class="cp"> }) ;                        \
+</span></span></span><span class="line"><span class="cl"><span class="cp">         iterator++ )
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//通过数组下标的方式，获取 section 中指定索引元素的地址
+</span></span></span><span class="line"><span class="cl"><span class="cp"># define TYPE_SECTION_GET ( type, secname, i, dst ) do { \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    TYPE_SECTION_START_EXTERN ( type, secname ) ; \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    -   ( dst ) = &amp;TYPE_SECTION_START ( secname ) [i]; \
+</span></span></span><span class="line"><span class="cl"><span class="cp">} while ( 0 )
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//计算 section 中元素的个数
+</span></span></span><span class="line"><span class="cl"><span class="cp"># define TYPE_SECTION_COUNT ( type, secname, dst ) do { \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    TYPE_SECTION_START_EXTERN ( type, secname ) ; \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    TYPE_SECTION_END_EXTERN ( type, secname ) ; \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    -   ( dst ) = (( uintptr_t ) TYPE_SECTION_END ( secname ) - \
+</span></span></span><span class="line"><span class="cl"><span class="cp"> ( uintptr_t ) TYPE_SECTION_START ( secname )) / sizeof ( type ) ; \
+</span></span></span><span class="line"><span class="cl"><span class="cp">} while ( 0 )
+</span></span></span></code></pre></div><p><code>___in_section</code> 是一个定义在 <code>zephyr/include/zephyr/toolchain/gcc.h</code> 的宏，用于生成 <code>section</code> 属性将变量可以指定到对应 section 中</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp"># define ___in_section ( a, b, c ) \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    __attribute__ (( section ( &#34;.&#34; Z_STRINGIFY ( a ) \
+</span></span></span><span class="line"><span class="cl"><span class="cp">                &#34;.&#34; Z_STRINGIFY ( b ) \
+</span></span></span><span class="line"><span class="cl"><span class="cp">                &#34;.&#34; Z_STRINGIFY ( c )) ))
+</span></span></span><span class="line"><span class="cl"><span class="cp"># define __in_section ( a, b, c )___in_section ( a, b, c )
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="cp"># define __in_section_unique ( seg )___in_section ( seg, __FILE__, __COUNTER__ )
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="cp"># define __in_section_unique_named ( seg, name ) \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    ___in_section ( seg, __FILE__, name )
+</span></span></span></code></pre></div><p>对于前面示例的:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="nf">STRUCT_SECTION_ITERABLE</span> <span class="p">(</span> <span class="n">sample_data</span><span class="p">,</span> <span class="n">va</span> <span class="p">)</span> <span class="o">=</span> <span class="p">{</span><span class="mi">1</span><span class="p">};</span>
+</span></span><span class="line"><span class="cl"><span class="nf">STRUCT_SECTION_ITERABLE_ARRAY</span> <span class="p">(</span> <span class="n">sample_data</span><span class="p">,</span> <span class="n">vb</span><span class="p">,</span> <span class="mi">3</span> <span class="p">)</span> <span class="o">=</span> <span class="p">{{</span><span class="mi">2</span><span class="p">},{</span><span class="mi">3</span><span class="p">},{</span><span class="mi">4</span><span class="p">}};</span>
+</span></span><span class="line"><span class="cl"><span class="nf">STRUCT_SECTION_ITERABLE_NAMED</span> <span class="p">(</span> <span class="n">sample_data</span><span class="p">,</span> <span class="n">realname</span><span class="p">,</span> <span class="n">vc</span> <span class="p">)</span> <span class="o">=</span> <span class="p">{</span><span class="mi">5</span><span class="p">};</span>
+</span></span></code></pre></div><p>最后放置到 section 中的符号和地址如下：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="n">sample_data_area</span>
+</span></span><span class="line"><span class="cl">                <span class="mh">0x000000003fc96b9c</span>       <span class="mh">0x14</span> <span class="n">load</span> <span class="n">address</span> <span class="mh">0x0000000000010110</span>
+</span></span><span class="line"><span class="cl">                <span class="mh">0x000000003fc96b9c</span>                <span class="n">_sample_data_list_start</span> <span class="o">=</span> <span class="p">.</span>
+</span></span><span class="line"><span class="cl"> <span class="o">-</span>   <span class="p">(</span> <span class="nf">SORT_BY_NAME</span> <span class="p">(</span> <span class="nf">SORT_BY_ALIGNMENT</span> <span class="p">(</span> <span class="p">.</span><span class="n">_sample_data</span><span class="p">.</span><span class="k">static</span><span class="p">.</span><span class="o">*</span> <span class="p">))</span> <span class="p">)</span>
+</span></span><span class="line"><span class="cl"> <span class="p">.</span><span class="n">_sample_data</span><span class="p">.</span><span class="k">static</span><span class="p">.</span><span class="n">realname_</span>
+</span></span><span class="line"><span class="cl">                <span class="mh">0x000000003fc96b9c</span>        <span class="mh">0x4</span> <span class="n">app</span><span class="o">/</span><span class="n">libapp</span><span class="p">.</span><span class="nf">a</span> <span class="p">(</span> <span class="n">iterables_sample</span><span class="p">.</span><span class="n">c</span><span class="p">.</span><span class="n">obj</span> <span class="p">)</span>
+</span></span><span class="line"><span class="cl">                <span class="mh">0x000000003fc96b9c</span>                <span class="n">vc</span>
+</span></span><span class="line"><span class="cl"> <span class="p">.</span><span class="n">_sample_data</span><span class="p">.</span><span class="k">static</span><span class="p">.</span><span class="n">va_</span>
+</span></span><span class="line"><span class="cl">                <span class="mh">0x000000003fc96ba0</span>        <span class="mh">0x4</span> <span class="n">app</span><span class="o">/</span><span class="n">libapp</span><span class="p">.</span><span class="nf">a</span> <span class="p">(</span> <span class="n">iterables_sample</span><span class="p">.</span><span class="n">c</span><span class="p">.</span><span class="n">obj</span> <span class="p">)</span>
+</span></span><span class="line"><span class="cl">                <span class="mh">0x000000003fc96ba0</span>                <span class="n">va</span>
+</span></span><span class="line"><span class="cl"> <span class="p">.</span><span class="n">_sample_data</span><span class="p">.</span><span class="k">static</span><span class="p">.</span><span class="n">vb_</span>
+</span></span><span class="line"><span class="cl">                <span class="mh">0x000000003fc96ba4</span>        <span class="mh">0xc</span> <span class="n">app</span><span class="o">/</span><span class="n">libapp</span><span class="p">.</span><span class="nf">a</span> <span class="p">(</span> <span class="n">iterables_sample</span><span class="p">.</span><span class="n">c</span><span class="p">.</span><span class="n">obj</span> <span class="p">)</span>
+</span></span><span class="line"><span class="cl">                <span class="mh">0x000000003fc96ba4</span>                <span class="n">vb</span>
+</span></span><span class="line"><span class="cl">                <span class="mh">0x000000003fc96bb0</span>                <span class="n">_sample_data_list_end</span> <span class="o">=</span> <span class="p">.</span>
+</span></span></code></pre></div><p>后面相应的访问：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="c1">//STRUCT_SECTION_FOREACH ( sample_data, iter ) {
+</span></span></span><span class="line"><span class="cl"><span class="c1">//    printk ( &#34;iter-&gt;type %d\r\n&#34;, iter-&gt;type ) ;
+</span></span></span><span class="line"><span class="cl"><span class="c1">//}
+</span></span></span><span class="line"><span class="cl"><span class="k">for</span> <span class="p">(</span> <span class="k">struct</span> <span class="n">sample_data</span> <span class="o">*</span> <span class="n">iter</span> <span class="o">=</span> <span class="n">_sample_data_list_start</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="n">iter</span><span class="o">&lt;</span><span class="n">_sample_data_list_end</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="n">iter</span><span class="o">++</span> <span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nf">printk</span> <span class="p">(</span> <span class="s">&#34;iter-&gt;type %d</span><span class="se">\r\n</span><span class="s">&#34;</span><span class="p">,</span> <span class="n">iter</span><span class="o">-&gt;</span><span class="n">type</span> <span class="p">)</span> <span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">struct</span> <span class="n">sample_data</span> <span class="o">*</span><span class="n">temp</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//STRUCT_SECTION_GET ( sample_data, 3, &amp;temp ) ;
+</span></span></span><span class="line"><span class="cl"><span class="k">extern</span> <span class="k">struct</span> <span class="n">sample_data</span> <span class="n">_sample_data_list_start</span><span class="p">[];</span>
+</span></span><span class="line"><span class="cl"><span class="o">*</span><span class="n">temp</span> <span class="o">=</span> <span class="o">&amp;</span><span class="n">_sample_data_list_start</span> <span class="p">[</span><span class="mi">3</span><span class="p">];</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nf">printk</span> <span class="p">(</span> <span class="s">&#34;temp-&gt;type %d</span><span class="se">\r\n</span><span class="s">&#34;</span><span class="p">,</span> <span class="n">temp</span><span class="o">-&gt;</span><span class="n">type</span> <span class="p">)</span> <span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kt">uint32_t</span> <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//STRUCT_SECTION_COUNT ( sample_data, &amp;count ) ;
+</span></span></span><span class="line"><span class="cl"><span class="k">extern</span> <span class="k">struct</span> <span class="n">sample_data</span> <span class="n">_sample_data_list_start</span><span class="p">[];</span>
+</span></span><span class="line"><span class="cl"><span class="k">extern</span> <span class="k">struct</span> <span class="n">sample_data</span> <span class="n">_sample_data_list_end</span><span class="p">[];</span>
+</span></span><span class="line"><span class="cl"><span class="o">-</span>   <span class="p">(</span> <span class="n">dst</span> <span class="p">)</span> <span class="o">=</span> <span class="p">((</span> <span class="kt">uintptr_t</span> <span class="p">)</span><span class="n">_sample_data_list_start</span> <span class="o">-</span> \
+</span></span><span class="line"><span class="cl"> <span class="p">(</span> <span class="kt">uintptr_t</span> <span class="p">)</span><span class="n">_sample_data_list_end</span> <span class="p">)</span> <span class="o">/</span> <span class="k">sizeof</span> <span class="p">(</span> <span class="k">struct</span> <span class="n">sample_data</span> <span class="p">)</span> <span class="p">;</span> \
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nf">printk</span> <span class="p">(</span> <span class="s">&#34;Total %u</span><span class="se">\r\n</span><span class="s">&#34;</span><span class="p">,</span> <span class="n">count</span> <span class="p">)</span> <span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nf">printk</span> <span class="p">(</span> <span class="s">&#34;Section %p~%p</span><span class="se">\r\n</span><span class="s">&#34;</span><span class="p">,</span> <span class="n">_sample_data_list_start</span><span class="p">,</span> <span class="n">_sample_data_list_end</span> <span class="p">)</span> <span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="c1">//printk ( &#34;Section %p~%p\r\n&#34;, STRUCT_SECTION_START ( sample_data ) , STRUCT_SECTION_END ( sample_data )) ;
+</span></span></span></code></pre></div><h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://docs.zephyrproject.org/3.5.0/kernel/iterable_sections/index.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/3.5.0/kernel/iterable_sections/index.html</a></p>
+
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%a6%82%e8%bf%b0">概述</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-使用" aria-label="展开「使用」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e4%bd%bf%e7%94%a8">使用</a>
+    </div>
+    <ul id="toc-使用">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%a4%ba%e4%be%8b">示例</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-说明" aria-label="展开「说明」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e8%af%b4%e6%98%8e">说明</a>
+    </div>
+    <ul id="toc-说明">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%93%be%e6%8e%a5%e5%ae%8f">链接宏</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%bb%93%e6%9e%84%e6%94%be%e7%bd%ae%e9%a1%ba%e5%ba%8f">结构放置顺序</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#c-%e6%93%8d%e4%bd%9c%e5%ae%8f">C 操作宏</a>
+    </div>
+  </li>
+    </ul>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-原理简介" aria-label="展开「原理简介」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%8e%9f%e7%90%86%e7%ae%80%e4%bb%8b">原理简介</a>
+    </div>
+    <ul id="toc-原理简介">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%93%be%e6%8e%a5%e5%ae%8f-1">链接宏</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#c-%e6%93%8d%e4%bd%9c%e5%ae%8f-1">C 操作宏</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2023-12-20</span>
+      <a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84-%E7%BA%A2%E9%BB%91%E6%A0%91/">Zephyr 内核数据结构-红黑树</a>
+    </li>
+    <li>
+      <span class="date">2023-12-14</span>
+      <a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84-spsc/">Zephyr 内核数据结构 SPSC</a>
+    </li>
+    <li>
+      <span class="date">2023-12-06</span>
+      <a href="/zephyr/zephyr%E4%B8%8Besp32c3%E6%9E%84%E5%BB%BA%E5%BC%95%E5%AF%BC%E4%B9%8Bmcuboot/">Zephyr 下 esp32c3 构建引导之 MCUBoot</a>
+    </li>
+    <li>
+      <span class="date">2023-12-05</span>
+      <a href="/zephyr/zephyr%E4%B8%8Besp32c3%E6%9E%84%E5%BB%BA%E5%BC%95%E5%AF%BC%E4%B9%8Besp-bootloader/">Zephyr 下 esp32c3 构建引导之 ESP Bootloader</a>
+    </li>
+    <li>
+      <span class="date">2023-12-02</span>
+      <a href="/zephyr/zephyr%E5%86%85%E6%A0%B8%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84-mpsc/">Zephyr 内核数据结构 MPSC</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

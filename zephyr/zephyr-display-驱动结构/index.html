@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr 中 Display 驱动的硬件与软件层级关系 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文说明 Zephyr 的 Display 驱动的硬件与软件层级关系">
+<meta name="keywords" content="Zephyr, Display">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr 中 Display 驱动的硬件与软件层级关系">
+  <meta name="twitter:description" content="本文说明 Zephyr 的 Display 驱动的硬件与软件层级关系">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr-display-%E9%A9%B1%E5%8A%A8%E7%BB%93%E6%9E%84/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr 中 Display 驱动的硬件与软件层级关系">
+  <meta property="og:description" content="本文说明 Zephyr 的 Display 驱动的硬件与软件层级关系">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2025-08-03T18:38:53+08:00">
+    <meta property="article:modified_time" content="2025-08-03T18:38:53+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="V4.2.0">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr-display-%E9%A9%B1%E5%8A%A8%E7%BB%93%E6%9E%84/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2025-08-03T10:38:53" data-pagefind-meta="date:2025-08-03"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr-display-%E9%A9%B1%E5%8A%A8%E7%BB%93%E6%9E%84/">
+              Zephyr 中 Display 驱动的硬件与软件层级关系
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2025-08-03T18:38:53&#43;08:00">
+                  2025-08-03
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：6 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/zephyr/">Zephyr</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/v4.2.0/">V4.2.0</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>在嵌入式系统中，显示设备作为人机交互的核心组件，其硬件接口的多样性给驱动开发带来了的挑战。Zephyr RTOS 通过一套统一的驱动模型，支持从低功耗 OLED 到高清 MIPI 面板的各种显示设备。本文从驱动之间的硬件和软件层次关系进行说明，并通过设备树展示显示驱动中这种层级关系。</p>
+<p><img src="/zephyr/zephyr-display-%E9%A9%B1%E5%8A%A8%E7%BB%93%E6%9E%84/display_hu_e0d082e956de8c3c.webp"
+       srcset="/zephyr/zephyr-display-%E9%A9%B1%E5%8A%A8%E7%BB%93%E6%9E%84/display_hu_33a327aa0dfcf442.webp 480w, /zephyr/zephyr-display-%E9%A9%B1%E5%8A%A8%E7%BB%93%E6%9E%84/display_hu_9d6ae3d356f877b8.webp 768w, /zephyr/zephyr-display-%E9%A9%B1%E5%8A%A8%E7%BB%93%E6%9E%84/display_hu_e0d082e956de8c3c.webp 1200w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="1200" height="628"
+       alt="display"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<p>从结构上看最顶层是 Zephyr 的 Display 驱动，不同的 Display 设备驱动搭配不同的显示接口。</p>
+<h2 id="display-驱动接口">
+  Display 驱动接口
+  <a class="heading-link" href="#display-%e9%a9%b1%e5%8a%a8%e6%8e%a5%e5%8f%a3">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>Display 驱动接口提供统一的 Display API，在 zephyr/include/zephyr/drivers/display.h 中定义</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="k">static</span> <span class="kr">inline</span> <span class="kt">int</span> <span class="nf">display_write</span><span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span> <span class="k">const</span> <span class="kt">uint16_t</span> <span class="n">x</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">				<span class="k">const</span> <span class="kt">uint16_t</span> <span class="n">y</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">				<span class="k">const</span> <span class="k">struct</span> <span class="n">display_buffer_descriptor</span> <span class="o">*</span><span class="n">desc</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">				<span class="k">const</span> <span class="kt">void</span> <span class="o">*</span><span class="n">buf</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="kr">inline</span> <span class="kt">int</span> <span class="nf">display_read</span><span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span> <span class="k">const</span> <span class="kt">uint16_t</span> <span class="n">x</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">			       <span class="k">const</span> <span class="kt">uint16_t</span> <span class="n">y</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">			       <span class="k">const</span> <span class="k">struct</span> <span class="n">display_buffer_descriptor</span> <span class="o">*</span><span class="n">desc</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">			       <span class="kt">void</span> <span class="o">*</span><span class="n">buf</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="kr">inline</span> <span class="kt">int</span> <span class="nf">display_clear</span><span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="kr">inline</span> <span class="kt">void</span> <span class="o">*</span><span class="nf">display_get_framebuffer</span><span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="kr">inline</span> <span class="kt">int</span> <span class="nf">display_blanking_on</span><span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="kr">inline</span> <span class="kt">int</span> <span class="nf">display_blanking_off</span><span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="kr">inline</span> <span class="kt">int</span> <span class="nf">display_set_brightness</span><span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">					 <span class="kt">uint8_t</span> <span class="n">brightness</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="kr">inline</span> <span class="kt">void</span> <span class="nf">display_get_capabilities</span><span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">					    <span class="k">struct</span> <span class="n">display_capabilities</span> <span class="o">*</span>
+</span></span><span class="line"><span class="cl">					    <span class="n">capabilities</span><span class="p">);</span>          
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nf">display_set_pixel_format</span><span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">			 <span class="k">const</span> <span class="k">enum</span> <span class="n">display_pixel_format</span> <span class="n">pixel_format</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="kr">inline</span> <span class="kt">int</span> <span class="nf">display_set_orientation</span><span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">					  <span class="k">const</span> <span class="k">enum</span> <span class="n">display_orientation</span>
+</span></span><span class="line"><span class="cl">					  <span class="n">orientation</span><span class="p">);</span>
+</span></span></code></pre></div><p>以上 API 都可以做到见名思意，就不做每个的说明了。在 Display 驱动的实现过程中只要实现了<code>struct display_driver_api</code>中的函数即可。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="n">__subsystem</span> <span class="k">struct</span> <span class="n">display_driver_api</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="n">display_blanking_on_api</span> <span class="n">blanking_on</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="n">display_blanking_off_api</span> <span class="n">blanking_off</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="n">display_write_api</span> <span class="n">write</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="n">display_read_api</span> <span class="n">read</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="n">display_clear_api</span> <span class="n">clear</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="n">display_get_framebuffer_api</span> <span class="n">get_framebuffer</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="n">display_set_brightness_api</span> <span class="n">set_brightness</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="n">display_set_contrast_api</span> <span class="n">set_contrast</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="n">display_get_capabilities_api</span> <span class="n">get_capabilities</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="n">display_set_pixel_format_api</span> <span class="n">set_pixel_format</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="n">display_set_orientation_api</span> <span class="n">set_orientation</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">};</span>
+</span></span></code></pre></div><p>在实践操作中，Display 驱动只要实现了<code>blanking_on</code>,<code>blanking_off</code>,<code>write</code>,<code>get_capabilities</code>,<code>set_pixel_format</code>即可工作。
+在实现 Display 驱动时又会根据设备接口和显示硬件写入不同的流程。</p>
+<h2 id="zephyr-支持的主流显示接口">
+  Zephyr 支持的主流显示接口
+  <a class="heading-link" href="#zephyr-%e6%94%af%e6%8c%81%e7%9a%84%e4%b8%bb%e6%b5%81%e6%98%be%e7%a4%ba%e6%8e%a5%e5%8f%a3">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>Zephyr 支持的主流显示接口，从驱动实现上来看包括 4 种</p>
+<ul>
+<li>MIPI DBI</li>
+<li>MIPI DSI</li>
+<li>并行 RGB LCD</li>
+<li>SPI/I2C</li>
+</ul>
+<h3 id="mipi-dbi-接口">
+  MIPI DBI 接口
+  <a class="heading-link" href="#mipi-dbi-%e6%8e%a5%e5%8f%a3">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Zephyr 的 MIPI DBI 驱动类支持 MIPI DBI-compliant 显示控制器，主要有三种接口类型：</p>
+<ul>
+<li>Type A：Motorola 6800 并行总线（常用于并行接口）</li>
+<li>Type B：Intel 8080 并行总线</li>
+<li>Type C：SPI 串行接口
+<ul>
+<li>OP1: 三线 (CLK,CS,SDA)9bit：前 8bit 数据，最后 1bit 命令/数据选择</li>
+<li>OP2: 三线 (CLK,CS,SDA)18bit：前 7bit 无效，第 8bit 命令/数据选择，后 8bit 数据， 当前 Zephyr 的 API 不支持该模式</li>
+<li>OP3: 四线 (CLK,CS,SDA,DC)8bit：8bit 数据，通过 DC 线进行命令/数据选择</li>
+</ul>
+</li>
+</ul>
+<p>Zephyr 的 MIPI DBI 驱动代码路径位于&rsquo;zephyr/drivers/mipi_dbi&rsquo;，主要包括以下几个文件：</p>
+<ul>
+<li>mipi_dbi_bitbang.c ：使用普通 GPIO 实现的 MIPI DBI Type A 和 B 接口驱动程序。支持 8 位、9 位和 16 位数据总线宽度。</li>
+<li>mipi_dbi_nxp_flexio_lcdif.c : 使用 NXP FlexIO 实现的 MIPI DBIType A 和 B 接口驱动程序。支持 8 位、16 位数据总线宽度。</li>
+<li>mipi_dbi_nxp_dcnano_lcdif.c ：使用 NXP DCNANO LCDIF 控制器实现的 MIPI DBI Type A 和 B 接口驱动程序。支持 8 位、9 位和 16 位数据总线宽度。</li>
+<li>mipi_dbi_nxp_lcdic.c : 使用 NXP LCDIC 控制器实现的 MIPI DBI Type A/B 的支持 8 位、9 位和 16 位数据总线宽度。支持 TYPE C 的 OP1 和 OP3 模式。</li>
+<li>mipi_dbi_stm32_fmc.c : 使用 STM32 FMC 实现的 MIPI DBI Type B 接口驱动程序。支持 16 位数据总线宽度。</li>
+<li>mipi_dbi_spi.c: 使用 Zephyr SPI 标准驱动实现的 MIPI DBI Type C 接口驱动程序。支持 OP1 和 OP3 模式。</li>
+</ul>
+<p>Zephyr 为 MIPI DBI 提供统一的 API，定义在<code>zephyr/include/zephyr/drivers/mipi_dbi.h</code>内</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="k">static</span> <span class="kr">inline</span> <span class="kt">int</span> <span class="nf">mipi_dbi_command_write</span><span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">					 <span class="k">const</span> <span class="k">struct</span> <span class="n">mipi_dbi_config</span> <span class="o">*</span><span class="n">config</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">					 <span class="kt">uint8_t</span> <span class="n">cmd</span><span class="p">,</span> <span class="k">const</span> <span class="kt">uint8_t</span> <span class="o">*</span><span class="n">data</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">					 <span class="kt">size_t</span> <span class="n">len</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="kr">inline</span> <span class="kt">int</span> <span class="nf">mipi_dbi_command_read</span><span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">					<span class="k">const</span> <span class="k">struct</span> <span class="n">mipi_dbi_config</span> <span class="o">*</span><span class="n">config</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">					<span class="kt">uint8_t</span> <span class="o">*</span><span class="n">cmds</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">num_cmd</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">					<span class="kt">uint8_t</span> <span class="o">*</span><span class="n">response</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">len</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="kr">inline</span> <span class="kt">int</span> <span class="nf">mipi_dbi_write_display</span><span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">					 <span class="k">const</span> <span class="k">struct</span> <span class="n">mipi_dbi_config</span> <span class="o">*</span><span class="n">config</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">					 <span class="k">const</span> <span class="kt">uint8_t</span> <span class="o">*</span><span class="n">framebuf</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">					 <span class="k">struct</span> <span class="n">display_buffer_descriptor</span> <span class="o">*</span><span class="n">desc</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">					 <span class="k">enum</span> <span class="n">display_pixel_format</span> <span class="n">pixfmt</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="kr">inline</span> <span class="kt">int</span> <span class="nf">mipi_dbi_reset</span><span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span> <span class="kt">uint32_t</span> <span class="n">delay_ms</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="kr">inline</span> <span class="kt">int</span> <span class="nf">mipi_dbi_release</span><span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">				   <span class="k">const</span> <span class="k">struct</span> <span class="n">mipi_dbi_config</span> <span class="o">*</span><span class="n">config</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="kr">inline</span> <span class="kt">int</span> <span class="nf">mipi_dbi_configure_te</span><span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">					<span class="kt">uint8_t</span> <span class="n">edge</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">					<span class="kt">uint32_t</span> <span class="n">delay_us</span><span class="p">);</span>
+</span></span></code></pre></div><p>在 Display 驱动中需要用到 MIPI DBI 的地方就使用这些统一的 MIPI API，具体选择使用哪个 DBI 驱动交给设备树，Display 驱动实现代码中不用关心。设备树上体现为显示设备挂在 MIPI DBI 总线上。</p>
+<p>例如：这是 st7789v 挂在 stm32 fmc 总线下通过 mipi dbi 的驱动的 type B 16bit 的设备树</p>
+<pre tabindex="0"><code>&amp;fmc {
+	pinctrl-0 = &lt;&amp;fmc_a0_pf0 &amp;fmc_ne1_pc7 &amp;fmc_nwe_pd5 &amp;fmc_noe_pd4
+		     &amp;fmc_d0_pd14 &amp;fmc_d1_pd15 &amp;fmc_d2_pd0 &amp;fmc_d3_pd1
+		     &amp;fmc_d4_pe7 &amp;fmc_d5_pe8 &amp;fmc_d6_pe9 &amp;fmc_d7_pe10
+		     &amp;fmc_d8_pe11 &amp;fmc_d9_pe12 &amp;fmc_d10_pe13 &amp;fmc_d11_pe14
+		     &amp;fmc_d12_pe15 &amp;fmc_d13_pd8 &amp;fmc_d14_pd9 &amp;fmc_d15_pd10&gt;;
+	pinctrl-names = &#34;default&#34;;
+	status = &#34;okay&#34;;
+
+	sram {
+		compatible = &#34;st,stm32-fmc-nor-psram&#34;;
+
+		#address-cells = &lt;1&gt;;
+		#size-cells = &lt;0&gt;;
+
+		bank@0 {
+			reg = &lt;0x0&gt;;
+			st,control = &lt;STM32_FMC_DATA_ADDRESS_MUX_DISABLE
+				STM32_FMC_MEMORY_TYPE_SRAM
+				STM32_FMC_NORSRAM_MEM_BUS_WIDTH_16
+				STM32_FMC_BURST_ACCESS_MODE_DISABLE
+				STM32_FMC_WAIT_SIGNAL_POLARITY_LOW
+				STM32_FMC_WAIT_TIMING_BEFORE_WS
+				STM32_FMC_WRITE_OPERATION_ENABLE
+				STM32_FMC_WAIT_SIGNAL_DISABLE
+				STM32_FMC_EXTENDED_MODE_DISABLE
+				STM32_FMC_ASYNCHRONOUS_WAIT_DISABLE
+				STM32_FMC_WRITE_BURST_DISABLE
+				STM32_FMC_CONTINUOUS_CLOCK_SYNC_ONLY
+				STM32_FMC_WRITE_FIFO_DISABLE
+				STM32_FMC_PAGE_SIZE_NONE&gt;;
+			st,timing = &lt;1 1 32 0 2 2 STM32_FMC_ACCESS_MODE_A&gt;;
+
+			fmc-mipi-dbi {
+				compatible = &#34;st,stm32-fmc-mipi-dbi&#34;;
+				reset-gpios = &lt;&amp;gpioh 13 GPIO_ACTIVE_LOW&gt;;
+				power-gpios = &lt;&amp;gpioc 6 GPIO_ACTIVE_LOW&gt;;
+				register-select-pin = &lt;0&gt;;
+				#address-cells = &lt;1&gt;;
+				#size-cells = &lt;0&gt;;
+
+				st7789v: lcd-panel@0 {
+					compatible = &#34;sitronix,st7789v&#34;;
+					reg = &lt;0&gt;;
+					mipi-mode = &#34;MIPI_DBI_MODE_8080_BUS_16_BIT&#34;;
+					/* A write cycle should be 68ns */
+					mipi-max-frequency = &lt;14705882&gt;;
+					width = &lt;240&gt;;
+					height = &lt;240&gt;;
+					x-offset = &lt;0&gt;;
+					y-offset = &lt;0&gt;;
+					vcom = &lt;0x1F&gt;;
+					gctrl = &lt;0x35&gt;;
+					vdvs = &lt;0x20&gt;;
+					mdac = &lt;0x00&gt;;
+					gamma = &lt;0x01&gt;;
+					colmod = &lt;0x05&gt;;
+					lcm = &lt;0x2c&gt;;
+					porch-param = [0c 0c 00 33 33];
+					cmd2en-param = [5a 69 02 00];
+					pwctrl1-param = [a4 a1];
+					pvgam-param = [D0 08 11 08 0C 15 39 33 50 36 13 14 29 2D];
+					nvgam-param = [D0 08 10 08 06 06 39 44 51 0B 16 14 2F 31];
+					ram-param = [00 F0];
+					rgb-param = [40 02 14];
+				};
+			};
+		};
+	};
+};
+</code></pre><p>例如：这是 st7789v 挂在 esp32 SPI 总线下通过 mipi dbi 的驱动的 type C 4wire 的设备树</p>
+<pre tabindex="0"><code>&amp;mipi_dbi {
+    compatible = &#34;zephyr,mipi-dbi-spi&#34;;
+    spi-dev = &lt;&amp;spi2&gt;;
+    dc-gpios = &lt;&amp;gpio1 1 GPIO_ACTIVE_HIGH&gt;;	     /* G33 */
+    reset-gpios = &lt;&amp;gpio1 2 GPIO_ACTIVE_LOW&gt;;    /* G34 */
+    write-only;
+    #address-cells = &lt;1&gt;;
+    #size-cells = &lt;0&gt;;
+
+    st7789v: st7789v@0 {
+        compatible = &#34;sitronix,st7789v&#34;;
+        reg = &lt;0&gt;;
+        mipi-max-frequency = &lt;27000000&gt;;
+
+        width = &lt;128&gt;;
+        height = &lt;128&gt;;
+        x-offset = &lt;2&gt;;
+        y-offset = &lt;1&gt;;
+
+        vcom = &lt;0x28&gt;;
+        gctrl = &lt;0x35&gt;;
+        vrhs = &lt;0x10&gt;;
+        vdvs = &lt;0x20&gt;;
+        mdac = &lt;0x00&gt;;
+        gamma = &lt;0x01&gt;;
+        colmod = &lt;0x55&gt;;
+        lcm = &lt;0x0c&gt;;
+        porch-param = [0c 0c 00 33 33];
+        cmd2en-param = [5a 69 02 00];
+        pwctrl1-param = [a4 a1];
+        pvgam-param = [d0 00 02 07 0a 28 32 44 42 06 0e 12 14 17];
+        nvgam-param = [d0 00 02 07 0a 28 31 54 47 0e 1c 17 1b 1e];
+        ram-param = [00 E0];
+        rgb-param = [40 02 14];
+        mipi-mode = &#34;MIPI_DBI_MODE_SPI_4WIRE&#34;;
+    };
+
+};
+</code></pre><h3 id="mipi-dsi-接口">
+  MIPI DSI 接口
+  <a class="heading-link" href="#mipi-dsi-%e6%8e%a5%e5%8f%a3">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>MIPI DSI（Display Serial Interface）是由 MIPI 联盟制定的高速串行显示接口标准，专为移动设备（如手机、平板）设计，现已扩展至车载显示、AR/VR 等领域。Zephyr 的 MIPI DBI 驱动代码路径位于&rsquo;zephyr/drivers/mipi_dbi&rsquo;，主要包括以下几个文件：</p>
+<ul>
+<li>dsi_stm32.c:STM32 DSI 控制器驱动</li>
+<li>dsi_renesas_ra.c：Renesas RA DSI 控制器驱动</li>
+<li>dsi_mcux.c：NXP MCUX DSI 控制器驱动</li>
+<li>dsi_mcux_2l.c：NXP MCUX DSI 控制器驱动，针对新一代 NXP 芯片的增强版驱动，重点提升了硬件加速能力（DMA/LCDIF）、功耗控制和时钟灵活性</li>
+</ul>
+<p>Zephyr 为 MIPI DSI 提供统一的 API，定义在<code>zephyr/include/zephyr/drivers/mipi_dsi.h</code>内</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="k">static</span> <span class="kr">inline</span> <span class="kt">int</span> <span class="nf">mipi_dsi_attach</span><span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">				  <span class="kt">uint8_t</span> <span class="n">channel</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">				  <span class="k">const</span> <span class="k">struct</span> <span class="n">mipi_dsi_device</span> <span class="o">*</span><span class="n">mdev</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="kr">inline</span> <span class="kt">ssize_t</span> <span class="nf">mipi_dsi_transfer</span><span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">					<span class="kt">uint8_t</span> <span class="n">channel</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">					<span class="k">struct</span> <span class="n">mipi_dsi_msg</span> <span class="o">*</span><span class="n">msg</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kt">ssize_t</span> <span class="nf">mipi_dsi_generic_read</span><span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span> <span class="kt">uint8_t</span> <span class="n">channel</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">			      <span class="k">const</span> <span class="kt">void</span> <span class="o">*</span><span class="n">params</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">nparams</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">			      <span class="kt">void</span> <span class="o">*</span><span class="n">buf</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">len</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kt">ssize_t</span> <span class="nf">mipi_dsi_generic_write</span><span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span> <span class="kt">uint8_t</span> <span class="n">channel</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">			       <span class="k">const</span> <span class="kt">void</span> <span class="o">*</span><span class="n">buf</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">len</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kt">ssize_t</span> <span class="nf">mipi_dsi_dcs_read</span><span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span> <span class="kt">uint8_t</span> <span class="n">channel</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">			  <span class="kt">uint8_t</span> <span class="n">cmd</span><span class="p">,</span> <span class="kt">void</span> <span class="o">*</span><span class="n">buf</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">len</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kt">ssize_t</span> <span class="nf">mipi_dsi_dcs_write</span><span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span> <span class="kt">uint8_t</span> <span class="n">channel</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">			   <span class="kt">uint8_t</span> <span class="n">cmd</span><span class="p">,</span> <span class="k">const</span> <span class="kt">void</span> <span class="o">*</span><span class="n">buf</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">len</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="kr">inline</span> <span class="kt">int</span> <span class="nf">mipi_dsi_detach</span><span class="p">(</span><span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">				  <span class="kt">uint8_t</span> <span class="n">channel</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">				  <span class="k">const</span> <span class="k">struct</span> <span class="n">mipi_dsi_device</span> <span class="o">*</span><span class="n">mdev</span><span class="p">);</span>
+</span></span></code></pre></div><p>在 Display 驱动中需要用到 MIPI DSI 的地方就使用这些统一的 MIPI API，具体选择使用哪个 DBI 驱动交给设备树，Display 驱动实现代码中不用关心。设备树上体现为显示设备挂在 MIPI DSI 总线上。</p>
+<p>例如：这是 st7701 挂在 rt1160 mipi dsi 的设备树</p>
+<pre tabindex="0"><code>zephyr_mipi_dsi: &amp;mipi_dsi {
+    dphy-ref-frequency = &lt;24000000&gt;;
+	st7701: st7701@0 {
+		status = &#34;okay&#34;;
+		compatible = &#34;sitronix,st7701&#34;;
+		reg = &lt;0x0&gt;;
+		height = &lt;800&gt;;
+		width = &lt;480&gt;;
+		data-lanes = &lt;2&gt;;
+		pixel-format = &lt;MIPI_DSI_PIXFMT_RGB565&gt;;
+		rotation = &lt;0&gt;;
+		gip-e0 = [E0 00 00 02];
+		gip-e1 = [E1 08 00 0A 00 07 00 09 00 00 33 33];
+		gip-e2 = [E2 00 00 00 00 00 00 00 00 00 00 00 00 00];
+		gip-e3 = [E3 00 00 33 33];
+		gip-e4 = [E4 44 44];
+		gip-e5 = [E5 0E 60 A0 A0 10 60 A0 A0 0A 60 A0 A0 0C 60 A0 A0];
+		gip-e6 = [E6 00 00 33 33];
+		gip-e7 = [E7 44 44];
+		gip-e8 = [E8 0D 60 A0 A0 0F 60 A0 A0 09 60 A0 A0 0B 60 A0 A0];
+		gip-eb = [EB 02 01 E4 E4 44 00 40];
+		gip-ec = [EC 02 01];
+		gip-ed = [ED AB 89 76 54 01 FF FF FF FF FF FF 10 45 67 98 BA];
+		pvgamctrl = [B0 40 C9 91 0D 12 07 02 09 09 1F 04 50 0F E4 29 DF];
+		nvgamctrl = [B1 40 CB D0 11 92 07 00 08 07 1C 06 53 12 63 EB DF];
+
+		display-timings {
+			compatible = &#34;zephyr,panel-timing&#34;;
+			hsync-active = &lt;1&gt;;
+			vsync-active = &lt;0&gt;;
+			de-active = &lt;0&gt;;
+			pixelclk-active = &lt;0&gt;;
+			hback-porch = &lt;40&gt;;
+			hsync-len = &lt;32&gt;;
+			hfront-porch = &lt;8&gt;;
+			vback-porch = &lt;6&gt;;
+			vsync-len = &lt;8&gt;;
+			vfront-porch = &lt;9&gt;;
+		};
+	};
+};
+</code></pre><h3 id="lcd-rgb">
+  LCD RGB
+  <a class="heading-link" href="#lcd-rgb">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>Zephyr 中没有对 LCD RGB 接口进行抽象， Display 驱动中直接调用 soc vender 提供的 hal 接口。例如<code>display_mcux_elcdif.c</code>,<code>display_renesas_ra.c</code>，等。这一种通常搭配的就是通用的 LCD RGB 并口屏，在设备树中设置好屏参即可。</p>
+<p>例如下面是 rt1062 外接 LCD RGB 接口屏的设备树，其中<code>display-timings</code>是描述外接屏的屏参</p>
+<pre tabindex="0"><code>&amp;lcdif {
+	status = &#34;okay&#34;;
+	width = &lt;480&gt;;
+	height = &lt;480&gt;;
+	display-timings {
+		compatible = &#34;zephyr,panel-timing&#34;;
+		hsync-len = &lt;41&gt;;
+		hfront-porch = &lt;4&gt;;
+		hback-porch = &lt;8&gt;;
+		vsync-len = &lt;10&gt;;
+		vfront-porch = &lt;4&gt;;
+		vback-porch = &lt;2&gt;;
+		de-active= &lt;1&gt;;
+		pixelclk-active = &lt;1&gt;;
+		hsync-active = &lt;0&gt;;
+		vsync-active = &lt;0&gt;;
+		clock-frequency = &lt;9210240&gt;;
+	};
+	pixel-format = &lt;PANEL_PIXEL_FORMAT_ARGB_8888&gt;;
+	data-bus-width = &#34;24-bit&#34;;
+	pinctrl-0 = &lt;&amp;pinmux_lcdif&gt;;
+	pinctrl-names = &#34;default&#34;;
+	backlight-gpios = &lt;&amp;gpio2 31 GPIO_ACTIVE_HIGH&gt;;
+};
+</code></pre><h3 id="spii2c">
+  SPI/I2C
+  <a class="heading-link" href="#spii2c">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>还有一些小型的显示设备并不是前面三种标准的显示接口，而是有自定的协议，通过 SPI 或 I2C 进行传输，例如<code>ssd1306.c</code>,<code>display_max7219.c</code>等。这一种需要 display 驱动自己调用 Zephyr 提供的标准 SPI 或 I2C API 按照屏的硬件特性进行驱动。而设备树上是体现为显示设备挂在 SPI/I2C 的总线上。</p>
+<p>例如下面是 esp32 的 i2c 总线上挂 ssd1306 的设备树</p>
+<pre tabindex="0"><code>&amp;i2c0 {
+	status = &#34;okay&#34;;
+	clock-frequency = &lt;I2C_BITRATE_STANDARD&gt;;
+	sda-gpios = &lt;&amp;gpio0 21 GPIO_OPEN_DRAIN&gt;;
+	scl-gpios = &lt;&amp;gpio0 22 GPIO_OPEN_DRAIN&gt;;
+	pinctrl-0 = &lt;&amp;i2c0_default&gt;;
+	pinctrl-names = &#34;default&#34;;
+	ssd1306_128x64: ssd1306@3c {
+		compatible = &#34;solomon,ssd1306fb&#34;;
+		reg = &lt;0x3c&gt;;
+		width = &lt;128&gt;;
+		height = &lt;64&gt;;
+		segment-offset = &lt;0&gt;;
+		page-offset = &lt;0&gt;;
+		display-offset = &lt;0&gt;;
+		multiplex-ratio = &lt;63&gt;;
+		segment-remap;
+		com-invdir;
+		prechargep = &lt;0x22&gt;;
+	};
+};
+</code></pre><p>例如下面是 esp32 的 spi 总线上挂 max7219 的设备树</p>
+<pre tabindex="0"><code>&amp;spi3 {
+	#address-cells = &lt;1&gt;;
+	#size-cells = &lt;0&gt;;
+	status = &#34;okay&#34;;
+	pinctrl-0 = &lt;&amp;spim3_default&gt;;
+	pinctrl-names = &#34;default&#34;;
+	cs-gpios = &lt;&amp;gpio0 18 GPIO_ACTIVE_LOW&gt;;
+
+	max7219_max7219_8x8: max7219@0 {
+		compatible = &#34;maxim,max7219&#34;;
+		reg = &lt;0&gt;;
+		spi-max-frequency = &lt;1000000&gt;;
+		num-cascading = &lt;1&gt;;
+		intensity = &lt;0&gt;;
+		scan-limit = &lt;7&gt;;
+	};
+};
+</code></pre><h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://docs.zephyrproject.org/latest/hardware/peripherals/display/index.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/hardware/peripherals/display/index.html</a></p>
+<p><a href="https://docs.zephyrproject.org/latest/hardware/peripherals/mipi_dbi.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/hardware/peripherals/mipi_dbi.html</a></p>
+<p><a href="https://docs.zephyrproject.org/latest/hardware/peripherals/mipi_dsi.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/hardware/peripherals/mipi_dsi.html</a></p>
+
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#display-%e9%a9%b1%e5%8a%a8%e6%8e%a5%e5%8f%a3">Display 驱动接口</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-zephyr-支持的主流显示接口" aria-label="展开「Zephyr 支持的主流显示接口」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#zephyr-%e6%94%af%e6%8c%81%e7%9a%84%e4%b8%bb%e6%b5%81%e6%98%be%e7%a4%ba%e6%8e%a5%e5%8f%a3">Zephyr 支持的主流显示接口</a>
+    </div>
+    <ul id="toc-zephyr-支持的主流显示接口">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#mipi-dbi-%e6%8e%a5%e5%8f%a3">MIPI DBI 接口</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#mipi-dsi-%e6%8e%a5%e5%8f%a3">MIPI DSI 接口</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#lcd-rgb">LCD RGB</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#spii2c">SPI/I2C</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2025-07-19</span>
+      <a href="/zephyr/zephyr-v4.2.0%E5%8F%91%E5%B8%83/">Zephyr V4.2.0 发布</a>
+    </li>
+    <li>
+      <span class="date">2025-05-24</span>
+      <a href="/zephyr/%E4%BD%BF%E7%94%A8percepio-view%E8%B7%9F%E8%B8%AAzephyr/">Zephyr tracing 系统--3 使用 Percepio View 跟踪 Zephyr</a>
+    </li>
+    <li>
+      <span class="date">2025-03-10</span>
+      <a href="/zephyr/zephyr-v4.1.0%E5%8F%91%E5%B8%83/">Zephyr V4.1.0 发布</a>
+    </li>
+    <li>
+      <span class="date">2025-03-07</span>
+      <a href="/zephyr/zephyr%E8%AE%BE%E5%A4%87%E5%88%9D%E5%A7%8B%E5%8C%96%E7%AD%89%E7%BA%A7/">Zephyr 设备初始化顺序</a>
+    </li>
+    <li>
+      <span class="date">2025-02-09</span>
+      <a href="/zephyr/zephyr-%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E4%B8%8E%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E5%AE%9E%E4%BE%8B/">Zephyr 设备驱动与设备驱动实例</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

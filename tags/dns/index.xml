@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Dns on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/dns/</link>
+    <description>Recent content in Dns on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Thu, 27 Oct 2022 09:28:53 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/dns/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr网络使用-socket使用</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BD%BF%E7%94%A8-socket%E4%BD%BF%E7%94%A8/</link>
+      <pubDate>Thu, 27 Oct 2022 09:28:53 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BD%BF%E7%94%A8-socket%E4%BD%BF%E7%94%A8/</guid>
+      <description>&lt;p&gt;本文通过实现一个简单的http get演示在Zephyr下应用网络.并附带说明如何手动配置DNS server.&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

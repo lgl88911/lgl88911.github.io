@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Dynamic on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/dynamic/</link>
+    <description>Recent content in Dynamic on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Fri, 10 Jun 2022 19:57:50 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/dynamic/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr shell系统使用指南-动态命令</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-shell%E7%B3%BB%E7%BB%9F%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97-%E5%8A%A8%E6%80%81%E5%91%BD%E4%BB%A4/</link>
+      <pubDate>Fri, 10 Jun 2022 19:57:50 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-shell%E7%B3%BB%E7%BB%9F%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97-%E5%8A%A8%E6%80%81%E5%91%BD%E4%BB%A4/</guid>
+      <description>&lt;p&gt;本文说明如何向shell系统添加动态命令。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

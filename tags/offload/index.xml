@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Offload on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/offload/</link>
+    <description>Recent content in Offload on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Thu, 18 Mar 2021 21:40:41 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/offload/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr网络传输Offloading--offload socket</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BC%A0%E8%BE%93offloading-offload-socket/</link>
+      <pubDate>Thu, 18 Mar 2021 21:40:41 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BC%A0%E8%BE%93offloading-offload-socket/</guid>
+      <description>&lt;p&gt;本文说明第三方socket offload如何注册到zephyr并被调用。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr网络传输Offloading--添加offload socket</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BC%A0%E8%BE%93offloading-%E6%B7%BB%E5%8A%A0offload-socket/</link>
+      <pubDate>Wed, 17 Mar 2021 22:06:24 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%BD%91%E7%BB%9C%E4%BC%A0%E8%BE%93offloading-%E6%B7%BB%E5%8A%A0offload-socket/</guid>
+      <description>&lt;p&gt;本文说明如何将第三方的socket以offload的方式添加到zephyr内。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

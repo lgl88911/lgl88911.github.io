@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Zephyr Git Github on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/zephyr-git-github/</link>
+    <description>Recent content in Zephyr Git Github on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Tue, 11 Sep 2018 20:08:09 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/zephyr-git-github/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr代码提交说明</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E4%BB%A3%E7%A0%81%E6%8F%90%E4%BA%A4%E8%AF%B4%E6%98%8E/</link>
+      <pubDate>Tue, 11 Sep 2018 20:08:09 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E4%BB%A3%E7%A0%81%E6%8F%90%E4%BA%A4%E8%AF%B4%E6%98%8E/</guid>
+      <description>&lt;p&gt;本文基于zephyr的一次提交说明在zephyr代码过程中遇到的问题和注意事项。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

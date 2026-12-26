@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Tickless on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/tickless/</link>
+    <description>Recent content in Tickless on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sat, 13 Nov 2021 13:25:01 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/tickless/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr内核Tickless详解</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8tickless%E8%AF%A6%E8%A7%A3/</link>
+      <pubDate>Sat, 13 Nov 2021 13:25:01 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8tickless%E8%AF%A6%E8%A7%A3/</guid>
+      <description>&lt;p&gt;本文分析说明Zephyr内核Tickless的实现。&lt;/p&gt;&#xA;&lt;p&gt;前文参考&#xA;[1] &lt;a href=&#34;https://lgl88911.github.io/zephyr/zephyr-tick-clock%E7%AE%80%E4%BB%8B/&#34; &gt;Zephyr Tick Clock简介&lt;/a&gt;&#xA;[2] &lt;a href=&#34;https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8timeout%E6%A8%A1%E5%9D%97%E7%AE%80%E4%BB%8B/&#34; &gt;Zephyr内核Timeout模块简介&lt;/a&gt;&#xA;[3] &lt;a href=&#34;https://lgl88911.github.io/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-tickless-idle/&#34; &gt;Zephyr电源管理-Tickless Idle&lt;/a&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr电源管理-Tickless Idle</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-tickless-idle/</link>
+      <pubDate>Sat, 07 Dec 2019 18:41:25 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-tickless-idle/</guid>
+      <description>&lt;p&gt;本文基于cortex-m arch分析Zephyr 如何实现Tickless Idle省电。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

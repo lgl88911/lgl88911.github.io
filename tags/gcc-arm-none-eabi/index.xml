@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Gcc-Arm-None-Eabi on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/gcc-arm-none-eabi/</link>
+    <description>Recent content in Gcc-Arm-None-Eabi on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sun, 27 Jun 2021 10:27:35 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/gcc-arm-none-eabi/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr在第三方工具链下开启TLS</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%9C%A8%E7%AC%AC%E4%B8%89%E6%96%B9%E5%B7%A5%E5%85%B7%E9%93%BE%E4%B8%8B%E5%BC%80%E5%90%AFtls/</link>
+      <pubDate>Sun, 27 Jun 2021 10:27:35 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%9C%A8%E7%AC%AC%E4%B8%89%E6%96%B9%E5%B7%A5%E5%85%B7%E9%93%BE%E4%B8%8B%E5%BC%80%E5%90%AFtls/</guid>
+      <description>&lt;p&gt;本文说明如何在Zephyr下使用gcc-arm-none-eabi支持TLS.&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

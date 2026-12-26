@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Power Management on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/power-management/</link>
+    <description>Recent content in Power Management on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sun, 15 Dec 2019 21:49:20 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/power-management/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr电源管理-设备电源管理</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-%E8%AE%BE%E5%A4%87%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86/</link>
+      <pubDate>Sun, 15 Dec 2019 21:49:20 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-%E8%AE%BE%E5%A4%87%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86/</guid>
+      <description>&lt;p&gt;本文描述Zephyr设备电源管理的实现&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr电源管理-系统电源管理</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-%E7%B3%BB%E7%BB%9F%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86/</link>
+      <pubDate>Sun, 08 Dec 2019 19:23:20 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-%E7%B3%BB%E7%BB%9F%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86/</guid>
+      <description>&lt;p&gt;本文描述Zephyr系统电源管理的实现&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr电源管理-Tickless Idle</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-tickless-idle/</link>
+      <pubDate>Sat, 07 Dec 2019 18:41:25 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-tickless-idle/</guid>
+      <description>&lt;p&gt;本文基于cortex-m arch分析Zephyr 如何实现Tickless Idle省电。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Zephyr电源管理-简介</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-%E7%AE%80%E4%BB%8B/</link>
+      <pubDate>Fri, 06 Dec 2019 21:58:49 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E7%94%B5%E6%BA%90%E7%AE%A1%E7%90%86-%E7%AE%80%E4%BB%8B/</guid>
+      <description>&lt;p&gt;本文简要介绍zephyr电源管理框架&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Ecosystem on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/ecosystem/</link>
+    <description>Recent content in Ecosystem on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sun, 29 Nov 2020 11:29:02 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/ecosystem/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr 框架结构简介</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-%E6%A1%86%E6%9E%B6%E7%BB%93%E6%9E%84%E7%AE%80%E4%BB%8B/</link>
+      <pubDate>Sun, 29 Nov 2020 11:29:02 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-%E6%A1%86%E6%9E%B6%E7%BB%93%E6%9E%84%E7%AE%80%E4%BB%8B/</guid>
+      <description>&lt;p&gt;本节文从不同的侧面介绍Zephyr的架构，通过本文可以了解Zephyr不同的层次功能，对Zephyr框架有总统性的认识。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

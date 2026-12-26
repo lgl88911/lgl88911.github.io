@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Data Passing on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/data-passing/</link>
+    <description>Recent content in Data Passing on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Fri, 03 Apr 2020 21:32:59 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/data-passing/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr内核对象--数据传递对象简介</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E6%95%B0%E6%8D%AE%E4%BC%A0%E9%80%92%E5%AF%B9%E8%B1%A1%E7%AE%80%E4%BB%8B/</link>
+      <pubDate>Fri, 03 Apr 2020 21:32:59 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E6%95%B0%E6%8D%AE%E4%BC%A0%E9%80%92%E5%AF%B9%E8%B1%A1%E7%AE%80%E4%BB%8B/</guid>
+      <description>&lt;p&gt;本文简介zephyr中的数据传递类内核对象，说明主要属性和特点。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

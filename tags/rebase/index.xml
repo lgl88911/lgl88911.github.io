@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Rebase on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/rebase/</link>
+    <description>Recent content in Rebase on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Sat, 19 Dec 2020 20:18:59 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/rebase/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>git后悔药</title>
+      <link>https://lgl88911.github.io/posts/git%E5%90%8E%E6%82%94%E8%8D%AF/</link>
+      <pubDate>Sat, 19 Dec 2020 20:18:59 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/git%E5%90%8E%E6%82%94%E8%8D%AF/</guid>
+      <description>&lt;p&gt;本文记录一些git下的撤销和修改历史操作。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

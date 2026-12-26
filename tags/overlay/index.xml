@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Overlay on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/overlay/</link>
+    <description>Recent content in Overlay on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Wed, 21 Jun 2023 16:33:57 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/overlay/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr 片段(snippet)配置功能使用说明</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr-%E7%89%87%E6%AE%B5-snippet-%E9%85%8D%E7%BD%AE%E5%8A%9F%E8%83%BD%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E/</link>
+      <pubDate>Wed, 21 Jun 2023 16:33:57 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr-%E7%89%87%E6%AE%B5-snippet-%E9%85%8D%E7%BD%AE%E5%8A%9F%E8%83%BD%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E/</guid>
+      <description>&lt;p&gt;本文介绍说明Zephyr片段功能和使用方法。&lt;/p&gt;&#xA;&lt;p&gt;Zephyr v3.4.0 release中新增加了snippet功能，以此来简化原来对overlay配置文件和设备树的用法。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

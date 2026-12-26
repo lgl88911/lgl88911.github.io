@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Sudo on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/sudo/</link>
+    <description>Recent content in Sudo on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Thu, 21 Mar 2019 20:21:02 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/sudo/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>docker免sudo</title>
+      <link>https://lgl88911.github.io/posts/docker%E5%85%8Dsudo/</link>
+      <pubDate>Thu, 21 Mar 2019 20:21:02 +0800</pubDate>
+      <guid>https://lgl88911.github.io/posts/docker%E5%85%8Dsudo/</guid>
+      <description>&lt;p&gt;本文说明如何处理执行docker命令需要sudo权限的问题。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

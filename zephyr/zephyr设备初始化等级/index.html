@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr 设备初始化顺序 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文说明Zephyr中设备的初始化顺序是如何建立的">
+<meta name="keywords" content="Zephyr">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr 设备初始化顺序">
+  <meta name="twitter:description" content="本文说明Zephyr中设备的初始化顺序是如何建立的">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E8%AE%BE%E5%A4%87%E5%88%9D%E5%A7%8B%E5%8C%96%E7%AD%89%E7%BA%A7/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr 设备初始化顺序">
+  <meta property="og:description" content="本文说明Zephyr中设备的初始化顺序是如何建立的">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2025-03-07T12:15:46+08:00">
+    <meta property="article:modified_time" content="2025-03-07T12:15:46+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="Device Model">
+    <meta property="article:tag" content="V4.0.0">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E8%AE%BE%E5%A4%87%E5%88%9D%E5%A7%8B%E5%8C%96%E7%AD%89%E7%BA%A7/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2025-03-07T04:15:46" data-pagefind-meta="date:2025-03-07"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E8%AE%BE%E5%A4%87%E5%88%9D%E5%A7%8B%E5%8C%96%E7%AD%89%E7%BA%A7/">
+              Zephyr 设备初始化顺序
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2025-03-07T12:15:46&#43;08:00">
+                  2025-03-07
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：6 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/zephyr/">Zephyr</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/device-model/">Device Model</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/v4.0.0/">V4.0.0</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>在一个主板上会有众多的设备，而这些设备的初始化顺序是有要求的，例如在一个 esp32 上有一个 i2c 设备，在初始化的时候需要先初始化 i2c 设备，然后再初始化其他依赖 i2c 的设备。在 Zephyr 中就通过设备初始化等级和优先级和设备树来控制设备的初始化顺序。</p>
+<h2 id="初始化方式">
+  初始化方式
+  <a class="heading-link" href="#%e5%88%9d%e5%a7%8b%e5%8c%96%e6%96%b9%e5%bc%8f">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>在 Zephyr 中有两种设备初始化方式：</p>
+<ul>
+<li>系统初始化：在编译期间就决定好设备的初始化顺序，在系统启动时 Zephyr 安装初始化顺序自动初始化设备。</li>
+<li>延迟初始化：在编译期间指定设备需要延迟初始化，用户写代码时根据需要在合适的地方通过调用<code>device_init</code>进行初始化</li>
+</ul>
+<h2 id="系统初始化">
+  系统初始化
+  <a class="heading-link" href="#%e7%b3%bb%e7%bb%9f%e5%88%9d%e5%a7%8b%e5%8c%96">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>Zephyr 中定义了 6 个初始化等级</p>
+<ul>
+<li>EARLY</li>
+<li>PRE_KERNEL_1</li>
+<li>PRE_KERNEL_2</li>
+<li>POST_KERNEL</li>
+<li>APPLICATION</li>
+<li>SMP</li>
+</ul>
+<p>Zephyr 系统初始化时会按照从上到下的顺序分为不同阶段依次进行初始化。这些初始化等级并不只是为了设备驱动，内核对象初始化，子模块初始化都会根据需要将其初始化安排到不同阶段。通常设备的初始化会使用<code>DEVICE_DEFINE</code>相关宏来指定初始化等级，而内核对象，子模块会使用<code>SYS_INIT</code>相关宏来指定初始化等级。例如</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="nf">SYS_INIT</span><span class="p">(</span><span class="n">nxp_flexram_init</span><span class="p">,</span> <span class="n">EARLY</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="nf">SYS_INIT</span><span class="p">(</span><span class="n">init_mbox_module</span><span class="p">,</span> <span class="n">PRE_KERNEL_1</span><span class="p">,</span> <span class="n">CONFIG_KERNEL_INIT_PRIORITY_OBJECTS</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="nf">I2C_DEVICE_DT_INST_DEFINE</span><span class="p">(</span><span class="n">_num</span><span class="p">,</span>						\
+</span></span><span class="line"><span class="cl">	    <span class="n">i2c_sbcon_init</span><span class="p">,</span>						\
+</span></span><span class="line"><span class="cl">	    <span class="nb">NULL</span><span class="p">,</span>							\
+</span></span><span class="line"><span class="cl">	    <span class="o">&amp;</span><span class="n">i2c_sbcon_dev_data_</span><span class="err">##</span><span class="n">_num</span><span class="p">,</span>					\
+</span></span><span class="line"><span class="cl">	    <span class="o">&amp;</span><span class="n">i2c_sbcon_dev_cfg_</span><span class="err">##</span><span class="n">_num</span><span class="p">,</span>					\
+</span></span><span class="line"><span class="cl">	    <span class="n">PRE_KERNEL_2</span><span class="p">,</span> <span class="n">CONFIG_I2C_INIT_PRIORITY</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">api</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="nf">DEVICE_DEFINE</span><span class="p">(</span><span class="n">stm32_ptp_clock_0</span><span class="p">,</span> <span class="n">PTP_CLOCK_NAME</span><span class="p">,</span> <span class="n">ptp_stm32_init</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">		<span class="nb">NULL</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">ptp_stm32_0_context</span><span class="p">,</span> <span class="nb">NULL</span><span class="p">,</span> <span class="n">POST_KERNEL</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">		<span class="n">CONFIG_ETH_STM32_HAL_PTP_CLOCK_INIT_PRIO</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">api</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="nf">SYS_INIT</span><span class="p">(</span><span class="n">k_sys_work_q_init</span><span class="p">,</span> <span class="n">POST_KERNEL</span><span class="p">,</span> <span class="n">CONFIG_KERNEL_INIT_PRIORITY_DEFAULT</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="nf">SYS_INIT</span><span class="p">(</span><span class="n">lvgl_init</span><span class="p">,</span> <span class="n">APPLICATION</span><span class="p">,</span> <span class="n">CONFIG_APPLICATION_INIT_PRIORITY</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="nf">SYS_INIT</span><span class="p">(</span><span class="n">arc_shared_intc_update_post_smp</span><span class="p">,</span> <span class="n">SMP</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span>
+</span></span></code></pre></div><p>需要注意的是从 v4.0.0 开始新增的设备驱动初始化将不再使用<code>EARLY</code>,<code>APPLICATION</code>,<code>SMP</code>初始化等级，已有的也将逐步废弃。</p>
+<h3 id="设备驱动初始化等级">
+  设备驱动初始化等级
+  <a class="heading-link" href="#%e8%ae%be%e5%a4%87%e9%a9%b1%e5%8a%a8%e5%88%9d%e5%a7%8b%e5%8c%96%e7%ad%89%e7%ba%a7">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>在 Zephyr 下总共有了 3 个设备驱动初始化等级：</p>
+<ul>
+<li>PRE_KERNEL_1
+<ul>
+<li>用于无依赖项的设备，例如仅依赖处理器/SOC 中现有硬件的设备。设备在该初始化阶段无法调用内核功能，但中断子系统已就绪，允许配置中断。此级别的初始化函数运行于中断堆栈环境</li>
+</ul>
+</li>
+<li>PRE_KERNEL_2
+<ul>
+<li>用于依赖于 PRE_KERNEL_1 级别初始化的设备。由于内核尚未初始化完成，备在该初始化阶段也无法调用内核功能（如动态内存分配、任务调度等），因为内核尚未初始化完成。此级别的初始化函数在中断堆栈上执行。</li>
+</ul>
+</li>
+<li>POST_KERNEL
+<ul>
+<li>用于在配置期间需要内核服务的设备。此级别的初始化函数在内核主任务上下文中运行。</li>
+</ul>
+</li>
+</ul>
+<p>设备的初始化会使用<code>DEVICE_DEFINE</code>相关宏，例如：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#define DEVICE_DEFINE(dev_id, name, init_fn, pm, data, config, level, prio, api) 
+</span></span></span><span class="line"><span class="cl"><span class="cp">#define DEVICE_DT_DEFINE(node_id, init_fn, pm, data, config, level, prio, api, ...) 
+</span></span></span></code></pre></div><p>参数中的<code>level</code>就是初始化等级，不同的初始化等级之间按照<code>PRE_KERNEL_1</code> -&gt; <code>PRE_KERNEL_2</code> -&gt; <code>POST_KERNEL</code> 的顺序进行初始化。</p>
+<h3 id="设备初始化优先级">
+  设备初始化优先级
+  <a class="heading-link" href="#%e8%ae%be%e5%a4%87%e5%88%9d%e5%a7%8b%e5%8c%96%e4%bc%98%e5%85%88%e7%ba%a7">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>而<code>prio</code>就是初始化优先级，同一个初始化等级下可以安排多个设备驱动，这些设备之间通过优先级来决定初始化顺序。<code>prio</code>需要满足下面规则：</p>
+<ul>
+<li>取值范围 0 至 99 的整数，数值越小表示初始化越早</li>
+<li>必须为十进制整数，禁止使用前导零（如 07）或符号（如+32、-5）</li>
+<li>允许通过宏定义符号名称（例如#define MY_INIT_PRIO 32）</li>
+<li>禁止使用符号表达式（如 CONFIG_KERNEL_INIT_PRIORITY_DEFAULT + 5）</li>
+<li>允许不同设备使用相同优先级</li>
+</ul>
+<p>例如，下面两种做法都是允许的</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="nf">DEVICE_DEFINE</span><span class="p">(</span><span class="n">stm32_ptp_clock_0</span><span class="p">,</span> <span class="n">PTP_CLOCK_NAME</span><span class="p">,</span> <span class="n">ptp_stm32_init</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">		<span class="nb">NULL</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">ptp_stm32_0_context</span><span class="p">,</span> <span class="nb">NULL</span><span class="p">,</span> <span class="n">POST_KERNEL</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">		<span class="n">CONFIG_ETH_STM32_HAL_PTP_CLOCK_INIT_PRIO</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">api</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nf">DEVICE_DEFINE</span><span class="p">(</span><span class="n">stm32_ptp_clock_0</span><span class="p">,</span> <span class="n">PTP_CLOCK_NAME</span><span class="p">,</span> <span class="n">ptp_stm32_init</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">		<span class="nb">NULL</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">ptp_stm32_0_context</span><span class="p">,</span> <span class="nb">NULL</span><span class="p">,</span> <span class="n">POST_KERNEL</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">		<span class="mi">20</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">api</span><span class="p">);</span>
+</span></span></code></pre></div><p>下面写法是错误的：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="nf">DEVICE_DEFINE</span><span class="p">(</span><span class="n">stm32_ptp_clock_0</span><span class="p">,</span> <span class="n">PTP_CLOCK_NAME</span><span class="p">,</span> <span class="n">ptp_stm32_init</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">		<span class="nb">NULL</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">ptp_stm32_0_context</span><span class="p">,</span> <span class="nb">NULL</span><span class="p">,</span> <span class="n">POST_KERNEL</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">		<span class="n">CONFIG_ETH_STM32_HAL_PTP_CLOCK_INIT_PRIO</span><span class="o">+</span><span class="mi">2</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">api</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nf">DEVICE_DEFINE</span><span class="p">(</span><span class="n">stm32_ptp_clock_0</span><span class="p">,</span> <span class="n">PTP_CLOCK_NAME</span><span class="p">,</span> <span class="n">ptp_stm32_init</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">		<span class="nb">NULL</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">ptp_stm32_0_context</span><span class="p">,</span> <span class="nb">NULL</span><span class="p">,</span> <span class="n">POST_KERNEL</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">		<span class="mi">120</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">api</span><span class="p">);</span>
+</span></span></code></pre></div><h3 id="设备排序">
+  设备排序
+  <a class="heading-link" href="#%e8%ae%be%e5%a4%87%e6%8e%92%e5%ba%8f">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>如果初始化等级和优先级相同，那么 Zephyr 会按照设备在设备树中的顺序进行初始化。设备实例在构建时会根据设备树中定义的顺序被给定一个序号，在同一个初始化等级下会先按优先级排序，再按序号排序。</p>
+<p>例如：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="nf">DEVICE_DEFINE</span><span class="p">(</span><span class="n">counter0</span><span class="p">,</span> <span class="s">&#34;counter0&#34;</span><span class="p">,</span> <span class="n">counter_esp32_init</span><span class="p">,</span> <span class="nb">NULL</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">		<span class="o">&amp;</span><span class="n">counter_data_0</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">counter_config_0</span><span class="p">,</span> <span class="n">PRE_KERNEL_1</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">		<span class="o">&amp;</span><span class="n">counter_api</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="cp">#define ESP32_COUNTER_INIT(idx)  
+</span></span></span><span class="line"><span class="cl">    <span class="nf">DEVICE_DT_INST_DEFINE</span><span class="p">(</span><span class="n">idx</span><span class="p">,</span> <span class="n">counter_esp32_init</span><span class="p">,</span> <span class="nb">NULL</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">counter_data_</span><span class="err">##</span><span class="n">idx</span><span class="p">,</span>                  \
+</span></span><span class="line"><span class="cl">			      <span class="o">&amp;</span><span class="n">counter_config_</span><span class="err">##</span><span class="n">idx</span><span class="p">,</span> <span class="n">PRE_KERNEL_1</span><span class="p">,</span> <span class="n">CONFIG_COUNTER_INIT_PRIORITY</span><span class="p">,</span>   \
+</span></span><span class="line"><span class="cl">			      <span class="o">&amp;</span><span class="n">counter_api</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="cp">#define ESP32_I2C_INIT(idx) \
+</span></span></span><span class="line"><span class="cl"><span class="cp">    I2C_DEVICE_DT_DEFINE(I2C(idx), i2c_esp32_init, NULL, &amp;i2c_esp32_data_##idx,		   \
+</span></span></span><span class="line"><span class="cl"><span class="cp">			     &amp;i2c_esp32_config_##idx, POST_KERNEL, CONFIG_I2C_INIT_PRIORITY,	   \
+</span></span></span><span class="line"><span class="cl"><span class="cp">			     &amp;i2c_esp32_driver_api);
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="cp">#define SHT3XD_DEFINE(inst)							\							\
+</span></span></span><span class="line"><span class="cl"><span class="cp">	SENSOR_DEVICE_DT_INST_DEFINE(inst, sht3xd_init, NULL,			\
+</span></span></span><span class="line"><span class="cl"><span class="cp">		&amp;sht3xd0_data_##inst, &amp;sht3xd0_cfg_##inst,			\
+</span></span></span><span class="line"><span class="cl"><span class="cp">		POST_KERNEL, CONFIG_SENSOR_INIT_PRIORITY,			\
+</span></span></span><span class="line"><span class="cl"><span class="cp">		&amp;sht3xd_driver_api);
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nf">ESP32_COUNTER_INIT</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="nf">ESP32_COUNTER_INIT</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="nf">ESP32_I2C_INIT</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="nf">SHT3XD_DEFINE</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</span></span></code></pre></div><p>在 Kconfig 中优先级的默认值为</p>
+<ul>
+<li><code>CONFIG_COUNTER_INIT_PRIORITY=60</code></li>
+<li><code>CONFIG_I2C_INIT_PRIORITY=50</code></li>
+<li><code>CONFIG_SENSOR_INIT_PRIORITY=90</code></li>
+</ul>
+<p>从设备树中可以看到 counter0 是在 counter1 之前定义的，所以 i2c0 的序号会小一些，所以 i2c0 会先初始化。这个最终的序号可以在 devicetree_generator.h 中找到</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"> <span class="cm">/*
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *   37  /soc/counter@6001f000
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *   38  /soc/counter@60020000
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *   62  /soc/i2c@60013000
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *   63  /soc/i2c@60013000/sht3xd@44
+</span></span></span><span class="line"><span class="cl"><span class="cm"> */</span>
+</span></span></code></pre></div><p>可以得到：</p>
+<table>
+  <thead>
+      <tr>
+          <th>设备名称</th>
+          <th>初始化等级</th>
+          <th>优先级</th>
+          <th>序号</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>counter0</td>
+          <td>PRE_KERNEL_1</td>
+          <td>60</td>
+          <td>37</td>
+      </tr>
+      <tr>
+          <td>counter1</td>
+          <td>PRE_KERNEL_1</td>
+          <td>60</td>
+          <td>38</td>
+      </tr>
+      <tr>
+          <td>i2c0</td>
+          <td>POST_KERNEL</td>
+          <td>50</td>
+          <td>62</td>
+      </tr>
+      <tr>
+          <td>sht3xd</td>
+          <td>POST_KERNEL</td>
+          <td>90</td>
+          <td>63</td>
+      </tr>
+  </tbody>
+</table>
+<p>counter0 和 counter1 初始化等级和优先级一样，按照序号排序。i2c0 和 sht3xd0 初始化等级一样优先级不同按照优先级排序</p>
+<p>那么初始化的顺序就是：counter0-&gt;counter1-&gt;i2c0-&gt;sht3xd0</p>
+<h2 id="延迟初始化">
+  延迟初始化
+  <a class="heading-link" href="#%e5%bb%b6%e8%bf%9f%e5%88%9d%e5%a7%8b%e5%8c%96">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>设备的初始化也可以推迟到以后的时间。在这种情况下，Zephyr 不会在系统启动时自动初始化设备。方法时在要推迟设备驱动程序初始化的设备树节点中添加属性 <code>zephyr,deferred-init</code> ， 在由应用程序调用 <code>device_init</code> 来完成初始化，例如让 sht3xd 延迟初始化：</p>
+<pre tabindex="0"><code>&amp;i2c0 {
+	status = &#34;okay&#34;;
+	clock-frequency = &lt;I2C_BITRATE_STANDARD&gt;;
+	pinctrl-0 = &lt;&amp;i2c0_default&gt;;
+	pinctrl-names = &#34;default&#34;;
+
+	sht3xd:sht3xd@44 {
+		compatible = &#34;sensirion,sht3xd&#34;;
+		reg = &lt;0x44&gt;;
+		label = &#34;SHT3XD&#34;;
+		status = &#34;okay&#34;;
+		zephyr,deferred-init;
+	};
+};
+</code></pre><p>应用程序中需要的时机进行调用</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">dev</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="n">dev</span> <span class="o">=</span> <span class="nf">DEVICE_DT_GET</span><span class="p">(</span><span class="nf">DT_NODELABEL</span><span class="p">(</span><span class="n">adc0</span><span class="p">));</span>
+</span></span><span class="line"><span class="cl"><span class="nf">device_init</span><span class="p">(</span><span class="n">dev</span><span class="p">);</span>
+</span></span></code></pre></div><h2 id="设备间依赖">
+  设备间依赖
+  <a class="heading-link" href="#%e8%ae%be%e5%a4%87%e9%97%b4%e4%be%9d%e8%b5%96">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>设备间依赖分为硬件依赖和功能依赖两种。</p>
+<h3 id="硬件依赖">
+  硬件依赖
+  <a class="heading-link" href="#%e7%a1%ac%e4%bb%b6%e4%be%9d%e8%b5%96">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>所谓硬件依赖就是设备 A 需要设备 B 才能工作，这种物理上的强依赖，没有 A 设备 B 就无法工作，例如 sht3xd 是挂在 i2c0 上的，所以 sht3xd0 需要 i2c0 才能工作。硬件依赖在设备树中可以完整的体现，例如前文的 std3xd 就挂在 i2c0 下。而下面示例的 uart0 依赖 rtc</p>
+<pre tabindex="0"><code>uart0: uart@60000000 {
+    compatible = &#34;espressif,esp32-uart&#34;;
+    reg = &lt; 0x60000000 0x400 &gt;;
+    status = &#34;okay&#34;;
+    interrupts = &lt; 0x15 0x3 0x0 &gt;;
+    interrupt-parent = &lt; &amp;intc &gt;;
+    clocks = &lt; &amp;rtc 0x1 &gt;;
+    current-speed = &lt; 0x1c200 &gt;;
+    pinctrl-0 = &lt; &amp;uart0_default &gt;;
+    pinctrl-names = &#34;default&#34;;
+};
+</code></pre><h3 id="功能依赖">
+  功能依赖
+  <a class="heading-link" href="#%e5%8a%9f%e8%83%bd%e4%be%9d%e8%b5%96">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>功能依赖就是设备 A 需要设备 B 提供的功能，这种依赖是设备驱动实现者建立的，例如 i2c 驱动里面要打印一些信息方便调试，那么就需要 uart 先初始化 i2c 中的打印信息才能正常。这种依赖是一种弱依赖，没有 A 设备 B 也可以工作。功能依赖一般是由初始化等级和优先级来控制的。</p>
+<h3 id="依赖关系的检查">
+  依赖关系的检查
+  <a class="heading-link" href="#%e4%be%9d%e8%b5%96%e5%85%b3%e7%b3%bb%e7%9a%84%e6%a3%80%e6%9f%a5">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>硬件依赖检查，硬件依赖是强制性依赖，Zephyr 在构建的时候会进行检查，如果不满足硬件依赖的关系构建过程就会报错，例如：i2c0 和 sht3xd 的初始化等级都在 POST_KERNEL，而优先级上 i2c0 高于 sht3x，如果我将 sht3xd 的优先级<code>CONFIG_SENSOR_INIT_PRIORITY</code>改为 20，构建时会报错：</p>
+<pre tabindex="0"><code>ERROR: Device initialization priority validation failed, the sequence of initialization calls does not match the devicetree dependencies.
+ERROR: /soc/i2c@60013000/sht3xd@44 &lt;sht3xd_init&gt; is initialized before its dependency /soc/i2c@60013000 &lt;i2c_esp32_init&gt; (POST_KERNEL+1 &lt; POST_KERNEL+7)
+</code></pre><p>或将 sht3xd 的初始化等级改为 PRE_KERNEL_1，那么构建过程也会报错。</p>
+<pre tabindex="0"><code>ERROR: Device initialization priority validation failed, the sequence of initialization calls does not match the devicetree dependencies.
+ERROR: /soc/i2c@60013000/sht3xd@44 &lt;sht3xd_init&gt; is initialized before its dependency /soc/i2c@60013000 &lt;i2c_esp32_init&gt; (PRE_KERNEL_1+10 &lt; POST_KERNEL+6)
+</code></pre><p>功能依赖检查并不是强制的，如果你发现一些设备驱动中调用其它设备的功能未工作，可以构建完成后可以通过<code>west build -t initlevels</code>获取初始化的等级顺序，人工进行检查，下面是 esp32c3 的一个输出结果</p>
+<pre tabindex="0"><code>EARLY
+PRE_KERNEL_1
+  __init_esp32c3_zgp_init: esp32c3_zgp_init(NULL)
+  __init_sys_clock_driver_init: sys_clock_driver_init(NULL)
+  __init___device_dts_ord_34: clock_control_esp32_init(__device_dts_ord_34)
+  __init_statics_init_pre: statics_init(NULL)
+  __init_init_mem_slab_obj_core_list: init_mem_slab_obj_core_list(NULL)
+  __init___device_dts_ord_6: gpio_esp32_init(__device_dts_ord_6)
+  __init___device_dts_ord_47: uart_esp32_init(__device_dts_ord_47)
+  __init___device_dts_ord_48: uart_esp32_init(__device_dts_ord_48)
+  __init___device_dts_ord_49: serial_esp32_usb_init(__device_dts_ord_49)
+  __init_uart_console_init: uart_console_init(NULL)
+PRE_KERNEL_2
+  __init_esp_heap_runtime_init: esp_heap_runtime_init(NULL)
+POST_KERNEL
+  __init_enable_logger: enable_logger(NULL)
+  __init_malloc_prepare: malloc_prepare(NULL)
+  __init_k_sys_work_q_init: k_sys_work_q_init(NULL)
+  __init___device_dts_ord_17: flash_esp32_init(__device_dts_ord_17)
+  __init___device_dts_ord_53: adc_esp32_init(__device_dts_ord_53)
+  __init___device_dts_ord_55: adc_esp32_init(__device_dts_ord_55)
+  __init___device_dts_ord_62: i2c_esp32_init(__device_dts_ord_62)
+  __init___device_dts_ord_7: gpio_keys_init(__device_dts_ord_7)
+  __init___device_dts_ord_8: longpress_init(__device_dts_ord_8)
+  __init___device_dts_ord_36: esp32_temp_init(__device_dts_ord_36)
+  __init___device_dts_ord_63: sht3xd_init(__device_dts_ord_63)
+  __init_enable_shell_uart: enable_shell_uart(NULL)
+  __init_littlefs_init: littlefs_init(NULL)
+APPLICATION
+  __init__zbus_init: _zbus_init(NULL)
+SMP
+</code></pre><p>需要注意的是，<strong>延迟初始化的设备将不加入检查</strong>。例如 i2c0 如何被标记为延迟初始化，构建的时就不会对 i2c0 和 sht3xd 的依赖关系进行检查来。</p>
+<p>除了构建时检查外，在 Zephyr 运行时也可以通过 device 的 shell 命令列出当前那些设备已经工作和其依赖的设备，要做到这一点需要开启如下配置项：</p>
+<pre tabindex="0"><code>CONFIG_DEVICE_DEPS=y
+CONFIG_DEVICE_SHELL=y
+CONFIG_SHELL=y
+</code></pre><p>Zephyr 运行过程中可以通过 shell 命令执行<code>device list</code>看到设备的状态和依赖</p>
+<pre tabindex="0"><code>uart:~$ device list 
+devices:
+- rtc@60008000 (READY)
+- gpio@60004000 (READY)
+- uart@60043000 (READY)
+  requires: rtc@60008000
+- uart@60010000 (READY)
+  requires: rtc@60008000
+- uart@60000000 (READY)
+  requires: rtc@60008000
+- adc@60040004 (READY)
+- adc@60040000 (READY)
+- flash-controller@60002000 (READY)
+- i2c@60013000 (READY)
+  requires: rtc@60008000
+- longpress (READY)
+  requires: buttons
+- buttons (READY)
+  requires: gpio@60004000
+- coretemp@60040058 (READY)
+- SHT3XD (DISABLED)
+  requires: i2c@60013000
+</code></pre><h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://docs.zephyrproject.org/4.0.0/kernel/drivers/index.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/4.0.0/kernel/drivers/index.html</a></p>
+
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%88%9d%e5%a7%8b%e5%8c%96%e6%96%b9%e5%bc%8f">初始化方式</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-系统初始化" aria-label="展开「系统初始化」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e7%b3%bb%e7%bb%9f%e5%88%9d%e5%a7%8b%e5%8c%96">系统初始化</a>
+    </div>
+    <ul id="toc-系统初始化">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%ae%be%e5%a4%87%e9%a9%b1%e5%8a%a8%e5%88%9d%e5%a7%8b%e5%8c%96%e7%ad%89%e7%ba%a7">设备驱动初始化等级</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%ae%be%e5%a4%87%e5%88%9d%e5%a7%8b%e5%8c%96%e4%bc%98%e5%85%88%e7%ba%a7">设备初始化优先级</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e8%ae%be%e5%a4%87%e6%8e%92%e5%ba%8f">设备排序</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%bb%b6%e8%bf%9f%e5%88%9d%e5%a7%8b%e5%8c%96">延迟初始化</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-设备间依赖" aria-label="展开「设备间依赖」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e8%ae%be%e5%a4%87%e9%97%b4%e4%be%9d%e8%b5%96">设备间依赖</a>
+    </div>
+    <ul id="toc-设备间依赖">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%a1%ac%e4%bb%b6%e4%be%9d%e8%b5%96">硬件依赖</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8a%9f%e8%83%bd%e4%be%9d%e8%b5%96">功能依赖</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%be%9d%e8%b5%96%e5%85%b3%e7%b3%bb%e7%9a%84%e6%a3%80%e6%9f%a5">依赖关系的检查</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2025-02-05</span>
+      <a href="/zephyr/zephyr-%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E4%B8%8E%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E5%AE%9E%E7%8E%B0/">Zephyr 设备驱动与设备驱动实现</a>
+    </li>
+    <li>
+      <span class="date">2025-02-04</span>
+      <a href="/zephyr/zephyr-%E8%AE%BE%E5%A4%87%E6%A8%A1%E5%9E%8B%E4%B8%8E%E9%A9%B1%E5%8A%A8api/">Zephyr 设备模型与驱动 API</a>
+    </li>
+    <li>
+      <span class="date">2024-11-16</span>
+      <a href="/zephyr/zephyr-v4.0.0%E5%8F%91%E5%B8%83/">Zephyr V4.0.0发布</a>
+    </li>
+    <li>
+      <span class="date">2025-02-09</span>
+      <a href="/zephyr/zephyr-%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E4%B8%8E%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E5%AE%9E%E4%BE%8B/">Zephyr 设备驱动与设备驱动实例</a>
+    </li>
+    <li>
+      <span class="date">2024-08-15</span>
+      <a href="/zephyr/zephyr-devicetree%E8%AF%A6%E8%A7%A3-%E5%A6%82%E4%BD%95%E5%86%99devicetree/">Zephyr Devicetree 详解-如何写 Devicetree</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Synchronization on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/synchronization/</link>
+    <description>Recent content in Synchronization on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Thu, 26 Mar 2020 20:55:55 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/synchronization/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zephyr内核对象--同步对象简介</title>
+      <link>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E5%90%8C%E6%AD%A5%E5%AF%B9%E8%B1%A1%E7%AE%80%E4%BB%8B/</link>
+      <pubDate>Thu, 26 Mar 2020 20:55:55 +0800</pubDate>
+      <guid>https://lgl88911.github.io/zephyr/zephyr%E5%86%85%E6%A0%B8%E5%AF%B9%E8%B1%A1-%E5%90%8C%E6%AD%A5%E5%AF%B9%E8%B1%A1%E7%AE%80%E4%BB%8B/</guid>
+      <description>&lt;p&gt;本文简要介绍Zephyr内核提供的同步手段，说明主要属性和特点。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

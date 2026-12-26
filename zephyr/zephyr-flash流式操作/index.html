@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr flash流式操作 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文分析Zephyr的flash流式操作如何实现。">
+<meta name="keywords" content="blog,developer,personal,Zephyr,embeded">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr flash流式操作">
+  <meta name="twitter:description" content="本文分析Zephyr的flash流式操作如何实现。">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr-flash%E6%B5%81%E5%BC%8F%E6%93%8D%E4%BD%9C/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr flash流式操作">
+  <meta property="og:description" content="本文分析Zephyr的flash流式操作如何实现。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2022-03-26T11:27:36+08:00">
+    <meta property="article:modified_time" content="2022-03-26T11:27:36+08:00">
+    <meta property="article:tag" content="Zephyr">
+    <meta property="article:tag" content="Flash">
+    <meta property="article:tag" content="Stream">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr-flash%E6%B5%81%E5%BC%8F%E6%93%8D%E4%BD%9C/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2022-03-26T03:27:36" data-pagefind-meta="date:2022-03-26"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr-flash%E6%B5%81%E5%BC%8F%E6%93%8D%E4%BD%9C/">
+              Zephyr flash流式操作
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2022-03-26T11:27:36&#43;08:00">
+                  2022-03-26
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：8 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/iot/">Iot</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/flash/">Flash</a>
+    </span>
+      <span class="separator">•</span>
+    <span class="tag">
+      <a href="/tags/stream/">Stream</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>本文分析Zephyr的flash流式操作如何实现。</p>
+<h2 id="概述">
+  概述
+  <a class="heading-link" href="#%e6%a6%82%e8%bf%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>Flash在写入前必须擦除，擦除有page的限制，写入根据设备的不同可能会有对齐的限制。由于其操作的特殊性Flash无法直接接受流式数据的写入(连续的大小不定的数据)，为应对该情况Zephyr对flash驱动进行了封装提供stream_flash，用于支持流式数据的写入。
+stream_flash模块的特性如下：</p>
+<ul>
+<li>提供缓存，将流式数据收集到指定量后再写入到Flash</li>
+<li>支持缓存回读</li>
+<li>支持断电恢复机制</li>
+</ul>
+<p>stream_flash最典型的应用就是DFU升级，在Zephyr中DFU升级和coredump写入flash都使用了stream_flash。</p>
+<h2 id="api">
+  API
+  <a class="heading-link" href="#api">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="api说明">
+  API说明
+  <a class="heading-link" href="#api%e8%af%b4%e6%98%8e">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>flash_stream的API声明在<code>include/storage/stream_flash.h</code>中，这里做注释说明</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cm">/**
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @brief 初始化flash_stream.
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @param ctx flash_stream的上下文，相关的管理数据都保存在其中
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @param fdev flash_stream使用的flash设备，流式数据将写入该设备
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @param buf flash_stream使用的缓存，写入的流式数据将先保存到该缓存
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @param buf_len 缓存大小，不能大于flash page尺寸，并按照flash的最小可写单位write-block-size对齐。
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @param offset flash设备中的偏移地址
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @param size 最大可写入量。当设置为0时表示可以从offset开始一直写到flash末尾
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @param cb 每次flash写操作完成后就会调用这个回调
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @return 0为成功，负数为失败
+</span></span></span><span class="line"><span class="cl"><span class="cm"> */</span>
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">stream_flash_init</span><span class="p">(</span><span class="k">struct</span> <span class="n">stream_flash_ctx</span> <span class="o">*</span><span class="n">ctx</span><span class="p">,</span> <span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">fdev</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">		      <span class="kt">uint8_t</span> <span class="o">*</span><span class="n">buf</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">buf_len</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">offset</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">size</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">		      <span class="kt">stream_flash_callback_t</span> <span class="n">cb</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="cm">/**
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @brief  写入数据到flash stream
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @param ctx flash_stream的上下文
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @param data 写入数据指针
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @param len 写入数据长度
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @param flush 最后一笔写入时使用true强制写入到flash内，当为false时只有在stream_flash满时才会写flash
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @return 0为成功，负数为失败
+</span></span></span><span class="line"><span class="cl"><span class="cm"> */</span>
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">stream_flash_buffered_write</span><span class="p">(</span><span class="k">struct</span> <span class="n">stream_flash_ctx</span> <span class="o">*</span><span class="n">ctx</span><span class="p">,</span> <span class="k">const</span> <span class="kt">uint8_t</span> <span class="o">*</span><span class="n">data</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">				<span class="kt">size_t</span> <span class="n">len</span><span class="p">,</span> <span class="kt">bool</span> <span class="n">flush</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="cm">/**
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @brief 获取目前有多少数据被写入到flash.
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @param ctx flash_stream的上下文
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @return 已写入到flash的数据长度.
+</span></span></span><span class="line"><span class="cl"><span class="cm"> */</span>
+</span></span><span class="line"><span class="cl"><span class="kt">size_t</span> <span class="nf">stream_flash_bytes_written</span><span class="p">(</span><span class="k">struct</span> <span class="n">stream_flash_ctx</span> <span class="o">*</span><span class="n">ctx</span><span class="p">);</span>
+</span></span></code></pre></div><p>在配置<code>CONFIG_STREAM_FLASH_ERASE=y</code>的情况下提供擦除API</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cm">/**
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @brief 擦除flash页
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @param ctx flash_stream的上下文
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @param off 擦除off所在页面
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @return 0为成功，负数为失败
+</span></span></span><span class="line"><span class="cl"><span class="cm"> */</span>
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">stream_flash_erase_page</span><span class="p">(</span><span class="k">struct</span> <span class="n">stream_flash_ctx</span> <span class="o">*</span><span class="n">ctx</span><span class="p">,</span> <span class="kt">off_t</span> <span class="n">off</span><span class="p">);</span>
+</span></span></code></pre></div><p>在配置<code>CONFIG_STREAM_FLASH_PROGRESS=y</code>的情况下提供恢复机制API</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cm">/**
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @brief 加载上一次保存的写入进度到flash_stream上下文中
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @param ctx flash_stream的上下文
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @param settings_key setting模块中标识进度的key
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @return 0为成功，负数为失败
+</span></span></span><span class="line"><span class="cl"><span class="cm"> */</span>
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">stream_flash_progress_load</span><span class="p">(</span><span class="k">struct</span> <span class="n">stream_flash_ctx</span> <span class="o">*</span><span class="n">ctx</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">			       <span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="n">settings_key</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="cm">/**
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @brief 保存当前flash_stream的写进度 .
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @param ctx flash_stream的上下文
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @param settings_key setting模块中标识进度的key
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @return 0为成功，负数为失败
+</span></span></span><span class="line"><span class="cl"><span class="cm"> */</span>
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">stream_flash_progress_save</span><span class="p">(</span><span class="k">struct</span> <span class="n">stream_flash_ctx</span> <span class="o">*</span><span class="n">ctx</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">			       <span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="n">settings_key</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="cm">/**
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @brief 清除flash_stream保存的进度.
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @param ctx flash_stream的上下文
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @param settings_key setting模块中标识进度的key
+</span></span></span><span class="line"><span class="cl"><span class="cm"> *
+</span></span></span><span class="line"><span class="cl"><span class="cm"> * @return 0为成功，负数为失败
+</span></span></span><span class="line"><span class="cl"><span class="cm"> */</span>
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">stream_flash_progress_clear</span><span class="p">(</span><span class="k">struct</span> <span class="n">stream_flash_ctx</span> <span class="o">*</span><span class="n">ctx</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">				<span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="n">settings_key</span><span class="p">);</span>
+</span></span></code></pre></div><h3 id="使用示例">
+  使用示例
+  <a class="heading-link" href="#%e4%bd%bf%e7%94%a8%e7%a4%ba%e4%be%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>这里做简单的使用示例如下注释，当不需要做断电恢复时，移除<code>stream_flash_progress_xxx</code>相关流程即可</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#define STREAM_FLASH_KEY    &#34;prop/stream_flash_key&#34;
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">struct</span> <span class="n">stream_flash_ctx</span> <span class="n">stream_flash</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">data_verify</span><span class="p">(</span><span class="kt">uint8_t</span> <span class="o">*</span><span class="n">buf</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">len</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">offset</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">//校验回读数据
+</span></span></span><span class="line"><span class="cl">    <span class="p">...</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">//通知显示当前下载进度last_writed
+</span></span></span><span class="line"><span class="cl">    <span class="kt">size_t</span> <span class="n">last_writed</span> <span class="o">=</span> <span class="nf">stream_flash_bytes_written</span><span class="p">()</span> 
+</span></span><span class="line"><span class="cl">    <span class="p">....</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">//保存当前下载进度
+</span></span></span><span class="line"><span class="cl">    <span class="nf">stream_flash_progress_save</span><span class="p">(</span><span class="o">&amp;</span><span class="n">stream_flash</span><span class="p">,</span> <span class="n">STREAM_FLASH_KEY</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">//返回0表示校验通过
+</span></span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kt">void</span> <span class="nf">download_task</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">fdev</span> <span class="o">=</span> <span class="nf">device_get_binding</span><span class="p">(</span><span class="n">FLASH_NAME</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">uint_t</span> <span class="n">buf</span><span class="p">[</span><span class="mi">64</span><span class="o">*</span><span class="mi">1024</span><span class="p">];</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">//设用FLASH_NAME设备
+</span></span></span><span class="line"><span class="cl">    <span class="c1">//缓存为buf，大小为64K
+</span></span></span><span class="line"><span class="cl">    <span class="c1">//stream_flash，位于flash的0x100000处，大小为3M
+</span></span></span><span class="line"><span class="cl">    <span class="kt">int</span> <span class="nf">stream_flash_init</span><span class="p">(</span><span class="o">&amp;</span><span class="n">stream_flash</span><span class="p">,</span> <span class="n">fdev</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">                            <span class="n">buf</span><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><span class="n">buf</span><span class="p">),</span> <span class="mh">0x100000</span><span class="p">,</span> <span class="mi">3</span><span class="o">*</span><span class="mi">1024</span><span class="o">*</span><span class="mi">1024</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">                            <span class="n">data_verify</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">//加载上次位置
+</span></span></span><span class="line"><span class="cl">    <span class="nf">stream_flash_progress_load</span><span class="p">(</span><span class="o">&amp;</span><span class="n">stream_flash</span><span class="p">,</span> <span class="n">STREAM_FLASH_KEY</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">//读取上次写入的位置，通知从该处下载数据
+</span></span></span><span class="line"><span class="cl">    <span class="kt">size_t</span> <span class="n">last_writed</span> <span class="o">=</span> <span class="nf">stream_flash_bytes_written</span><span class="p">()</span> 
+</span></span><span class="line"><span class="cl">    <span class="p">....</span> <span class="nf">nodify</span><span class="p">(</span><span class="n">last_writed</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">while</span><span class="p">(</span><span class="mi">1</span><span class="p">){</span>
+</span></span><span class="line"><span class="cl">        <span class="n">uint8</span> <span class="n">rev_buf</span><span class="p">[</span><span class="mi">32</span><span class="p">];</span>
+</span></span><span class="line"><span class="cl">        <span class="kt">size_t</span> <span class="n">rev_len</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="c1">//接收数据
+</span></span></span><span class="line"><span class="cl">        <span class="kt">int</span> <span class="n">finish</span> <span class="o">=</span> <span class="nf">revice</span><span class="p">(</span><span class="n">rev_buf</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">rev_len</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="k">if</span><span class="p">(</span><span class="n">finish</span><span class="p">){</span>
+</span></span><span class="line"><span class="cl">            <span class="c1">//下载完所有数据成做flush写
+</span></span></span><span class="line"><span class="cl">            <span class="nf">stream_flash_buffered_write</span><span class="p">(</span><span class="o">&amp;</span><span class="n">stream_flash</span><span class="p">,</span> <span class="n">rev_buf</span><span class="p">,</span> <span class="n">rev_len</span><span class="p">,</span> <span class="nb">true</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">            <span class="c1">//清除下载进度，退出下载
+</span></span></span><span class="line"><span class="cl">            <span class="nf">stream_flash_progress_clear</span><span class="p">(</span><span class="o">&amp;</span><span class="n">stream_flash</span><span class="p">,</span> <span class="n">STREAM_FLASH_KEY</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">            <span class="k">break</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span><span class="k">else</span><span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="c1">//写入当前下载数据，继续下载
+</span></span></span><span class="line"><span class="cl">            <span class="nf">stream_flash_buffered_write</span><span class="p">(</span><span class="o">&amp;</span><span class="n">stream_flash</span><span class="p">,</span> <span class="n">rev_buf</span><span class="p">,</span> <span class="n">rev_len</span><span class="p">,</span> <span class="nb">false</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><h2 id="实现分析">
+  实现分析
+  <a class="heading-link" href="#%e5%ae%9e%e7%8e%b0%e5%88%86%e6%9e%90">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>stream flash实现的核心就是将数据缓存到buffer中，当buffer满后一次性写入到flash。通过<code>struct stream_flash_ctx</code>进行管理</p>
+<pre tabindex="0"><code>struct stream_flash_ctx {
+	uint8_t *buf; //写缓存，写入数据时先保存在该buffer中
+	size_t buf_len; //写缓存的长度
+	size_t buf_bytes; //写缓存中有效数据的长度
+	const struct device *fdev; //stream_flash操控的flash device，数据实际要被写入到该flash设备上
+	size_t bytes_written; //总计写了多少数据到flash
+	size_t offset; //stream_flash从flash内该偏移地址开始使用
+	size_t available; //flash内还剩多少区域可以被stream_flash使用
+	stream_flash_callback_t callback; //每写一次flash，调用一次该callback
+#ifdef CONFIG_STREAM_FLASH_ERASE
+	off_t last_erased_page_start_offset; //上一次擦除flash page所在的地址
+#endif
+};
+</code></pre><p>各字段图示如下，后面的分析可以参考该图进行理解</p>
+<p><img src="/zephyr/zephyr-flash%E6%B5%81%E5%BC%8F%E6%93%8D%E4%BD%9C/stream_flash_hu_e7bf1248ae9a8ae5.webp"
+       srcset="/zephyr/zephyr-flash%E6%B5%81%E5%BC%8F%E6%93%8D%E4%BD%9C/stream_flash_hu_e7bf1248ae9a8ae5.webp 480w"
+       sizes="(max-width: 768px) 100vw, 860px"
+       width="480" height="254"
+       alt="stream_flash 结构体各字段的含义图示"
+       
+       loading="eager"
+       decoding="async"
+       fetchpriority="high"></p>
+<h3 id="初始化">
+  初始化
+  <a class="heading-link" href="#%e5%88%9d%e5%a7%8b%e5%8c%96">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>stream flash初始化主要完成：对setting系统的初始化用于存储下载进度，完成对<code>struct stream_flash_ctx</code>的初始化赋值。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">stream_flash_init</span><span class="p">(</span><span class="k">struct</span> <span class="n">stream_flash_ctx</span> <span class="o">*</span><span class="n">ctx</span><span class="p">,</span> <span class="k">const</span> <span class="k">struct</span> <span class="n">device</span> <span class="o">*</span><span class="n">fdev</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">		      <span class="kt">uint8_t</span> <span class="o">*</span><span class="n">buf</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">buf_len</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">offset</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">size</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">		      <span class="kt">stream_flash_callback_t</span> <span class="n">cb</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="n">ctx</span> <span class="o">||</span> <span class="o">!</span><span class="n">fdev</span> <span class="o">||</span> <span class="o">!</span><span class="n">buf</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="k">return</span> <span class="o">-</span><span class="n">EFAULT</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//初始化setting子系统，为存储下载进度做准备
+</span></span></span><span class="line"><span class="cl"><span class="cp">#ifdef CONFIG_STREAM_FLASH_PROGRESS
+</span></span></span><span class="line"><span class="cl">	<span class="kt">int</span> <span class="n">rc</span> <span class="o">=</span> <span class="nf">settings_subsys_init</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">(</span><span class="n">rc</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="nf">LOG_ERR</span><span class="p">(</span><span class="s">&#34;Error %d initializing settings subsystem&#34;</span><span class="p">,</span> <span class="n">rc</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">		<span class="k">return</span> <span class="n">rc</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="cp">#endif
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="k">struct</span> <span class="n">_inspect_flash</span> <span class="n">inspect_flash_ctx</span> <span class="o">=</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="p">.</span><span class="n">buf_len</span> <span class="o">=</span> <span class="n">buf_len</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">		<span class="p">.</span><span class="n">total_size</span> <span class="o">=</span> <span class="mi">0</span>
+</span></span><span class="line"><span class="cl">	<span class="p">};</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">//缓存的长度必须与write-block-size对齐
+</span></span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">(</span><span class="n">buf_len</span> <span class="o">%</span> <span class="nf">flash_get_write_block_size</span><span class="p">(</span><span class="n">fdev</span><span class="p">))</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="nf">LOG_ERR</span><span class="p">(</span><span class="s">&#34;Buffer size is not aligned to minimal write-block-size&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">		<span class="k">return</span> <span class="o">-</span><span class="n">EFAULT</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="c1">//遍历flash的页，计算flash的大小
+</span></span></span><span class="line"><span class="cl">	<span class="nf">flash_page_foreach</span><span class="p">(</span><span class="n">fdev</span><span class="p">,</span> <span class="n">find_flash_total_size</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">inspect_flash_ctx</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="cm">/* The flash size counted should never be equal zero */</span>
+</span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">(</span><span class="n">inspect_flash_ctx</span><span class="p">.</span><span class="n">total_size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="k">return</span> <span class="o">-</span><span class="n">EFAULT</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">//检查stream_flash使用的范围是否在flash内
+</span></span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">((</span><span class="n">offset</span> <span class="o">+</span> <span class="n">size</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">inspect_flash_ctx</span><span class="p">.</span><span class="n">total_size</span> <span class="o">||</span>
+</span></span><span class="line"><span class="cl">	    <span class="n">offset</span> <span class="o">%</span> <span class="nf">flash_get_write_block_size</span><span class="p">(</span><span class="n">fdev</span><span class="p">))</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="nf">LOG_ERR</span><span class="p">(</span><span class="s">&#34;Incorrect parameter&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">		<span class="k">return</span> <span class="o">-</span><span class="n">EFAULT</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">//初始化flash_stream管理上下文
+</span></span></span><span class="line"><span class="cl">	<span class="n">ctx</span><span class="o">-&gt;</span><span class="n">fdev</span> <span class="o">=</span> <span class="n">fdev</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="n">ctx</span><span class="o">-&gt;</span><span class="n">buf</span> <span class="o">=</span> <span class="n">buf</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="n">ctx</span><span class="o">-&gt;</span><span class="n">buf_len</span> <span class="o">=</span> <span class="n">buf_len</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="n">ctx</span><span class="o">-&gt;</span><span class="n">bytes_written</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="n">ctx</span><span class="o">-&gt;</span><span class="n">buf_bytes</span> <span class="o">=</span> <span class="mi">0U</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="n">ctx</span><span class="o">-&gt;</span><span class="n">offset</span> <span class="o">=</span> <span class="n">offset</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">//计算flash_stream实际可使用的flash空间，size为0时，就是从offset开始到flash结束的长度
+</span></span></span><span class="line"><span class="cl">	<span class="n">ctx</span><span class="o">-&gt;</span><span class="n">available</span> <span class="o">=</span> <span class="p">(</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span> <span class="o">?</span> <span class="n">inspect_flash_ctx</span><span class="p">.</span><span class="n">total_size</span> <span class="o">-</span> <span class="nl">offset</span> <span class="p">:</span>
+</span></span><span class="line"><span class="cl">				      <span class="n">size</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">	<span class="n">ctx</span><span class="o">-&gt;</span><span class="n">callback</span> <span class="o">=</span> <span class="n">cb</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="cp">#ifdef CONFIG_STREAM_FLASH_ERASE
+</span></span></span><span class="line"><span class="cl">	<span class="n">ctx</span><span class="o">-&gt;</span><span class="n">last_erased_page_start_offset</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="cp">#endif
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><h3 id="写入">
+  写入
+  <a class="heading-link" href="#%e5%86%99%e5%85%a5">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<pre tabindex="0"><code>int stream_flash_buffered_write(struct stream_flash_ctx *ctx, const uint8_t *data,
+				size_t len, bool flush)
+{
+	int processed = 0;
+	int rc = 0;
+	int buf_empty_bytes;
+
+	if (!ctx) {
+		return -EFAULT;
+	}
+
+    //计算flash内剩余的空间是否能容纳还没写入的数据总长度
+	if (ctx-&gt;bytes_written + ctx-&gt;buf_bytes + len &gt; ctx-&gt;available) {
+		return -ENOMEM;
+	}
+
+    //写入flash_stream数据比缓存空间大时，先将缓存空间填满，再写入到flash
+	while ((len - processed) &gt;=
+	       (buf_empty_bytes = ctx-&gt;buf_len - ctx-&gt;buf_bytes)) {
+        //填满缓存空间
+		memcpy(ctx-&gt;buf + ctx-&gt;buf_bytes, data + processed,
+		       buf_empty_bytes);
+
+        //将缓存空间数据写到flash
+		ctx-&gt;buf_bytes = ctx-&gt;buf_len;
+		rc = flash_sync(ctx);
+
+		if (rc != 0) {
+			return rc;
+		}
+
+		processed += buf_empty_bytes;
+	}
+
+	//剩余的数据不足以填满缓存空间的，就保留在缓存空间
+	if (processed &lt; len) {
+		memcpy(ctx-&gt;buf + ctx-&gt;buf_bytes,
+		       data + processed, len - processed);
+		ctx-&gt;buf_bytes += len - processed;
+	}
+
+    //如果指定flush，无论缓存空间剩多少都一次性写入到flash中
+	if (flush &amp;&amp; ctx-&gt;buf_bytes &gt; 0) {
+		rc = flash_sync(ctx);
+	}
+
+	return rc;
+}
+</code></pre><p>flash写入流程，由于缓存的大小小于页，因此写入可以直接以页来操作</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="k">static</span> <span class="kt">int</span> <span class="nf">flash_sync</span><span class="p">(</span><span class="k">struct</span> <span class="n">stream_flash_ctx</span> <span class="o">*</span><span class="n">ctx</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">int</span> <span class="n">rc</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">//计算flash内写入地址
+</span></span></span><span class="line"><span class="cl">	<span class="kt">size_t</span> <span class="n">write_addr</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">-&gt;</span><span class="n">offset</span> <span class="o">+</span> <span class="n">ctx</span><span class="o">-&gt;</span><span class="n">bytes_written</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">size_t</span> <span class="n">buf_bytes_aligned</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">size_t</span> <span class="n">fill_length</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">uint8_t</span> <span class="n">filler</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">(</span><span class="n">ctx</span><span class="o">-&gt;</span><span class="n">buf_bytes</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">//擦除页，页所在位置由写入数据最后一byte位置计算而得
+</span></span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">(</span><span class="nf">IS_ENABLED</span><span class="p">(</span><span class="n">CONFIG_STREAM_FLASH_ERASE</span><span class="p">))</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">		<span class="n">rc</span> <span class="o">=</span> <span class="nf">stream_flash_erase_page</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">					     <span class="n">write_addr</span> <span class="o">+</span> <span class="n">ctx</span><span class="o">-&gt;</span><span class="n">buf_bytes</span> <span class="o">-</span> <span class="mi">1</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">		<span class="k">if</span> <span class="p">(</span><span class="n">rc</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">			<span class="nf">LOG_ERR</span><span class="p">(</span><span class="s">&#34;stream_flash_erase_page err %d offset=0x%08zx&#34;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">				<span class="n">rc</span><span class="p">,</span> <span class="n">write_addr</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">			<span class="k">return</span> <span class="n">rc</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">		<span class="p">}</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">//写入的数据不能和write-block-size对齐时，未对齐部分填入擦除flash后的值，通常时0xff
+</span></span></span><span class="line"><span class="cl">    <span class="c1">//该操作只会在最后一笔数据flush发生
+</span></span></span><span class="line"><span class="cl">	<span class="n">fill_length</span> <span class="o">=</span> <span class="nf">flash_get_write_block_size</span><span class="p">(</span><span class="n">ctx</span><span class="o">-&gt;</span><span class="n">fdev</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">(</span><span class="n">ctx</span><span class="o">-&gt;</span><span class="n">buf_bytes</span> <span class="o">%</span> <span class="n">fill_length</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="n">fill_length</span> <span class="o">-=</span> <span class="n">ctx</span><span class="o">-&gt;</span><span class="n">buf_bytes</span> <span class="o">%</span> <span class="n">fill_length</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">		<span class="n">filler</span> <span class="o">=</span> <span class="nf">flash_get_parameters</span><span class="p">(</span><span class="n">ctx</span><span class="o">-&gt;</span><span class="n">fdev</span><span class="p">)</span><span class="o">-&gt;</span><span class="n">erase_value</span><span class="p">;</span>      <span class="c1">//获取擦除flash后的值，通常是0xff
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">		<span class="nf">memset</span><span class="p">(</span><span class="n">ctx</span><span class="o">-&gt;</span><span class="n">buf</span> <span class="o">+</span> <span class="n">ctx</span><span class="o">-&gt;</span><span class="n">buf_bytes</span><span class="p">,</span> <span class="n">filler</span><span class="p">,</span> <span class="n">fill_length</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="n">fill_length</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">//写入flash
+</span></span></span><span class="line"><span class="cl">	<span class="n">buf_bytes_aligned</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">-&gt;</span><span class="n">buf_bytes</span> <span class="o">+</span> <span class="n">fill_length</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="n">rc</span> <span class="o">=</span> <span class="nf">flash_write</span><span class="p">(</span><span class="n">ctx</span><span class="o">-&gt;</span><span class="n">fdev</span><span class="p">,</span> <span class="n">write_addr</span><span class="p">,</span> <span class="n">ctx</span><span class="o">-&gt;</span><span class="n">buf</span><span class="p">,</span> <span class="n">buf_bytes_aligned</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">(</span><span class="n">rc</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="nf">LOG_ERR</span><span class="p">(</span><span class="s">&#34;flash_write error %d offset=0x%08zx&#34;</span><span class="p">,</span> <span class="n">rc</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">			<span class="n">write_addr</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">		<span class="k">return</span> <span class="n">rc</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">(</span><span class="n">ctx</span><span class="o">-&gt;</span><span class="n">callback</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="cm">/* Invert to ensure that caller is able to discover a faulty
+</span></span></span><span class="line"><span class="cl"><span class="cm">		 * flash_read() even if no error code is returned.
+</span></span></span><span class="line"><span class="cl"><span class="cm">		 */</span>
+</span></span><span class="line"><span class="cl">		<span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">ctx</span><span class="o">-&gt;</span><span class="n">buf_bytes</span><span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">			<span class="n">ctx</span><span class="o">-&gt;</span><span class="n">buf</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="o">~</span><span class="n">ctx</span><span class="o">-&gt;</span><span class="n">buf</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+</span></span><span class="line"><span class="cl">		<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">		<span class="n">rc</span> <span class="o">=</span> <span class="nf">flash_read</span><span class="p">(</span><span class="n">ctx</span><span class="o">-&gt;</span><span class="n">fdev</span><span class="p">,</span> <span class="n">write_addr</span><span class="p">,</span> <span class="n">ctx</span><span class="o">-&gt;</span><span class="n">buf</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">				<span class="n">ctx</span><span class="o">-&gt;</span><span class="n">buf_bytes</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">		<span class="k">if</span> <span class="p">(</span><span class="n">rc</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">			<span class="nf">LOG_ERR</span><span class="p">(</span><span class="s">&#34;flash read failed: %d&#34;</span><span class="p">,</span> <span class="n">rc</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">			<span class="k">return</span> <span class="n">rc</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">		<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">		<span class="n">rc</span> <span class="o">=</span> <span class="n">ctx</span><span class="o">-&gt;</span><span class="nf">callback</span><span class="p">(</span><span class="n">ctx</span><span class="o">-&gt;</span><span class="n">buf</span><span class="p">,</span> <span class="n">ctx</span><span class="o">-&gt;</span><span class="n">buf_bytes</span><span class="p">,</span> <span class="n">write_addr</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">		<span class="k">if</span> <span class="p">(</span><span class="n">rc</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">			<span class="nf">LOG_ERR</span><span class="p">(</span><span class="s">&#34;callback failed: %d&#34;</span><span class="p">,</span> <span class="n">rc</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">			<span class="k">return</span> <span class="n">rc</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">		<span class="p">}</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="n">ctx</span><span class="o">-&gt;</span><span class="n">bytes_written</span> <span class="o">+=</span> <span class="n">ctx</span><span class="o">-&gt;</span><span class="n">buf_bytes</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="n">ctx</span><span class="o">-&gt;</span><span class="n">buf_bytes</span> <span class="o">=</span> <span class="mi">0U</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="k">return</span> <span class="n">rc</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p>上面你可能会发现，无论缓存是多大，即使小于一个page都会被执行<code>stream_flash_erase_page</code>，这会不会导致前面写入在同一页得数据被擦除呢，我们来看一下其实现</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">stream_flash_erase_page</span><span class="p">(</span><span class="k">struct</span> <span class="n">stream_flash_ctx</span> <span class="o">*</span><span class="n">ctx</span><span class="p">,</span> <span class="kt">off_t</span> <span class="n">off</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="kt">int</span> <span class="n">rc</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="k">struct</span> <span class="n">flash_pages_info</span> <span class="n">page</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">//找到要擦除的页
+</span></span></span><span class="line"><span class="cl">	<span class="n">rc</span> <span class="o">=</span> <span class="nf">flash_get_page_info_by_offs</span><span class="p">(</span><span class="n">ctx</span><span class="o">-&gt;</span><span class="n">fdev</span><span class="p">,</span> <span class="n">off</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">page</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">(</span><span class="n">rc</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="nf">LOG_ERR</span><span class="p">(</span><span class="s">&#34;Error %d while getting page info&#34;</span><span class="p">,</span> <span class="n">rc</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">		<span class="k">return</span> <span class="n">rc</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">//如果该页的地址和上一次擦除的一致，就不再执行擦除，从而避免丢失
+</span></span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">(</span><span class="n">ctx</span><span class="o">-&gt;</span><span class="n">last_erased_page_start_offset</span> <span class="o">==</span> <span class="n">page</span><span class="p">.</span><span class="n">start_offset</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="nf">LOG_DBG</span><span class="p">(</span><span class="s">&#34;Erasing page at offset 0x%08lx&#34;</span><span class="p">,</span> <span class="p">(</span><span class="kt">long</span><span class="p">)</span><span class="n">page</span><span class="p">.</span><span class="n">start_offset</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">//执行擦除
+</span></span></span><span class="line"><span class="cl">	<span class="n">rc</span> <span class="o">=</span> <span class="nf">flash_erase</span><span class="p">(</span><span class="n">ctx</span><span class="o">-&gt;</span><span class="n">fdev</span><span class="p">,</span> <span class="n">page</span><span class="p">.</span><span class="n">start_offset</span><span class="p">,</span> <span class="n">page</span><span class="p">.</span><span class="n">size</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">(</span><span class="n">rc</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="nf">LOG_ERR</span><span class="p">(</span><span class="s">&#34;Error %d while erasing page&#34;</span><span class="p">,</span> <span class="n">rc</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="c1">//更新上一次擦除地址
+</span></span></span><span class="line"><span class="cl">		<span class="n">ctx</span><span class="o">-&gt;</span><span class="n">last_erased_page_start_offset</span> <span class="o">=</span> <span class="n">page</span><span class="p">.</span><span class="n">start_offset</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="k">return</span> <span class="n">rc</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><h3 id="恢复机制实现">
+  恢复机制实现
+  <a class="heading-link" href="#%e6%81%a2%e5%a4%8d%e6%9c%ba%e5%88%b6%e5%ae%9e%e7%8e%b0">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>恢复机制使用setting模块存储和改写<code>struct stream_flash_ctx</code>中的<code>bytes_written</code>字段完成，setting是一个可读写模块后端可以对接nvs或者文件等，这里不做展开说明，只用指定setting以key+value的map形式保存即可。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">stream_flash_progress_save</span><span class="p">(</span><span class="k">struct</span> <span class="n">stream_flash_ctx</span> <span class="o">*</span><span class="n">ctx</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">			       <span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="n">settings_key</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="n">ctx</span> <span class="o">||</span> <span class="o">!</span><span class="n">settings_key</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="k">return</span> <span class="o">-</span><span class="n">EFAULT</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">//将bytes_written写入到setting中
+</span></span></span><span class="line"><span class="cl">	<span class="kt">int</span> <span class="n">rc</span> <span class="o">=</span> <span class="nf">settings_save_one</span><span class="p">(</span><span class="n">settings_key</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">				   <span class="o">&amp;</span><span class="n">ctx</span><span class="o">-&gt;</span><span class="n">bytes_written</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">				   <span class="k">sizeof</span><span class="p">(</span><span class="n">ctx</span><span class="o">-&gt;</span><span class="n">bytes_written</span><span class="p">));</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">(</span><span class="n">rc</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="nf">LOG_ERR</span><span class="p">(</span><span class="s">&#34;Error %d while storing progress for </span><span class="se">\&#34;</span><span class="s">%s</span><span class="se">\&#34;</span><span class="s">&#34;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">			<span class="n">rc</span><span class="p">,</span> <span class="n">settings_key</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="k">return</span> <span class="n">rc</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">stream_flash_progress_load</span><span class="p">(</span><span class="k">struct</span> <span class="n">stream_flash_ctx</span> <span class="o">*</span><span class="n">ctx</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">			       <span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="n">settings_key</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="n">ctx</span> <span class="o">||</span> <span class="o">!</span><span class="n">settings_key</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="k">return</span> <span class="o">-</span><span class="n">EFAULT</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">//在回调settings_direct_loader中对cts中的bytes_written进行更新
+</span></span></span><span class="line"><span class="cl">	<span class="kt">int</span> <span class="n">rc</span> <span class="o">=</span> <span class="nf">settings_load_subtree_direct</span><span class="p">(</span><span class="n">settings_key</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">					      <span class="n">settings_direct_loader</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">					      <span class="p">(</span><span class="kt">void</span> <span class="o">*</span><span class="p">)</span> <span class="n">ctx</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">(</span><span class="n">rc</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="nf">LOG_ERR</span><span class="p">(</span><span class="s">&#34;Error %d while loading progress for </span><span class="se">\&#34;</span><span class="s">%s</span><span class="se">\&#34;</span><span class="s">&#34;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">			<span class="n">rc</span><span class="p">,</span> <span class="n">settings_key</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="k">return</span> <span class="n">rc</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">static</span> <span class="kt">int</span> <span class="nf">settings_direct_loader</span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="n">key</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">len</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">				  <span class="n">settings_read_cb</span> <span class="n">read_cb</span><span class="p">,</span> <span class="kt">void</span> <span class="o">*</span><span class="n">cb_arg</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">				  <span class="kt">void</span> <span class="o">*</span><span class="n">param</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="k">struct</span> <span class="n">stream_flash_ctx</span> <span class="o">*</span><span class="n">ctx</span> <span class="o">=</span> <span class="p">(</span><span class="k">struct</span> <span class="n">stream_flash_ctx</span> <span class="o">*</span><span class="p">)</span> <span class="n">param</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="c1">//查找满足条件的key
+</span></span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">(</span><span class="nf">settings_name_next</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="nb">NULL</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="kt">size_t</span> <span class="n">bytes_written</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="c1">//通过setting的callback和key读出bytes_written
+</span></span></span><span class="line"><span class="cl">		<span class="kt">ssize_t</span> <span class="n">len</span> <span class="o">=</span> <span class="nf">read_cb</span><span class="p">(</span><span class="n">cb_arg</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">bytes_written</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">				      <span class="k">sizeof</span><span class="p">(</span><span class="n">bytes_written</span><span class="p">));</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="c1">//判断读出的长度是否合法
+</span></span></span><span class="line"><span class="cl">		<span class="k">if</span> <span class="p">(</span><span class="n">len</span> <span class="o">!=</span> <span class="k">sizeof</span><span class="p">(</span><span class="n">ctx</span><span class="o">-&gt;</span><span class="n">bytes_written</span><span class="p">))</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">			<span class="nf">LOG_ERR</span><span class="p">(</span><span class="s">&#34;Unable to read bytes_written from storage&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">			<span class="k">return</span> <span class="n">len</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">		<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">		<span class="c1">//更新ctx中的bytes_written
+</span></span></span><span class="line"><span class="cl">		<span class="k">if</span> <span class="p">(</span><span class="n">bytes_written</span> <span class="o">&gt;=</span> <span class="n">ctx</span><span class="o">-&gt;</span><span class="n">bytes_written</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">			<span class="n">ctx</span><span class="o">-&gt;</span><span class="n">bytes_written</span> <span class="o">=</span> <span class="n">bytes_written</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">		<span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">			<span class="nf">LOG_WRN</span><span class="p">(</span><span class="s">&#34;Loaded outdated bytes_written %zu &lt; %zu&#34;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">				<span class="n">bytes_written</span><span class="p">,</span> <span class="n">ctx</span><span class="o">-&gt;</span><span class="n">bytes_written</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">			<span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">		<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="c1">//更新last_erased_page_start_offset
+</span></span></span><span class="line"><span class="cl"><span class="cp">#ifdef CONFIG_STREAM_FLASH_ERASE
+</span></span></span><span class="line"><span class="cl">		<span class="kt">int</span> <span class="n">rc</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">		<span class="k">struct</span> <span class="n">flash_pages_info</span> <span class="n">page</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">		<span class="kt">off_t</span> <span class="n">offset</span> <span class="o">=</span> <span class="p">(</span><span class="kt">off_t</span><span class="p">)</span> <span class="p">(</span><span class="n">ctx</span><span class="o">-&gt;</span><span class="n">offset</span> <span class="o">+</span> <span class="n">ctx</span><span class="o">-&gt;</span><span class="n">bytes_written</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">		<span class="cm">/* Update the last erased page to avoid deleting already
+</span></span></span><span class="line"><span class="cl"><span class="cm">		 * written data.
+</span></span></span><span class="line"><span class="cl"><span class="cm">		 */</span>
+</span></span><span class="line"><span class="cl">		<span class="k">if</span> <span class="p">(</span><span class="n">ctx</span><span class="o">-&gt;</span><span class="n">bytes_written</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">			<span class="n">rc</span> <span class="o">=</span> <span class="nf">flash_get_page_info_by_offs</span><span class="p">(</span><span class="n">ctx</span><span class="o">-&gt;</span><span class="n">fdev</span><span class="p">,</span> <span class="n">offset</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">							 <span class="o">&amp;</span><span class="n">page</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">			<span class="k">if</span> <span class="p">(</span><span class="n">rc</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">				<span class="nf">LOG_ERR</span><span class="p">(</span><span class="s">&#34;Error %d while getting page info&#34;</span><span class="p">,</span> <span class="n">rc</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">				<span class="k">return</span> <span class="n">rc</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">			<span class="p">}</span>
+</span></span><span class="line"><span class="cl">			<span class="n">ctx</span><span class="o">-&gt;</span><span class="n">last_erased_page_start_offset</span> <span class="o">=</span> <span class="n">page</span><span class="p">.</span><span class="n">start_offset</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">		<span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">			<span class="n">ctx</span><span class="o">-&gt;</span><span class="n">last_erased_page_start_offset</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">		<span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="cp">#endif </span><span class="cm">/* CONFIG_STREAM_FLASH_ERASE */</span><span class="cp">
+</span></span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">stream_flash_progress_clear</span><span class="p">(</span><span class="k">struct</span> <span class="n">stream_flash_ctx</span> <span class="o">*</span><span class="n">ctx</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">				<span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="n">settings_key</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="n">ctx</span> <span class="o">||</span> <span class="o">!</span><span class="n">settings_key</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="k">return</span> <span class="o">-</span><span class="n">EFAULT</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">//删除存储的进度
+</span></span></span><span class="line"><span class="cl">	<span class="kt">int</span> <span class="n">rc</span> <span class="o">=</span> <span class="nf">settings_delete</span><span class="p">(</span><span class="n">settings_key</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="k">if</span> <span class="p">(</span><span class="n">rc</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="nf">LOG_ERR</span><span class="p">(</span><span class="s">&#34;Error %d while deleting progress for </span><span class="se">\&#34;</span><span class="s">%s</span><span class="se">\&#34;</span><span class="s">&#34;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">			<span class="n">rc</span><span class="p">,</span> <span class="n">settings_key</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">	<span class="k">return</span> <span class="n">rc</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="https://docs.zephyrproject.org/latest/reference/storage/stream/stream_flash.html"  class="external-link" target="_blank" rel="noopener">https://docs.zephyrproject.org/latest/reference/storage/stream/stream_flash.html</a></p>
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%a6%82%e8%bf%b0">概述</a>
+    </div>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-api" aria-label="展开「API」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#api">API</a>
+    </div>
+    <ul id="toc-api">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#api%e8%af%b4%e6%98%8e">API说明</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e4%bd%bf%e7%94%a8%e7%a4%ba%e4%be%8b">使用示例</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-实现分析" aria-label="展开「实现分析」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e5%ae%9e%e7%8e%b0%e5%88%86%e6%9e%90">实现分析</a>
+    </div>
+    <ul id="toc-实现分析">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%88%9d%e5%a7%8b%e5%8c%96">初始化</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%86%99%e5%85%a5">写入</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%81%a2%e5%a4%8d%e6%9c%ba%e5%88%b6%e5%ae%9e%e7%8e%b0">恢复机制实现</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2022-03-19</span>
+      <a href="/zephyr/zephyr-flash-map%E7%AE%80%E4%BB%8B/">Zephyr Flash Map实现分析</a>
+    </li>
+    <li>
+      <span class="date">2022-03-19</span>
+      <a href="/zephyr/zephyr-flash%E9%A9%B1%E5%8A%A8%E4%B9%8B%E9%A9%B1%E5%8A%A8%E6%A8%A1%E5%9E%8B/">Zephyr Flash驱动之驱动模型</a>
+    </li>
+    <li>
+      <span class="date">2019-11-25</span>
+      <a href="/zephyr/zephyr%E8%B0%83%E8%AF%95%E5%99%A8%E9%85%8D%E7%BD%AE%E5%8F%8A%E5%8E%9F%E7%90%86/">Zephyr调试器配置及原理</a>
+    </li>
+    <li>
+      <span class="date">2022-03-03</span>
+      <a href="/zephyr/zephyr%E9%95%9C%E5%83%8F%E5%AD%98%E5%82%A8%E5%8C%BA%E5%9F%9F%E9%85%8D%E7%BD%AE-%E6%9C%BA%E5%88%B6%E5%88%86%E6%9E%90/">Zephyr镜像存储区域配置-机制分析</a>
+    </li>
+    <li>
+      <span class="date">2022-02-22</span>
+      <a href="/zephyr/zephyr%E9%95%9C%E5%83%8F%E5%AD%98%E5%82%A8%E5%8C%BA%E5%9F%9F%E9%85%8D%E7%BD%AE-%E5%9F%BA%E4%BA%8Ert1062%E7%9A%84%E5%AE%9E%E4%BE%8B/">Zephyr镜像存储区域配置-基于RT1062的实例</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>

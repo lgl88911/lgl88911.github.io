@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Cortex-M on Half Coder</title>
+    <link>https://lgl88911.github.io/tags/cortex-m/</link>
+    <description>Recent content in Cortex-M on Half Coder</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
+    <lastBuildDate>Wed, 20 Nov 2019 19:42:19 +0800</lastBuildDate>
+    <atom:link href="https://lgl88911.github.io/tags/cortex-m/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>编译Daplink</title>
+      <link>https://lgl88911.github.io/embedded/%E7%BC%96%E8%AF%91daplink/</link>
+      <pubDate>Wed, 20 Nov 2019 19:42:19 +0800</pubDate>
+      <guid>https://lgl88911.github.io/embedded/%E7%BC%96%E8%AF%91daplink/</guid>
+      <description>&lt;p&gt;本文说明如何在windows下编译Daplink&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

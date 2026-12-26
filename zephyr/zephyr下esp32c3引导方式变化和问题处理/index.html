@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+  <title>
+  Zephyr 下 esp32c3 引导方式变化和问题处理 · Half Coder
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="lgl88911">
+<meta name="description" content="本文描述Zerphye上ESP32C3引导流程的优化变更">
+<meta name="keywords" content="Zephyr">
+
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zephyr 下 esp32c3 引导方式变化和问题处理">
+  <meta name="twitter:description" content="本文描述Zerphye上ESP32C3引导流程的优化变更">
+
+<meta property="og:url" content="https://lgl88911.github.io/zephyr/zephyr%E4%B8%8Besp32c3%E5%BC%95%E5%AF%BC%E6%96%B9%E5%BC%8F%E5%8F%98%E5%8C%96%E5%92%8C%E9%97%AE%E9%A2%98%E5%A4%84%E7%90%86/">
+  <meta property="og:site_name" content="Half Coder">
+  <meta property="og:title" content="Zephyr 下 esp32c3 引导方式变化和问题处理">
+  <meta property="og:description" content="本文描述Zerphye上ESP32C3引导流程的优化变更">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="zephyr">
+    <meta property="article:published_time" content="2024-05-23T16:31:36+08:00">
+    <meta property="article:modified_time" content="2024-05-23T16:31:36+08:00">
+    <meta property="article:tag" content="Zephyr">
+
+
+
+
+<link rel="canonical" href="https://lgl88911.github.io/zephyr/zephyr%E4%B8%8Besp32c3%E5%BC%95%E5%AF%BC%E6%96%B9%E5%BC%8F%E5%8F%98%E5%8C%96%E5%92%8C%E9%97%AE%E9%A2%98%E5%A4%84%E7%90%86/">
+
+
+<link rel="preload" href="/fonts/forkawesome-webfont.woff2?v=1.2.0" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="/css/coder.min.625c79df3f03e7b003879ea7a6a19061a50425de4f4eaa27a376f467c0187d8c.css" integrity="sha256-Ylx53z8D57ADh56npqGQYaUEJd5PTqono3b0Z8AYfYw=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+  
+    
+    
+    <link rel="stylesheet" href="/css/coder-dark.min.a00e6364bacbc8266ad1cc81230774a1397198f8cfb7bcba29b7d6fcb54ce57f.css" integrity="sha256-oA5jZLrLyCZq0cyBIwd0oTlxmPjPt7y6KbfW/LVM5X8=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="/css/custom.min.844e723fb413b889654bca71ddf565c82a2207a292d15cfc9e234581809a6ee8.css" integrity="sha256-hE5yP7QTuIllS8px3fVlyCoiB6KS0Vz8niNFgYCabug=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="mask-icon" href="/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/custom.min.css">
+
+
+<link rel="preload" href="/fonts/lxgw-wenkai-subset.woff2" as="font" type="font/woff2" crossorigin>
+
+</head>
+
+
+
+
+
+
+<body class="preload-transitions colorscheme-auto">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">
+      Half Coder
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list">
+        
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/about/">关于</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/all/">文章</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/projects/">项目</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/tags/">标签</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/index.xml">RSS</a>
+            </li>
+          
+            <li class="navigation-item">
+              <a class="navigation-link" href="/#">搜索</a>
+            </li>
+          
+        
+        
+      </ul>
+    
+  </section>
+</nav>
+
+
+    <div class="content">
+      
+  <section class="container page post">
+  <article data-pagefind-body><time class="pf-date" hidden
+          datetime="2024-05-23T08:31:36" data-pagefind-meta="date:2024-05-23"
+          data-pagefind-sort="date[datetime]"></time><div class="post-main">
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://lgl88911.github.io/zephyr/zephyr%E4%B8%8Besp32c3%E5%BC%95%E5%AF%BC%E6%96%B9%E5%BC%8F%E5%8F%98%E5%8C%96%E5%92%8C%E9%97%AE%E9%A2%98%E5%A4%84%E7%90%86/">
+              Zephyr 下 esp32c3 引导方式变化和问题处理
+            </a>
+          </h1>
+        </div>
+        
+          <div class="post-meta">
+            <div class="date">
+              <span class="posted-on">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <time datetime="2024-05-23T16:31:36&#43;08:00">
+                  2024-05-23
+                </time>
+              </span>
+              <span class="reading-time">
+                <i class="fa fa-clock-o" aria-hidden="true"></i>
+                阅读时间：3 分钟
+              </span>
+            </div>
+            <div class="authors">
+  <i class="fa fa-user" aria-hidden="true"></i>
+    <a href="/authors/frank-li/">Frank Li</a></div>
+
+            <div class="categories">
+  <i class="fa fa-folder" aria-hidden="true"></i>
+    <a href="/categories/zephyr/">Zephyr</a></div>
+
+            <div class="tags">
+  <i class="fa fa-tag" aria-hidden="true"></i>
+    <span class="tag">
+      <a href="/tags/zephyr/">Zephyr</a>
+    </span></div>
+
+          </div>
+        
+      </header>
+
+      <p>ESP32C3 在 Zephyr 3.6 Release 后对引导过程进行了一次修改 <a href="https://github.com/zephyrproject-rtos/zephyr/commit/f9008b5330c064d55d2f202d52a7ed986bafcac1"  class="external-link" target="_blank" rel="noopener">f9008b</a> ，移除 ESP-bootlader 不使用&quot;Second stage bootloader&quot;,直接使用 ROM 中的&quot;First stage bootloader&quot;对 Zephyr App 进行引导。对于 Mcuboot 的引导方式未发生变化，因此现在 Zephyr 对 esp32c3 的引导方式为下面两种</p>
+<ul>
+<li>无 mcuboot: ROM-&gt; Zephyr.bin(App )</li>
+<li>有 mcuboot: ROM-&gt; MCUboot -&gt; Zephyr.bin(App )</li>
+</ul>
+<p>有 mcuboot 的流程没有变化，在<a href="/zephyr/zephyr%E4%B8%8Besp32c3%E6%9E%84%E5%BB%BA%E5%BC%95%E5%AF%BC%E4%B9%8Bmcuboot/" >zephyr 下 esp32c3 构建引导之 mcuboot</a>一文中已经说明，本文不做赘述。 无 mcuboot 变为直接被 ROM 引导，本文做分析说明。</p>
+<h2 id="无-mcuboot-流程">
+  无 mcuboot 流程
+  <a class="heading-link" href="#%e6%97%a0-mcuboot-%e6%b5%81%e7%a8%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<h3 id="构建">
+  构建
+  <a class="heading-link" href="#%e6%9e%84%e5%bb%ba">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>使用 <code>west build -b esp32c3_zgp zephyr_sample/</code> 进行无 mcuboot 的构建，当不使用 mcuboot 时，构建 esp32c3 的 zephyr image 会默认选择这种方式，Zephyr 构建会采用下面几步：</p>
+<ol>
+<li>构建 zephyr app，生成 elf</li>
+<li>将 zephyr.elf 按照 ROM 引导的格式加头，分出 segment 转化出 zephyr.bin</li>
+</ol>
+<p>以上第 1 步为正常的 zephyr 构建，第 2 步由 <code>zephyr/soc/espressif/esp32c3/CMakeLists.txt</code> 进行描述处理</p>
+<pre tabindex="0"><code># 这里 common/loader.c 将会调用 modules/hal/espressif/components/bootloader_support/下的一些 api 做 esp32c3 比较底层的初始化
+zephyr_sources (
+  vectors.S
+  soc_irq.S
+  soc_irq.c
+  soc.c
+  ../common/loader.c
+ )
+
+if(NOT CONFIG_BOOTLOADER_MCUBOOT )
+
+  if(CONFIG_BUILD_OUTPUT_BIN )
+    # make ESP ROM loader compatible image
+    message(&#34;ESP-IDF path: ${ESP_IDF_PATH}&#34; )
+
+    set(ESPTOOL_PY ${ESP_IDF_PATH}/tools/esptool_py/esptool.py )
+    message(&#34;esptool path: ${ESPTOOL_PY}&#34; )
+
+    set(ELF2IMAGE_ARG &#34;&#34; )
+    if(NOT CONFIG_MCUBOOT )
+      set(ELF2IMAGE_ARG &#34;--ram-only-header&#34; )
+    endif()
+
+    # 通过 esptool.py 将 zephyr.elf 转换为 ROM 可以引导的格式
+    set_property(GLOBAL APPEND PROPERTY extra_post_build_commands
+      COMMAND ${PYTHON_EXECUTABLE}${ESPTOOL_PY}
+      ARGS --chip esp32c3 elf2image ${ELF2IMAGE_ARG}
+      --flash_mode dio --flash_freq 40m --flash_size ${esptoolpy_flashsize}MB
+      -o ${CMAKE_BINARY_DIR}/zephyr/${CONFIG_KERNEL_BIN_NAME}.bin
+      ${CMAKE_BINARY_DIR}/zephyr/${CONFIG_KERNEL_BIN_NAME}.elf )
+  endif()
+
+endif()
+
+# 使用默认的链接脚本
+set(SOC_LINKER_SCRIPT ${CMAKE_CURRENT_SOURCE_DIR}/default.ld CACHE INTERNAL &#34;&#34; )
+</code></pre><p>生成出来的 zephyr.bin 可以用 esptool.py 分析其构成，其入口地址还是 <code>__start</code></p>
+<pre tabindex="0"><code>python3 modules/hal/espressif/tools/esptool_py/esptool.py --chip esp32c3 image_info build/zephyr/zephyr.bin
+esptool.py v4.7.0
+File size: 133056(bytes )
+Image version: 1
+Entry point: 403814d2
+4 segments
+
+Segment 1: len 0x00b4c load 0x3fc87940 file_offs 0x00000018 [DRAM]
+Segment 2: len 0x00a4c load 0x3fc88490 file_offs 0x00000b6c [DRAM,BYTE_ACCESSIBLE]
+Segment 3: len 0x06a54 load 0x40380000 file_offs 0x000015c0 [IRAM]
+Segment 4: len 0x00edc load 0x40386a54 file_offs 0x0000801c [IRAM]
+Checksum: 6f(valid )
+Validation Hash: 71538ba0ceab253b0ccffcf8a2f28fffa910f66a30a616239c8c22693a7355d5(invalid )
+</code></pre><h3 id="烧写">
+  烧写
+  <a class="heading-link" href="#%e7%83%a7%e5%86%99">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>新的引导方式下只有一个 zephyr.bin, <code>west flash</code> 时会将该文件写到 flash 0 地址处</p>
+<pre tabindex="0"><code>/home/frank/work/zpro/zephyrproject/.venv/bin/python3 /home/frank/work/zpro/zephyrproject/modules/hal/espressif/tools/esptool_py/esptool.py --chip auto --baud 921600 --before default_reset --after hard_reset write_flash -u --flash_mode dio --flash_freq 40m --flash_size detect 0x0 /home/frank/work/zpro/zephyrproject/build/zephyr/zephyr.bin
+</code></pre><h3 id="启动流程">
+  启动流程
+  <a class="heading-link" href="#%e5%90%af%e5%8a%a8%e6%b5%81%e7%a8%8b">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h3>
+<p>ROM 启动后从 flash 的 0 地址处读出 header, 根据 header 对 Zephyr app 进行加载，将 iram 段的内容搬运到芯片内部的 iram，然后跳到 iram 中运行:</p>
+<ul>
+<li>首先跳到 <code>zephyr/soc/espressif/common/loader.c  __start</code></li>
+<li>在 <code>__start</code> 中执行 <code>modules/hal/espressif/components/bootloader_support/src/esp32c3/bootloader_esp32c3.c bootloader_init</code> 进行一些地层硬件的初始化</li>
+<li>在 <code>__start</code> 中执行 <code>zephyr/soc/espressif/common/loader.c map_rom_segments</code> 进行 flash 的 mmu map，从这里开始 esp32c3 就可以通过虚拟地址直接访问 flash，执行 flash 中的代码</li>
+<li>在 <code>__start</code> 中执行 <code>zephyr/soc/espressif/esp32c3/soc.c __esp_platform_start-&gt;z_cstart</code> 走到 zephyr 的 c 环境中，之后就是一般的 zephyr 启动流程</li>
+</ul>
+<h2 id="问题处理">
+  问题处理
+  <a class="heading-link" href="#%e9%97%ae%e9%a2%98%e5%a4%84%e7%90%86">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p>当代码更新到直接引导 Zephyr App 后，在一片非官方的 esp32c3 板子下烧写后遇到无法启动的问题</p>
+<blockquote>
+<p>ESP-ROM: esp32c3-api1-20210207
+Build: Feb  7 2021
+rst:0x1(POWERON),boot:0xc(SPI_FAST_FLASH_BOOT )
+SPIWP:0xee
+mode: DIO, clock div:2
+load:0x3fc8a5b0,len:0xe50
+load:0x3fc8b400,len:0xb9c
+load:0x40380000,len:0x96c4
+load:0x403896c4,len:0xedc
+SHA-256 comparison failed:
+Calculated: 9fcc4d0e045225bc2b1fe1bac1a9aab696ac525f028aeaabd8ad4a1e39aa3633
+Expected: 0000000020400000000000000000000000000000000000000000000000000000
+Attempting to boot anyway&hellip;
+entry 0x403815c8
+I(71)boot: ESP Simple boot
+I(71)boot: compile time May 23 2024 21:41:43
+I(71)boot: Multicore bootloader
+I(71)spi_flash: detected chip: mxic
+I(73)spi_flash: flash io: dio
+W(76)spi_flash: Detected size(4096k)larger than the size in the binary image header(2048k). Using the size in the binary image header.
+I bootloader_flash: XM25QHxxC startup flow
+E bootloader_flash: XMC flash startup fail
+E(95)boot.esp32c3: failed when running XMC startup flow, reboot!
+[esp32c3] [ERR] HW init failed, aborting
+Guru Meditation Error: Core 0 panic&rsquo;ed(Illegal instruction )</p>
+</blockquote>
+<p>从 log 可以看得出来是 <code>XMC flash startup fail</code>，原因是这片板子上使用了 mxic 的 flash，但 esp32c3 仍然在走 <code>modules/hal/espressif/components/bootloader_support/bootloader_flash/src/bootloader_flash.c bootloader_flash_xmc_startup-&gt;is_xmc_chip_strict</code>, 该流程在 <code>CONFIG_BOOTLOADER_FLASH_XMC_SUPPORT</code> 配置时才会走， 因此在 <code>prj.conf</code> 中配置 <code>CONFIG_BOOTLOADER_FLASH_XMC_SUPPORT=n</code>，但编译完后依然无法启动。</p>
+<p>通过查看 <code>modules/hal/espressif/zephyr/esp32c3/include/sdkconfig.h</code> 发现将 <code>CONFIG_BOOTLOADER_FLASH_XMC_SUPPORT</code> 写死为 1,优先级高于 zephyr kconfig 产生的</p>
+<pre tabindex="0"><code># ifdef CONFIG_MCUBOOT
+
+# define CONFIG_BOOTLOADER_FLASH_XMC_SUPPORT 1
+# define CONFIG_SPI_FLASH_ROM_DRIVER_PATCH 1
+# define CONFIG_EFUSE_VIRTUAL_OFFSET 0x250000
+# define CONFIG_EFUSE_VIRTUAL_SIZE 0x2000
+# define CONFIG_EFUSE_MAX_BLK_LEN 256
+
+# endif /* CONFIG_MCUBOOT*/
+
+# ifdef CONFIG_ESP_SIMPLE_BOOT
+# define CONFIG_BOOTLOADER_FLASH_XMC_SUPPORT 1
+# endif /* !CONFIG_BOOTLOADER_MCUBOOT */
+</code></pre><p>删除 <code>sdkconfig.h</code> 中 <code>#define CONFIG_BOOTLOADER_FLASH_XMC_SUPPORT 1</code>，通过 prj.conf 中 <code>CONFIG_BOOTLOADER_FLASH_XMC_SUPPORT=n</code> 来控制，重新编译后可正常引导运行</p>
+<pre tabindex="0"><code>ESP-ROM: esp32c3-api1-20210207
+Build: Feb  7 2021
+rst:0x1(POWERON),boot:0xc(SPI_FAST_FLASH_BOOT )
+SPIWP:0xee
+mode: DIO, clock div:2
+load:0x3fc87930,len:0xb4c
+load:0x3fc88480,len:0xa4c
+load:0x40380000,len:0x6a44
+load:0x40386a44,len:0xedc
+SHA-256 comparison failed:
+Calculated: eda76abff957bf3d83774c79b7f852456a71fc44c54dae6c17351fd61df6cb82
+Expected: 00000000f0700000000000000000000000000000000000000000000000000000
+Attempting to boot anyway...
+entry 0x403814d2
+I(62)boot: ESP Simple boot
+I(62)boot: compile time May 24 2024 121:24:40
+I(62)boot: Multicore bootloader
+I(62)spi_flash: detected chip: mxic
+I(64)spi_flash: flash io: dio
+W(67)spi_flash: Detected size(4096k)larger than the size in the binary image header(2048k). Using the size in the binary image header.
+I(79)boot: chip revision: v0.3
+I(82)boot.esp32c3: SPI Speed : 40MHz
+I(86)boot.esp32c3: SPI Mode : SLOW READ
+I(90)boot.esp32c3: SPI Flash Size : 4MB
+I(94)boot: Enabling RNG early entropy source...
+[esp32c3] [INF] DRAM: lma 0x00000020 vma 0x3fc87930 len 0xb4c(2892 )
+[esp32c3] [INF] DRAM: lma 0x00000b74 vma 0x3fc88480 len 0xa4c(2636 )
+[esp32c3] [INF] IRAM: lma 0x000015c8 vma 0x40380000 len 0x6a44(27204 )
+[esp32c3] [INF] IRAM: lma 0x00008014 vma 0x40386a44 len 0xedc(3804 )
+[esp32c3] [INF] padd: lma 0x00008f08 vma 0x00000000 len 0x70f0(28912 )
+[esp32c3] [INF] IMAP: lma 0x00010000 vma 0x42010000 len 0x3078(12408 )
+[esp32c3] [INF] padd: lma 0x00013080 vma 0x00000000 len 0xcf78(53112 )
+[esp32c3] [INF] DMAP: lma 0x00020000 vma 0x3c000000 len 0x798(1944 )
+[esp32c3] [INF] Image with 8 segments
+[esp32c3] [INF] DROM segment: paddr=00020000h, vaddr=3c000000h, size=007A0h(1952)map
+[esp32c3] [INF] IROM segment: paddr=00010000h, vaddr=42010000h, size=03076h(12406)map
+
+*** Booting Zephyr OS build v3.6.0-4510-g531c457550ca ***
+Hello World! esp32c3_devkitm/esp32c3
+</code></pre><h2 id="参考">
+  参考
+  <a class="heading-link" href="#%e5%8f%82%e8%80%83">
+    <i class="fa fa-link" aria-hidden="true" title="链接到标题"></i>
+    <span class="sr-only">链接到标题</span>
+  </a>
+</h2>
+<p><a href="/zephyr/zephyr%E4%B8%8Besp32c3%E6%9E%84%E5%BB%BA%E5%BC%95%E5%AF%BC%E4%B9%8Besp-bootloader/" >zephyr 下 esp32c3 构建引导之 esp-bootloader</a></p>
+<p><a href="/zephyr/zephyr%E4%B8%8Besp32c3%E6%9E%84%E5%BB%BA%E5%BC%95%E5%AF%BC%E4%B9%8Bmcuboot/" >zephyr 下 esp32c3 构建引导之 mcuboot</a></p>
+
+    </div>
+
+    <aside class="post-toc" id="post-toc" aria-label="目录" data-pagefind-ignore><noscript><style>.post-toc .toc-item.is-collapsed > ul { display: block; } .post-toc .toc-fold { display: none; }</style></noscript>
+  <div class="post-toc-head">
+    <p class="post-toc-title">目录</p>
+    <button class="post-toc-close" type="button" aria-label="关闭目录">&times;</button>
+  </div>
+  <nav id="TableOfContents">
+    <ul>
+      <li class="toc-item has-children is-collapsed">
+    <div class="toc-row">
+      <button class="toc-fold" type="button" aria-expanded="false" aria-controls="toc-无-mcuboot-流程" aria-label="展开「无 mcuboot 流程」"><i class="fa fa-angle-down" aria-hidden="true"></i></button>
+      <a href="#%e6%97%a0-mcuboot-%e6%b5%81%e7%a8%8b">无 mcuboot 流程</a>
+    </div>
+    <ul id="toc-无-mcuboot-流程">
+      <li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e6%9e%84%e5%bb%ba">构建</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e7%83%a7%e5%86%99">烧写</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%90%af%e5%8a%a8%e6%b5%81%e7%a8%8b">启动流程</a>
+    </div>
+  </li>
+    </ul>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e9%97%ae%e9%a2%98%e5%a4%84%e7%90%86">问题处理</a>
+    </div>
+  </li><li class="toc-item">
+    <div class="toc-row">
+      <a href="#%e5%8f%82%e8%80%83">参考</a>
+    </div>
+  </li>
+    </ul>
+  </nav>
+</aside>
+<button class="post-toc-toggle" type="button" aria-controls="post-toc" aria-expanded="false" data-pagefind-ignore>
+  <i class="fa fa-list-ul" aria-hidden="true"></i>
+  <span>目录</span>
+</button>
+<div class="post-toc-backdrop" aria-hidden="true" data-pagefind-ignore></div>
+  </article>
+
+  
+<nav class="related">
+  <h2>相关文章</h2>
+  <ul>
+    <li>
+      <span class="date">2024-04-17</span>
+      <a href="/zephyr/zephyr2024%E5%BC%80%E5%8F%91%E8%80%85%E5%A4%A7%E4%BC%9A%E6%BC%94%E8%AE%B2%E6%96%87%E6%A1%A3%E6%A6%82%E8%A7%88/">Zephyr 2024 开发者大会演讲文档概览</a>
+    </li>
+    <li>
+      <span class="date">2024-03-24</span>
+      <a href="/zephyr/zephyr%E7%A1%AC%E4%BB%B6%E6%A8%A1%E5%9E%8Bv2%E4%BB%8B%E7%BB%8D/">Zephyr 硬件模型 v2 介绍</a>
+    </li>
+    <li>
+      <span class="date">2024-03-08</span>
+      <a href="/zephyr/zephyr-settings%E5%AD%90%E7%B3%BB%E7%BB%9F-%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E/">Zephyr Settings 子系统 使用说明</a>
+    </li>
+    <li>
+      <span class="date">2024-02-26</span>
+      <a href="/zephyr/zephyr%E5%9C%A8esp32c3%E4%B8%8A%E7%9A%84%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/">Zephyr 在 esp32c3 上的启动流程</a>
+    </li>
+    <li>
+      <span class="date">2024-02-25</span>
+      <a href="/zephyr/zephyr-v3.6.0-%E5%8F%91%E5%B8%83/">Zephyr V3.6.0 发布</a>
+    </li>
+  </ul>
+</nav>
+
+</section>
+
+  
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+      2017 -
+    
+    2026
+     lgl88911 
+    ·
+    
+      许可依据 <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans">CC BY-NC-ND-4.0</a>
+    ·
+    
+    技术支持 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+  
+  
+  <script src="/js/site-stats.min.ab49ce84cc48357c449e3b7d76ff778be69d1cb47206ae3caf16ff5505d2b4b2.js" integrity="sha256-q0nOhMxINXxEnjt9dv93i&#43;adHLRyBq48rxb/VQXStLI="></script>
+  
+  
+  
+  
+  <script src="/js/toc.min.aa055a63e5e1246fe36c3822d57226f39b9d89347e2dab8fd58efbc2b4478774.js" integrity="sha256-qgVaY&#43;XhJG/jbDgi1XIm85udiTR&#43;LauP1Y77wrRHh3Q="></script>
+  
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+<style>
+  #search-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    color: #000000;
+    margin: 8% auto;
+    padding: 30px 30px 10px;
+    border: 1px solid #ddd;
+    width: 90%;
+    max-width: 800px;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+  }
+
+  .close {
+    color: #999;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10001;
+  }
+
+  .close:hover { color: #333; }
+
+  .custom-search-container {
+    margin-bottom: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  #custom-search-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 6px;
+    border: 2px solid #eee;
+    font-size: 18px;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+    background-color: #fff;
+    color: #000;
+  }
+
+  #custom-search-input:focus {
+    outline: none;
+    border-color: #bbb;
+  }
+
+  .search-options {
+    display: flex;
+    gap: 25px;
+    font-size: 14px;
+    color: #555;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-options label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .search-options input { margin-right: 8px; width: 16px; height: 16px; }
+
+  #search-sort {
+    margin-left: 4px;
+    padding: 3px 6px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  #search-sort:focus { outline: none; border-color: #bbb; }
+
+  .search-status {
+    min-height: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .pf-result {
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .pf-result:last-child { border-bottom: none; }
+
+  .pf-result-title a {
+    color: #1a0dab;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .pf-result-title a:hover { text-decoration: underline; }
+
+  .pf-result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pf-result-title { min-width: 0; }
+
+  .pf-result-date {
+    flex: none;
+    font-size: 12px;
+    color: #5f6368;
+    white-space: nowrap;
+  }
+
+  .pf-result-excerpt {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #444;
+    word-break: break-word;
+  }
+
+  .pf-result-excerpt mark {
+    background-color: #fff59d;
+    color: #000;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .pf-result-url {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  #search-more {
+    display: block;
+    width: 100%;
+    margin: 15px 0 10px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  #search-more:hover { background: #f0f0f0; }
+
+  #search-more[hidden] { display: none; }
+
+   
+  body.colorscheme-dark .modal-content {
+    background-color: #2b2b2b;
+    color: #e6e6e6;
+    border-color: #444;
+  }
+
+  body.colorscheme-dark .close:hover { color: #fff; }
+
+  body.colorscheme-dark #custom-search-input {
+    background-color: #3a3a3a;
+    color: #eaeaea;
+    border-color: #555;
+  }
+
+  body.colorscheme-dark .search-options { color: #bbb; }
+  body.colorscheme-dark #search-sort {
+    background-color: #3a3a3a;
+    color: #ddd;
+    border-color: #555;
+  }
+  body.colorscheme-dark .search-status { color: #999; }
+  body.colorscheme-dark .pf-result { border-color: #3d3d3d; }
+  body.colorscheme-dark .pf-result-title a { color: #8ab4f8; }
+  body.colorscheme-dark .pf-result-date { color: #9aa0a6; }
+  body.colorscheme-dark .pf-result-excerpt { color: #cfcfcf; }
+  body.colorscheme-dark .pf-result-excerpt mark { background-color: #8a6d00; color: #fff; }
+  body.colorscheme-dark .pf-result-url { color: #9aa0a6; }
+
+  body.colorscheme-dark #search-more {
+    background: #3a3a3a;
+    border-color: #555;
+    color: #ddd;
+  }
+</style>
+
+<div id="search-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div class="custom-search-container">
+      <input type="text" id="custom-search-input" placeholder="输入关键字搜索..." autocomplete="off" spellcheck="false">
+      <div class="search-options">
+        <label>
+          <input type="radio" name="match-type" value="exact" checked> 全词匹配
+        </label>
+        <label>
+          <input type="radio" name="match-type" value="fuzzy"> 模糊匹配
+        </label>
+        <label>
+          排序
+          <select id="search-sort">
+            <option value="">相关度优先</option>
+            <option value="desc">发布时间（最新在前）</option>
+            <option value="asc">发布时间（最早在前）</option>
+          </select>
+        </label>
+      </div>
+      <div id="search-status" class="search-status"></div>
+    </div>
+    <div id="search-results"></div>
+    <button type="button" id="search-more" hidden>加载更多</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PF_BASE = "\/pagefind\/";
+  var PAGE_SIZE = 10;     
+  var SCAN_BATCH = 20;    
+  var FIRST_SCAN = 40;    
+  var MORE_SCAN = 40;     
+  var MAX_SCAN = 300;     
+
+  var modal = document.getElementById("search-modal");
+  if (!modal) return;
+
+  var closeBtn = modal.querySelector(".close");
+  var input = document.getElementById("custom-search-input");
+  var statusEl = document.getElementById("search-status");
+  var resultsEl = document.getElementById("search-results");
+  var moreBtn = document.getElementById("search-more");
+  var radios = modal.querySelectorAll('input[name="match-type"]');
+  var sortSelect = document.getElementById("search-sort");
+
+  var pfPromise = null;
+  var composing = false;
+  var debounceTimer = null;
+  var dataCache = {};     
+
+  var state = {
+    seq: 0,
+    query: "",
+    mode: "exact",
+    sort: "",          
+    sorted: false,     
+    sortNote: "",      
+    candidates: [],
+    scanned: 0,
+    budget: FIRST_SCAN,  
+    matches: [],
+    shown: 0
+  };
+
+   
+  function loadPagefind() {
+    if (!pfPromise) {
+      
+      
+      
+      pfPromise = import(PF_BASE + "pagefind.js").then(function (mod) {
+        
+        if (typeof mod.init !== "function") return mod;
+        return mod.init().then(function () { return mod; }, function () { return mod; });
+      });
+    }
+    return pfPromise;
+  }
+
+   
+  function preloadQuery(query) {
+    loadPagefind().then(function (pf) {
+      if (pf && typeof pf.preload === "function") pf.preload(query);
+    }).catch(function () { });
+  }
+
+   
+  var ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+  var CJK_RE = /[\u2E80-\u2FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uAC00-\uD7AF]/;
+
+  function normalizeText(s) {
+    return String(s == null ? "" : s).replace(ZERO_WIDTH, "").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  
+
+  function findInText(text, query) {
+    var hay = normalizeText(text);
+    var q = normalizeText(query);
+    if (!hay || !q) return -1;
+
+    var hayL = hay.toLowerCase();
+    var qL = q.toLowerCase();
+    if (hayL.length !== hay.length || qL.length !== q.length) {
+      return hay.indexOf(q); 
+    }
+
+    if (CJK_RE.test(qL)) return hayL.indexOf(qL);
+
+    var re = new RegExp("(^|[^\\p{L}\\p{N}_])" + escapeRegExp(qL) + "(?![\\p{L}\\p{N}_])", "u");
+    var m = re.exec(hayL);
+    return m ? m.index + (m[1] || "").length : -1;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function stripTags(html) {
+    return normalizeText(String(html || "").replace(/<[^>]*>/g, " "));
+  }
+
+  function pageText(data) {
+    return data.content || stripTags(data.excerpt);
+  }
+
+   
+  function buildSnippet(data, query) {
+    var text = normalizeText(pageText(data));
+    if (!text) return "";
+    var q = normalizeText(query);
+    var pos = findInText(text, q);
+    var hitLen = q.length;
+
+    if (pos < 0) {
+      return escapeHtml(text.slice(0, 160)) + (text.length > 160 ? "…" : "");
+    }
+
+    var start = Math.max(0, pos - 70);
+    var end = Math.min(text.length, pos + hitLen + 110);
+    return (start > 0 ? "…" : "") +
+      escapeHtml(text.slice(start, pos)) +
+      "<mark>" + escapeHtml(text.slice(pos, pos + hitLen)) + "</mark>" +
+      escapeHtml(text.slice(pos + hitLen, end)) +
+      (end < text.length ? "…" : "");
+  }
+
+   
+  function appendItem(data, excerptHtml) {
+    var item = document.createElement("div");
+    item.className = "pf-result";
+
+    var head = document.createElement("div");
+    head.className = "pf-result-head";
+
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "pf-result-title";
+    var link = document.createElement("a");
+    link.href = data.url;
+    var title = data.meta && data.meta.title;
+    if (!title) {
+      try { title = decodeURIComponent(data.url || ""); } catch (err) { title = data.url || ""; }
+    }
+    link.textContent = title;
+    titleWrap.appendChild(link);
+    head.appendChild(titleWrap);
+
+    
+    var dateText = data.meta && data.meta.date ? String(data.meta.date) : "";
+    if (dateText) {
+      var dateEl = document.createElement("span");
+      dateEl.className = "pf-result-date";
+      dateEl.textContent = dateText.slice(0, 10);
+      head.appendChild(dateEl);
+    }
+
+    var excerpt = document.createElement("p");
+    excerpt.className = "pf-result-excerpt";
+    excerpt.innerHTML = excerptHtml || "";
+
+    var urlLine = document.createElement("div");
+    urlLine.className = "pf-result-url";
+    urlLine.textContent = data.url || "";
+
+    item.appendChild(head);
+    item.appendChild(excerpt);
+    item.appendChild(urlLine);
+    resultsEl.appendChild(item);
+  }
+
+  function sortHint() {
+    if (!state.sort || !state.sorted) return "";
+    return state.sort === "asc" ? "，按发布时间升序" : "，按发布时间降序";
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text ? text + state.sortNote : "";
+  }
+
+  function resetResults() {
+    resultsEl.innerHTML = "";
+    moreBtn.hidden = true;
+    moreBtn.textContent = "加载更多";
+  }
+
+  function currentMode() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked && radios[i].value === "fuzzy") return "fuzzy";
+    }
+    return "exact";
+  }
+
+  function safeData(result) {
+    
+    
+    
+    var key = result && result.id ? state.query + "\u0000" + result.id : "";
+    if (!key) return result.data().catch(function () { return null; });
+    if (!dataCache[key]) {
+      var size = 0;
+      for (var k in dataCache) if (++size > 600) { dataCache = {}; break; }
+      dataCache[key] = result.data().catch(function () {
+        delete dataCache[key];
+        return null;
+      });
+    }
+    return dataCache[key];
+  }
+
+   
+  function renderFuzzy(seq) {
+    var slice = state.candidates.slice(state.shown, state.shown + PAGE_SIZE);
+    return Promise.all(slice.map(safeData)).then(function (datas) {
+      if (seq !== state.seq) return;
+      datas.forEach(function (d) {
+        if (d) appendItem(d, d.excerpt || buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "）");
+      var left = state.candidates.length - state.shown;
+      moreBtn.hidden = left <= 0;
+      if (left > 0) moreBtn.textContent = "加载更多（还有 " + left + " 条）";
+    });
+  }
+
+   
+   
+  function scanLimit() {
+    return Math.min(state.candidates.length, state.budget, MAX_SCAN);
+  }
+
+  function scanExact(seq, target) {
+    var limit = scanLimit();
+
+    function step() {
+      if (seq !== state.seq) return Promise.resolve();
+      if (state.scanned >= limit || state.matches.length >= target) return Promise.resolve();
+
+      var batch = state.candidates.slice(state.scanned, state.scanned + SCAN_BATCH);
+      state.scanned += batch.length;
+      statusEl.textContent = "正在筛选完全匹配结果…（已检查 " + state.scanned + "/" + limit +
+        (state.matches.length ? "，已找到 " + state.matches.length + " 条" : "") + "）";
+
+      return Promise.all(batch.map(safeData)).then(function (datas) {
+        if (seq !== state.seq) return;
+        datas.forEach(function (d) {
+          if (d && findInText(pageText(d), state.query) >= 0) state.matches.push(d);
+        });
+        return step();
+      });
+    }
+
+    return step();
+  }
+
+  function renderExact(seq) {
+    return scanExact(seq, state.shown + PAGE_SIZE).then(function () {
+      if (seq !== state.seq) return;
+
+      var slice = state.matches.slice(state.shown, state.shown + PAGE_SIZE);
+      slice.forEach(function (d) {
+        appendItem(d, buildSnippet(d, state.query));
+      });
+      state.shown += slice.length;
+
+      var limit = scanLimit();
+      var exhausted = state.scanned >= limit;
+      var capped = state.candidates.length > MAX_SCAN ? "（仅检索前 " + MAX_SCAN + " 条候选）" : "";
+      
+      var unscanned = state.scanned < Math.min(state.candidates.length, MAX_SCAN);
+      var hasMore = unscanned || state.shown < state.matches.length;
+
+      if (state.matches.length === 0) {
+        setStatus(exhausted
+          ? (unscanned
+            ? "前 " + state.scanned + " 条相关结果里没有完全匹配，可点「加载更多」继续查找"
+            : "未找到与「" + state.query + "」完全一致的结果，可切换到「模糊匹配」再试")
+          : "正在筛选完全匹配结果…");
+      } else if (exhausted && !unscanned) {
+        setStatus("共 " + state.matches.length + " 条完全匹配结果" + capped + sortHint());
+      } else {
+        setStatus("已显示 " + state.shown + " 条完全匹配结果（已检查 " + state.scanned + " 条候选" +
+          (unscanned ? "，可继续加载" : "") + "）" + sortHint());
+      }
+
+      moreBtn.hidden = !hasMore;
+      if (hasMore) moreBtn.textContent = "加载更多";
+    });
+  }
+
+   
+  function trimmedQuery() {
+    
+    return input.value.trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").trim();
+  }
+
+  function runSearch() {
+    var query = trimmedQuery();
+    state.seq++;
+    var seq = state.seq;
+
+    state.query = query;
+    state.mode = currentMode();
+    state.sort = sortSelect ? sortSelect.value : "";
+    state.sorted = !!state.sort;
+    state.sortNote = "";
+    state.candidates = [];
+    state.scanned = 0;
+    state.budget = FIRST_SCAN;
+    state.matches = [];
+    state.shown = 0;
+    resetResults();
+
+    if (!query) {
+      statusEl.textContent = "";
+      return;
+    }
+
+    statusEl.textContent = "正在搜索…";
+    var pfRef = null;
+
+    loadPagefind().then(function (pf) {
+      pfRef = pf;
+      if (seq !== state.seq) return null;
+      return searchWith(pf, query);
+    }).then(function (res) {
+      if (!res || seq !== state.seq) return;
+
+      
+      
+      if (!res.results.length && state.sort && pfRef) {
+        return pfRef.search(query).then(function (fallback) {
+          if (seq !== state.seq) return;
+          state.sorted = false;
+          state.sortNote = "，但当前索引缺少发布时间，已改按相关度展示（重新构建索引后即可按时间排序）";
+          applyResults(fallback);
+        });
+      }
+
+      applyResults(res);
+    }).catch(function (err) {
+      if (seq !== state.seq) return;
+      console.error(err);
+      statusEl.textContent = "搜索组件加载失败，请刷新页面后重试";
+    });
+  }
+
+   
+  function searchWith(pf, query) {
+    return state.sort ? pf.search(query, { sort: { date: state.sort } }) : pf.search(query);
+  }
+
+  function applyResults(res) {
+    state.candidates = res.results || [];
+    if (!state.candidates.length) {
+      setStatus("未找到与「" + state.query + "」相关的内容");
+      return;
+    }
+    
+    if (state.mode === "fuzzy") {
+      setStatus("找到 " + state.candidates.length + " 条结果（模糊匹配" + sortHint() + "），正在加载…");
+      return renderFuzzy(state.seq);
+    }
+    setStatus("找到 " + state.candidates.length + " 条相关结果，正在筛出完全匹配…");
+    return renderExact(state.seq);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(debounceTimer);
+    var query = trimmedQuery();
+    if (query) preloadQuery(query);   
+    debounceTimer = setTimeout(runSearch, 180);
+  }
+
+   
+  input.addEventListener("compositionstart", function () { composing = true; });
+  input.addEventListener("compositionend", function () {
+    composing = false;
+    scheduleSearch();
+  });
+  input.addEventListener("input", function () {
+    if (composing) return; 
+    scheduleSearch();
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      clearTimeout(debounceTimer);
+      runSearch();
+    }
+  });
+
+  radios.forEach(function (radio) {
+    radio.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  });
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      if (trimmedQuery()) runSearch();
+    });
+  }
+
+  moreBtn.addEventListener("click", function () {
+    var seq = state.seq;
+    if (state.mode === "fuzzy") {
+      renderFuzzy(seq);
+      return;
+    }
+    
+    state.budget += MORE_SCAN;
+    renderExact(seq);
+  });
+
+  function openModal() {
+    modal.style.display = "block";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 100);
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target.closest ? e.target.closest("a") : null;
+    if (!target) return;
+    var href = target.getAttribute("href");
+    if (href === "#" || href === "/#") {
+      e.preventDefault();
+      openModal();
+    }
+  }, true);
+
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.style.display === "block") closeModal();
+  });
+
+  
+  function warmUp() { loadPagefind().catch(function () { }); }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(warmUp, { timeout: 2500 });
+    else setTimeout(warmUp, 1200);
+  });
+})();
+</script>
+
+</body>
+
+</html>
