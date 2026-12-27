@@ -7,8 +7,15 @@
     <generator>Hugo</generator>
     <language>zh-cn</language>
     <copyright>This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</copyright>
-    <lastBuildDate>Sat, 26 Dec 2026 23:57:56 +0800</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 11:31:39 +0800</lastBuildDate>
     <atom:link href="https://lgl88911.github.io/categories/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Reading</title>
+      <link>https://lgl88911.github.io/categories/reading/</link>
+      <pubDate>Sun, 27 Dec 2026 11:31:39 +0800</pubDate>
+      <guid>https://lgl88911.github.io/categories/reading/</guid>
+      <description></description>
+    </item>
     <item>
       <title>Zephyr</title>
       <link>https://lgl88911.github.io/categories/zephyr/</link>
@@ -21,13 +28,6 @@
       <link>https://lgl88911.github.io/categories/iot/</link>
       <pubDate>Wed, 12 Aug 2026 10:00:00 +0800</pubDate>
       <guid>https://lgl88911.github.io/categories/iot/</guid>
-      <description></description>
-    </item>
-    <item>
-      <title>Reading</title>
-      <link>https://lgl88911.github.io/categories/reading/</link>
-      <pubDate>Thu, 30 Apr 2026 20:26:04 +0800</pubDate>
-      <guid>https://lgl88911.github.io/categories/reading/</guid>
       <description></description>
     </item>
     <item>
